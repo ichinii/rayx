@@ -24,7 +24,7 @@ RAYX offers, among others:
 
 ## Using or Building RAYX
 
-[![testNix](https://github.com/hz-b/rayx/actions/workflows/testNix.yml/badge.svg?branch=master)](https://github.com/hz-b/rayx/actions/workflows/testNix.yml) [![MKDocsDeploy](https://github.com/hz-b/rayx/actions/workflows/mkdocsDeploy.yml/badge.svg)](https://github.com/hz-b/rayx/actions/workflows/mkdocsDeploy.yml)
+[![testNix](https://github.com/hz-b/rayx/actions/workflows/testNix.yml/badge.svg?branch=master)](https://github.com/hz-b/rayx/actions/workflows/testNix.yml) [![deployDevDocs](https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml/badge.svg)](https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml)
 
 
 For additional information, please visit our [Wiki](https://hz-b.github.io/rayx/) and read our latest [paper](https://pubs.aip.org/aip/rsi/article/96/6/061302/3348292/RAYX-An-optics-simulation-software-for-synchrotron), that introduces RAYX to the scientific community. We are committed to delivering stable releases, which can be found [here](https://github.com/hz-b/rayx/releases). Please note that the `master` branch and other branches might be unstable, and building RAYX from the source could lead to unstable software. We recommend this only for developers and experienced users. If you experience issues with our distributed binaries or API, do not hesitate to [open an issue](https://github.com/hz-b/rayx/issues/new/choose) or contact us directly at [rayx-support@helmholtz-berlin.de](mailto:rayx-support@helmholtz-berlin.de). We are keen to provide assistance and develop features as the need arises.

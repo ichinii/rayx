@@ -34,7 +34,7 @@ jobs:
             --notes-file CHANGELOG.md --generate-notes
 
   docs:
-    # one writer of gh-pages at a time, the dev docs of mkdocsDeploy.yml push there too
+    # one writer of gh-pages at a time, the dev docs of deployDevDocs.yml push there too
     concurrency:
       group: gh-pages
       cancel-in-progress: false
