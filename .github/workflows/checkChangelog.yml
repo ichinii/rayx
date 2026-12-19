@@ -1,0 +1,32 @@
+name: checkChangelog
+
+# fails for a pull request that does not change CHANGELOG.md. merging stays possible: this check is not required by
+# the branch protection, so a red one asks for a decision instead of blocking. a change that users of rayx notice gets
+# an entry under "## Unreleased"; for one they don't, e.g. of the CI or the tests, the pull request is merged red
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: CHANGELOG.md changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh api --paginate "repos/$REPO/pulls/$PR/files" -q '.[].filename' | grep -qx CHANGELOG.md; then
+            echo "CHANGELOG.md has an entry"
+            exit 0
+          fi
+          message="This pull request does not change CHANGELOG.md. If users of rayx notice the change, describe it under '## Unreleased'. If not, e.g. for a change of the CI or the tests, this check may stay red: it does not block the merge."
+          echo "::error title=No changelog entry::$message"
+          echo "### No changelog entry" >> "$GITHUB_STEP_SUMMARY"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
