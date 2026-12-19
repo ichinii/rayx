@@ -1,4 +1,12 @@
-## Changelog
+# Changelog
+
+The changes users of rayx notice, per release. A pull request adds its entry under `## Unreleased`; `Scripts/release.py`
+turns that section into the next version's. The release notes on GitHub are a version's section here, followed by the
+list of merged pull requests, which GitHub generates.
+
+## Unreleased
+
+## v1.1.0
 
 ### RAYX-CORE
 
@@ -60,8 +68,3 @@
 ### Other Changes
 
 * Fallback to single-threaded tracing on CPU when OpenMP is not available during compilation
-
-## Other
-
-**Full Changelog**: https://github.com/hz-b/rayx/compare/v0.1.0...v1.0.0
-

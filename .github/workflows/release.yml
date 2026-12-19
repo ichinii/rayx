@@ -1,8 +1,9 @@
 name: release
 
 # a release is a tag: rayx is used from source, with FetchContent, as a git submodule or through the nix flake, so a
-# release carries no binaries. pushing a tag v* creates a github release with notes, CHANGELOG.md followed by the
-# merged pull requests since the previous tag, and publishes the docs of that version as the new latest
+# release carries no binaries. pushing a tag v* creates a github release with notes, the version's section of
+# CHANGELOG.md followed by the merged pull requests since the previous tag, and publishes the docs of that version as
+# the new latest
 on:
   push:
     tags:
@@ -28,12 +29,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # a tag with a suffix, v1.2.0-rc1, is a pre-release
-          pre=$([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease || true)
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" $pre \
-            --notes-file CHANGELOG.md --generate-notes
+          tag=$GITHUB_REF_NAME
+          # the section "## <tag> ..." of CHANGELOG.md, up to the next "## ". a pre-release, a tag with a suffix like
+          # v1.2.0-rc1, has none of its own: it takes the section Unreleased
+          section() { awk -v name="$1" '/^## / { if (inside) exit; inside = ($2 == name); next } inside' CHANGELOG.md; }
+          pre=
+          notes=$(section "$tag")
+          if [[ $tag == *-* ]]; then
+            pre=--prerelease
+            [[ -n ${notes//[[:space:]]/} ]] || notes=$(section Unreleased)
+          fi
+          if [[ -z ${notes//[[:space:]]/} ]]; then
+            echo "::error::CHANGELOG.md has no section '## $tag' with entries. Scripts/release.py creates it from '## Unreleased'"
+            exit 1
+          fi
+          printf '%s\n' "$notes" > notes.md
+          # --generate-notes appends the merged pull requests and the full changelog link since the previous tag
+          gh release create "$tag" --verify-tag --title "$tag" $pre --notes-file notes.md --generate-notes
 
   docs:
+    needs: release # only the docs of a version that was released
     # one writer of gh-pages at a time, the dev docs of deployDevDocs.yml push there too
     concurrency:
       group: gh-pages

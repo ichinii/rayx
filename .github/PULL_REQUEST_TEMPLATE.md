@@ -27,6 +27,7 @@ Please complete each item before requesting a review.
 - [ ] Unit tests for new functionality are added and pass
 - [ ] All existing tests pass
 - [ ] Resolved `TODO` Comments (prefer new issues instead)
+- [ ] An entry under `## Unreleased` in `CHANGELOG.md`, if users of rayx notice the change
 - [ ] Documentation, if applicable, including:
     - Doxygen comments for any new rayx-lib API functions
     - Helpful inline comments where needed for clarity
