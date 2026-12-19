@@ -50,7 +50,7 @@ jobs:
             -DRAYX_REQUIRE_OPENMP=ON \
             -DRAYX_REQUIRE_H5=ON \
             -DRAYX_BUILD_TESTS=ON \
-            -DRAYX_WERROR=OFF
+            -DRAYX_WERROR=ON
 
       - name: Build
         run: cmake --build ${{github.workspace}}/build

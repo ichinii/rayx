@@ -49,7 +49,7 @@ jobs:
             -DRAYX_REQUIRE_OPENMP=ON \
             -DRAYX_REQUIRE_H5=ON \
             -DRAYX_BUILD_TESTS=ON \
-            -DRAYX_WERROR=OFF
+            -DRAYX_WERROR=ON
 
       - name: build
         run: nix develop -i .#${{ matrix.shell }} -c cmake --build build --target rayx-lib-tests
