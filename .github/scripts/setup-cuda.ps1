@@ -1,106 +1,44 @@
-$CUDA_VERSION_FULL = $env:INPUT_CUDA_VERSION # v12.5.0 or v11.8.0
+# installs the parts of the cuda toolkit that rayx needs, from nvidia's redistributable archives instead of the 3 GB
+# installer: nvcc, the cuda runtime and cccl. any version that nvidia publishes under cuda/redist works.
+#   INPUT_CUDA_VERSION: <major>.<minor>.<patch>, e.g. 12.9.1
+#   INPUT_CUDA_COMPONENTS: optional, comma separated, the default is cuda_nvcc,cuda_cudart,cuda_cccl
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue" # the progress bar makes Invoke-WebRequest many times slower
 
-# Make sure CUDA_VERSION_FULL is set and valid, otherwise error.
-# Validate CUDA version, extracting components via regex
-$cuda_ver_matched = $CUDA_VERSION_FULL -match "^(?<major>[1-9][0-9]*)\.(?<minor>[0-9]+)\.(?<patch>[0-9]+)$"
-if(-not $cuda_ver_matched){
-    Write-Output "Invalid CUDA version specified, <major>.<minor>.<patch> required. '$CUDA_VERSION_FULL'."
-    exit 1
+$version = $env:INPUT_CUDA_VERSION
+if ($version -notmatch "^(?<major>[1-9][0-9]*)\.(?<minor>[0-9]+)\.(?<patch>[0-9]+)$") {
+    throw "Invalid CUDA version '$version', <major>.<minor>.<patch> required"
 }
-$CUDA_MAJOR=$Matches.major
-$CUDA_MINOR=$Matches.minor
-$CUDA_PATCH=$Matches.patch
+$major = $Matches.major
+$minor = $Matches.minor
+$components = if ($env:INPUT_CUDA_COMPONENTS) { $env:INPUT_CUDA_COMPONENTS -split "," } else { @("cuda_nvcc", "cuda_cudart", "cuda_cccl") }
 
-Write-Output "Selected CUDA version: $CUDA_VERSION_FULL"
+$redist = "https://developer.download.nvidia.com/compute/cuda/redist"
+$dst = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v$major.$minor"
+$tmp = Join-Path $env:RUNNER_TEMP "cuda-redist"
+New-Item -ItemType Directory -Force -Path $dst, $tmp | Out-Null
 
-$src = "cuda"
-$dst = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v$($CUDA_MAJOR).$($CUDA_MINOR)"
-$installer = "cuda.exe"
-
-if ($CUDA_VERSION_FULL -eq "12.9.1") {
-    $downloadUrl = "https://developer.download.nvidia.com/compute/cuda/12.9.1/local_installers/cuda_12.9.1_576.57_windows.exe"
-} elseif ($CUDA_VERSION_FULL -eq "12.5.1") {
-    $downloadUrl = "https://developer.download.nvidia.com/compute/cuda/12.5.1/local_installers/cuda_12.5.1_555.85_windows.exe"
-} elseif ($CUDA_VERSION_FULL -eq "12.5.0") {
-    $downloadUrl = "https://developer.download.nvidia.com/compute/cuda/12.5.0/local_installers/cuda_12.5.0_555.85_windows.exe"
-} elseif ($CUDA_VERSION_FULL -eq "12.3.2") {
-    $downloadUrl = "https://developer.download.nvidia.com/compute/cuda/12.3.2/local_installers/cuda_12.3.2_546.12_windows.exe"
-} elseif ($CUDA_VERSION_FULL -eq "11.8.0") {
-    $downloadUrl = "https://developer.download.nvidia.com/compute/cuda/11.8.0/local_installers/cuda_11.8.0_522.06_windows.exe"
-} else {
-    Write-Output "Unsupported CUDA version specified"
-    exit 1
-}
-
-# Download cuda
-Write-Output "Downloading CUDA from: $downloadUrl"
-if (-not (Test-Path -Path $installer)) {
-    Write-Output "Downloading CUDA installer..."
-    # If the file does not exist, download it
-    & "C:\msys64\usr\bin\wget" $downloadUrl -O $installer -q
+# the manifest names the archive of each component per platform
+$manifest = Invoke-RestMethod "$redist/redistrib_$version.json"
+foreach ($component in $components) {
+    $archive = $manifest.$component."windows-x86_64".relative_path
+    if (-not $archive) { throw "CUDA $version has no component $component for windows-x86_64" }
+    $zip = Join-Path $tmp (Split-Path $archive -Leaf)
+    Write-Output "Downloading $archive"
+    Invoke-WebRequest "$redist/$archive" -OutFile $zip
+    # each archive holds one folder, <component>-windows-x86_64-<version>-archive, with bin, include, lib, ...
+    & 'C:\Program Files\7-Zip\7z' x $zip -o"$tmp" -y | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Extracting $zip failed" }
+    $folder = Join-Path $tmp ([IO.Path]::GetFileNameWithoutExtension($zip))
+    Copy-Item -Path "$folder\*" -Destination $dst -Recurse -Force
 }
 
-# Extract cuda
-if (-not (Test-Path -Path $src -Type Container)) {
-    # Extract CUDA using 7-Zip
-    Write-Output "Extracting CUDA using 7-Zip..."
-    mkdir "$src"
-    & 'C:\Program Files\7-Zip\7z' x $installer -o"$src"
-}
-
-# Create destination directory if it doesn't exist
-if (-Not (Test-Path -Path $dst)) {
-    Write-Output "Creating destination directory: $dst"
-    New-Item -Path $dst -ItemType Directory
-}
-
-# Get directories to process from the source path
-$directories = Get-ChildItem -Directory -Path $src
-$whitelist = @("CUDA_Toolkit_Release_Notes.txt", "DOCS", "EULA.txt", "LICENSE", "README", "version.json")
-
-foreach ($dir in $directories) {
-    # Get all subdirectories and files in the current directory
-    $items = Get-ChildItem -Path (Join-Path $src $dir.Name)
-
-    foreach ($item in $items) {
-        if ($item.PSIsContainer) {
-            # If the item is a directory, copy its contents
-            Write-Output "Copying contents of directory $($item.FullName) to $dst"
-            Copy-Item -Path "$($item.FullName)\*" -Destination $dst -Recurse -Force
-        } else {
-            if ($whitelist -contains $item.Name) {
-                Write-Output "Copying file $($item.FullName) to $dst"
-                Copy-Item -Path $item.FullName -Destination $dst -Force
-            }
-        }
-    }
-}
-
-# Add msbuild cuda extensions
-$msBuildExtensions = (Get-ChildItem  "$src\visual_studio_integration\CUDAVisualStudioIntegration\extras\visual_studio_integration\MSBuildExtensions").fullname
-(Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\2022\*\MSBuild\Microsoft\VC\*\BuildCustomizations').FullName | ForEach-Object {
-    $destination = $_
-    $msBuildExtensions | ForEach-Object {
-        $extension = $_
-        Copy-Item $extension -Destination $destination -Force
-        Write-Output "Copied $extension to $destination"
-    }
-}
-
-# Add to Github env
-Write-Output "Setting environment variables for GitHub Actions..."
-
-Write-Output "CUDA_PATH=$dst"
-Write-Output "CUDA_PATH_V$($CUDA_MAJOR)_$($CUDA_MINOR)=$dst"
-Write-Output "CUDA_PATH_VX_Y=CUDA_PATH_V$($CUDA_MAJOR)_$($CUDA_MINOR)"
-Write-Output "CUDA_VERSION=$CUDA_VERSION_FULL"
-
+Write-Output "Installed CUDA $version ($($components -join ', ')) to $dst"
 Write-Output "CUDA_PATH=$dst" >> $env:GITHUB_ENV
-Write-Output "CUDA_PATH_V$($CUDA_MAJOR)_$($CUDA_MINOR)=$dst" >> $env:GITHUB_ENV
-Write-Output "CUDA_PATH_VX_Y=CUDA_PATH_V$($CUDA_MAJOR)_$($CUDA_MINOR)" >> $env:GITHUB_ENV
-Write-Output "CudaToolkitDir=$dst" >> $env:GITHUB_ENV
+Write-Output "CUDA_PATH_V$($major)_$($minor)=$dst" >> $env:GITHUB_ENV
+Write-Output "CUDAToolkit_ROOT=$dst" >> $env:GITHUB_ENV
 Write-Output "CMAKE_CUDA_COMPILER=$dst\bin\nvcc.exe" >> $env:GITHUB_ENV
+Write-Output "CUDA_VERSION=$version" >> $env:GITHUB_ENV
+# the runner image updates msvc on its own schedule, a newer one than nvcc knows must not stop the build
 Write-Output "NVCC_APPEND_FLAGS=-allow-unsupported-compiler" >> $env:GITHUB_ENV
-
-Write-Output "CUDA_VERSION=$CUDA_VERSION_FULL" >> $env:GITHUB_ENV
-Write-Output "Setup completed."
+Write-Output "$dst\bin" >> $env:GITHUB_PATH

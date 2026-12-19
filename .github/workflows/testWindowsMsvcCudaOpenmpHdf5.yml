@@ -30,6 +30,24 @@ jobs:
         with:
           submodules: 'recursive'
 
+      # vcpkg builds hdf5 from source, minutes each run. its binary cache keeps the built package, keyed by vcpkg's
+      # version: vcpkg rebuilds anyway when the compiler or the port changed, the cache only holds what still matches
+      - name: Locate vcpkg's binary cache
+        id: vcpkg
+        shell: pwsh
+        run: |
+          $cache = Join-Path $env:RUNNER_TEMP "vcpkg-archives"
+          New-Item -ItemType Directory -Force -Path $cache | Out-Null
+          "VCPKG_DEFAULT_BINARY_CACHE=$cache" >> $env:GITHUB_ENV
+          "dir=$cache" >> $env:GITHUB_OUTPUT
+          "commit=$(git -C $env:VCPKG_INSTALLATION_ROOT rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
+      - name: Cache vcpkg's built packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.vcpkg.outputs.dir }}
+          key: vcpkg-hdf5-x64-windows-${{ steps.vcpkg.outputs.commit }}
+
       - name: Install hdf5
         shell: pwsh
         run: |
@@ -38,18 +56,26 @@ jobs:
           echo "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Setup CUDA Toolkit
-        id: cuda-toolkit
         shell: pwsh
         run: .\.github\scripts\setup-cuda.ps1
         env:
-          # if you want to change the cuda version, go to .github/scripts/setup-cuda.ps1 and add a download link for the new version there.
           INPUT_CUDA_VERSION: 12.9.1
+
+      # cl, link and ninja in the environment. ninja compiles in parallel, msbuild compiles the cuda files of a target
+      # one after another
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
       - name: Configure CMake
         shell: pwsh
         # vcpkg's toolchain file lets cmake find the hdf5 that vcpkg installed
         run: |
-          cmake -B ${{github.workspace}}/build `
+          cmake -B ${{github.workspace}}/build -G Ninja `
+            -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} `
+            -DCMAKE_C_COMPILER=cl `
+            -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" `
             -DCMAKE_CUDA_ARCHITECTURES=75 `
             -DRAYX_REQUIRE_CUDA=ON `
@@ -59,7 +85,7 @@ jobs:
             -DRAYX_WERROR=ON
 
       - name: Build
-        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+        run: cmake --build ${{github.workspace}}/build
 
       - name: Test
-        run: ctest --test-dir ${{github.workspace}}/build -C ${{env.BUILD_TYPE}} --output-on-failure
+        run: ctest --test-dir ${{github.workspace}}/build --output-on-failure
