@@ -5,7 +5,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "main"
+    target-branch: "master"
     open-pull-requests-limit: 10
     # open one grouped pr instead of one per dependency
     groups:
