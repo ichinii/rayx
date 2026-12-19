@@ -12,9 +12,9 @@ set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 # ------------------
 
 # ---- Options ----
-# installing and packaging rayx: on when rayx is built on its own, off when another project includes it (FetchContent,
+# installing rayx: on when rayx is built on its own, off when another project includes it (FetchContent,
 # add_subdirectory), which can turn it on to ship librayx and its data with its own install
-option(RAYX_INSTALL "This option adds rayx's install rules and its CPack configuration." ${PROJECT_IS_TOP_LEVEL})
+option(RAYX_INSTALL "This option adds rayx's install rules." ${PROJECT_IS_TOP_LEVEL})
 option(RAYX_WERROR "add -Werror option. Warning will be treated as errors." OFF) # inactive per default
 if (RAYX_WERROR)
     message(STATUS "Werror mode is active. Warnings will be treated as errors.")
@@ -92,18 +92,4 @@ endfunction()
 # ---- Subdirectories ----
 add_subdirectory(Extern)
 add_subdirectory(Intern)
-# ------------------
-
-# ---- CPack ----
-# once, after every install rule
-if(RAYX_INSTALL)
-    set(CPACK_PROJECT_NAME ${PROJECT_NAME})
-    set(CPACK_RESOURCE_FILE_LICENSE "${RAYX_SOURCE_DIR}/LICENSE")
-    set(CPACK_PACKAGE_DESCRIPTION "${PROJECT_NAME} - For simulating and designing beamlines at synchrotron light sources")
-    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_NAME} - For simulating and designing beamlines at synchrotron light sources")
-    set(CPACK_PACKAGE_VENDOR "Helmhotz-Zentrum Berlin")
-    set(CPACK_PACKAGE_CONTACT "jannis.maier@helmholtz-berlin.de")
-    include(InstallRequiredSystemLibraries)
-    include(CPack)
-endif()
 # ------------------

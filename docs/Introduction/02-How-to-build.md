@@ -68,7 +68,7 @@ each with the material data `Data/` beside it.
 | `RAYX_REQUIRE_H5` | `OFF` | fail the configuration if HDF5 is not found |
 | `RAYX_STATIC_LIB` | `OFF` | build `librayx.a` instead of the shared library |
 | `RAYX_BUILD_TESTS` | `OFF` | build the test binary `rayx-lib-tests` |
-| `RAYX_INSTALL` | `ON` | install rules and CPack: the library and its data |
+| `RAYX_INSTALL` | `ON` | install rules: the library and its data |
 | `RAYX_WERROR` | `OFF` | treat warnings as errors |
 
 ## Testing

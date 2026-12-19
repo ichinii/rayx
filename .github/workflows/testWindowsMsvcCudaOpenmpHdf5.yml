@@ -58,13 +58,3 @@ jobs:
 
       - name: Test
         run: ctest --test-dir ${{github.workspace}}/build -C ${{env.BUILD_TYPE}} --output-on-failure
-
-      - name: CPack
-        working-directory: ${{github.workspace}}/build
-        run: cpack -G ZIP -C ${{env.BUILD_TYPE}}
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RAYX
-          path: ${{github.workspace}}/build/RAYX-*.*.*-win64.zip
