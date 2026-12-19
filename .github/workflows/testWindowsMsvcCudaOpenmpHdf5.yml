@@ -12,6 +12,11 @@ on:
     branches:
       - '**'     # Run for all pull requests
 
+# a newer push makes the runs of the older one obsolete
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   BUILD_TYPE: Release
 

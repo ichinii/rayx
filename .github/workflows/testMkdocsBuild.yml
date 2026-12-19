@@ -6,13 +6,18 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+# a newer push makes the runs of the older one obsolete
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 # dont automatically update the uv lockfile (equivalent to --locked),
 # manage dependencies explicitly with: uv lock --upgrade
 env:
   UV_LOCKED: true
 
 jobs:
-  deploy-docs:
+  test-docs:
     name: Test mkdocs build
     runs-on: ubuntu-latest
 
