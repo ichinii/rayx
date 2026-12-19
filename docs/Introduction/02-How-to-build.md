@@ -71,17 +71,6 @@ each with the material data `Data/` beside it.
 | `RAYX_INSTALL` | `ON` | install rules and CPack: the library and its data |
 | `RAYX_WERROR` | `OFF` | treat warnings as errors |
 
-### Using compile.sh
-
-On a UNIX-like system, `./compile.sh` configures `build/` with the tests and builds it:
-
-- `--release`: build in Release mode (default: Debug)
-- `--cuda`: build with CUDA (default: without), e.g. `CXX=g++-14 ./compile.sh --cuda`
-- `--no-openmp`: build without OpenMP
-- `--clean`: delete the build directory first
-- `--target=NAME`: build only the target NAME, e.g. `--target=rayx-lib`
-- `--list-targets`: list the targets of an existing build directory
-
 ## Testing
 
 ```bash
