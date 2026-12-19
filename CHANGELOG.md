@@ -6,6 +6,8 @@ list of merged pull requests, which GitHub generates.
 
 ## Unreleased
 
+* TEST ENTRY
+
 ## v1.1.0
 
 ### RAYX-CORE
