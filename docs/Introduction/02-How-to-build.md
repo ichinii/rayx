@@ -23,10 +23,11 @@ or with SSH: `git clone --recurse-submodules git@github.com:hz-b/rayx.git`
 The flake provides one development shell per supported compiler, with every dependency:
 
 ```bash
-nix develop -i            # GCC 14
-nix develop -i .#clang21  # Clang 21
-nix develop -i .#gcc14-cuda  # GCC 14 with nvcc
+nix develop -i            # GCC 14 with nvcc
+nix develop -i .#clang21  # Clang 21, without CUDA
 ```
+
+A build with CUDA also runs without an NVIDIA GPU or driver: it then traces on the CPU.
 
 `-i` keeps libraries installed on your system out of the shell, so that CMake does not mix them with the shell's.
 

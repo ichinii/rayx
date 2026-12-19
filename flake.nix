@@ -1,5 +1,8 @@
 # this flake is for building and developing rayx
 #
+# rayx is always built with cuda. the cuda runtime is linked statically and the driver (libcuda.so) is loaded at
+# runtime, so rayx also runs on machines without an nvidia gpu or driver, and traces on the cpu there.
+#
 # overview of commands:
 # `nix build`     # build the rayx library from source and put result in ./result (symlink to nix store): lib/ with
 #                 # librayx, share/RAYX/Data with its data
@@ -9,22 +12,20 @@
 # nix (build|develop) [path/to/rayx[#target]]
 # e.g.:
 # `nix build`                 # the library from the current directory
-# `nix build .#rayx-cuda`     # the library with cuda support
 #
 # usage (remote)
 # `nix (build|develop) git+https://github.com/hz-b/rayx[?ref=(branchname|commithash)][#target]`
 # e.g.:
-# `nix build git+https://github.com/hz-b/rayx?ref=v1.2.0#rayx-cuda`   # a specific tagged release with cuda support
+# `nix build git+https://github.com/hz-b/rayx?ref=v1.2.0`   # a specific tagged release
 #
 # development:
-# `nix develop`                 # gcc 14, the toolchain the packages are built with
-# `nix develop .#clang21`       # gcc14 and clang21 are the supported compilers
-# `nix develop .#gcc14-cuda`    # gcc 14 with nvcc
+# `nix develop`                 # gcc 14 with nvcc, the toolchain the package is built with
+# `nix develop .#clang21`       # clang 21, without cuda (nvcc is only used with gcc)
 # add -i (--ignore-environment) to build: otherwise cmake also finds libraries installed on your system, such as
 # hdf5, and mixes their headers with the shell's:
 # `nix develop -i .#clang21`
 # build type, cuda and openmp are cmake options, e.g. in a shell:
-# `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DRAYX_ENABLE_CUDA=OFF`
+# `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CUDA_ARCHITECTURES=native`
 
 {
   description = "RAYX - An optics simulation software for synchrotron applications";
@@ -63,53 +64,49 @@
       # the rayx library
       # usage:
       # nix build
-      # nix build .#rayx-cuda
       packages = forAllSystems (system:
         let
           src = self; # ./.
           pkgs = nixpkgsFor.${system};
           inherit (toolchainsFor.${system}.gcc14) stdenv cudaPackages openmp;
-
-          commonNativeBuildInputs = with pkgs; [
-            git
-            cmake
-            ninja
-          ];
-
-          commonBuildInputs = [
-            pkgs.hdf5
-            openmp
-          ];
-
-          commonCmakeConfigureFlags = ''
-            -DCMAKE_BUILD_TYPE=Release \
-            -DRAYX_REQUIRE_CUDA=ON \
-            -DRAYX_ENABLE_OPENMP=ON \
-            -DRAYX_REQUIRE_OPENMP=ON \
-            -DRAYX_ENABLE_H5=ON \
-            -DRAYX_REQUIRE_H5=ON \
-            -DRAYX_WERROR=OFF
-          '';
-
+        in
+        rec {
           # the library, its headers' dependencies stay in the build: what cmake --install puts into a prefix, librayx
           # and its data
-          mkRayx = { pname, cuda }: stdenv.mkDerivation {
-            inherit pname version src;
+          rayx = stdenv.mkDerivation {
+            pname = "rayx";
+            inherit version src;
 
-            nativeBuildInputs = commonNativeBuildInputs;
-            buildInputs = pkgs.lib.optionals cuda [
-              cudaPackages.cuda_cudart
+            nativeBuildInputs = with pkgs; [
+              git
+              cmake
+              ninja
               cudaPackages.cuda_nvcc
-              cudaPackages.cuda_cccl
-            ] ++ commonBuildInputs;
+              # adds /run/opengl-driver/lib to the runpath, where nixos puts libcuda.so if a driver is installed
+              autoAddDriverRunpath
+            ];
 
+            buildInputs = [
+              pkgs.hdf5
+              openmp
+              cudaPackages.cuda_cudart
+              cudaPackages.cuda_cccl
+            ];
+
+            # device code for every major gpu architecture (cmake's "all-major", the default of rayx)
             configurePhase = ''
               cmake -S . -B build -G "Ninja" \
-                -DRAYX_ENABLE_CUDA=${if cuda then "ON" else "OFF"} \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DRAYX_ENABLE_CUDA=ON \
+                -DRAYX_REQUIRE_CUDA=ON \
+                -DRAYX_ENABLE_OPENMP=ON \
+                -DRAYX_REQUIRE_OPENMP=ON \
+                -DRAYX_ENABLE_H5=ON \
+                -DRAYX_REQUIRE_H5=ON \
+                -DRAYX_WERROR=OFF \
                 -DRAYX_BUILD_TESTS=OFF \
                 -DCMAKE_SKIP_BUILD_RPATH=ON \
-                -DCMAKE_INSTALL_PREFIX=$out \
-                ${commonCmakeConfigureFlags}
+                -DCMAKE_INSTALL_PREFIX=$out
             '';
 
             buildPhase = ''
@@ -124,10 +121,6 @@
 
             meta.description = "rayx, a library for tracing beamlines at synchrotron light sources";
           };
-        in
-        rec {
-          rayx = mkRayx { pname = "rayx"; cuda = false; };
-          rayx-cuda = mkRayx { pname = "rayx-cuda"; cuda = true; };
           default = rayx;
         }
       );
@@ -143,7 +136,11 @@
           toolchains = toolchainsFor.${system};
           inherit (nixpkgs) lib;
 
-          mkDevShell = toolchain: { cuda ? false }:
+          # every toolchain that has cuda (gcc) uses it
+          mkDevShell = toolchain:
+            let
+              cuda = toolchain.cudaPackages != null;
+            in
             pkgs.mkShell.override { inherit (toolchain) stdenv; } {
               nativeBuildInputs = with pkgs; [
                 cmake
@@ -165,15 +162,19 @@
               hardeningDisable = [ "fortify" ]; # fortify warns about every unoptimized (debug) compile
 
               # nvcc must compile host code with the compiler of the shell
+              # binaries built in the shell have no driver runpath: let them find libcuda.so on nixos. without a driver
+              # rayx traces on the cpu
               shellHook = lib.optionalString cuda ''
                 export CUDAHOSTCXX="$(command -v "$CXX")"
+                if [ -d /run/opengl-driver/lib ]; then
+                  export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+                fi
               '';
             };
         in
         rec {
-          gcc14 = mkDevShell toolchains.gcc14 { };
-          gcc14-cuda = mkDevShell toolchains.gcc14 { cuda = true; };
-          clang21 = mkDevShell toolchains.clang21 { };
+          gcc14 = mkDevShell toolchains.gcc14;
+          clang21 = mkDevShell toolchains.clang21;
           default = gcc14;
         }
       );

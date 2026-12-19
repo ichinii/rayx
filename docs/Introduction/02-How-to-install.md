@@ -76,5 +76,5 @@ If no directory holds the data, the first trace throws `rayx::InvalidInputError`
 
 ## nix
 
-The repository's flake builds the library: `nix build git+https://github.com/hz-b/rayx` (or `...#rayx-cuda`) gives
+The repository's flake builds the library: `nix build git+https://github.com/hz-b/rayx` (built with CUDA) gives
 `lib/librayx.so` and `share/RAYX/Data`.
