@@ -1,0 +1,39 @@
+name: testConsumer
+
+# a project using rayx the way the docs show: the program of docs/Introduction/03-Getting-Started.md, built with rayx
+# included by FetchContent and by add_subdirectory, and run. see .github/scripts/consumer-test.sh
+on:
+  push:
+    branches:
+      - '**'     # Run on all branches
+    tags-ignore:
+      - 'v*'     # Ignore tag pushes matching 'v*'
+  pull_request:
+    branches:
+      - '**'     # Run for all pull requests
+
+# a newer push makes the runs of the older one obsolete
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fetchcontent, subdirectory-static]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0 # FetchContent clones this checkout
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Build and run the getting started program
+        run: nix develop -i .#clang21 -c .github/scripts/consumer-test.sh ${{ matrix.mode }} . "$RUNNER_TEMP/consumer"
