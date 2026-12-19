@@ -2,6 +2,10 @@
 
 #include <glm/glm.hpp>
 
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
+
 #include "rayx/detail/Tracer/Kernel/Constants.h"
 #include "rayx/detail/Tracer/Kernel/Throw.h"
 
@@ -54,6 +58,8 @@ ALPAKA_FN_ACC uint64_t mulWide64(const uint64_t a, const uint64_t b, uint64_t& l
     lo = a * b;
 #if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
     return __umul64hi(a, b);
+#elif defined(_MSC_VER)
+    return __umulh(a, b);  // msvc has no 128 bit integer
 #else
     __extension__ using UInt128 = unsigned __int128;  // a gcc and clang extension; __extension__ keeps -Wpedantic quiet
     return static_cast<uint64_t>((static_cast<UInt128>(a) * b) >> 64);

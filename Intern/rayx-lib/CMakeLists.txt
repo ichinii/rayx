@@ -80,13 +80,17 @@ function(rayx_lib_setup_target target)
 
         set(MSVC_CXX_FLAGS /W3) # enable warning level 3
         list(APPEND MSVC_CXX_FLAGS /wd4251) # disable warnings related to missing DLL export annotation on members of exported classes
+        list(APPEND MSVC_CXX_FLAGS /wd4275) # disable warnings related to an exported class deriving from a std class, such as rayx::Error from std::exception
         list(APPEND MSVC_CXX_FLAGS /wd4267) # disable warnings related to narrowing conversion
         list(APPEND MSVC_CXX_FLAGS /Zc:preprocessor) # enable __VA_OPT__
         if(RAYX_WERROR)
             list(APPEND MSVC_CXX_FLAGS /WX) # handle warnings as errors
         endif()
         prepend_xcompiler(MSVC_CXX_FLAGS MSVC_CUDA_FLAGS)
-        list(APPEND MSVC_CUDA_FLAGS --diag-suppress 1394) # disable warnings related to missing DLL export annotation on members of exported classes
+        # nvcc's counterparts of 4251 and 4275: 1394, missing DLL export annotation on members of exported classes, and
+        # 1388, an exported class deriving from a std class. one option with `=`: cmake drops repeated options, which
+        # would leave a bare number that nvcc takes for an input file
+        list(APPEND MSVC_CUDA_FLAGS --diag-suppress=1394,1388)
 
         target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${MSVC_CXX_FLAGS}>)
         target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:${MSVC_CUDA_FLAGS}>)

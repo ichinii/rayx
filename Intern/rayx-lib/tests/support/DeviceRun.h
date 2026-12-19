@@ -19,6 +19,7 @@
 
 #include <alpaka/alpaka.hpp>
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
@@ -40,21 +41,44 @@ struct EvalKernel {
     }
 };
 
+/**
+ *  runs the kernel on one backend. reached through a virtual call on purpose: nvcc 12.9 with msvc dies with an internal
+ *  compiler error ("unexpected expression with aggregate type") on a cpu backend kernel launch that is called directly,
+ *  from a free function, a function template or a non-virtual member, even for an empty kernel. a launch inside a
+ *  virtual override compiles, which is also how TracerImpl launches its kernels.
+ */
+template <typename Out, typename Fn>
+struct Runner {
+    virtual ~Runner()                                             = default;
+    virtual std::vector<Out> run(const Fn& fn, const int n) const = 0;
+};
+
 template <typename AccTag, typename Out, typename Fn>
-std::vector<Out> runOnTag(const Fn& fn, const int n) {
-    using Acc = alpaka::TagToAcc<AccTag, alpaka::DimInt<1>, int32_t>;
+struct RunnerOnTag : Runner<Out, Fn> {
+    std::vector<Out> run(const Fn& fn, const int n) const override {
+        using Acc = alpaka::TagToAcc<AccTag, alpaka::DimInt<1>, int32_t>;
 
-    const auto devHost = alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0);
-    const auto devAcc  = alpaka::getDevByIdx(alpaka::Platform<Acc>{}, 0);
-    auto q             = rayx::detail::TraceQueue<Acc>(devAcc);
+        const auto devHost = alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0);
+        const auto devAcc  = alpaka::getDevByIdx(alpaka::Platform<Acc>{}, 0);
+        auto q             = rayx::detail::TraceQueue<Acc>(devAcc);
 
-    auto d_out = alpaka::allocBuf<Out, int32_t>(devAcc, n);
-    rayx::detail::execWithValidWorkDiv<Acc>(devAcc, q, n, EvalKernel<Out, Fn>{}, alpaka::getPtrNative(d_out), fn, n);
+        auto d_out = alpaka::allocBuf<Out, int32_t>(devAcc, n);
+        rayx::detail::execWithValidWorkDiv<Acc>(devAcc, q, n, EvalKernel<Out, Fn>{}, alpaka::getPtrNative(d_out), fn, n);
 
-    std::vector<Out> out(static_cast<size_t>(n));
-    alpaka::memcpy(q, alpaka::createView(devHost, out.data(), n), d_out, n);
-    alpaka::wait(q);
-    return out;
+        std::vector<Out> out(static_cast<size_t>(n));
+        alpaka::memcpy(q, alpaka::createView(devHost, out.data(), n), d_out, n);
+        alpaka::wait(q);
+        return out;
+    }
+};
+
+template <typename Out, typename Fn>
+std::unique_ptr<const Runner<Out, Fn>> makeRunner(const DeviceType backend) {
+#define X(TYPE, TAG) \
+    if (backend == TYPE) return std::make_unique<RunnerOnTag<TAG, Out, Fn>>();
+    RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
+#undef X
+    throw std::invalid_argument("runOnDevice: this build has no such backend");
 }
 
 }  // namespace detail
@@ -63,11 +87,7 @@ std::vector<Out> runOnTag(const Fn& fn, const int n) {
 template <typename Out, typename Fn>
 std::vector<Out> runOnDevice(const DeviceType backend, const Fn& fn, const int n) {
     static_assert(std::is_trivially_copyable_v<Out>, "the results are copied back from the device byte for byte");
-#define X(TYPE, TAG) \
-    if (backend == TYPE) return detail::runOnTag<TAG, Out>(fn, n);
-    RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
-#undef X
-    throw std::invalid_argument("runOnDevice: this build has no such backend");
+    return detail::makeRunner<Out, Fn>(backend)->run(fn, n);
 }
 
 }  // namespace rayx::test
