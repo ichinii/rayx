@@ -2,14 +2,19 @@ name: release
 
 # a release is a tag: rayx is used from source, with FetchContent, as a git submodule or through the nix flake, so a
 # release carries no binaries. pushing a tag v* creates a github release with notes, CHANGELOG.md followed by the
-# merged pull requests since the previous tag
+# merged pull requests since the previous tag, and publishes the docs of that version as the new latest
 on:
   push:
     tags:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: write # the release, and the docs on the gh-pages branch
+
+# dont automatically update the uv lockfile (equivalent to --locked),
+# manage dependencies explicitly with: uv lock --upgrade
+env:
+  UV_LOCKED: true
 
 jobs:
   release:
@@ -27,3 +32,47 @@ jobs:
           pre=$([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease || true)
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" $pre \
             --notes-file CHANGELOG.md --generate-notes
+
+  docs:
+    # one writer of gh-pages at a time, the dev docs of mkdocsDeploy.yml push there too
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    # a pre-release keeps the docs of the last release as latest
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages # mike needs the gh-pages branch
+        uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+
+      - name: Checkout the tag
+        uses: actions/checkout@v5
+
+      - name: Set up Python # according to the uv documentation this is faster that letting uv manage python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: "pyproject.toml"
+
+      - name: Install uv # use the same dependencies locally and in the CI
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install docs dependencies
+        run: |
+          uv sync --group docs
+          sudo apt-get update
+          sudo apt-get install --yes doxygen
+
+      - name: Setup Git
+        run: |
+          git config --global user.name "CI Deploy (Mike)"
+          git config --global user.email "bot@example.com"
+
+      # one version per major version, titled with the full version, and the alias latest moves to it: v1.2.3 overwrites
+      # v1 and shows as v1.2.3, v2.0.0 adds v2 next to v1 and becomes latest. --push goes to the gh-pages branch
+      - name: Build and deploy the docs of this version
+        run: uv run mike deploy --push --update-aliases "${GITHUB_REF_NAME%%.*}" --title="$GITHUB_REF_NAME" latest
