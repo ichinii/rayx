@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - master
+      - statically_typed_api_doc # only in forks, see the job's condition: a preview of the new api's docs
   # not limited to the docs directory, because code changes might change the API docs. the docs of a release, a tag v*,
   # are published by release.yml
 
@@ -14,8 +15,13 @@ on:
 env:
   UV_LOCKED: true
 
+permissions:
+  contents: write # the docs on the gh-pages branch
+
 jobs:
   deploy-docs:
+    # the dev docs of hz-b/rayx are those of master
+    if: github.ref_name != 'statically_typed_api_doc' || github.repository_owner != 'hz-b'
     # one writer of gh-pages at a time, the release docs of release.yml push there too
     concurrency:
       group: gh-pages
