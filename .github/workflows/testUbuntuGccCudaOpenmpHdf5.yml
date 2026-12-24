@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - '**'     # Run on all branches
+      - '!**_doc' # but not on those that only write documentation, a pull request of one is tested
     tags-ignore:
       - 'v*'     # Ignore tag pushes matching 'v*'
   pull_request:
