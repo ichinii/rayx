@@ -17,7 +17,10 @@ density can vary along z.
 `vls` holds six coefficients $v_0 \dots v_5$. The density at $z$ is
 
 $$
-N(z) = N_0 \,(1 + 2 v_0 z + 3 v_1 z^2 + 4 v_2 z^3 + 5 v_3 z^4 + 6 v_4 z^5 + 7 v_5 z^6)
+\begin{aligned}
+N(z) = N_0 \,(1 & + 2 v_0 z + 3 v_1 z^2 + 4 v_2 z^3 \\
+& + 5 v_3 z^4 + 6 v_4 z^5 + 7 v_5 z^6)
+\end{aligned}
 $$
 
 On a [curved](curvatures.md) grating, $N$ counts the lines along the local z axis, not along the surface.
