@@ -63,25 +63,53 @@ Traced with 1.7 GeV and R = 4.35 m
 
 ## Example
 
-```cpp
-const double electronEnergy = 1.7;   // GeV
-const double bendingRadius  = 4.35;  // m
+=== "Python"
 
-const auto source = rayx::DipoleSource{
-    .globalTransform                = glm::dmat4(1.0),
-    .numRays                        = 10000,
-    .bendingRadius                  = bendingRadius,
-    .electronEnergyOrientation      = rayx::ElectronEnergyOrientation::Clockwise,
-    .width                          = 0.05,
-    .height                         = 0.02,
-    .electronEnergy                 = electronEnergy,
-    .criticalEnergy                 = 2.218 * std::pow(electronEnergy, 3) / bendingRadius,
-    .photonEnergy                   = 1000.0,
-    .verticalElectronBeamDivergence = 0.0,
-    .energySpread                   = 100.0,
-    .horizontalDivergence           = 1e-3,
-};
-```
+    ```python
+    # preview, not released yet
+    import numpy as np
+    import rayx
+
+    electronEnergy = 1.7  # GeV
+    bendingRadius = 4.35  # m
+
+    source = rayx.DipoleSource(
+        globalTransform=np.eye(4),
+        numRays=10000,
+        bendingRadius=bendingRadius,
+        electronEnergyOrientation=rayx.ElectronEnergyOrientation.Clockwise,
+        width=0.05,
+        height=0.02,
+        electronEnergy=electronEnergy,
+        criticalEnergy=2.218 * electronEnergy**3 / bendingRadius,
+        photonEnergy=1000.0,
+        verticalElectronBeamDivergence=0.0,
+        energySpread=100.0,
+        horizontalDivergence=1e-3,
+    )
+    ```
+
+=== "C++"
+
+    ```cpp
+    const double electronEnergy = 1.7;   // GeV
+    const double bendingRadius  = 4.35;  // m
+
+    const auto source = rayx::DipoleSource{
+        .globalTransform                = glm::dmat4(1.0),
+        .numRays                        = 10000,
+        .bendingRadius                  = bendingRadius,
+        .electronEnergyOrientation      = rayx::ElectronEnergyOrientation::Clockwise,
+        .width                          = 0.05,
+        .height                         = 0.02,
+        .electronEnergy                 = electronEnergy,
+        .criticalEnergy                 = 2.218 * std::pow(electronEnergy, 3) / bendingRadius,
+        .photonEnergy                   = 1000.0,
+        .verticalElectronBeamDivergence = 0.0,
+        .energySpread                   = 100.0,
+        .horizontalDivergence           = 1e-3,
+    };
+    ```
 
 ## Limitations
 

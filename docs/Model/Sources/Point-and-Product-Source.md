@@ -39,19 +39,43 @@ Draws every value independently, for each ray:
 | `WeightedValuesDistribution{values, weights}` | only the listed values, by weight; equally often without `weights` |
 | the same with `smooth = true` | anything between sorted values, the density linear in between |
 
-```cpp
-// 1 keV, from one point into 1 mrad x 1 mrad
-const auto source = rayx::PointSource{
-    .globalTransform           = glm::dmat4(1.0),
-    .numRays                   = 10000,
-    .originShiftAlongDirection = 0.0,
-    .rayOrigin                 = {0.0, 0.0, 0.0},
-    .rayAngle                  = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3},
-                                  rayx::UniformDistribution{.center = 0.0, .width = 1e-3}},
-    .rayEnergy                 = 1000.0,
-    .polarization              = {1.0, 0.0},
-};
-```
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    import numpy as np
+    import rayx
+
+    # 1 keV, from one point into 1 mrad x 1 mrad
+    source = rayx.PointSource(
+        globalTransform=np.eye(4),
+        numRays=10000,
+        originShiftAlongDirection=0.0,
+        rayOrigin=(0.0, 0.0, 0.0),
+        rayAngle=(
+            rayx.UniformDistribution(center=0.0, width=1e-3),
+            rayx.UniformDistribution(center=0.0, width=1e-3),
+        ),
+        rayEnergy=1000.0,
+        polarization=(1.0, 0.0),
+    )
+    ```
+
+=== "C++"
+
+    ```cpp
+    // 1 keV, from one point into 1 mrad x 1 mrad
+    const auto source = rayx::PointSource{
+        .globalTransform           = glm::dmat4(1.0),
+        .numRays                   = 10000,
+        .originShiftAlongDirection = 0.0,
+        .rayOrigin                 = {0.0, 0.0, 0.0},
+        .rayAngle                  = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3},
+                                      rayx::UniformDistribution{.center = 0.0, .width = 1e-3}},
+        .rayEnergy                 = 1000.0,
+        .polarization              = {1.0, 0.0},
+    };
+    ```
 
 ## ProductSource
 
@@ -63,7 +87,7 @@ Emits one ray per combination of values, nothing is random.
 | `ValuesDistribution{couplingId, values}` | as listed |
 
 Distributions with the same `couplingId` step together instead of being combined. They must have the same number of
-values. `std::nullopt` leaves a distribution independent.
+values. Without a `couplingId` (`None`, in C++ `std::nullopt`) a distribution is independent.
 
 ![nine rays from two independent distributions, three from two coupled ones, numbered in the order they are emitted](../../res/sources/product-order-light.svg#only-light)
 ![nine rays from two independent distributions, three from two coupled ones, numbered in the order they are emitted](../../res/sources/product-order-dark.svg#only-dark)
@@ -72,19 +96,43 @@ The numbers are the order of the rays: x varies fastest, then y, z, φ, ψ, and 
 how many there are. `numRaysPerCombination` repeats the whole pattern, useful when elements act at random, such as
 slope errors.
 
-```cpp
-// 100 x 100 directions x 3 energies
-const auto source = rayx::ProductSource{
-    .globalTransform           = glm::dmat4(1.0),
-    .numRaysPerCombination     = 1,
-    .originShiftAlongDirection = 0.0,
-    .rayOrigin                 = {0.0, 0.0, 0.0},
-    .rayAngle  = {rayx::LinSpaceDistribution{.couplingId = std::nullopt, .from = -5e-4, .to = 5e-4, .numSamples = 100},
-                  rayx::LinSpaceDistribution{.couplingId = std::nullopt, .from = -5e-4, .to = 5e-4, .numSamples = 100}},
-    .rayEnergy = rayx::ValuesDistribution{.couplingId = std::nullopt, .values = {800.0, 900.0, 1000.0}},
-    .polarization = {1.0, 0.0},
-};
-```
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    import numpy as np
+    import rayx
+
+    # 100 x 100 directions x 3 energies
+    source = rayx.ProductSource(
+        globalTransform=np.eye(4),
+        numRaysPerCombination=1,
+        originShiftAlongDirection=0.0,
+        rayOrigin=(0.0, 0.0, 0.0),
+        rayAngle=(
+            rayx.LinSpaceDistribution(couplingId=None, from_=-5e-4, to=5e-4, numSamples=100),
+            rayx.LinSpaceDistribution(couplingId=None, from_=-5e-4, to=5e-4, numSamples=100),
+        ),
+        rayEnergy=rayx.ValuesDistribution(couplingId=None, values=[800.0, 900.0, 1000.0]),
+        polarization=(1.0, 0.0),
+    )
+    ```
+
+=== "C++"
+
+    ```cpp
+    // 100 x 100 directions x 3 energies
+    const auto source = rayx::ProductSource{
+        .globalTransform           = glm::dmat4(1.0),
+        .numRaysPerCombination     = 1,
+        .originShiftAlongDirection = 0.0,
+        .rayOrigin                 = {0.0, 0.0, 0.0},
+        .rayAngle  = {rayx::LinSpaceDistribution{.couplingId = std::nullopt, .from = -5e-4, .to = 5e-4, .numSamples = 100},
+                      rayx::LinSpaceDistribution{.couplingId = std::nullopt, .from = -5e-4, .to = 5e-4, .numSamples = 100}},
+        .rayEnergy = rayx::ValuesDistribution{.couplingId = std::nullopt, .values = {800.0, 900.0, 1000.0}},
+        .polarization = {1.0, 0.0},
+    };
+    ```
 
 ## Coherent waves
 

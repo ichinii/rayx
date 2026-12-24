@@ -27,15 +27,15 @@ $$
 
 ### Polarization
 
-`polarization` is the ray's electric field, `{horizontal, vertical}`, as complex amplitudes. Every ray of the source
+`polarization` is the ray's electric field, horizontal and vertical, as complex amplitudes $(E_h, E_v)$. Every ray of the source
 gets the same one, except for the dipole, which computes it. The ray's intensity is $|E_h|^2 + |E_v|^2$.
 
-| Polarization | Value |
+| Polarization | $(E_h, E_v)$ |
 |---|---|
-| horizontal | `{1.0, 0.0}` |
-| vertical | `{0.0, 1.0}` |
-| linear, 45° | `{std::sqrt(0.5), std::sqrt(0.5)}` |
-| circular | `{std::sqrt(0.5), std::complex(0.0, std::sqrt(0.5))}`, `-` for the other handedness |
+| horizontal | $(1, 0)$ |
+| vertical | $(0, 1)$ |
+| linear, 45° | $(1, 1) / \sqrt{2}$ |
+| circular | $(1, \pm i) / \sqrt{2}$ |
 
 ### Energy
 
