@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>side view: the beam arrives along direction, the mirror is tilted by the grazing angle and deflects it by twice that angle towards toward</title>
+<path d="M110.1 219.1L269.9 160.9" stroke="#e4e6eb" stroke-width="4" fill="none"/>
+<path d="M190.0 190.0L182.0 194.0L182.0 186.0Z" fill="#338ced"/>
+<path d="M30.0 190.0L185.0 190.0" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M350.9 55.0L347.3 63.2L342.2 57.1Z" fill="#338ced"/>
+<path d="M190.0 190.0L347.0 58.2" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M190.0 190.0L430.0 190.0" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="5 4"/>
+<path d="M149.0 77.2L155.5 83.4L147.9 86.1Z" fill="#e4e6eb"/>
+<path d="M190.0 190.0L150.7 81.9" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="141.0" y="83.2" fill="#e4e6eb" text-anchor="end" font-size="15">normal, local y</text>
+<path d="M190.0 62.0L194.0 70.0L186.0 70.0Z" fill="#00a888"/>
+<path d="M190.0 190.0L190.0 67.0" stroke="#00a888" stroke-width="2" fill="none"/>
+<text x="198.0" y="68.0" fill="#00a888" text-anchor="start" font-size="15" font-weight="600">toward</text>
+<text x="34.0" y="180.0" fill="#338ced" text-anchor="start" font-size="15" font-weight="600">direction</text>
+<text x="356.9" y="49.0" fill="#338ced" text-anchor="middle" font-size="15" font-weight="600">outgoing</text>
+<path d="M302.0 190.0L302.0 189.0L302.0 188.0L302.0 187.1L301.9 186.1L301.9 185.1L301.8 184.1L301.8 183.2L301.7 182.2L301.7 181.2L301.6 180.2L301.5 179.3L301.4 178.3L301.3 177.3L301.2 176.4L301.0 175.4L300.9 174.4L300.8 173.4L300.6 172.5L300.5 171.5L300.3 170.6L300.1 169.6L299.9 168.6L299.8 167.7L299.6 166.7L299.3 165.8L299.1 164.8L298.9 163.9L298.7 162.9L298.4 162.0L298.2 161.0L297.9 160.1L297.7 159.1L297.4 158.2L297.1 157.3L296.8 156.3L296.5 155.4L296.2 154.5L295.9 153.5L295.6 152.6L295.2 151.7" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="312.1" y="173.5" fill="#e76624" text-anchor="start" font-size="15">θ</text>
+<path d="M340.0 190.0L340.0 187.4L339.9 184.8L339.8 182.1L339.6 179.5L339.4 176.9L339.2 174.3L338.9 171.7L338.5 169.1L338.2 166.5L337.7 164.0L337.2 161.4L336.7 158.8L336.2 156.3L335.5 153.7L334.9 151.2L334.2 148.7L333.4 146.1L332.7 143.6L331.8 141.2L331.0 138.7L330.0 136.2L329.1 133.8L328.1 131.4L327.0 129.0L325.9 126.6L324.8 124.2L323.7 121.9L322.4 119.6L321.2 117.3L319.9 115.0L318.6 112.7L317.2 110.5L315.8 108.3L314.4 106.1L312.9 104.0L311.4 101.8L309.8 99.7L308.2 97.7L306.6 95.6L304.9 93.6" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="337.3" y="132.5" fill="#e76624" text-anchor="start" font-size="15">2θ</text>
+<text x="104.1" y="241.1" fill="#e4e6eb" text-anchor="start" font-size="15">mirror</text>
+<circle cx="190.0" cy="190.0" r="4" fill="#e4e6eb"/>
+<text x="196.0" y="212.0" fill="#e4e6eb" text-anchor="start" font-size="15">position</text>
+</svg>

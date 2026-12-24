@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>front view of a slit: the blade absorbs, the opening lets rays pass, a beamstop in the opening absorbs; rays outside the blade miss the slit</title>
+<path d="M40.0 30.0L260.0 30.0L260.0 220.0L40.0 220.0Z" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" fill="#d5d8de"/>
+<path d="M85.0 75.0L215.0 75.0L215.0 175.0L85.0 175.0Z" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" fill="#ffffff"/>
+<path d="M167.0 125.0L166.9 123.2L166.6 121.5L166.2 119.7L165.5 118.1L164.7 116.5L163.8 115.0L162.6 113.6L161.4 112.4L160.0 111.2L158.5 110.3L156.9 109.5L155.3 108.8L153.5 108.4L151.8 108.1L150.0 108.0L148.2 108.1L146.5 108.4L144.7 108.8L143.1 109.5L141.5 110.3L140.0 111.2L138.6 112.4L137.4 113.6L136.2 115.0L135.3 116.5L134.5 118.1L133.8 119.7L133.4 121.5L133.1 123.2L133.0 125.0L133.1 126.8L133.4 128.5L133.8 130.3L134.5 131.9L135.3 133.5L136.2 135.0L137.4 136.4L138.6 137.6L140.0 138.8L141.5 139.7L143.1 140.5L144.7 141.2L146.5 141.6L148.2 141.9L150.0 142.0L151.8 141.9L153.5 141.6L155.3 141.2L156.9 140.5L158.5 139.7L160.0 138.8L161.4 137.6L162.6 136.4L163.8 135.0L164.7 133.5L165.5 131.9L166.2 130.3L166.6 128.5L166.9 126.8L167.0 125.0Z" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" fill="#d5d8de"/>
+<path d="M202.0 125.0L194.0 129.0L194.0 121.0Z" fill="#1f2328"/>
+<path d="M150.0 125.0L197.0 125.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="194.0" y="117.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M150.0 83.0L154.0 91.0L146.0 91.0Z" fill="#1f2328"/>
+<path d="M150.0 125.0L150.0 88.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="158.0" y="91.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M282.0 40.0L235.0 40.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<circle cx="235.0" cy="40.0" r="3" fill="#5c636e"/>
+<text x="288.0" y="45.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">area: the blade</text>
+<text x="288.0" y="63.0" fill="#5c636e" text-anchor="start" font-size="14">absorbs</text>
+<path d="M282.0 95.0L203.0 95.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<circle cx="203.0" cy="95.0" r="3" fill="#5c636e"/>
+<text x="288.0" y="100.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">slitArea: the opening</text>
+<text x="288.0" y="118.0" fill="#5c636e" text-anchor="start" font-size="14">lets pass, diffracts</text>
+<path d="M282.0 150.0L159.0 132.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<circle cx="159.0" cy="132.0" r="3" fill="#5c636e"/>
+<text x="288.0" y="155.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">beamstopArea</text>
+<text x="288.0" y="173.0" fill="#5c636e" text-anchor="start" font-size="14">absorbs, optional</text>
+<text x="288.0" y="210.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">outside the area</text>
+<text x="288.0" y="228.0" fill="#5c636e" text-anchor="start" font-size="14">the ray misses</text>
+</svg>

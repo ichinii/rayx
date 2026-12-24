@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" width="480" height="310" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>s is along local x for both rays, p lies in the plane of incidence and turns with the ray</title>
+<path d="M228.8 125.6L425.9 188.2L241.2 284.4L44.1 221.8Z" stroke="#3d424e" stroke-width="1.2" stroke-linejoin="round" fill="#3d424e" fill-opacity="0.45"/>
+<path d="M327.3 156.9L327.3 61.0L142.7 157.2L142.7 253.1Z" stroke="#a4a9b5" stroke-width="1" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<path d="M235.0 205.0L236.3 196.1L242.8 200.7Z" fill="#338ced"/>
+<path d="M323.8 76.5L237.8 200.9" stroke="#338ced" stroke-width="2.6" fill="none"/>
+<path d="M146.2 168.9L155.2 168.2L152.1 175.6Z" fill="#338ced"/>
+<path d="M235.0 205.0L150.9 170.8" stroke="#338ced" stroke-width="2.6" fill="none"/>
+<path d="M327.9 137.3L319.0 138.7L321.4 131.1Z" fill="#e76624"/>
+<path d="M290.0 125.3L323.1 135.8" stroke="#e76624" stroke-width="2.4" fill="none"/>
+<text x="332.9" y="143.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">s</text>
+<path d="M274.4 96.3L281.7 101.4L274.6 105.2Z" fill="#00a888"/>
+<path d="M290.0 125.3L276.7 100.7" stroke="#00a888" stroke-width="2.4" fill="none"/>
+<text x="259.4" y="96.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">p</text>
+<path d="M217.8 194.6L209.0 196.0L211.4 188.4Z" fill="#e76624"/>
+<path d="M180.0 182.6L213.0 193.1" stroke="#e76624" stroke-width="2.4" fill="none"/>
+<text x="213.8" y="212.6" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">s</text>
+<path d="M195.6 137.3L196.8 146.2L189.2 143.5Z" fill="#00a888"/>
+<path d="M180.0 182.6L194.0 142.0" stroke="#00a888" stroke-width="2.4" fill="none"/>
+<text x="202.6" y="141.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">p</text>
+<path d="M77.9 95.5L69.1 96.9L71.5 89.3Z" fill="#e4e6eb"/>
+<path d="M48.0 86.0L73.2 94.0" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="85.9" y="101.5" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M48.0 47.6L52.0 55.6L44.0 55.6Z" fill="#e4e6eb"/>
+<path d="M48.0 86.0L48.0 52.6" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="57.0" y="51.6" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M24.6 98.2L29.9 90.9L33.5 98.0Z" fill="#e4e6eb"/>
+<path d="M48.0 86.0L29.0 95.9" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="10.6" y="110.2" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<text x="318.0" y="276.0" fill="#a4a9b5" text-anchor="start" font-size="13">surface, local xz plane</text>
+<text x="330.0" y="60.0" fill="#a4a9b5" text-anchor="start" font-size="13">plane of incidence</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>rms spot size in x and z against the distance behind the mirror, at the design angle of 2 degrees and at 2.1 degrees</title>
+<path d="M52.0 256.0L464.0 256.0" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="261.0" fill="#a4a9b5" text-anchor="end" font-size="13">0</text>
+<path d="M52.0 211.6L464.0 211.6" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="216.6" fill="#a4a9b5" text-anchor="end" font-size="13">0.05</text>
+<path d="M52.0 167.2L464.0 167.2" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="172.2" fill="#a4a9b5" text-anchor="end" font-size="13">0.1</text>
+<path d="M52.0 122.8L464.0 122.8" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="127.8" fill="#a4a9b5" text-anchor="end" font-size="13">0.15</text>
+<path d="M52.0 78.4L464.0 78.4" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="83.4" fill="#a4a9b5" text-anchor="end" font-size="13">0.2</text>
+<path d="M52.0 34.0L464.0 34.0" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="39.0" fill="#a4a9b5" text-anchor="end" font-size="13">0.25</text>
+<path d="M52.0 256.0L52.0 261.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="52.0" y="275.0" fill="#a4a9b5" text-anchor="middle" font-size="13">700</text>
+<path d="M155.0 256.0L155.0 261.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="155.0" y="275.0" fill="#a4a9b5" text-anchor="middle" font-size="13">850</text>
+<path d="M258.0 256.0L258.0 261.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="258.0" y="275.0" fill="#a4a9b5" text-anchor="middle" font-size="13">1000</text>
+<path d="M361.0 256.0L361.0 261.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="361.0" y="275.0" fill="#a4a9b5" text-anchor="middle" font-size="13">1150</text>
+<path d="M464.0 256.0L464.0 261.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="464.0" y="275.0" fill="#a4a9b5" text-anchor="middle" font-size="13">1300</text>
+<path d="M52.0 256.0L464.0 256.0" stroke="#a4a9b5" stroke-width="1.2" fill="none"/>
+<text x="258.0" y="295.0" fill="#e4e6eb" text-anchor="middle" font-size="14">distance behind the mirror [mm]</text>
+<text x="8.0" y="17.0" fill="#e4e6eb" text-anchor="start" font-size="14">rms spot size [mm]</text>
+<path d="M52.0 102.1L58.9 107.2L65.7 112.4L72.6 117.5L79.5 122.6L86.3 127.7L93.2 132.9L100.1 138.0L106.9 143.1L113.8 148.2L120.7 153.3L127.5 158.5L134.4 163.6L141.3 168.7L148.1 173.8L155.0 178.9L161.9 184.1L168.7 189.2L175.6 194.3L182.5 199.4L189.3 204.5L196.2 209.6L203.1 214.7L209.9 219.8L216.8 224.9L223.7 230.0L230.5 235.0L237.4 240.1L244.3 244.9L251.1 249.5L258.0 252.2L264.9 249.7L271.7 245.1L278.6 240.2L285.5 235.2L292.3 230.2L299.2 225.1L306.1 220.0L312.9 214.9L319.8 209.8L326.7 204.7L333.5 199.6L340.4 194.5L347.3 189.4L354.1 184.2L361.0 179.1L367.9 174.0L374.7 168.9L381.6 163.8L388.5 158.7L395.3 153.5L402.2 148.4L409.1 143.3L415.9 138.2L422.8 133.1L429.7 127.9L436.5 122.8L443.4 117.7L450.3 112.6L457.1 107.4L464.0 102.3" stroke="#a4a9b5" stroke-width="1.6" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M52.0 129.0L58.9 134.5L65.7 140.0L72.6 145.5L79.5 151.0L86.3 156.5L93.2 162.0L100.1 167.5L106.9 173.0L113.8 178.5L120.7 184.0L127.5 189.5L134.4 195.0L141.3 200.5L148.1 205.9L155.0 211.4L161.9 216.9L168.7 222.4L175.6 227.8L182.5 233.2L189.3 238.6L196.2 243.9L203.1 248.8L209.9 251.7L216.8 249.3L223.7 244.5L230.5 239.3L237.4 233.9L244.3 228.5L251.1 223.0L258.0 217.5L264.9 212.1L271.7 206.6L278.6 201.1L285.5 195.6L292.3 190.1L299.2 184.6L306.1 179.1L312.9 173.6L319.8 168.1L326.7 162.6L333.5 157.1L340.4 151.6L347.3 146.1L354.1 140.6L361.0 135.1L367.9 129.6L374.7 124.1L381.6 118.6L388.5 113.1L395.3 107.6L402.2 102.1L409.1 96.6L415.9 91.1L422.8 85.6L429.7 80.1L436.5 74.6L443.4 69.1L450.3 63.6L457.1 58.1L464.0 52.6" stroke="#338ced" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<circle cx="209.9" cy="251.7" r="4.5" fill="#338ced"/>
+<path d="M52.0 76.5L58.9 81.3L65.7 86.0L72.6 90.8L79.5 95.5L86.3 100.3L93.2 105.1L100.1 109.8L106.9 114.6L113.8 119.3L120.7 124.1L127.5 128.9L134.4 133.6L141.3 138.4L148.1 143.1L155.0 147.9L161.9 152.6L168.7 157.4L175.6 162.2L182.5 166.9L189.3 171.7L196.2 176.4L203.1 181.2L209.9 185.9L216.8 190.7L223.7 195.4L230.5 200.2L237.4 204.9L244.3 209.7L251.1 214.4L258.0 219.1L264.9 223.9L271.7 228.6L278.6 233.3L285.5 237.9L292.3 242.5L299.2 246.9L306.1 250.7L312.9 251.6L319.8 248.5L326.7 244.2L333.5 239.7L340.4 235.1L347.3 230.4L354.1 225.7L361.0 221.0L367.9 216.2L374.7 211.5L381.6 206.7L388.5 202.0L395.3 197.2L402.2 192.5L409.1 187.7L415.9 183.0L422.8 178.2L429.7 173.5L436.5 168.7L443.4 164.0L450.3 159.2L457.1 154.5L464.0 149.7" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<circle cx="312.9" cy="251.6" r="4.5" fill="#e76624"/>
+<text x="371.3" y="74.0" fill="#338ced" text-anchor="end" font-size="15" font-weight="600">x, at 2.1°</text>
+<text x="144.7" y="74.0" fill="#e76624" text-anchor="start" font-size="15" font-weight="600">z, at 2.1°</text>
+<text x="258.0" y="153.9" fill="#a4a9b5" text-anchor="middle" font-size="14">dashed: both</text>
+<text x="258.0" y="171.6" fill="#a4a9b5" text-anchor="middle" font-size="14">at 2.0°</text>
+</svg>

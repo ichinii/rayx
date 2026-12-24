@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>side view of an asymmetrically cut crystal: the lattice planes rise along the beam by the offset angle, so the grazing angle to the surface is smaller than the Bragg angle</title>
+<path d="M30.0 120.0L450.0 120.0L450.0 205.0L30.0 205.0Z" stroke="#d5d8de" stroke-width="0.5" stroke-linejoin="round" fill="#d5d8de"/>
+<path d="M30.0 120.0L450.0 120.0" stroke="#1f2328" stroke-width="2" fill="none"/>
+<path d="M30.0 137.0L114.0 122.2" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M30.0 157.0L228.0 122.1" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M30.0 177.0L342.0 122.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M30.0 197.0L450.0 123.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M100.0 204.7L450.0 143.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M212.0 204.9L450.0 163.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M326.0 204.8L450.0 183.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M440.0 204.7L450.0 203.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<path d="M240.0 120.0L430.0 86.5" stroke="#5c636e" stroke-width="1.2" fill="none" stroke-dasharray="5 4"/>
+<text x="334.0" y="72.0" fill="#5c636e" text-anchor="start" font-size="14">lattice planes</text>
+<path d="M240.0 120.0L95.0 145.6" stroke="#f47230" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M240.0 120.0L231.2 121.3L233.6 113.7Z" fill="#257de0"/>
+<path d="M49.8 58.2L235.2 118.5" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<text x="60.0" y="48.0" fill="#257de0" text-anchor="start" font-size="15">beam</text>
+<path d="M165.0 120.0L165.0 119.4L165.0 118.8L165.0 118.2L165.0 117.6L165.1 117.1L165.1 116.5L165.1 115.9L165.1 115.3L165.2 114.7L165.2 114.1L165.3 113.5L165.3 112.9L165.4 112.4L165.5 111.8L165.5 111.2L165.6 110.6L165.7 110.0L165.7 109.4L165.8 108.8L165.9 108.3L166.0 107.7L166.1 107.1L166.2 106.5L166.3 105.9L166.4 105.4L166.6 104.8L166.7 104.2L166.8 103.6L166.9 103.1L167.1 102.5L167.2 101.9L167.4 101.3L167.5 100.8L167.7 100.2L167.8 99.6L168.0 99.1L168.1 98.5L168.3 97.9L168.5 97.4L168.7 96.8" stroke="#257de0" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+<text x="143.0" y="112.0" fill="#257de0" text-anchor="start" font-size="15" font-weight="600">θ</text>
+<path d="M350.0 120.0L350.0 119.5L350.0 119.0L350.0 118.6L350.0 118.1L350.0 117.6L350.0 117.1L349.9 116.6L349.9 116.2L349.9 115.7L349.9 115.2L349.9 114.7L349.8 114.2L349.8 113.8L349.8 113.3L349.8 112.8L349.7 112.3L349.7 111.8L349.7 111.4L349.6 110.9L349.6 110.4L349.5 109.9L349.5 109.5L349.4 109.0L349.4 108.5L349.3 108.0L349.3 107.5L349.2 107.1L349.2 106.6L349.1 106.1L349.1 105.6L349.0 105.2L348.9 104.7L348.9 104.2L348.8 103.7L348.7 103.3L348.6 102.8L348.6 102.3L348.5 101.8L348.4 101.4L348.3 100.9" stroke="#f47230" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+<text x="356.0" y="114.0" fill="#f47230" text-anchor="start" font-size="15" font-weight="600">α</text>
+<path d="M116.4 79.8L115.9 81.3L115.4 82.9L115.0 84.4L114.5 85.9L114.1 87.5L113.8 89.0L113.4 90.5L113.0 92.1L112.7 93.6L112.4 95.2L112.1 96.8L111.8 98.3L111.6 99.9L111.3 101.5L111.1 103.0L110.9 104.6L110.7 106.2L110.6 107.8L110.4 109.3L110.3 110.9L110.2 112.5L110.1 114.1L110.1 115.7L110.0 117.3L110.0 118.9L110.0 120.5L110.0 122.0L110.1 123.6L110.1 125.2L110.2 126.8L110.3 128.4L110.4 130.0L110.5 131.6L110.7 133.1L110.8 134.7L111.0 136.3L111.2 137.9L111.5 139.4L111.7 141.0L112.0 142.6" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+<text x="76" y="110" fill="#1f2328" font-size="15" font-weight="600">θ<tspan dy="4" font-size="13">B</tspan></text>
+<path d="M75.0 222.0L67.0 226.0L67.0 218.0Z" fill="#1f2328"/>
+<path d="M30.0 222.0L70.0 222.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="81.0" y="227.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M30.0 222.0L30.0 212.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+</svg>

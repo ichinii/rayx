@@ -1,42 +1,57 @@
-# flatten_single_child_sections: true
-# preserve_directory_names: false
-# ignore: "*.*.md"
-# sort:
-#   direction: asc
-#   type: natural
-#   by: filename
-#   sections: last
-#   ignore_case: true
-
 appendunmatched: false
 nav:
   - "Home": "index.md"
-  - "Introduction": Introduction
-  - "Model": Model
+  - "Get started":
+      - "Your first beamline": "getting-started.md"
+      - "Installation": "installation.md"
+      - "Limitations": "limitations.md"
+  - "User guide":
+      - "guide/index.md"
+      - "Placing objects": "guide/placement.md"
+      - "Tracing": "guide/tracing.md"
+      - "Results": "guide/results.md"
+      - "Electric field and polarization": "guide/polarization.md"
+      - "Materials": "guide/materials.md"
+      - "Recipes": "guide/recipes.md"
+      - "Coming from RAY-UI": "guide/ray-ui.md"
+  - "Sources":
+      - "sources/index.md"
+      - "Point and product source": "sources/point-and-product-source.md"
+      - "Simple undulator source": "sources/simple-undulator-source.md"
+      - "Dipole source": "sources/dipole-source.md"
+  - "Elements":
+      - "elements/index.md"
+      - "Shape":
+          - "Areas": "elements/areas.md"
+          - "Curvatures": "elements/curvatures.md"
+          - "Slope errors": "elements/slope-errors.md"
+      - "Behavior":
+          - "Mirrors and coatings": "elements/mirrors.md"
+          - "Foils": "elements/foils.md"
+          - "Gratings": "elements/gratings.md"
+          - "Reflection zone plates": "elements/zone-plates.md"
+          - "Crystals": "elements/crystals.md"
+          - "Slits and detectors": "elements/slits-and-detectors.md"
   - "Development":
-      - "Writing Documentation": "how-to-use-mkdocs.md"
-      - "Tools": Tools # awesome-nav allows globs and folders
-  - "API-Reference":
-      - "Rayx Core":
-          # - "rayxLib/index.md" # TODO: Setup API landing page
-          - "Links": "rayxLib/links.md"
-          - "Classes":
-              - "Class List": "rayxLib/annotated.md"
-              - "Class Index": "rayxLib/classes.md"
-              - "Class Hierarchy": "rayxLib/hierarchy.md"
-              - "Class Members": "rayxLib/class_members.md"
-              - "Class Member Functions": "rayxLib/class_member_functions.md"
-              - "Class Member Variables": "rayxLib/class_member_variables.md"
-              - "Class Member Typedefs": "rayxLib/class_member_typedefs.md"
-              - "Class Member Enumerations": "rayxLib/class_member_enums.md"
-          - "Namespaces":
-              - "Namespace List": "rayxLib/namespaces.md"
-              - "Namespace Members": "rayxLib/namespace_members.md"
-              - "Namespace Member Functions": "rayxLib/namespace_member_functions.md"
-              - "Namespace Member Variables": "rayxLib/namespace_member_variables.md"
-              - "Namespace Member Typedefs": "rayxLib/namespace_member_typedefs.md"
-              - "Namespace Member Enumerations": "rayxLib/namespace_member_enums.md"
+      - "development/index.md"
+      - "Understand the code":
+          - "Architecture": "development/architecture.md"
+          - "The three models": "development/model-layers.md"
+          - "The tracing pipeline": "development/pipeline.md"
+          - "Extending RAYX": "development/extending.md"
+      - "Work on it":
+          - "Building": "development/building.md"
+          - "Testing": "development/testing.md"
+          - "Debugging": "development/debugging.md"
+          - "Style guide": "development/style-guide.md"
+          - "Writing documentation": "development/documentation.md"
+          - "Releases": "development/releases.md"
+  - "Reference":
+      - "reference/index.md"
+      - "Glossary": "reference/glossary.md"
+      - "Literature": "reference/literature.md"
+      - "C++ api":
+          - "Classes": "rayxLib/annotated.md"
+          - "Namespaces": "rayxLib/namespaces.md"
           - "Functions": "rayxLib/functions.md"
-          - "Variables": "rayxLib/variables.md"
-          - "Macros": "rayxLib/macros.md"
           - "Files": "rayxLib/files.md"

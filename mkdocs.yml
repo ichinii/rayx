@@ -5,7 +5,7 @@ repo_url: https://github.com/hz-b/rayx
 repo_name: hz-b/rayx
 edit_uri: edit/master/docs/
 site_author: Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)
-site_description: RAYX is a powerful, multi-component simulation platform designed to streamline the design and optimization of beamlines in synchrotron light source facilities.
+site_description: RAYX traces light through the optics of synchrotron beamlines, on GPUs and CPUs.
 copyright: ©HZB 2026
 
 # nav entry overwritten by awesome-nav plugin which allows folders and provides globs, see: .nav.yml
@@ -58,6 +58,7 @@ theme:
     - navigation.top
     - navigation.tabs.sticky
     - navigation.sections
+    - navigation.footer # links to the previous and the next page
   icon:
     repo: fontawesome/brands/github
   palette:
@@ -112,6 +113,9 @@ markdown_extensions:
   - pymdownx.blocks.definition:
   - pymdownx.blocks.tab:
 
+
+extra_css:
+  - css/extra.css
 
 extra_javascript:
   - js/mathjax.js

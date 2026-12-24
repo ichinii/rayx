@@ -1,0 +1,146 @@
+# Glossary
+
+### Area
+
+The bound of an [element's](#element) surface. A ray outside it misses the element. [Areas](../elements/areas.md)
+
+### Attribute
+
+One property of an [event](#event), one column of the result: position, energy, order and so on. [Results](../guide/results.md#columns)
+
+### Backend
+
+The code compiled for one kind of [device](#device): CUDA, OpenMP or serial. [The tracing pipeline](../development/pipeline.md#backends)
+
+### Batch
+
+The rays traced at once. Its size limits the memory. It changes the order of the rows, nothing else. [Batches](../guide/tracing.md#batches)
+
+### Beamline
+
+The list of [objects](#object) that light passes, in RAYX and in a synchrotron. [How RAYX works](../guide/index.md)
+
+### Behavior
+
+What an [element](#element) does to a ray: reflect, diffract, transmit, absorb, record. [Elements](../elements/index.md)
+
+### Coating
+
+Thin layers on a mirror or a foil. [Coatings](../elements/mirrors.md#coatings)
+
+### Coherent
+
+All rays belong to one wave, with fixed phases between them. [Coherent waves](../sources/point-and-product-source.md#coherent-waves)
+
+### Critical energy
+
+The photon energy that halves the power a bending magnet radiates. [Dipole source](../sources/dipole-source.md)
+
+### Curvature
+
+The shape of an [element's](#element) surface. [Curvatures](../elements/curvatures.md)
+
+### Detector
+
+An [element](#element) that records rays and does nothing else to them. [Detectors](../elements/slits-and-detectors.md#detectors)
+
+### Device
+
+What a trace runs on: a GPU, all cores of a CPU, or one of them. [Devices](../guide/tracing.md#devices)
+
+### Electric field
+
+What each ray carries: three complex amplitudes, from which intensity, polarization and phase follow. [Electric field and polarization](../guide/polarization.md)
+
+### Element
+
+An object that light hits: a surface with an [area](#area), a [curvature](#curvature), [slope errors](#slope-error) and a [behavior](#behavior). [Elements](../elements/index.md)
+
+### Event
+
+A ray emitted at a source or hitting an element, one row of the result. [Event types](../guide/results.md#event-types)
+
+### Global frame
+
+The coordinate system all objects are placed in. [Placing objects](../guide/placement.md)
+
+### Grazing angle
+
+The angle between a ray and the surface, not the normal. 0 is parallel to the surface. X-ray optics work at small ones, where mirrors still reflect.
+
+### Intensity
+
+|E|² of a ray, a weight without a unit. Only ratios mean something. [Intensity](../guide/results.md#intensity)
+
+### Local frame
+
+The coordinate system of one [object](#object). On an element y is the normal, at a source z is the beam. Events are in this frame.
+[Elements](../elements/index.md#local-frame)
+
+### Lowering
+
+Translating the model a user writes into the one the tracer runs on. [The three models](../development/model-layers.md)
+
+### Material
+
+A chemical formula and a density. [Materials](../guide/materials.md)
+
+### Meridional
+
+Along the beam on an element, its local z. The other direction is [sagittal](#sagittal). [Slope errors](../elements/slope-errors.md)
+
+### nff
+
+The files with the atomic scattering factors of the chemical elements. RAYX computes refractive indices from them. [Materials](../guide/materials.md)
+
+### Object
+
+A source or an element of a [beamline](#beamline). Its index in the list is the `object_id` of its events.
+
+### Optical path length
+
+The distance a ray has travelled. [Electric field and polarization](../guide/polarization.md)
+
+### Order
+
+The diffraction order of a [grating](../elements/gratings.md) or a [zone plate](../elements/zone-plates.md). 0 is the reflection.
+
+### Path
+
+A ray from its emission to its last event. All its events share a `path_id`.
+
+### RML
+
+The file format of [RAY-UI](../guide/ray-ui.md), the predecessor of RAYX.
+
+### RZP
+
+Reflection zone plate: a grating whose lines are curved and spaced so that it focuses. [Reflection zone plates](../elements/zone-plates.md)
+
+### Sagittal
+
+Across the beam on an element, its local x. The other direction is [meridional](#meridional)
+
+### Seed
+
+The number all random draws depend on. [Seed](../guide/tracing.md#seed)
+
+### Sequential
+
+Rays visit the elements in the order of the list. In non-sequential tracing they hit whatever is ahead of them. [Sequential](../guide/tracing.md#sequential)
+
+### Slope error
+
+Random tilts of a surface, from polishing. [Slope errors](../elements/slope-errors.md)
+
+### Stokes parameters
+
+Four numbers that describe the polarization of light. [Electric field and polarization](../guide/polarization.md)
+
+### Substrate
+
+The body of a mirror or foil, below its [coating](#coating)
+
+### VLS
+
+Variable line spacing: a grating whose line density changes along the surface. [Gratings](../elements/gratings.md)

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" width="480" height="290" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>transmission of a monochromator against the photon energy, for exit slits of 20 and 100 micrometres</title>
+<path d="M52.0 246.0L464.0 246.0" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="251.0" fill="#5c636e" text-anchor="end" font-size="13">0 %</text>
+<path d="M52.0 203.6L464.0 203.6" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="208.6" fill="#5c636e" text-anchor="end" font-size="13">10 %</text>
+<path d="M52.0 161.2L464.0 161.2" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="166.2" fill="#5c636e" text-anchor="end" font-size="13">20 %</text>
+<path d="M52.0 118.8L464.0 118.8" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="123.8" fill="#5c636e" text-anchor="end" font-size="13">30 %</text>
+<path d="M52.0 76.4L464.0 76.4" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="81.4" fill="#5c636e" text-anchor="end" font-size="13">40 %</text>
+<path d="M52.0 34.0L464.0 34.0" stroke="#d5d8de" stroke-width="1" fill="none"/>
+<text x="45.0" y="39.0" fill="#5c636e" text-anchor="end" font-size="13">50 %</text>
+<path d="M52.0 246.0L52.0 251.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<text x="52.0" y="265.0" fill="#5c636e" text-anchor="middle" font-size="13">399.7</text>
+<path d="M155.0 246.0L155.0 251.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<text x="155.0" y="265.0" fill="#5c636e" text-anchor="middle" font-size="13">399.85</text>
+<path d="M258.0 246.0L258.0 251.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<text x="258.0" y="265.0" fill="#5c636e" text-anchor="middle" font-size="13">400</text>
+<path d="M361.0 246.0L361.0 251.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<text x="361.0" y="265.0" fill="#5c636e" text-anchor="middle" font-size="13">400.15</text>
+<path d="M464.0 246.0L464.0 251.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<text x="464.0" y="265.0" fill="#5c636e" text-anchor="middle" font-size="13">400.3</text>
+<path d="M52.0 246.0L464.0 246.0" stroke="#5c636e" stroke-width="1.2" fill="none"/>
+<text x="258.0" y="285.0" fill="#1f2328" text-anchor="middle" font-size="14">photon energy [eV]</text>
+<text x="8.0" y="17.0" fill="#1f2328" text-anchor="start" font-size="14">transmission</text>
+<path d="M55.4 246.0L62.3 246.0L69.2 246.0L76.0 246.0L82.9 246.0L89.8 246.0L96.6 246.0L103.5 246.0L110.4 246.0L117.2 246.0L124.1 246.0L131.0 246.0L137.8 246.0L144.7 245.7L151.6 242.7L158.4 228.7L165.3 192.0L172.2 136.9L179.0 96.8L185.9 80.4L192.8 77.0L199.6 76.5L206.5 76.5L213.4 76.5L220.2 76.5L227.1 76.5L234.0 76.5L240.8 76.5L247.7 76.5L254.6 76.5L261.4 76.5L268.3 76.5L275.2 76.5L282.0 76.5L288.9 76.5L295.8 76.5L302.6 76.5L309.5 76.5L316.4 76.6L323.2 76.9L330.1 80.4L337.0 96.8L343.8 135.0L350.7 190.8L357.6 227.9L364.4 242.7L371.3 245.7L378.2 246.0L385.0 246.0L391.9 246.0L398.8 246.0L405.6 246.0L412.5 246.0L419.4 246.0L426.2 246.0L433.1 246.0L440.0 246.0L446.8 246.0L453.7 246.0L460.6 246.0" stroke="#257de0" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<path d="M55.4 246.0L62.3 246.0L69.2 246.0L76.0 246.0L82.9 246.0L89.8 246.0L96.6 246.0L103.5 246.0L110.4 246.0L117.2 246.0L124.1 246.0L131.0 246.0L137.8 246.0L144.7 246.0L151.6 246.0L158.4 246.0L165.3 246.0L172.2 246.0L179.0 246.0L185.9 246.0L192.8 246.0L199.6 246.0L206.5 246.0L213.4 245.9L220.2 244.5L227.1 236.0L234.0 208.3L240.8 156.9L247.7 108.7L254.6 85.0L261.4 84.8L268.3 108.9L275.2 155.5L282.0 206.3L288.9 235.3L295.8 244.6L302.6 245.9L309.5 246.0L316.4 246.0L323.2 246.0L330.1 246.0L337.0 246.0L343.8 246.0L350.7 246.0L357.6 246.0L364.4 246.0L371.3 246.0L378.2 246.0L385.0 246.0L391.9 246.0L398.8 246.0L405.6 246.0L412.5 246.0L419.4 246.0L426.2 246.0L433.1 246.0L440.0 246.0L446.8 246.0L453.7 246.0L460.6 246.0" stroke="#f47230" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="357.6" y="118.8" fill="#257de0" text-anchor="start" font-size="15" font-weight="600">100 µm slit</text>
+<text x="258.0" y="67.9" fill="#f47230" text-anchor="middle" font-size="15" font-weight="600">20 µm slit</text>
+</svg>
