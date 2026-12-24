@@ -1,54 +1,7 @@
 # Beamline Parameter
 
-This table explains all the parameters that can be used in a RAYX beamline.
-They are ordered for Elements and Sources and roughly in their order of importance.
-
-## Light Source Parameter
-
-| Name                           | Description                                                   |
-|--------------------------------|---------------------------------------------------------------|
-| Number of Rays                 | Number of rays emitted from the source                        |
-| Source Width                   | Width of the light source in millimeters                      |
-| Source Height                  | Height of the light source in millimeters                     |
-| Source Depth                   | Depth of the light source in millimeters                      |
-| Horizontal Divergence          | Horizontal angular spread of the rays                         |
-| Vertical Divergence            | Vertical angular spread of the rays                           |
-| Source Width Distribution      | Distribution type for source width                            |
-| Source Height Distribution     | Distribution type for source height                           |
-| Horizontal Divergence Distribution| Distribution type for horizontal divergence                 |
-| Vertical Divergence Distribution | Distribution type for vertical divergence                    |
-| Linear Pol 0                   | Degree of linear polarization at 0 degrees                    |
-| Linear Pol 45                  | Degree of linear polarization at 45 degrees                   |
-| Circular Pol                   | Degree of circular polarization                               |
-| Energy Distribution Type       | How the nergy distribution should be defined (e.g. Values, File) |
-| Energy Spread Type             | Distribution pattern for the Energy (e.g Gaussian)            |
-| Energy Spread                  | Spread of energy around the central photon energy             |
-| Photon Energy Distribution File| Filepath for .DAT- File with Energy distribution information  |
-| Photon Energy                  | Central photon energy                                         |
-| Separate Energies              | Number of seperate energy spikes                              |
-| Electron Energy Orientation    | Movement in the Synchrotron (clockwise, counter-clockwise)    |
-| Source Pulse Type              | (unused)                                                      |
-| Vertical E-beam Divergence     | Vertical divergence of the electron beam                      |
-| Bending Radius                 | Bending radius of the electron bunch in a bending magnet |
-| Electron Energy                | Energy of the electrons in the source                         |
-| Alignment Error                | Possible misalignment of the source                           |
-| Photon Flux                    | --                                                            |
-| Photon Energy                  | Central photon energy of the source                           |
-| Energy Spread                  | Energy spread around the central energy                       |
-| Energy Spread Unit             | Unit for energy spread (eV)                                   |
-| Number of Equidistant Circles  | --                                                            |
-| Maximum Opening Angle          | Maximum divergence angle for the rays                         |
-| Minimum Opening Angle          | Minimum divergence angle for the rays                         |
-| Delta Opening Angle            | --                                                            |
-| Parameter P                    | --                                                            |
-| Parameter P Type               | --                                                            |
-| Sigma Type                     | --                                                            |
-| Undulator Length               | --                                                            |
-| Electron Sigma X               | Horizontal electron beam size                                 |
-| Electron Sigma Xs              | Horizontal electron beam divergence                           |
-| Electron Sigma Y               | Vertical electron beam size                                   |
-| Electron Sigma Ys              | Vertical electron beam divergence                             |
-
+This table explains the parameters of the optical elements, roughly in their order of importance. For sources, see
+[Sources](../Sources/index.md).
 
 ## Optical Element Parameter
 
