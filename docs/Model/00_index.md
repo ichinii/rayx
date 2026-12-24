@@ -8,13 +8,13 @@ In the following chapter, you will find extensive information on all the Beamlin
 We divide the objects into two categories: Light Sources and Optical Elements. As the name suggests, the Light Sources are the objects that create the ray information, such as their starting position, the direction of the flight path, and the energy the ray is carrying.
 
 ### Light Sources
-- [Dipole Source](BeamlineObjects/LightSources/DipoleSource.md)
-- [Point Source](BeamlineObjects/LightSources/Point-Source.md)
-- [Matrix Source](BeamlineObjects/LightSources/Matrix-Source.md)
-- [Simple Undulator Source](BeamlineObjects/LightSources/SimpleUndulatorSource.md)
-- [Circle Source](BeamlineObjects/LightSources/Circle-Source.md)
-- [Pixel Source](BeamlineObjects/LightSources/Pixel-Source.md)
 
+See [all sources](Sources/index.md) for a comparison.
+
+- [Point Source](Sources/Point-and-Product-Source.md#pointsource)
+- [Product Source](Sources/Point-and-Product-Source.md#productsource)
+- [Simple Undulator Source](Sources/Simple-Undulator-Source.md)
+- [Dipole Source](Sources/Dipole-Source.md)
 
 ### Optical Elements
 

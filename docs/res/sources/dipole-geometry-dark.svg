@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 225" width="480" height="225" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>the arc bends right for clockwise and left for counterclockwise electrons, rays leave along its tangent</title>
+<text x="10.0" y="18.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">Clockwise</text>
+<text x="10.0" y="37.0" fill="#a4a9b5" text-anchor="start" font-size="15">bends to −x (right)</text>
+<path d="M10.0 118.0L226.0 118.0" stroke="#3d424e" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+<text x="218.0" y="112.0" fill="#a4a9b5" text-anchor="start" font-size="15">z</text>
+<path d="M17.8 136.5L21.6 134.6L25.5 132.9L29.4 131.2L33.4 129.6L37.4 128.1L41.4 126.7L45.4 125.4L49.5 124.2L53.7 123.1L57.8 122.1L62.0 121.2L66.2 120.5L70.4 119.8L74.6 119.2L78.8 118.8L83.1 118.4L87.3 118.2L91.6 118.0L95.8 118.0L100.1 118.1L104.4 118.3L108.6 118.5L112.8 118.9L117.1 119.4L121.3 120.0L125.5 120.8L129.7 121.6L133.8 122.5L138.0 123.5L142.1 124.6L146.2 125.9L150.2 127.2L154.2 128.6L158.2 130.2L162.1 131.8L166.0 133.5L169.9 135.4L173.7 137.3L177.4 139.3" stroke="#e4e6eb" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+<path d="M177.4 139.3L168.5 139.2L172.2 132.1Z" fill="#e4e6eb"/>
+<path d="M169.9 135.4L173.0 137.0" stroke="#e4e6eb" stroke-width="2.5" fill="none"/>
+<text x="21.8" y="160.5" fill="#e4e6eb" text-anchor="middle" font-size="15">e⁻</text>
+<path d="M227.9 147.6L219.1 149.4L221.2 141.7Z" fill="#338ced"/>
+<path d="M139.0 123.8L223.0 146.3" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="139.0" cy="123.8" r="3.5" fill="#e4e6eb"/>
+<path d="M187.0 118.0L179.0 122.0L179.0 114.0Z" fill="#338ced"/>
+<path d="M95.0 118.0L182.0 118.0" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="95.0" cy="118.0" r="3.5" fill="#e4e6eb"/>
+<path d="M139.9 100.0L133.2 105.9L131.1 98.2Z" fill="#338ced"/>
+<path d="M51.0 123.8L135.0 101.3" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="51.0" cy="123.8" r="3.5" fill="#e4e6eb"/>
+<text x="252.0" y="18.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">Counterclockwise</text>
+<text x="252.0" y="37.0" fill="#a4a9b5" text-anchor="start" font-size="15">bends to +x (left)</text>
+<path d="M252.0 138.0L468.0 138.0" stroke="#3d424e" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+<text x="460.0" y="156.0" fill="#a4a9b5" text-anchor="start" font-size="15">z</text>
+<path d="M259.8 119.5L263.6 121.4L267.5 123.1L271.4 124.8L275.4 126.4L279.4 127.9L283.4 129.3L287.4 130.6L291.5 131.8L295.7 132.9L299.8 133.9L304.0 134.8L308.2 135.5L312.4 136.2L316.6 136.8L320.8 137.2L325.1 137.6L329.3 137.8L333.6 138.0L337.8 138.0L342.1 137.9L346.4 137.7L350.6 137.5L354.8 137.1L359.1 136.6L363.3 136.0L367.5 135.2L371.7 134.4L375.8 133.5L380.0 132.5L384.1 131.4L388.2 130.1L392.2 128.8L396.2 127.4L400.2 125.8L404.1 124.2L408.0 122.5L411.9 120.6L415.7 118.7L419.4 116.7" stroke="#e4e6eb" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+<path d="M419.4 116.7L414.2 123.9L410.5 116.8Z" fill="#e4e6eb"/>
+<path d="M411.9 120.6L415.0 119.0" stroke="#e4e6eb" stroke-width="2.5" fill="none"/>
+<text x="263.8" y="107.5" fill="#e4e6eb" text-anchor="middle" font-size="15">e⁻</text>
+<path d="M381.9 156.0L373.1 157.8L375.2 150.1Z" fill="#338ced"/>
+<path d="M293.0 132.2L377.0 154.7" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="293.0" cy="132.2" r="3.5" fill="#e4e6eb"/>
+<path d="M429.0 138.0L421.0 142.0L421.0 134.0Z" fill="#338ced"/>
+<path d="M337.0 138.0L424.0 138.0" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="337.0" cy="138.0" r="3.5" fill="#e4e6eb"/>
+<path d="M469.9 108.4L463.2 114.3L461.1 106.6Z" fill="#338ced"/>
+<path d="M381.0 132.2L465.0 109.7" stroke="#338ced" stroke-width="2" fill="none"/>
+<circle cx="381.0" cy="132.2" r="3.5" fill="#e4e6eb"/>
+<text x="240.0" y="216.0" fill="#a4a9b5" text-anchor="middle" font-size="13">seen from above</text>
+</svg>

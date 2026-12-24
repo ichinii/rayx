@@ -1,0 +1,5 @@
+nav:
+  - "All sources": "index.md"
+  - "Point and Product Source": "Point-and-Product-Source.md"
+  - "Simple Undulator Source": "Simple-Undulator-Source.md"
+  - "Dipole Source": "Dipole-Source.md"
