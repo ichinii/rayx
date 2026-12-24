@@ -9,29 +9,19 @@ A source emits the rays of a beamline.
 | [`SimpleUndulatorSource`](Simple-Undulator-Source.md) | an undulator | random | a realistic beam of one energy |
 | [`DipoleSource`](Dipole-Source.md) | a bending magnet | random | a realistic beam with a spectrum |
 
-```mermaid
-graph TD
-  A{Which beam?} -->|undulator| U[SimpleUndulatorSource]
-  A -->|bending magnet| D[DipoleSource]
-  A -->|artificial| S{Which rays?}
-  S -->|random| P[PointSource]
-  S -->|on a grid| Q[ProductSource]
-```
-
 ## Common to all sources
 
-### Direction
+### Coordinate system and direction
 
-A source emits along its local +z. Two angles tilt a ray away from it:
+Every source has its own right-handed coordinate system: x to the right, y up, z towards you. Rays travel along z. Two
+angles tilt a ray away from it, φ towards +x and ψ towards −y:
 
-![phi above 0 turns a ray to the left, psi above 0 turns it down](../../res/sources/frame-light.svg#only-light)
-![phi above 0 turns a ray to the left, psi above 0 turns it down](../../res/sources/frame-dark.svg#only-dark)
+![the axes of a source with rays along z, and a ray tilted by phi and psi](../../res/sources/frame-light.svg#only-light)
+![the axes of a source with rays along z, and a ray tilted by phi and psi](../../res/sources/frame-dark.svg#only-dark)
 
 $$
 \text{direction} = (\cos\psi \sin\varphi,\; -\sin\psi,\; \cos\psi \cos\varphi)
 $$
-
-!!! warning "ψ > 0 points down"
 
 `globalTransform` places the source in the beamline and turns its +z into the beam's direction.
 

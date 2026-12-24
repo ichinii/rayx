@@ -2,8 +2,11 @@
 
 A bending magnet: electrons on a circular arc emit synchrotron radiation along the arc's tangent.
 
-![the arc bends to the right for clockwise and to the left for counterclockwise electrons](../../res/sources/dipole-geometry-light.svg#only-light)
-![the arc bends to the right for clockwise and to the left for counterclockwise electrons](../../res/sources/dipole-geometry-dark.svg#only-dark)
+![the arc bends towards -x for clockwise and towards +x for counterclockwise electrons](../../res/sources/dipole-geometry-light.svg#only-light)
+![the arc bends towards -x for clockwise and towards +x for counterclockwise electrons](../../res/sources/dipole-geometry-dark.svg#only-dark)
+/// caption
+Seen from above
+///
 
 Each ray is drawn in four steps:
 

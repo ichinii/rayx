@@ -17,7 +17,7 @@ Both share these fields:
 | Field | Unit | Meaning |
 |---|---|---|
 | `rayOrigin` | mm | start x, y, z |
-| `rayAngle` | rad | φ, ψ, see [Direction](index.md#direction) |
+| `rayAngle` | rad | φ, ψ, see [Coordinate system](index.md#coordinate-system-and-direction) |
 | `rayEnergy` | eV | photon energy |
 | `originShiftAlongDirection` | mm | moves each start along its ray, see [Coherent waves](#coherent-waves) |
 | `polarization` | | see [Polarization](index.md#polarization) |

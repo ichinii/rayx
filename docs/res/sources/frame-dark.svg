@@ -1,26 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 190" width="480" height="190" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>phi turns a ray to the left, psi turns it down</title>
-<text x="10.0" y="20.0" fill="#a4a9b5" text-anchor="start" font-size="15">seen from above</text>
-<path d="M215.0 118.0L207.0 122.0L207.0 114.0Z" fill="#a4a9b5"/>
-<path d="M30.0 118.0L210.0 118.0" stroke="#a4a9b5" stroke-width="1.5" fill="none"/>
-<text x="208.0" y="138.0" fill="#a4a9b5" text-anchor="start" font-size="15">z</text>
-<path d="M30.0 46.0L34.0 54.0L26.0 54.0Z" fill="#a4a9b5"/>
-<path d="M30.0 118.0L30.0 51.0" stroke="#a4a9b5" stroke-width="1.5" fill="none"/>
-<text x="38.0" y="58.0" fill="#a4a9b5" text-anchor="start" font-size="15">x (left)</text>
-<path d="M180.4 63.3L174.2 69.8L171.5 62.3Z" fill="#338ced"/>
-<path d="M30.0 118.0L175.7 65.0" stroke="#338ced" stroke-width="2.5" fill="none"/>
-<path d="M115.0 118.0L115.0 117.3L115.0 116.5L115.0 115.8L114.9 115.0L114.9 114.3L114.9 113.6L114.8 112.8L114.8 112.1L114.7 111.3L114.7 110.6L114.6 109.9L114.5 109.1L114.5 108.4L114.4 107.6L114.3 106.9L114.2 106.2L114.1 105.4L114.0 104.7L113.8 104.0L113.7 103.2L113.6 102.5L113.4 101.8L113.3 101.1L113.1 100.3L113.0 99.6L112.8 98.9L112.7 98.2L112.5 97.4L112.3 96.7L112.1 96.0L111.9 95.3L111.7 94.6L111.5 93.9L111.3 93.1L111.1 92.4L110.8 91.7L110.6 91.0L110.4 90.3L110.1 89.6L109.9 88.9" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
-<text x="124.0" y="108.0" fill="#e4e6eb" text-anchor="start" font-size="15">φ > 0</text>
-<circle cx="30.0" cy="118.0" r="4" fill="#e4e6eb"/>
-<text x="255.0" y="20.0" fill="#a4a9b5" text-anchor="start" font-size="15">seen from the side</text>
-<path d="M460.0 118.0L452.0 122.0L452.0 114.0Z" fill="#a4a9b5"/>
-<path d="M275.0 118.0L455.0 118.0" stroke="#a4a9b5" stroke-width="1.5" fill="none"/>
-<text x="453.0" y="109.0" fill="#a4a9b5" text-anchor="start" font-size="15">z</text>
-<path d="M275.0 46.0L279.0 54.0L271.0 54.0Z" fill="#a4a9b5"/>
-<path d="M275.0 118.0L275.0 51.0" stroke="#a4a9b5" stroke-width="1.5" fill="none"/>
-<text x="283.0" y="58.0" fill="#a4a9b5" text-anchor="start" font-size="15">y (up)</text>
-<path d="M425.4 172.7L416.5 173.7L419.2 166.2Z" fill="#338ced"/>
-<path d="M275.0 118.0L420.7 171.0" stroke="#338ced" stroke-width="2.5" fill="none"/>
-<path d="M360.0 118.0L360.0 118.7L360.0 119.5L360.0 120.2L359.9 121.0L359.9 121.7L359.9 122.4L359.8 123.2L359.8 123.9L359.7 124.7L359.7 125.4L359.6 126.1L359.5 126.9L359.5 127.6L359.4 128.4L359.3 129.1L359.2 129.8L359.1 130.6L359.0 131.3L358.8 132.0L358.7 132.8L358.6 133.5L358.4 134.2L358.3 134.9L358.1 135.7L358.0 136.4L357.8 137.1L357.7 137.8L357.5 138.6L357.3 139.3L357.1 140.0L356.9 140.7L356.7 141.4L356.5 142.1L356.3 142.9L356.1 143.6L355.8 144.3L355.6 145.0L355.4 145.7L355.1 146.4L354.9 147.1" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
-<text x="369.0" y="138.0" fill="#e4e6eb" text-anchor="start" font-size="15">ψ > 0</text>
-<circle cx="275.0" cy="118.0" r="4" fill="#e4e6eb"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>a right-handed frame, x to the right, y up, z towards you; phi turns a ray towards +x, psi towards -y</title>
+<text x="10.0" y="18.0" fill="#a4a9b5" text-anchor="start" font-size="15">rays travel along z</text>
+<path d="M28.0 170.4L33.3 163.2L37.0 170.3Z" fill="#338ced"/>
+<path d="M100.7 132.6L32.5 168.1" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M28.0 150.3L33.3 143.1L37.0 150.2Z" fill="#338ced"/>
+<path d="M100.7 112.5L32.5 148.0" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M28.0 130.2L33.3 123.0L37.0 130.1Z" fill="#338ced"/>
+<path d="M100.7 92.4L32.5 127.9" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M45.4 175.9L50.6 168.7L54.3 175.8Z" fill="#338ced"/>
+<path d="M118.0 138.1L49.8 173.6" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M45.4 135.7L50.6 128.5L54.3 135.6Z" fill="#338ced"/>
+<path d="M118.0 97.9L49.8 133.4" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M62.7 181.4L67.9 174.2L71.6 181.3Z" fill="#338ced"/>
+<path d="M135.3 143.6L67.1 179.1" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M62.7 161.3L67.9 154.1L71.6 161.2Z" fill="#338ced"/>
+<path d="M135.3 123.5L67.1 159.0" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M62.7 141.2L67.9 134.0L71.6 141.1Z" fill="#338ced"/>
+<path d="M135.3 103.4L67.1 138.9" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M92.8 139.2L143.2 155.2L143.2 96.8L92.8 80.8Z" stroke="#a4a9b5" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+<path d="M196.8 143.0L188.0 144.4L190.4 136.8Z" fill="#e4e6eb"/>
+<path d="M118.0 118.0L192.0 141.5" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="204.8" y="149.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M118.0 43.1L122.0 51.1L114.0 51.1Z" fill="#e4e6eb"/>
+<path d="M118.0 118.0L118.0 48.1" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="127.0" y="47.1" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M24.4 166.7L29.7 159.5L33.4 166.6Z" fill="#e4e6eb"/>
+<path d="M118.0 118.0L28.9 164.4" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="10.4" y="178.7" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<circle cx="118.0" cy="118.0" r="4" fill="#e4e6eb"/>
+<text x="250.0" y="18.0" fill="#a4a9b5" text-anchor="start" font-size="15">angles of a ray</text>
+<path d="M428.3 124.0L419.4 125.4L421.8 117.8Z" fill="#e4e6eb"/>
+<path d="M340.0 96.0L423.5 122.5" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="436.3" y="130.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M340.0 33.9L344.0 41.9L336.0 41.9Z" fill="#e4e6eb"/>
+<path d="M340.0 96.0L340.0 38.9" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="349.0" y="37.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M255.0 140.2L260.3 133.0L264.0 140.1Z" fill="#e4e6eb"/>
+<path d="M340.0 96.0L259.5 137.9" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="241.0" y="152.2" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M340.0 96.0L412.9 147.4L412.9 230.6" stroke="#a4a9b5" stroke-width="1.2" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M301.8 115.9L303.8 116.5L305.8 117.0L307.9 117.6L310.0 118.1L312.2 118.5L314.4 119.0L316.6 119.4L318.9 119.7L321.3 120.0L323.6 120.3L326.0 120.6L328.4 120.8L330.8 120.9L333.2 121.1L335.7 121.2L338.1 121.2L340.6 121.2L343.0 121.2L345.5 121.1L347.9 121.0L350.3 120.9L352.7 120.7L355.1 120.5L357.5 120.2L359.8 119.9L362.2 119.6L364.4 119.2L366.7 118.8L368.9 118.3L371.0 117.8" stroke="#e76624" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M396.0 135.5L396.0 137.3L396.0 139.2L395.9 141.1L395.8 143.0L395.8 144.8L395.7 146.6L395.5 148.4L395.4 150.2L395.2 152.0L395.0 153.7L394.8 155.4L394.6 157.1L394.4 158.8L394.1 160.5L393.8 162.1L393.5 163.7L393.2 165.3L392.9 166.9L392.5 168.5L392.2 170.0L391.8 171.5L391.4 172.9L390.9 174.4L390.5 175.8L390.0 177.2L389.6 178.5L389.1 179.9L388.6 181.2L388.0 182.4L387.5 183.7" stroke="#00a888" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M412.9 230.6L405.6 225.5L412.6 221.7Z" fill="#338ced"/>
+<path d="M340.0 96.0L410.6 226.2" stroke="#338ced" stroke-width="2.6" fill="none"/>
+<text x="332.7" y="138.8" fill="#e4e6eb" text-anchor="middle" font-size="17">φ</text>
+<text x="421.6" y="175.2" fill="#e4e6eb" text-anchor="start" font-size="17">ψ</text>
+<circle cx="340.0" cy="96.0" r="4" fill="#e4e6eb"/>
 </svg>
