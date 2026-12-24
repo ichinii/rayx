@@ -80,3 +80,45 @@ No bugs, but to be done before this branch is merged.
 - [ ] Delete `docs/.SUMMARY.md`: nothing reads it, `docs/.nav.yml` took its place, and 20 of its 47 links are dead
 - [ ] Fix the syntax error in `docs/js/mathjax.js` (`displayMath`). The browser skips the file, formulas render with
   MathJax's defaults
+
+# Ideas
+
+## Examples in Python and C++, with a link to try them
+
+Most users will write Python. Every example in the docs is shown in Python and in C++, in tabs, and has a "Try it" link that
+opens it in a Jupyter notebook: rayx is installed, the code is filled in, running it traces and plots the result.
+
+```mermaid
+graph LR
+  E[one source per example] --> D[tabs in the docs]
+  E --> N[notebook]
+  D -->|Try it| S[RAYX server]
+  N --> S
+  N --> C[CI runs it]
+```
+
+**Now**
+
+- [x] C++ examples of the sources, compiled and run by hand
+- [x] Python examples of the sources, written ahead of the bindings: not tested, marked as a preview in their first line
+- [ ] The same for the elements, tracing and Getting Started
+
+**Once the Python bindings exist**
+
+- [ ] Compare the Python examples with the real api, remove the preview line. They assume that fields have the C++ names, as
+  in the released package (rayx 0.4.7)
+- [ ] Rename `LinSpaceDistribution::from`: `from` is a keyword in Python, it can be neither an argument nor an attribute.
+  The examples use `from_` for now. `start` and `stop` would work in both languages
+- [ ] A function that plots a trace, for the notebooks to show a result
+- [ ] Generate the notebooks from the examples, so that each is written only once
+- [ ] Test all examples in the CI: compile and run the C++ ones, run the Python ones as notebooks
+
+**Once the RAYX server exists**, the one planned for the GUI
+
+- [ ] JupyterHub, one container per visitor, with rayx, numpy and the plotting library installed
+- [ ] Visitors run arbitrary code: isolate the containers, without access to the internal network, with limits for CPU, memory
+  and time, and delete them when idle
+- [ ] Decide who may use it: anyone, or only with a login
+- [ ] One image per version of the docs (`dev`, `latest`), so that the examples fit the installed rayx
+- [ ] Add the "Try it" links to the docs. They are plain links, the docs stay on GitHub Pages
+- [ ] Start with the CPU, a GPU is not needed for examples
