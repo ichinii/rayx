@@ -1,0 +1,68 @@
+After fixing a bug here, check that the documentation in `docs/` still tells the truth; each entry names the pages it affects.
+
+# Known bugs
+
+Found while writing the documentation, not fixed yet. Paths are relative to `Intern/rayx-lib/src/rayx/detail/`, line
+numbers as of e8b8da3. "Measured" values are from traces on the CPU.
+
+## Dipole source
+
+### 1. `verticalElectronBeamDivergence` has practically no effect
+
+- **Expected:** the electron beam's divergence widens the vertical angles, its unit is mrad (`Model/model_api.h:488`).
+- **Actual:** measured rms of psi at 500 eV, 1.7 GeV, R = 4.35 m:
+
+  | Value | 0 | 1 | 100 | 500 |
+  |---|---|---|---|---|
+  | rms psi [mrad] | 0.339 | 0.339 | 0.373 | 0.846 |
+
+- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:172` cuts the draw at 0.002 standard deviations, `:200` scales the
+  value by 0.001.
+- **Suspicion:** the code expects µrad. The RML import passes RAY-UI's `verEbeamDiv` on unconverted
+  (`Io/Rml/RmlSources.cpp:360`), so check its unit too. Even in µrad the draw is close to uniform, not Gaussian.
+- **Docs:** `docs/Model/Sources/Dipole-Source.md`, table "Fields" and section "Limitations"
+
+### 2. The intensity counts twice
+
+- **Expected:** either the density of the rays or their |E|² follows the radiation's intensity.
+- **Actual:** both do. Summing |E|² gives a beam that is too narrow: measured rms of psi 0.284 mrad instead of 0.339 mrad,
+  at 500 eV. |E|² is not normalized either, it is of the order of 1e13.
+- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:270` draws psi by intensity, `:314` gives the ray a field of that
+  intensity.
+- **Docs:** `docs/Model/Sources/Dipole-Source.md`, section "Limitations"
+
+### 3. The spectrum drops by about 37 % below 1e-4 critical energies
+
+- **Expected:** a continuous spectrum.
+- **Actual:** the approximation for low energies gives 0.062 where the table starts with 0.097. Its factor 1.333 should be
+  about 2.15.
+- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:97`. The approximation for high energies in `:95` is never used,
+  the table overwrites it, and it is wrong as well (see the TODO there).
+- **Docs:** none
+
+## Point and product source
+
+### 4. `isCoherent()` is true for tilted plane waves
+
+- **Expected:** true only if all rays belong to one wave.
+- **Actual:** true for any fixed angles. All rays start with the same phase in the plane z = 0, so with angles other than 0
+  the wavefront is not perpendicular to the rays. Measured at phi = 1 mrad, 1 keV, a 1 mm wide source: the optical path
+  lengths on a screen across the beam differ by 806 wavelengths.
+- **Where:** `Model/model_api.cpp:43`
+- **Docs:** `docs/Model/Sources/Point-and-Product-Source.md`, section "Coherent waves"
+
+## Comments in the headers
+
+### 5. Random draws also depend on the total number of rays
+
+- **Expected:** they depend only on the seed and the ray's index (`Model/model_api.h:375`).
+- **Actual:** they depend on the number of rays of all sources too, so a run with more rays does not continue a smaller one.
+- **Where:** the constructor of `Rng` in `Tracer/Kernel/Rng.h` divides the counter's range by the total number of rays.
+- **Docs:** `docs/Model/Sources/index.md`, section "Reproducibility", describes the actual behavior
+
+### 6. `path_event_id` 0 is not always the emission
+
+- **Expected:** event 0 is the emission at the source (`Rays.h:144`).
+- **Actual:** if `objectRecordMask` leaves out the source, event 0 is the first recorded hit.
+- **Where:** `Tracer/Kernel/Elements/Trace.cpp:27`
+- **Docs:** `docs/Introduction/06-How-to-analyse_rayx_output.md`, "path_event_id"
