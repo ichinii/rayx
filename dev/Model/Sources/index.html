@@ -3152,31 +3152,31 @@ angles tilt a ray away from it, φ towards +x and ψ towards −y:</p>
 \]</div>
 <p><code>globalTransform</code> places the source in the beamline and turns its +z into the beam's direction.</p>
 <h3 id="polarization">Polarization<a class="headerlink" href="#polarization" title="Permanent link">&para;</a></h3>
-<p><code>polarization</code> is the ray's electric field, <code>{horizontal, vertical}</code>, as complex amplitudes. Every ray of the source
+<p><code>polarization</code> is the ray's electric field, horizontal and vertical, as complex amplitudes <span class="arithmatex">\((E_h, E_v)\)</span>. Every ray of the source
 gets the same one, except for the dipole, which computes it. The ray's intensity is <span class="arithmatex">\(|E_h|^2 + |E_v|^2\)</span>.</p>
 <table>
 <thead>
 <tr>
 <th>Polarization</th>
-<th>Value</th>
+<th><span class="arithmatex">\((E_h, E_v)\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>horizontal</td>
-<td><code>{1.0, 0.0}</code></td>
+<td><span class="arithmatex">\((1, 0)\)</span></td>
 </tr>
 <tr>
 <td>vertical</td>
-<td><code>{0.0, 1.0}</code></td>
+<td><span class="arithmatex">\((0, 1)\)</span></td>
 </tr>
 <tr>
 <td>linear, 45°</td>
-<td><code>{std::sqrt(0.5), std::sqrt(0.5)}</code></td>
+<td><span class="arithmatex">\((1, 1) / \sqrt{2}\)</span></td>
 </tr>
 <tr>
 <td>circular</td>
-<td><code>{std::sqrt(0.5), std::complex(0.0, std::sqrt(0.5))}</code>, <code>-</code> for the other handedness</td>
+<td><span class="arithmatex">\((1, \pm i) / \sqrt{2}\)</span></td>
 </tr>
 </tbody>
 </table>
@@ -3233,6 +3233,8 @@ rays does not continue a smaller one.</p>
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -3275,7 +3277,7 @@ rays does not continue a smaller one.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "navigation.tabs", "navigation.indexes", "navigation.top", "navigation.tabs.sticky", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "content.action.view", "navigation.tabs", "navigation.indexes", "navigation.top", "navigation.tabs.sticky", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
