@@ -185,13 +185,13 @@ You can include parts of the API documentation as Snippets into the written guid
 === "Tag Syntax"
     ```yaml
     ::: doxy.rayxLib.class.method
-    name: rayx::BeamlineNode
-    method: glm::mat4 getOrientation()
+    name: rayx::Tracer
+    method: Rays trace(const model_api::Beamline & beamline, const TraceParams & traceParams)
     ``` 
 === "Resulting Snippet"
 ::: doxy.rayxLib.Class.Method
-name: rayx::BeamlineNode
-method: glm::dmat4 getOrientation()
+name: rayx::Tracer
+method: Rays trace(const model_api::Beamline & beamline, const TraceParams & traceParams)
 indent_level: 4 
 
 If there is an error inside the MkDoxy Tag it generates a helpful block with the error, available tags and the corresponding snippet.
