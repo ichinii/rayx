@@ -3011,10 +3011,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#direction" class="md-nav__link">
+  <a href="#coordinate-system-and-direction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Direction
+        Coordinate system and direction
       
     </span>
   </a>
@@ -3141,23 +3141,15 @@
 </tr>
 </tbody>
 </table>
-<pre class="mermaid"><code>graph TD
-  A{Which beam?} --&gt;|undulator| U[SimpleUndulatorSource]
-  A --&gt;|bending magnet| D[DipoleSource]
-  A --&gt;|artificial| S{Which rays?}
-  S --&gt;|random| P[PointSource]
-  S --&gt;|on a grid| Q[ProductSource]</code></pre>
 <h2 id="common-to-all-sources">Common to all sources<a class="headerlink" href="#common-to-all-sources" title="Permanent link">&para;</a></h2>
-<h3 id="direction">Direction<a class="headerlink" href="#direction" title="Permanent link">&para;</a></h3>
-<p>A source emits along its local +z. Two angles tilt a ray away from it:</p>
-<p><img alt="phi above 0 turns a ray to the left, psi above 0 turns it down" src="../../res/sources/frame-light.svg#only-light" />
-<img alt="phi above 0 turns a ray to the left, psi above 0 turns it down" src="../../res/sources/frame-dark.svg#only-dark" /></p>
+<h3 id="coordinate-system-and-direction">Coordinate system and direction<a class="headerlink" href="#coordinate-system-and-direction" title="Permanent link">&para;</a></h3>
+<p>Every source has its own right-handed coordinate system: x to the right, y up, z towards you. Rays travel along z. Two
+angles tilt a ray away from it, φ towards +x and ψ towards −y:</p>
+<p><img alt="the axes of a source with rays along z, and a ray tilted by phi and psi" src="../../res/sources/frame-light.svg#only-light" />
+<img alt="the axes of a source with rays along z, and a ray tilted by phi and psi" src="../../res/sources/frame-dark.svg#only-dark" /></p>
 <div class="arithmatex">\[
 \text{direction} = (\cos\psi \sin\varphi,\; -\sin\psi,\; \cos\psi \cos\varphi)
 \]</div>
-<div class="admonition warning">
-<p class="admonition-title">ψ &gt; 0 points down</p>
-</div>
 <p><code>globalTransform</code> places the source in the beamline and turns its +z into the beam's direction.</p>
 <h3 id="polarization">Polarization<a class="headerlink" href="#polarization" title="Permanent link">&para;</a></h3>
 <p><code>polarization</code> is the ray's electric field, <code>{horizontal, vertical}</code>, as complex amplitudes. Every ray of the source
