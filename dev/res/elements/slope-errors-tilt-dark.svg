@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 215" width="480" height="215" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>the sagittal slope error tilts the normal about local z, towards +x and -x; the meridional one about local x, towards +z and -z</title>
+<text x="112.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">saggitalRms</text>
+<text x="112.0" y="37.0" fill="#a4a9b5" text-anchor="middle" font-size="14">tilts about z</text>
+<path d="M120.4 108.5L189.8 130.6L103.6 175.5L34.2 153.4Z" stroke="#a4a9b5" stroke-width="1.2" stroke-linejoin="round" fill="#3d424e"/>
+<path d="M181.3 164.0L172.5 165.4L174.9 157.8Z" fill="#e4e6eb"/>
+<path d="M112.0 142.0L176.6 162.5" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="189.3" y="170.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M112.0 54.3L116.0 62.3L108.0 62.3Z" fill="#e4e6eb"/>
+<path d="M112.0 142.0L112.0 59.3" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="121.0" y="58.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M43.0 177.9L48.3 170.7L52.0 177.8Z" fill="#e4e6eb"/>
+<path d="M112.0 142.0L47.5 175.6" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="29.0" y="189.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M90.2 78.3L96.6 84.6L89.0 87.2Z" fill="#e76624"/>
+<path d="M112.0 142.0L91.8 83.1" stroke="#e76624" stroke-width="1.2" fill="none"/>
+<path d="M100.9 77.7L106.2 84.9L98.3 86.3Z" fill="#e76624"/>
+<path d="M112.0 142.0L101.7 82.6" stroke="#e76624" stroke-width="1.8" fill="none"/>
+<path d="M123.1 84.8L125.5 93.4L117.7 91.9Z" fill="#e76624"/>
+<path d="M112.0 142.0L122.2 89.7" stroke="#e76624" stroke-width="1.8" fill="none"/>
+<path d="M133.8 92.2L134.3 101.1L126.9 97.9Z" fill="#e76624"/>
+<path d="M112.0 142.0L131.8 96.8" stroke="#e76624" stroke-width="1.2" fill="none"/>
+<circle cx="112.0" cy="142.0" r="3.5" fill="#e4e6eb"/>
+<text x="352.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">meridionalRms</text>
+<text x="352.0" y="37.0" fill="#a4a9b5" text-anchor="middle" font-size="14">tilts about x</text>
+<path d="M360.4 108.5L429.8 130.6L343.6 175.5L274.2 153.4Z" stroke="#a4a9b5" stroke-width="1.2" stroke-linejoin="round" fill="#3d424e"/>
+<path d="M421.3 164.0L412.5 165.4L414.9 157.8Z" fill="#e4e6eb"/>
+<path d="M352.0 142.0L416.6 162.5" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="429.3" y="170.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M352.0 54.3L356.0 62.3L348.0 62.3Z" fill="#e4e6eb"/>
+<path d="M352.0 142.0L352.0 59.3" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="361.0" y="58.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M283.0 177.9L288.3 170.7L292.0 177.8Z" fill="#e4e6eb"/>
+<path d="M352.0 142.0L287.5 175.6" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="269.0" y="189.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M369.0 76.4L370.9 85.1L363.1 83.1Z" fill="#e76624"/>
+<path d="M352.0 142.0L367.8 81.2" stroke="#e76624" stroke-width="1.2" fill="none"/>
+<path d="M360.7 76.7L363.6 85.2L355.7 84.1Z" fill="#e76624"/>
+<path d="M352.0 142.0L360.0 81.7" stroke="#e76624" stroke-width="1.8" fill="none"/>
+<path d="M343.3 85.8L348.5 93.1L340.6 94.3Z" fill="#e76624"/>
+<path d="M352.0 142.0L344.1 90.7" stroke="#e76624" stroke-width="1.8" fill="none"/>
+<path d="M335.0 94.1L341.4 100.3L333.9 103.0Z" fill="#e76624"/>
+<path d="M352.0 142.0L336.6 98.8" stroke="#e76624" stroke-width="1.2" fill="none"/>
+<circle cx="352.0" cy="142.0" r="3.5" fill="#e4e6eb"/>
+</svg>

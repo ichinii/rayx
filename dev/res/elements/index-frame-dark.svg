@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>the local frame of an element: the surface in the xz plane, the normal along y, a ray arriving at grazing angle theta and leaving at theta</title>
+<path d="M257.2 88.8L354.9 119.9L194.8 203.2L97.1 172.1Z" stroke="#a4a9b5" stroke-width="1.2" stroke-linejoin="round" fill="#3d424e"/>
+<path d="M344.2 183.6L335.4 185.0L337.8 177.3Z" fill="#e4e6eb"/>
+<path d="M226.0 146.0L339.4 182.0" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="352.2" y="189.6" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M226.0 38.2L230.0 46.2L222.0 46.2Z" fill="#e4e6eb"/>
+<path d="M226.0 146.0L226.0 43.2" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="235.0" y="42.2" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M109.0 206.9L114.3 199.7L118.0 206.8Z" fill="#e4e6eb"/>
+<path d="M226.0 146.0L113.5 204.6" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="95.0" y="218.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M226.0 146.0L318.3 97.9" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+<path d="M182.9 168.4L182.9 165.8L183.0 163.2L183.2 160.5L183.5 157.8L183.8 155.0L184.2 152.3L184.6 149.5L185.2 146.8L185.8 144.0L186.4 141.3L187.2 138.5L187.9 135.8" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<path d="M269.1 123.6L269.1 121.0L269.0 118.4L268.8 115.9L268.5 113.5L268.2 111.1L267.8 108.8L267.4 106.5L266.8 104.3L266.2 102.1L265.6 100.1L264.8 98.1L264.1 96.2" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<path d="M226.0 146.0L227.7 137.2L234.0 142.1Z" fill="#338ced"/>
+<path d="M307.5 39.2L229.0 142.0" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M130.9 120.5L139.6 118.7L137.6 126.4Z" fill="#338ced"/>
+<path d="M226.0 146.0L135.7 121.8" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<text x="279.8" y="100.5" fill="#e76624" text-anchor="start" font-size="15">θ</text>
+<text x="164.0" y="159.3" fill="#e76624" text-anchor="start" font-size="15">θ</text>
+<text x="315.5" y="47.2" fill="#338ced" text-anchor="start" font-size="15">ray in</text>
+<text x="120.9" y="110.5" fill="#338ced" text-anchor="middle" font-size="15">ray out</text>
+<circle cx="226.0" cy="146.0" r="4" fill="#e4e6eb"/>
+<text x="216.0" y="46.2" fill="#a4a9b5" text-anchor="end" font-size="15">normal</text>
+<text x="200.8" y="217.2" fill="#a4a9b5" text-anchor="start" font-size="15">area</text>
+</svg>

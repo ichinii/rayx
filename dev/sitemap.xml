@@ -5,175 +5,159 @@
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/how-to-use-mkdocs/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/getting-started/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/01-Introduction/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/installation/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/02-How-to-build/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/limitations/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/02-How-to-install/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/03-Getting-Started/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/architecture/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/06-How-to-analyse_rayx_output/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/building/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Introduction/07-Literature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/debugging/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/000_OpticalElements/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/documentation/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/00_index/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/extending/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/01_User-vs-Model-Parameter/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/model-layers/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/03_PRNGs-on-the-GPU/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/pipeline/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/04_Transformation-between-coordinate-systems/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/releases/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/05_Quad%28ric%29-function/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/style-guide/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/06_Efficiency/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/development/testing/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/07_Events/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/01_Beamline-Parameter/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/areas/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Cone-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/crystals/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Crystal/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/curvatures/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Cylinder-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/foils/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Ellipsoid-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/gratings/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Foil/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/mirrors/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Image-Plane/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/slits-and-detectors/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Paraboloid-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/slope-errors/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Plane-Grating/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/elements/zone-plates/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Plane-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/RZP/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/materials/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Slit/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/placement/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Sphere-Grating/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/polarization/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Sphere-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/ray-ui/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Toroid-Grating/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/recipes/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/BeamlineObjects/OpticalElements/Toroid-Mirror/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/results/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/Sources/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/guide/tracing/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/Sources/Dipole-Source/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/reference/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/Sources/Point-and-Product-Source/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/reference/glossary/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Model/Sources/Simple-Undulator-Source/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/reference/literature/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/07-Style-Guide/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/sources/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/Code-Coverage/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/sources/dipole-source/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/Debugging/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/sources/point-and-product-source/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/How-to-use-Doxygen/</loc>
-         <lastmod>2026-12-24</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/How-to-use-our-formatter/</loc>
-         <lastmod>2026-12-24</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/RAYX-Profiling/</loc>
-         <lastmod>2026-12-24</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/Testing/</loc>
-         <lastmod>2026-12-24</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/Tools/Tools/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/sources/simple-undulator-source/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>

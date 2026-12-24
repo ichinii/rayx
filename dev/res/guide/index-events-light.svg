@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" width="480" height="262" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>a source, a mirror and a detector; one ray with its events 0 at the source, 1 at the mirror and 2 at the detector</title>
+<path d="M274.5 94.1L327.4 111.0L249.7 193.4L196.7 176.6Z" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+<path d="M108.7 100.4L179.3 122.9L214.8 41.7L144.2 19.3Z" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+<path d="M400.0 72.0L279.1 146.1" stroke="#257de0" stroke-width="2.2" fill="none"/>
+<path d="M279.1 146.1L180.7 63.6" stroke="#257de0" stroke-width="2.2" fill="none"/>
+<circle cx="400.0" cy="72.0" r="11" fill="#f47230"/>
+<text x="400.0" y="77.0" fill="#ffffff" text-anchor="middle" font-size="14" font-weight="600">0</text>
+<circle cx="279.1" cy="146.1" r="11" fill="#f47230"/>
+<text x="279.1" y="151.1" fill="#ffffff" text-anchor="middle" font-size="14" font-weight="600">1</text>
+<circle cx="180.7" cy="63.6" r="11" fill="#f47230"/>
+<text x="180.7" y="68.6" fill="#ffffff" text-anchor="middle" font-size="14" font-weight="600">2</text>
+<text x="400.0" y="32.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">source</text>
+<text x="400.0" y="50.0" fill="#5c636e" text-anchor="middle" font-size="14">object 0</text>
+<text x="300.1" y="191.8" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">mirror</text>
+<text x="300.1" y="209.8" fill="#5c636e" text-anchor="start" font-size="14">object 1</text>
+<text x="141.7" y="153.1" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">detector</text>
+<text x="141.7" y="171.1" fill="#5c636e" text-anchor="middle" font-size="14">object 2</text>
+<path d="M420.5 226.3L411.6 227.7L414.0 220.0Z" fill="#1f2328"/>
+<path d="M385.0 215.0L415.7 224.8" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="428.5" y="232.3" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M385.0 173.9L389.0 181.9L381.0 181.9Z" fill="#1f2328"/>
+<path d="M385.0 215.0L385.0 178.9" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="394.0" y="177.9" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M354.2 231.0L359.5 223.8L363.2 230.9Z" fill="#1f2328"/>
+<path d="M385.0 215.0L358.7 228.7" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="340.2" y="243.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+</svg>

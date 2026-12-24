@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 258" width="480" height="258" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>One behavior per element lies in one device buffer. A coated mirror points to a second buffer with its layers, and the layers index the material table.</title>
+<text x="14.0" y="22.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">surfaceElementBehaviors</text>
+<path d="M14.0 34.0L114.0 34.0L114.0 64.0L14.0 64.0Z" stroke="#338ced" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="64.0" y="54.0" fill="#e4e6eb" text-anchor="middle" font-size="15">mirror</text>
+<path d="M118.0 34.0L218.0 34.0L218.0 64.0L118.0 64.0Z" stroke="#a4a9b5" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="168.0" y="54.0" fill="#e4e6eb" text-anchor="middle" font-size="15">detector</text>
+<path d="M222.0 34.0L322.0 34.0L322.0 64.0L222.0 64.0Z" stroke="#338ced" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="272.0" y="54.0" fill="#e4e6eb" text-anchor="middle" font-size="15">mirror</text>
+<text x="334.0" y="54.0" fill="#a4a9b5" text-anchor="start" font-size="13">one per element</text>
+<path d="M26.0 114.0L22.0 106.0L30.0 106.0Z" fill="#e4e6eb"/>
+<path d="M26.0 64.0L26.0 109.0" stroke="#e4e6eb" stroke-width="1.6" fill="none"/>
+<path d="M234.0 114.0L230.0 106.0L238.0 106.0Z" fill="#e4e6eb"/>
+<path d="M234.0 64.0L234.0 109.0" stroke="#e4e6eb" stroke-width="1.6" fill="none"/>
+<text x="40.0" y="100.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">coatings[0]</text>
+<text x="248.0" y="100.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">coatings[1]</text>
+<path d="M14.0 118.0L72.0 118.0L72.0 148.0L14.0 148.0Z" stroke="#e76624" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="43.0" y="138.0" fill="#e4e6eb" text-anchor="middle" font-size="15">C</text>
+<path d="M76.0 118.0L134.0 118.0L134.0 148.0L76.0 148.0Z" stroke="#e76624" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="105.0" y="138.0" fill="#e4e6eb" text-anchor="middle" font-size="15">Pt</text>
+<path d="M222.0 118.0L280.0 118.0L280.0 148.0L222.0 148.0Z" stroke="#e76624" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="251.0" y="138.0" fill="#e4e6eb" text-anchor="middle" font-size="15">Pt</text>
+<text x="296.0" y="138.0" fill="#a4a9b5" text-anchor="start" font-size="13">one buffer per coating</text>
+<path d="M14.0 194.0L124.0 194.0L124.0 224.0L14.0 224.0Z" stroke="#00a888" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="69.0" y="214.0" fill="#e4e6eb" text-anchor="middle" font-size="15">Si</text>
+<path d="M128.0 194.0L238.0 194.0L238.0 224.0L128.0 224.0Z" stroke="#00a888" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="183.0" y="214.0" fill="#e4e6eb" text-anchor="middle" font-size="15">C</text>
+<path d="M242.0 194.0L352.0 194.0L352.0 224.0L242.0 224.0Z" stroke="#00a888" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="297.0" y="214.0" fill="#e4e6eb" text-anchor="middle" font-size="15">Pt</text>
+<path d="M175.0 190.0L166.2 191.4L168.6 183.8Z" fill="#e4e6eb"/>
+<path d="M43.0 148.0L170.2 188.5" stroke="#e4e6eb" stroke-width="1.6" fill="none"/>
+<path d="M278.0 190.0L269.3 192.0L271.2 184.2Z" fill="#e4e6eb"/>
+<path d="M105.0 148.0L273.1 188.8" stroke="#e4e6eb" stroke-width="1.6" fill="none"/>
+<path d="M306.0 190.0L297.2 188.3L302.1 182.0Z" fill="#e4e6eb"/>
+<path d="M251.0 148.0L302.0 187.0" stroke="#e4e6eb" stroke-width="1.6" fill="none"/>
+<text x="364.0" y="214.0" fill="#a4a9b5" text-anchor="start" font-size="13">one table for all</text>
+<text x="14.0" y="246.0" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">materialEnergies, materialRefractiveIndices</text>
+</svg>

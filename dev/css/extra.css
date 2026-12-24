@@ -1,0 +1,11 @@
+/* Tables: fit more on a phone, and never break a name like `CoatingLayer::material` in the middle */
+.md-typeset table:not([class]) th { min-width: 0; }
+.md-typeset table:not([class]) :is(th, td) { padding-left: .6em; padding-right: .6em; }
+.md-typeset table:not([class]) :not(pre) > code { word-break: normal; overflow-wrap: normal; }
+
+/* a table without a header does not show an empty row */
+.md-typeset table:not([class]) thead:not(:has(th:not(:empty))) { display: none; }
+
+/* buttons that wrap keep a distance, and are readable in dark mode */
+.md-typeset .md-button { margin: 0 .2rem .4rem 0; }
+[data-md-color-scheme="slate"] .md-button:not(.md-button--primary) { color: #8c9eff; border-color: #8c9eff; }

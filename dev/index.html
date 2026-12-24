@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="RAYX is a powerful, multi-component simulation platform designed to streamline the design and optimization of beamlines in synchrotron light source facilities.">
+        <meta name="description" content="RAYX traces light through the optics of synchrotron beamlines, on GPUs and CPUs.">
       
       
         <meta name="author" content="Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)">
@@ -16,7 +16,7 @@
       
       
       
-        <link rel="next" href="Introduction/01-Introduction/">
+        <link rel="next" href="getting-started/">
       
       
         
@@ -52,6 +52,8 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
+    
+      <link rel="stylesheet" href="css/extra.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -255,13 +257,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="Introduction/01-Introduction/" class="md-tabs__link">
+        <a href="getting-started/" class="md-tabs__link">
           
   
   
     
   
-  Introduction
+  Get started
 
         </a>
       </li>
@@ -277,13 +279,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="Model/00_index/" class="md-tabs__link">
+        <a href="guide/" class="md-tabs__link">
           
   
   
     
   
-  Model
+  User guide
 
         </a>
       </li>
@@ -299,7 +301,51 @@
     
     
       <li class="md-tabs__item">
-        <a href="how-to-use-mkdocs/" class="md-tabs__link">
+        <a href="sources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Sources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="elements/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Elements
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="development/" class="md-tabs__link">
           
   
   
@@ -320,27 +366,17 @@
   
     
     
-      
-  
-  
-  
-  
-    
-    
       <li class="md-tabs__item">
-        <a href="rayxLib/links/" class="md-tabs__link">
+        <a href="reference/" class="md-tabs__link">
           
   
   
     
   
-  API-Reference
+  Reference
 
         </a>
       </li>
-    
-  
-
     
   
 
@@ -464,10 +500,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#rayx-vs-ray-ui" class="md-nav__link">
+  <a href="#what-it-can-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RAYX vs RAY-UI
+        What it can do
       
     </span>
   </a>
@@ -475,10 +511,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#using-or-building-rayx" class="md-nav__link">
+  <a href="#what-it-cannot-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using or Building RAYX
+        What it cannot do
       
     </span>
   </a>
@@ -486,10 +522,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rayx-python-bindings" class="md-nav__link">
+  <a href="#what-belongs-to-rayx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RAYX Python Bindings
+        What belongs to RAYX
       
     </span>
   </a>
@@ -497,10 +533,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#relevant-publications" class="md-nav__link">
+  <a href="#where-to-go-from-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relevant Publications
+        Where to go from here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cite-and-contact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cite and contact
       
     </span>
   </a>
@@ -523,12 +570,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
       
         
       
@@ -559,7 +600,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    Get started
   
 
     
@@ -575,7 +616,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Introduction
+    Get started
   
 
           </label>
@@ -588,14 +629,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Introduction/01-Introduction/" class="md-nav__link">
+      <a href="getting-started/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Introduction
+    Your first beamline
   
 
     
@@ -616,14 +657,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Introduction/02-How-to-build/" class="md-nav__link">
+      <a href="installation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    How to Build
+    Installation
   
 
     
@@ -644,98 +685,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Introduction/02-How-to-install/" class="md-nav__link">
+      <a href="limitations/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Using rayx in your Project
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Introduction/03-Getting-Started/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Introduction/06-How-to-analyse_rayx_output/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    RAYX Output
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Introduction/07-Literature/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Literature
+    Limitations
   
 
     
@@ -766,9 +723,7 @@
     
       
         
-      
-        
-      
+          
         
       
         
@@ -801,107 +756,15 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Model
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/00_index/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
-        
-          
           <div class="md-nav__link md-nav__container">
-            <a href="Model/Sources/" class="md-nav__link ">
+            <a href="guide/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-    Sources
+    User guide
   
 
     
@@ -912,18 +775,18 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Sources
+    User guide
   
 
           </label>
@@ -938,14 +801,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Model/Sources/Point-and-Product-Source/" class="md-nav__link">
+      <a href="guide/placement/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Point and Product Source
+    Placing objects
   
 
     
@@ -966,14 +829,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Model/Sources/Simple-Undulator-Source/" class="md-nav__link">
+      <a href="guide/tracing/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Simple Undulator Source
+    Tracing
   
 
     
@@ -994,14 +857,126 @@
   
   
     <li class="md-nav__item">
-      <a href="Model/Sources/Dipole-Source/" class="md-nav__link">
+      <a href="guide/results/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Dipole Source
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guide/polarization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electric field and polarization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guide/materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guide/recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guide/ray-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from RAY-UI
   
 
     
@@ -1021,206 +996,9 @@
     </li>
   
 
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/000_OpticalElements/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
     
-  
-    Optical Elements
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/01_User-vs-Model-Parameter/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User vs Model Parameter
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/03_PRNGs-on-the-GPU/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Pseudo Random Number Generators (PRNGs) on the GPU
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/04_Transformation-between-coordinate-systems/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Transformation between coordinate systems
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/05_Quad%28ric%29-function/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quad(ric) Function
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/06_Efficiency/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Efficiency
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/07_Events/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Events
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
+      
+      
   
   
   
@@ -1228,618 +1006,11 @@
     
     
       
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    BeamlineObjects
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    BeamlineObjects
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/01_Beamline-Parameter/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Beamline Parameter
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
         
       
         
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_3_10_2" id="__nav_3_10_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OpticalElements
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_10_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    OpticalElements
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Cone-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Cone Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Crystal/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plane-Crystal
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Cylinder-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Cylindrical Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Ellipsoid-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Ellipsoid Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Foil/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Foil
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Image-Plane/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Image Plane
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Paraboloid-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Paraboloid Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Plane-Grating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plane Grating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Plane-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plane Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/RZP/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reflection Zone Plate (RZP)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Slit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Slit
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Sphere-Grating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Spherical Grating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Sphere-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Sphere Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Toroid-Grating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Toroid Grating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="Model/BeamlineObjects/OpticalElements/Toroid-Mirror/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Toroid Mirror
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
       
         
       
@@ -1861,14 +1032,15 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="sources/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
     
   
-    Development
+    Sources
   
 
     
@@ -1876,19 +1048,27 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Development
+    Sources
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
             
               
                 
@@ -1897,14 +1077,14 @@
   
   
     <li class="md-nav__item">
-      <a href="how-to-use-mkdocs/" class="md-nav__link">
+      <a href="sources/point-and-product-source/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Writing Documentation
+    Point and product source
   
 
     
@@ -1924,12 +1104,294 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="sources/simple-undulator-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple undulator source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sources/dipole-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dipole source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="elements/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elements
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Elements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
         
       
         
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shape
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Shape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="elements/areas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Areas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="elements/curvatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curvatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="elements/slope-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Slope errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
       
         
       
@@ -1956,17 +1418,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
         
           
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    Tools
+    Behavior
   
 
     
@@ -1977,12 +1439,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Tools
+    Behavior
   
 
           </label>
@@ -1995,14 +1457,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/07-Style-Guide/" class="md-nav__link">
+      <a href="elements/mirrors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Style Guide for Programming in RAYX
+    Mirrors and coatings
   
 
     
@@ -2023,14 +1485,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/Code-Coverage/" class="md-nav__link">
+      <a href="elements/foils/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Code Coverage
+    Foils
   
 
     
@@ -2051,14 +1513,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/Debugging/" class="md-nav__link">
+      <a href="elements/gratings/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Debugging
+    Gratings
   
 
     
@@ -2079,14 +1541,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/How-to-use-Doxygen/" class="md-nav__link">
+      <a href="elements/zone-plates/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    How to use Doxygen
+    Reflection zone plates
   
 
     
@@ -2107,14 +1569,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/How-to-use-our-formatter/" class="md-nav__link">
+      <a href="elements/crystals/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    How to use our formatter
+    Crystals
   
 
     
@@ -2135,14 +1597,190 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/RAYX-Profiling/" class="md-nav__link">
+      <a href="elements/slits-and-detectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Rayx Profiling
+    Slits and detectors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Understand the code
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Understand the code
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
   
 
     
@@ -2163,7 +1801,193 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/Testing/" class="md-nav__link">
+      <a href="development/model-layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The three models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending RAYX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work on it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Work on it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/testing/" class="md-nav__link">
         
   
   
@@ -2191,14 +2015,14 @@
   
   
     <li class="md-nav__item">
-      <a href="Tools/Tools/" class="md-nav__link">
+      <a href="development/debugging/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Tools
+    Debugging
   
 
     
@@ -2211,145 +2035,6 @@
   
 
               
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API-Reference
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    API-Reference
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Rayx Core
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Rayx Core
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -2358,14 +2043,214 @@
   
   
     <li class="md-nav__item">
-      <a href="rayxLib/links/" class="md-nav__link">
+      <a href="development/style-guide/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Links
+    Style guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development/releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Literature
   
 
     
@@ -2396,14 +2281,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2417,17 +2294,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
         
           
-          <label class="md-nav__link" for="__nav_5_1_2" id="__nav_5_1_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    Classes
+    C++ api
   
 
     
@@ -2438,12 +2315,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_1_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Classes
+    C++ api
   
 
           </label>
@@ -2463,7 +2340,7 @@
   <span class="md-ellipsis">
     
   
-    Class List
+    Classes
   
 
     
@@ -2476,276 +2353,6 @@
   
 
               
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/classes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Index
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/hierarchy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Hierarchy
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/class_members/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Members
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/class_member_functions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Member Functions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/class_member_variables/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Member Variables
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/class_member_typedefs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Member Typedefs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/class_member_enums/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Class Member Enumerations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_1_3" id="__nav_5_1_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespaces
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_1_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Namespaces
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -2761,7 +2368,7 @@
   <span class="md-ellipsis">
     
   
-    Namespace List
+    Namespaces
   
 
     
@@ -2770,154 +2377,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/namespace_members/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespace Members
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/namespace_member_functions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespace Member Functions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/namespace_member_variables/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespace Member Variables
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/namespace_member_typedefs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespace Member Typedefs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/namespace_member_enums/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Namespace Member Enumerations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -2938,62 +2397,6 @@
     
   
     Functions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/variables/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Variables
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="rayxLib/macros/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Macros
   
 
     
@@ -3079,10 +2482,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#rayx-vs-ray-ui" class="md-nav__link">
+  <a href="#what-it-can-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RAYX vs RAY-UI
+        What it can do
       
     </span>
   </a>
@@ -3090,10 +2493,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#using-or-building-rayx" class="md-nav__link">
+  <a href="#what-it-cannot-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using or Building RAYX
+        What it cannot do
       
     </span>
   </a>
@@ -3101,10 +2504,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rayx-python-bindings" class="md-nav__link">
+  <a href="#what-belongs-to-rayx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RAYX Python Bindings
+        What belongs to RAYX
       
     </span>
   </a>
@@ -3112,10 +2515,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#relevant-publications" class="md-nav__link">
+  <a href="#where-to-go-from-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relevant Publications
+        Where to go from here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cite-and-contact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cite and contact
       
     </span>
   </a>
@@ -3158,52 +2572,183 @@
 
 
 <h1 id="rayx">RAYX<a class="headerlink" href="#rayx" title="Permanent link">&para;</a></h1>
+<p>RAYX traces light through the optics of synchrotron beamlines. You describe a beamline, or import one from RAY-UI, and
+get back every hit of every ray, with its position, direction, energy and electric field. It runs on NVIDIA GPUs
+and on CPUs.</p>
+<figure>
+<p><img alt="side view of a traced monochromator: a mirror, a grating that splits three photon energies, a slit that lets one of them pass to the detector" src="res/home/monochromator-light.svg#only-light" />
+<img alt="side view of a traced monochromator: a mirror, a grating that splits three photon energies, a slit that lets one of them pass to the detector" src="res/home/monochromator-dark.svg#only-dark" /></p>
+<figcaption>
+<p>A small monochromator, traced with RAYX: the grating splits the energies, the slit picks one</p>
+</figcaption>
+</figure>
+<p><a class="md-button md-button--primary" href="getting-started/">Get started</a>
+<a class="md-button" href="guide/">How RAYX works</a>
+<a class="md-button" href="development/">Work on RAYX</a></p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">C++</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># preview, not released yet</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">beamline</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">import_rml</span><span class="p">(</span><span class="s2">"my_beamline.rml"</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rays</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">Tracer</span><span class="p">()</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">beamline</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">rayx</span><span class="o">.</span><span class="n">TraceParams</span><span class="p">(</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">traceMode</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">TraceModeSequential</span><span class="p">(),</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">objectRecordMask</span><span class="o">=</span><span class="p">[],</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">attrRecordMask</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">RayAttrMask</span><span class="o">.</span><span class="n">All</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">maxBatchSize</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">),</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">rayx</span><span class="o">.</span><span class="n">write_csv</span><span class="p">(</span><span class="s2">"events.csv"</span><span class="p">,</span> <span class="n">rays</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<p><!-- no-run -->
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;rayx/rayx.h&gt;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">beamline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">importRml</span><span class="p">(</span><span class="s">"my_beamline.rml"</span><span class="p">);</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="p">{</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="p">.</span><span class="n">seed</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="p">.</span><span class="n">traceMode</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceModeSequential</span><span class="p">{},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="p">.</span><span class="n">objectRecordMask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="p">.</span><span class="n">attrRecordMask</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">All</span><span class="p">,</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="p">.</span><span class="n">maxBatchSize</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">,</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">};</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">rays</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Tracer</span><span class="p">().</span><span class="n">trace</span><span class="p">(</span><span class="n">beamline</span><span class="p">,</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="n">rayx</span><span class="o">::</span><span class="n">writeCsv</span><span class="p">(</span><span class="s">"events.csv"</span><span class="p">,</span><span class="w"> </span><span class="n">rays</span><span class="p">);</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">}</span>
+</span></code></pre></div></p>
+</div>
+</div>
+</div>
+<h2 id="what-it-can-do">What it can do<a class="headerlink" href="#what-it-can-do" title="Permanent link">&para;</a></h2>
 <table>
-  <tr>
-    <td>
-      <img src="https://github.com/user-attachments/assets/d12229b0-7820-475f-8f02-6b2f253c5081" alt="RAYX Logo" width="600">
-    </td>
-    <td>
-      <strong>RAYX</strong> is a powerful, multi-component simulation platform designed to streamline the design and optimization of beamlines in synchrotron light source facilities. At the core of the platform is <i>rayx-lib</i>, a high-performance library that delivers precise light tracing capabilities on both CPUs and GPUs. This core library ensures that users can achieve detailed and accurate simulations at high speeds, making it an ideal solution for complex beamline designs.
-    </td>
-  </tr>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="sources/"><strong>Sources</strong></a></td>
+<td>undulator, bending magnet, and artificial beams, random or on a grid</td>
+</tr>
+<tr>
+<td><a href="elements/"><strong>Optics</strong></a></td>
+<td><a href="elements/mirrors/">mirrors</a> and <a href="elements/foils/">foils</a> with coatings of any number of layers, <a href="elements/gratings/">gratings</a>, <a href="elements/zone-plates/">reflection zone plates</a>, <a href="elements/crystals/">crystals</a>, <a href="elements/slits-and-detectors/#slits">slits</a></td>
+</tr>
+<tr>
+<td><a href="elements/curvatures/"><strong>Shapes</strong></a></td>
+<td>flat and curved surfaces with a rectangular, elliptic or trapezoid <a href="elements/areas/">outline</a>, <a href="elements/slope-errors/">slope errors</a></td>
+</tr>
+<tr>
+<td><a href="guide/polarization/"><strong>Light</strong></a></td>
+<td>the complex electric field of each ray: intensity, polarization and phase</td>
+</tr>
+<tr>
+<td><a href="guide/tracing/"><strong>Tracing</strong></a></td>
+<td><a href="guide/tracing/#sequential">sequential</a>, or <a href="guide/tracing/#non-sequential">non-sequential</a> where rays find their own way; the same seed gives the same result</td>
+</tr>
+<tr>
+<td><a href="guide/results/"><strong>Results</strong></a></td>
+<td>every event as a table in memory, as csv or hdf5</td>
+</tr>
+<tr>
+<td><a href="guide/ray-ui/"><strong>RAY-UI</strong></a></td>
+<td>import of its beamline files. Positions and directions are <a href="limitations/#what-is-tested">tested</a> ray by ray against RAY-UI</td>
+</tr>
+</tbody>
 </table>
-
-<p><em>rayx-lib</em> is a C++ library: a program describes a beamline in code, or imports one designed in RAY-UI, traces it, and gets every interaction of every ray with the beamline's sources and elements. <a href="https://hz-b.github.io/rayx/latest/Introduction/03-Getting-Started/">Getting Started</a> shows a first program. For Python, see the Python bindings below.</p>
-<h2 id="rayx-vs-ray-ui">RAYX vs RAY-UI<a class="headerlink" href="#rayx-vs-ray-ui" title="Permanent link">&para;</a></h2>
-<p>RAYX offers, among others:
-- Tracing on the GPU with CUDA, and on all cores of the CPU with OpenMP
-- The electric field of every ray, with its phase and polarization, also through coatings of many layers
-- Import of RAY-UI's beamline files (.rml)
-- Every interaction of every ray, recorded and written to csv or hdf5 files</p>
-<h2 id="using-or-building-rayx">Using or Building RAYX<a class="headerlink" href="#using-or-building-rayx" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/hz-b/rayx/actions/workflows/testNix.yml"><img alt="testNix" src="https://github.com/hz-b/rayx/actions/workflows/testNix.yml/badge.svg?branch=master" /></a> <a href="https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml"><img alt="deployDevDocs" src="https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml/badge.svg" /></a></p>
-<p>For additional information, please visit our <a href="https://hz-b.github.io/rayx/">Wiki</a> and read our latest <a href="https://pubs.aip.org/aip/rsi/article/96/6/061302/3348292/RAYX-An-optics-simulation-software-for-synchrotron">paper</a>, that introduces RAYX to the scientific community. We are committed to delivering stable releases, which can be found <a href="https://github.com/hz-b/rayx/releases">here</a>. Please note that the <code>master</code> branch and other branches might be unstable, and building RAYX from the source could lead to unstable software. We recommend this only for developers and experienced users. If you experience issues with our distributed binaries or API, do not hesitate to <a href="https://github.com/hz-b/rayx/issues/new/choose">open an issue</a> or contact us directly at <a href="mailto:rayx-support@helmholtz-berlin.de">rayx-support@helmholtz-berlin.de</a>. We are keen to provide assistance and develop features as the need arises.</p>
-<h2 id="rayx-python-bindings"><strong>RAYX</strong> Python Bindings<a class="headerlink" href="#rayx-python-bindings" title="Permanent link">&para;</a></h2>
-<p>The Python bindings for <strong>RAYX</strong> are available for easy download at <a href="https://pypi.org/project/rayx/">rayx</a>. And further information in the GitHub at (<a href="https://github.com/hz-b/rayx-python/tree/main">rayx-python</a>).
-This library enables straightforward beamline scripting and automation of ray tracing. It uses the <strong>RAYX</strong> Version v.1.1.0 .
-For a first reference use this <a href="https://github.com/hz-b/rayx-python/blob/main/examples/metrix.ipynb">Jupyter Notebook</a>. Be advised that this library still undergoes changes. Please do not hesitste to <a href="https://github.com/hz-b/rayx-python/issues/new">open an issue</a>, or contact us directly. </p>
-<h2 id="relevant-publications">Relevant Publications<a class="headerlink" href="#relevant-publications" title="Permanent link">&para;</a></h2>
-<p>If you use <strong>RAYX</strong> in your scientific work, please consider citing our paper:</p>
-<p><strong>RAYX – An optics simulation software for synchrotron applications</strong>
-Sven Erdem, Peter Feuer-Forson, Jannis Maier, Felix Möller, Enrico Philip Ahlers, Valentin Stöcker, Fanny Zotter, Peter Baumgärtel, Jens Viefhaus
-<a href="https://pubs.aip.org/aip/rsi/article/96/6/061302/3348292/RAYX-An-optics-simulation-software-for-synchrotron">Review of Scientific Instruments, Vol. 96, Issue 6 (2025)</a>
-DOI: <a href="https://doi.org/10.1063/5.0253857">10.1063/5.0253857</a></p>
-<blockquote>
-<p>We present RAYX, an advanced optics simulation software for synchrotron applications and the successor to RAY/RAY-UI [Schäfers, in <em>Modern Developments in X-Ray and Neutron Optics</em>, Springer, 2008]. RAYX offers a modern, versatile platform designed to accelerate beamline design, optimization, and data analysis, including machine learning workflows. It supports accurate and efficient simulations across a wide spectral range and optical elements, tailored for current and next-generation synchrotron facilities.</p>
-</blockquote>
-<p>This publication provides an overview of the software's architecture and capabilities, including GPU acceleration, Python bindings, and GUI support.</p>
-<p><strong>RAY-UI</strong>
-Further relevant publications include work on RAY and RAY-UI.
-These frameworks serve as benchmarks for the accuracy of the numerical simulations and provide valuable insight into the underlying simulation concepts.</p>
-<p><strong>The BESSY raytrace program RAY.</strong>
-Franz Schäfers 
-Springer Berlin Heidelberg, 2008. 9-41.
-<a href="https://www.helmholtz-berlin.de/media/media/forschung/wi/optik-strahlrohre/alt/optische_syst/publications/2008/paper_schaefers_ray_springer_2007.pdf">Modern Developments in X-Ray and Neutron Optics.</a></p>
-<p><strong>RAY-UI: A powerful and extensible user interface for RAY.</strong>
-Peter Baumgärtel, Marco Witt, Jerome Baensch, Marcus Fabarius, Alexei Erko, Franz Schäfers, Hartmut Schirmacher
-AIP Conf. Proc. 27 July 2016, 1741
-DOI: <a href="https://pubs.aip.org/aip/acp/article/1741/1/040016/821512/RAY-UI-A-powerful-and-extensible-user-interface">10.1063/1.4952888</a></p>
+<h2 id="what-it-cannot-do">What it cannot do<a class="headerlink" href="#what-it-cannot-do" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Waves.</strong> Rays do not interfere, and only <a href="elements/slits-and-detectors/#slits">slits</a> diffract, approximately. A focus can
+  come out smaller than the diffraction limit.</li>
+<li><strong>Real undulators.</strong> The undulator is a Gaussian beam of one energy, without harmonics or a spectrum. There is no wiggler.</li>
+<li><strong>Efficiency</strong> of gratings and zone plates, surface roughness, height profiles, lenses, heat load.</li>
+<li><strong>Checking your input.</strong> It does so in few cases only. Most mistakes give a wrong result without a message.</li>
+</ul>
+<p>Some <a href="elements/curvatures/#status">curvatures</a> do not work yet, and large toroids lose rays. Read the <a href="limitations/">limitations</a> before you rely on a
+result.</p>
+<h2 id="what-belongs-to-rayx">What belongs to RAYX<a class="headerlink" href="#what-belongs-to-rayx" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>rayx-lib</strong> (<a href="https://github.com/hz-b/rayx">this repository</a>)</td>
+<td>the C++ library, which these docs are about: it does all the tracing</td>
+</tr>
+<tr>
+<td><strong>RAYX for Python</strong> (<a href="https://github.com/hz-b/rayx-python">repository</a>, <a href="https://pypi.org/project/rayx/">PyPI</a>)</td>
+<td>the bindings. The released package has the api of RAYX 1.1, the new api follows</td>
+</tr>
+<tr>
+<td><strong>RAYX web app</strong> (<a href="https://github.com/hz-b/rayx-webapp">repository</a>)</td>
+<td>upload a RAY-UI file, trace it, look at the result</td>
+</tr>
+</tbody>
+</table>
+<p>RAYX is free software under the <a href="https://github.com/hz-b/rayx/blob/master/LICENSE">MIT license</a>, developed at the
+<a href="https://www.helmholtz-berlin.de">Helmholtz-Zentrum Berlin</a> as the successor of RAY-UI. Its api was
+rewritten after version 1.1 and still changes.</p>
+<h2 id="where-to-go-from-here">Where to go from here<a class="headerlink" href="#where-to-go-from-here" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trace a first beamline</td>
+<td><a href="getting-started/">Your first beamline</a></td>
+</tr>
+<tr>
+<td>build RAYX into a project</td>
+<td><a href="installation/">Installation</a></td>
+</tr>
+<tr>
+<td>understand the ideas</td>
+<td><a href="guide/">How RAYX works</a></td>
+</tr>
+<tr>
+<td>solve one task</td>
+<td><a href="guide/recipes/">Recipes</a></td>
+</tr>
+<tr>
+<td>use a RAY-UI file</td>
+<td><a href="guide/ray-ui/">Coming from RAY-UI</a></td>
+</tr>
+<tr>
+<td>look up a type or a term</td>
+<td><a href="reference/">Reference</a>, <a href="reference/glossary/">Glossary</a></td>
+</tr>
+<tr>
+<td>change RAYX itself</td>
+<td><a href="development/">Development</a>, starting with the <a href="development/architecture/">Architecture</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cite-and-contact">Cite and contact<a class="headerlink" href="#cite-and-contact" title="Permanent link">&para;</a></h2>
+<p>If you use RAYX in your work, please cite: S. Erdem et al., <em>RAYX – An optics simulation software for synchrotron
+applications</em>, <a href="https://doi.org/10.1063/5.0253857">Rev. Sci. Instrum. 96, 061302 (2025)</a>. More in
+<a href="reference/literature/">Literature</a>.</p>
+<p>Questions and bugs: <a href="https://github.com/hz-b/rayx/issues">GitHub issues</a> or
+<a href="mailto:rayx-support@helmholtz-berlin.de">rayx-support@helmholtz-berlin.de</a>.</p>
 
 
 
@@ -3241,6 +2786,32 @@ DOI: <a href="https://pubs.aip.org/aip/acp/article/1741/1/040016/821512/RAY-UI-A
       
         <footer class="md-footer">
   
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="getting-started/" class="md-footer__link md-footer__link--next" aria-label="Next: Your first beamline">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Your first beamline
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
@@ -3270,7 +2841,7 @@ DOI: <a href="https://pubs.aip.org/aip/acp/article/1741/1/040016/821512/RAY-UI-A
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "content.action.view", "navigation.tabs", "navigation.indexes", "navigation.top", "navigation.tabs.sticky", "navigation.sections"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "content.action.view", "navigation.tabs", "navigation.indexes", "navigation.top", "navigation.tabs.sticky", "navigation.sections", "navigation.footer"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
       <script src="assets/javascripts/bundle.c21346df.min.js"></script>
