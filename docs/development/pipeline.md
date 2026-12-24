@@ -83,10 +83,10 @@ with the function [Squares](https://arxiv.org/abs/2004.06278) and adds one to it
 ![every ray gets its own stretch of the counter](../res/development/pipeline-random-numbers-dark.svg#only-dark)
 
 $$
-\text{counter}_0 = \text{path\_id} \cdot \left\lfloor \frac{2^{64} - 1}{\text{number of rays}} \right\rfloor + f(\text{seed})
+\text{counter}_0 = i \left\lfloor \frac{2^{64} - 1}{\text{number of rays}} \right\rfloor + f(\text{seed})
 $$
 
-`path_id` counts over all sources and batches. So a ray draws the same numbers in any batch, on any thread. The *total* number of
+$i$ is the `path_id`, which counts over all sources and batches. So a ray draws the same numbers in any batch, on any thread. The *total* number of
 rays is part of the formula, so a trace with more rays does not continue a smaller one. What this means for users is under
 [Seed](../guide/tracing.md#seed).
 
