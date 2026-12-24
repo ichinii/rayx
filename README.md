@@ -1,6 +1,6 @@
 # RAYX
 [![Full Documentation](https://img.shields.io/badge/Full_Documentation-blue?logo=github)](https://hz-b.github.io/rayx/latest/)
-[![Getting Started](https://img.shields.io/badge/Getting_Started-blue?logo=github)](https://hz-b.github.io/rayx/latest/Introduction/03-Getting-Started/)
+[![Getting Started](https://img.shields.io/badge/Getting_Started-blue?logo=github)](https://hz-b.github.io/rayx/latest/getting-started/)
 <table>
   <tr>
     <td>
@@ -12,7 +12,7 @@
   </tr>
 </table>
 
-_rayx-lib_ is a C++ library: a program describes a beamline in code, or imports one designed in RAY-UI, traces it, and gets every interaction of every ray with the beamline's sources and elements. [Getting Started](https://hz-b.github.io/rayx/latest/Introduction/03-Getting-Started/) shows a first program. For Python, see the Python bindings below.
+_rayx-lib_ is a C++ library: a program describes a beamline in code, or imports one designed in RAY-UI, traces it, and gets every interaction of every ray with the beamline's sources and elements. [Getting Started](https://hz-b.github.io/rayx/latest/getting-started/) shows a first program. For Python, see the Python bindings below.
 
 ## RAYX vs RAY-UI
 

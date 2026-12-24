@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" width="480" height="236" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>The range of a 64 bit counter is split evenly over the rays. The seed shifts all stretches. A ray draws from the start of its stretch.</title>
+<text x="14.0" y="22.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">the 64 bit counter, split over all rays of the trace</text>
+<path d="M14.0 40.0L127.0 40.0L127.0 70.0L14.0 70.0Z" stroke="#1f2328" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="70.5" y="60.0" fill="#1f2328" text-anchor="middle" font-size="15">ray 0</text>
+<path d="M14.0 40.0L32.0 40.0L32.0 70.0L14.0 70.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="#257de0"/>
+<path d="M127.0 40.0L240.0 40.0L240.0 70.0L127.0 70.0Z" stroke="#1f2328" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="183.5" y="60.0" fill="#1f2328" text-anchor="middle" font-size="15">ray 1</text>
+<path d="M127.0 40.0L145.0 40.0L145.0 70.0L127.0 70.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="#257de0"/>
+<path d="M240.0 40.0L353.0 40.0L353.0 70.0L240.0 70.0Z" stroke="#1f2328" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="296.5" y="60.0" fill="#1f2328" text-anchor="middle" font-size="15">ray 2</text>
+<path d="M240.0 40.0L258.0 40.0L258.0 70.0L240.0 70.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="#257de0"/>
+<path d="M353.0 40.0L466.0 40.0L466.0 70.0L353.0 70.0Z" stroke="#1f2328" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="409.5" y="60.0" fill="#1f2328" text-anchor="middle" font-size="15">ray 3</text>
+<path d="M353.0 40.0L371.0 40.0L371.0 70.0L353.0 70.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="#257de0"/>
+<text x="14.0" y="94.0" fill="#5c636e" text-anchor="start" font-size="13">blue: what a ray really draws, far less than its stretch</text>
+<path d="M240.0 132.0L236.0 124.0L244.0 124.0Z" fill="#1f2328"/>
+<path d="M240.0 102.0L240.0 127.0" stroke="#1f2328" stroke-width="1.6" fill="none"/>
+<text x="14.0" y="152.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">ray 2 draws one number after the other</text>
+<path d="M14.0 164.0L62.0 164.0L62.0 192.0L14.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="38.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">x</text>
+<path d="M66.0 164.0L114.0 164.0L114.0 192.0L66.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="90.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">y</text>
+<path d="M118.0 164.0L166.0 164.0L166.0 192.0L118.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="142.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">φ</text>
+<path d="M170.0 164.0L218.0 164.0L218.0 192.0L170.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="194.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">ψ</text>
+<path d="M222.0 164.0L294.0 164.0L294.0 192.0L222.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="258.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">energy</text>
+<path d="M298.0 164.0L354.0 164.0L354.0 192.0L298.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="326.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">tilt</text>
+<path d="M358.0 164.0L394.0 164.0L394.0 192.0L358.0 192.0Z" stroke="#257de0" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+<text x="376.0" y="183.0" fill="#1f2328" text-anchor="middle" font-size="14">…</text>
+<text x="14.0" y="214.0" fill="#5c636e" text-anchor="start" font-size="13">at the source</text>
+<text x="298.0" y="214.0" fill="#5c636e" text-anchor="start" font-size="13">at an element</text>
+</svg>

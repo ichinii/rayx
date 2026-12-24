@@ -4,9 +4,9 @@ window.MathJax = {
       ["\\(", "\\)"],
     ],
     displayMath: [
-      ["\\[", "\\]"]],
+      ["\\[", "\\]"],
       ["$$", "$$"],
-    ,
+    ],
     processEscapes: true,
     processEnvironments: true
   },

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>an element in the global frame: its local x, y, z axes are the first three columns of globalTransform, its position the fourth</title>
+<path d="M424.5 109.0L415.7 110.4L418.1 102.8Z" fill="#1f2328"/>
+<path d="M352.0 86.0L419.7 107.5" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="432.5" y="115.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M352.0 25.7L356.0 33.7L348.0 33.7Z" fill="#1f2328"/>
+<path d="M352.0 86.0L352.0 30.7" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="361.0" y="29.7" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M315.1 105.2L320.3 98.0L324.0 105.1Z" fill="#1f2328"/>
+<path d="M352.0 86.0L319.5 102.9" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="301.1" y="117.2" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600"></text>
+<text x="319.1" y="123.2" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<circle cx="352.0" cy="86.0" r="4" fill="#1f2328"/>
+<text x="340.0" y="24.0" fill="#5c636e" text-anchor="end" font-size="15">global</text>
+<path d="M352.0 86.0L198.1 166.1" stroke="#5c636e" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M202.9 142.8L269.1 163.8L193.3 189.5L127.1 168.4Z" stroke="#5c636e" stroke-width="1.2" stroke-linejoin="round" fill="#d5d8de"/>
+<path d="M270.6 189.2L261.7 190.6L264.2 182.9Z" fill="#257de0"/>
+<path d="M198.1 166.1L265.8 187.7" stroke="#257de0" stroke-width="2.2" fill="none"/>
+<text x="278.6" y="195.2" fill="#257de0" text-anchor="start" font-size="14" font-weight="600">column 0</text>
+<path d="M204.7 82.9L208.0 91.2L200.1 90.6Z" fill="#257de0"/>
+<path d="M198.1 166.1L204.3 87.9" stroke="#257de0" stroke-width="2.2" fill="none"/>
+<text x="196.7" y="82.9" fill="#257de0" text-anchor="end" font-size="14" font-weight="600">column 1</text>
+<path d="M126.0 190.5L132.3 184.2L134.8 191.8Z" fill="#257de0"/>
+<path d="M198.1 166.1L130.7 188.9" stroke="#257de0" stroke-width="2.2" fill="none"/>
+<text x="120.0" y="210.5" fill="#257de0" text-anchor="middle" font-size="14" font-weight="600">column 2</text>
+<circle cx="198.1" cy="166.1" r="4.5" fill="#f47230"/>
+<text x="202.1" y="228.1" fill="#f47230" text-anchor="start" font-size="14" font-weight="600">column 3: position</text>
+<path d="M220.1 214.1L201.1 174.1" stroke="#f47230" stroke-width="1.2" fill="none"/>
+</svg>

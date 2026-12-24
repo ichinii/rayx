@@ -5,66 +5,116 @@ hide:
 
 # RAYX
 
-<table>
-  <tr>
-    <td>
-      <img src="https://github.com/user-attachments/assets/d12229b0-7820-475f-8f02-6b2f253c5081" alt="RAYX Logo" width="600">
-    </td>
-    <td>
-      <strong>RAYX</strong> is a powerful, multi-component simulation platform designed to streamline the design and optimization of beamlines in synchrotron light source facilities. At the core of the platform is <i>rayx-lib</i>, a high-performance library that delivers precise light tracing capabilities on both CPUs and GPUs. This core library ensures that users can achieve detailed and accurate simulations at high speeds, making it an ideal solution for complex beamline designs.
-    </td>
-  </tr>
-</table>
+RAYX traces light through the optics of synchrotron beamlines. You describe a beamline, or import one from RAY-UI, and
+get back every hit of every ray, with its position, direction, energy and electric field. It runs on NVIDIA GPUs
+and on CPUs.
 
-_rayx-lib_ is a C++ library: a program describes a beamline in code, or imports one designed in RAY-UI, traces it, and gets every interaction of every ray with the beamline's sources and elements. [Getting Started](https://hz-b.github.io/rayx/latest/Introduction/03-Getting-Started/) shows a first program. For Python, see the Python bindings below.
+![side view of a traced monochromator: a mirror, a grating that splits three photon energies, a slit that lets one of them pass to the detector](res/home/monochromator-light.svg#only-light)
+![side view of a traced monochromator: a mirror, a grating that splits three photon energies, a slit that lets one of them pass to the detector](res/home/monochromator-dark.svg#only-dark)
+/// caption
+A small monochromator, traced with RAYX: the grating splits the energies, the slit picks one
+///
 
-## RAYX vs RAY-UI
+[Get started](getting-started.md){ .md-button .md-button--primary }
+[How RAYX works](guide/index.md){ .md-button }
+[Work on RAYX](development/index.md){ .md-button }
 
-RAYX offers, among others:
-- Tracing on the GPU with CUDA, and on all cores of the CPU with OpenMP
-- The electric field of every ray, with its phase and polarization, also through coatings of many layers
-- Import of RAY-UI's beamline files (.rml)
-- Every interaction of every ray, recorded and written to csv or hdf5 files
+=== "Python"
 
-## Using or Building RAYX
+    ```python
+    # preview, not released yet
+    import rayx
 
-[![testNix](https://github.com/hz-b/rayx/actions/workflows/testNix.yml/badge.svg?branch=master)](https://github.com/hz-b/rayx/actions/workflows/testNix.yml) [![deployDevDocs](https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml/badge.svg)](https://github.com/hz-b/rayx/actions/workflows/deployDevDocs.yml)
+    beamline = rayx.import_rml("my_beamline.rml")
 
+    rays = rayx.Tracer().trace(
+        beamline,
+        rayx.TraceParams(
+            seed=1,
+            traceMode=rayx.TraceModeSequential(),
+            objectRecordMask=[],
+            attrRecordMask=rayx.RayAttrMask.All,
+            maxBatchSize=None,
+        ),
+    )
 
-For additional information, please visit our [Wiki](https://hz-b.github.io/rayx/) and read our latest [paper](https://pubs.aip.org/aip/rsi/article/96/6/061302/3348292/RAYX-An-optics-simulation-software-for-synchrotron), that introduces RAYX to the scientific community. We are committed to delivering stable releases, which can be found [here](https://github.com/hz-b/rayx/releases). Please note that the `master` branch and other branches might be unstable, and building RAYX from the source could lead to unstable software. We recommend this only for developers and experienced users. If you experience issues with our distributed binaries or API, do not hesitate to [open an issue](https://github.com/hz-b/rayx/issues/new/choose) or contact us directly at [rayx-support@helmholtz-berlin.de](mailto:rayx-support@helmholtz-berlin.de). We are keen to provide assistance and develop features as the need arises.
+    rayx.write_csv("events.csv", rays)
+    ```
 
-## **RAYX** Python Bindings
+=== "C++"
 
-The Python bindings for **RAYX** are available for easy download at [rayx](https://pypi.org/project/rayx/). And further information in the GitHub at ([rayx-python](https://github.com/hz-b/rayx-python/tree/main)).
-This library enables straightforward beamline scripting and automation of ray tracing. It uses the **RAYX** Version v.1.1.0 .
-For a first reference use this [Jupyter Notebook](https://github.com/hz-b/rayx-python/blob/main/examples/metrix.ipynb). Be advised that this library still undergoes changes. Please do not hesitste to [open an issue](https://github.com/hz-b/rayx-python/issues/new), or contact us directly. 
+    <!-- no-run -->
+    ```cpp
+    #include <rayx/rayx.h>
 
-## Relevant Publications
+    int main() {
+        const auto beamline = rayx::importRml("my_beamline.rml");
 
-If you use **RAYX** in your scientific work, please consider citing our paper:
+        const auto params = rayx::TraceParams{
+            .seed             = 1,
+            .traceMode        = rayx::TraceModeSequential{},
+            .objectRecordMask = {},
+            .attrRecordMask   = rayx::RayAttrMask::All,
+            .maxBatchSize     = std::nullopt,
+        };
+        const auto rays = rayx::Tracer().trace(beamline, params);
 
-**RAYX – An optics simulation software for synchrotron applications**
-Sven Erdem, Peter Feuer-Forson, Jannis Maier, Felix Möller, Enrico Philip Ahlers, Valentin Stöcker, Fanny Zotter, Peter Baumgärtel, Jens Viefhaus
-[Review of Scientific Instruments, Vol. 96, Issue 6 (2025)](https://pubs.aip.org/aip/rsi/article/96/6/061302/3348292/RAYX-An-optics-simulation-software-for-synchrotron)
-DOI: [10.1063/5.0253857](https://doi.org/10.1063/5.0253857)
+        rayx::writeCsv("events.csv", rays);
+    }
+    ```
 
-> We present RAYX, an advanced optics simulation software for synchrotron applications and the successor to RAY/RAY-UI \[Schäfers, in *Modern Developments in X-Ray and Neutron Optics*, Springer, 2008]. RAYX offers a modern, versatile platform designed to accelerate beamline design, optimization, and data analysis, including machine learning workflows. It supports accurate and efficient simulations across a wide spectral range and optical elements, tailored for current and next-generation synchrotron facilities.
+## What it can do
 
-This publication provides an overview of the software's architecture and capabilities, including GPU acceleration, Python bindings, and GUI support.
+| | |
+|---|---|
+| [**Sources**](sources/index.md) | undulator, bending magnet, and artificial beams, random or on a grid |
+| [**Optics**](elements/index.md) | [mirrors](elements/mirrors.md) and [foils](elements/foils.md) with coatings of any number of layers, [gratings](elements/gratings.md), [reflection zone plates](elements/zone-plates.md), [crystals](elements/crystals.md), [slits](elements/slits-and-detectors.md#slits) |
+| [**Shapes**](elements/curvatures.md) | flat and curved surfaces with a rectangular, elliptic or trapezoid [outline](elements/areas.md), [slope errors](elements/slope-errors.md) |
+| [**Light**](guide/polarization.md) | the complex electric field of each ray: intensity, polarization and phase |
+| [**Tracing**](guide/tracing.md) | [sequential](guide/tracing.md#sequential), or [non-sequential](guide/tracing.md#non-sequential) where rays find their own way; the same seed gives the same result |
+| [**Results**](guide/results.md) | every event as a table in memory, as csv or hdf5 |
+| [**RAY-UI**](guide/ray-ui.md) | import of its beamline files. Positions and directions are [tested](limitations.md#what-is-tested) ray by ray against RAY-UI |
 
-**RAY-UI**
-Further relevant publications include work on RAY and RAY-UI.
-These frameworks serve as benchmarks for the accuracy of the numerical simulations and provide valuable insight into the underlying simulation concepts.
+## What it cannot do
 
-**The BESSY raytrace program RAY.**
-Franz Schäfers 
-Springer Berlin Heidelberg, 2008. 9-41.
-[Modern Developments in X-Ray and Neutron Optics.](https://www.helmholtz-berlin.de/media/media/forschung/wi/optik-strahlrohre/alt/optische_syst/publications/2008/paper_schaefers_ray_springer_2007.pdf)
+- **Waves.** Rays do not interfere, and only [slits](elements/slits-and-detectors.md#slits) diffract, approximately. A focus can
+  come out smaller than the diffraction limit.
+- **Real undulators.** The undulator is a Gaussian beam of one energy, without harmonics or a spectrum. There is no wiggler.
+- **Efficiency** of gratings and zone plates, surface roughness, height profiles, lenses, heat load.
+- **Checking your input.** It does so in few cases only. Most mistakes give a wrong result without a message.
 
+Some [curvatures](elements/curvatures.md#status) do not work yet, and large toroids lose rays. Read the [limitations](limitations.md) before you rely on a
+result.
 
-**RAY-UI: A powerful and extensible user interface for RAY.**
-Peter Baumgärtel, Marco Witt, Jerome Baensch, Marcus Fabarius, Alexei Erko, Franz Schäfers, Hartmut Schirmacher
-AIP Conf. Proc. 27 July 2016, 1741
-DOI: [10.1063/1.4952888](https://pubs.aip.org/aip/acp/article/1741/1/040016/821512/RAY-UI-A-powerful-and-extensible-user-interface)
+## What belongs to RAYX
 
+| | |
+|---|---|
+| **rayx-lib** ([this repository](https://github.com/hz-b/rayx)) | the C++ library, which these docs are about: it does all the tracing |
+| **RAYX for Python** ([repository](https://github.com/hz-b/rayx-python), [PyPI](https://pypi.org/project/rayx/)) | the bindings. The released package has the api of RAYX 1.1, the new api follows |
+| **RAYX web app** ([repository](https://github.com/hz-b/rayx-webapp)) | upload a RAY-UI file, trace it, look at the result |
 
+RAYX is free software under the [MIT license](https://github.com/hz-b/rayx/blob/master/LICENSE), developed at the
+[Helmholtz-Zentrum Berlin](https://www.helmholtz-berlin.de) as the successor of RAY-UI. Its api was
+rewritten after version 1.1 and still changes.
+
+## Where to go from here
+
+| You want to | Read |
+|---|---|
+| trace a first beamline | [Your first beamline](getting-started.md) |
+| build RAYX into a project | [Installation](installation.md) |
+| understand the ideas | [How RAYX works](guide/index.md) |
+| solve one task | [Recipes](guide/recipes.md) |
+| use a RAY-UI file | [Coming from RAY-UI](guide/ray-ui.md) |
+| look up a type or a term | [Reference](reference/index.md), [Glossary](reference/glossary.md) |
+| change RAYX itself | [Development](development/index.md), starting with the [Architecture](development/architecture.md) |
+
+## Cite and contact
+
+If you use RAYX in your work, please cite: S. Erdem et al., *RAYX – An optics simulation software for synchrotron
+applications*, [Rev. Sci. Instrum. 96, 061302 (2025)](https://doi.org/10.1063/5.0253857). More in
+[Literature](reference/literature.md).
+
+Questions and bugs: [GitHub issues](https://github.com/hz-b/rayx/issues) or
+[rayx-support@helmholtz-berlin.de](mailto:rayx-support@helmholtz-berlin.de).

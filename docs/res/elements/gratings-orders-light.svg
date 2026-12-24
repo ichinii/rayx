@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" width="480" height="230" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>side view: a beam at grazing angle 0.1 rad is diffracted into orders -1, 0, 1 and 2; positive orders leave the surface more steeply</title>
+<path d="M20.0 185.0L460.0 185.0" stroke="#1f2328" stroke-width="2" fill="none"/>
+<path d="M20.0 186.0L460.0 186.0L460.0 196.0L20.0 196.0Z" stroke="#d5d8de" stroke-width="0.5" stroke-linejoin="round" fill="#d5d8de"/>
+<path d="M170.0 185.0L161.1 185.0L164.6 177.8Z" fill="#1f2328"/>
+<path d="M22.5 111.0L165.5 182.8" stroke="#1f2328" stroke-width="2.4" fill="none"/>
+<text x="20.5" y="101.0" fill="#1f2328" text-anchor="start" font-size="15">beam, α = 0.1 rad</text>
+<path d="M407.5 124.9L400.7 130.8L398.8 123.0Z" fill="#257de0"/>
+<path d="M170.0 185.0L402.7 126.2" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<text x="415.5" y="129.9" fill="#257de0" text-anchor="start" font-size="15" font-weight="600">−1</text>
+<path d="M389.0 75.1L383.6 82.3L380.0 75.2Z" fill="#5c636e"/>
+<path d="M170.0 185.0L384.5 77.4" stroke="#5c636e" stroke-width="2.4" fill="none"/>
+<text x="397.0" y="80.1" fill="#5c636e" text-anchor="start" font-size="15" font-weight="600">0, specular</text>
+<path d="M374.1 49.4L369.6 57.2L365.2 50.5Z" fill="#257de0"/>
+<path d="M170.0 185.0L369.9 52.2" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<text x="382.1" y="54.4" fill="#257de0" text-anchor="start" font-size="15" font-weight="600">+1</text>
+<path d="M361.7 32.4L357.9 40.5L352.9 34.3Z" fill="#257de0"/>
+<path d="M170.0 185.0L357.8 35.5" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<text x="369.7" y="37.4" fill="#257de0" text-anchor="start" font-size="15" font-weight="600">+2</text>
+<path d="M75.0 215.0L67.0 219.0L67.0 211.0Z" fill="#1f2328"/>
+<path d="M30.0 215.0L70.0 215.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="81.0" y="220.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<text x="100.0" y="220.0" fill="#5c636e" text-anchor="start" font-size="13">heights stretched 5 times</text>
+</svg>

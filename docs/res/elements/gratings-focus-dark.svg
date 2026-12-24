@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>beam size behind a grating: along x the focus stays at 2 m, along z it moves to 8.2 m</title>
+<path d="M52.0 226.0L464.0 226.0" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="231.0" fill="#a4a9b5" text-anchor="end" font-size="13">0</text>
+<path d="M52.0 130.0L464.0 130.0" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="135.0" fill="#a4a9b5" text-anchor="end" font-size="13">200</text>
+<path d="M52.0 34.0L464.0 34.0" stroke="#3d424e" stroke-width="1" fill="none"/>
+<text x="45.0" y="39.0" fill="#a4a9b5" text-anchor="end" font-size="13">400</text>
+<path d="M52.0 226.0L52.0 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="52.0" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">0</text>
+<path d="M134.4 226.0L134.4 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="134.4" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">2</text>
+<path d="M216.8 226.0L216.8 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="216.8" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">4</text>
+<path d="M299.2 226.0L299.2 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="299.2" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">6</text>
+<path d="M381.6 226.0L381.6 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="381.6" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">8</text>
+<path d="M464.0 226.0L464.0 231.0" stroke="#a4a9b5" stroke-width="1" fill="none"/>
+<text x="464.0" y="245.0" fill="#a4a9b5" text-anchor="middle" font-size="13">10</text>
+<path d="M52.0 226.0L464.0 226.0" stroke="#a4a9b5" stroke-width="1.2" fill="none"/>
+<text x="258.0" y="265.0" fill="#e4e6eb" text-anchor="middle" font-size="14">distance behind the grating [m]</text>
+<text x="8.0" y="17.0" fill="#e4e6eb" text-anchor="start" font-size="14">beam size, rms [µm]</text>
+<path d="M60.2 163.9L68.5 170.8L76.7 177.7L85.0 184.6L93.2 191.5L101.4 198.4L109.7 205.3L117.9 212.2L126.2 219.1L134.4 226.0L142.6 219.1L150.9 212.2L159.1 205.3L167.4 198.4L175.6 191.5L183.8 184.6L192.1 177.7L200.3 170.8L208.6 163.9L216.8 157.0L225.0 150.1L233.3 143.2L241.5 136.3L249.8 129.4L258.0 122.5L266.2 115.6L274.5 108.7L282.7 101.8L291.0 94.9L299.2 88.0L307.4 81.1L315.7 74.3L323.9 67.4L332.2 60.5L340.4 53.6L348.6 46.7L356.9 39.8" stroke="#338ced" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M60.2 89.2L68.5 92.6L76.7 96.0L85.0 99.4L93.2 102.8L101.4 106.3L109.7 109.7L117.9 113.1L126.2 116.5L134.4 119.9L142.6 123.3L150.9 126.8L159.1 130.2L167.4 133.6L175.6 137.0L183.8 140.4L192.1 143.8L200.3 147.3L208.6 150.7L216.8 154.1L225.0 157.5L233.3 160.9L241.5 164.3L249.8 167.8L258.0 171.2L266.2 174.6L274.5 178.0L282.7 181.4L291.0 184.8L299.2 188.2L307.4 191.7L315.7 195.1L323.9 198.5L332.2 201.9L340.4 205.3L348.6 208.7L356.9 212.2L365.1 215.6L373.4 219.0L381.6 222.4L389.8 225.7L398.1 222.7L406.3 219.3L414.6 215.9L422.8 212.5L431.0 209.1L439.3 205.7L447.5 202.3L455.8 198.8L464.0 195.4" stroke="#e76624" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<text x="266.2" y="67.6" fill="#338ced" text-anchor="end" font-size="15" font-weight="600">along x</text>
+<text x="344.5" y="190.0" fill="#e76624" text-anchor="start" font-size="15" font-weight="600">along z</text>
+</svg>

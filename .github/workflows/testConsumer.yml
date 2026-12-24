@@ -1,6 +1,6 @@
 name: testConsumer
 
-# a project using rayx the way the docs show: the program of docs/Introduction/03-Getting-Started.md, built with rayx
+# a project using rayx the way the docs show: the program of docs/getting-started.md, built with rayx
 # included by FetchContent and by add_subdirectory, and run. see .github/scripts/consumer-test.sh
 on:
   push:
