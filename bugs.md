@@ -66,3 +66,17 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Actual:** if `objectRecordMask` leaves out the source, event 0 is the first recorded hit.
 - **Where:** `Tracer/Kernel/Elements/Trace.cpp:27`
 - **Docs:** `docs/Introduction/06-How-to-analyse_rayx_output.md`, "path_event_id"
+
+# Cleanup
+
+No bugs, but to be done before this branch is merged.
+
+- [ ] Run the code tests for branches named `*_doc` again: revert c53c906
+- [ ] Remove `statically_typed_api_doc` from the triggers of `.github/workflows/deployDevDocs.yml`, and the job's `if` for it.
+  Keep `permissions: contents: write`
+- [ ] Delete the branch `release_test_doc` of the fork, once the release workflow is tested
+- [ ] Delete the images in `docs/res/` that nothing uses: `cli.png`, `cli-dark.png`, `ppol.png`, `spol.png`,
+  `refraction_fresnel.png`, `vscode_ninja_config.png`, `ray-coord.png`
+- [ ] Delete `docs/.SUMMARY.md`: nothing reads it, `docs/.nav.yml` took its place, and 20 of its 47 links are dead
+- [ ] Fix the syntax error in `docs/js/mathjax.js` (`displayMath`). The browser skips the file, formulas render with
+  MathJax's defaults
