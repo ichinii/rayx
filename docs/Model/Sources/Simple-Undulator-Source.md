@@ -44,21 +44,45 @@ The radiation of a 3 m undulator, without the electron beam
 
 ## Example
 
-```cpp
-const auto source = rayx::SimpleUndulatorSource{
-    .globalTransform    = glm::dmat4(1.0),
-    .numRays            = 10000,
-    .undulatorSigmaType = rayx::UndulatorSigmaType::Standard,
-    .undulatorLength    = 3.0,
-    .electronSigmaX     = 50.0,
-    .electronSigmaXs    = 20.0,
-    .electronSigmaY     = 5.0,
-    .electronSigmaYs    = 3.0,
-    .depth              = 0.0,
-    .photonEnergy       = 400.0,
-    .polarization       = {1.0, 0.0},
-};
-```
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    import numpy as np
+    import rayx
+
+    source = rayx.SimpleUndulatorSource(
+        globalTransform=np.eye(4),
+        numRays=10000,
+        undulatorSigmaType=rayx.UndulatorSigmaType.Standard,
+        undulatorLength=3.0,
+        electronSigmaX=50.0,
+        electronSigmaXs=20.0,
+        electronSigmaY=5.0,
+        electronSigmaYs=3.0,
+        depth=0.0,
+        photonEnergy=400.0,
+        polarization=(1.0, 0.0),
+    )
+    ```
+
+=== "C++"
+
+    ```cpp
+    const auto source = rayx::SimpleUndulatorSource{
+        .globalTransform    = glm::dmat4(1.0),
+        .numRays            = 10000,
+        .undulatorSigmaType = rayx::UndulatorSigmaType::Standard,
+        .undulatorLength    = 3.0,
+        .electronSigmaX     = 50.0,
+        .electronSigmaXs    = 20.0,
+        .electronSigmaY     = 5.0,
+        .electronSigmaYs    = 3.0,
+        .depth              = 0.0,
+        .photonEnergy       = 400.0,
+        .polarization       = {1.0, 0.0},
+    };
+    ```
 
 | Resulting beam | x | y |
 |---|---|---|
