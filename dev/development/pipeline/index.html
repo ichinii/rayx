@@ -2745,9 +2745,9 @@ with the function <a href="https://arxiv.org/abs/2004.06278">Squares</a> and add
 <p><img alt="every ray gets its own stretch of the counter" src="../../res/development/pipeline-random-numbers-light.svg#only-light" />
 <img alt="every ray gets its own stretch of the counter" src="../../res/development/pipeline-random-numbers-dark.svg#only-dark" /></p>
 <div class="arithmatex">\[
-\text{counter}_0 = \text{path\_id} \cdot \left\lfloor \frac{2^{64} - 1}{\text{number of rays}} \right\rfloor + f(\text{seed})
+\text{counter}_0 = i \left\lfloor \frac{2^{64} - 1}{\text{number of rays}} \right\rfloor + f(\text{seed})
 \]</div>
-<p><code>path_id</code> counts over all sources and batches. So a ray draws the same numbers in any batch, on any thread. The <em>total</em> number of
+<p><span class="arithmatex">\(i\)</span> is the <code>path_id</code>, which counts over all sources and batches. So a ray draws the same numbers in any batch, on any thread. The <em>total</em> number of
 rays is part of the formula, so a trace with more rays does not continue a smaller one. What this means for users is under
 <a href="../../guide/tracing/#seed">Seed</a>.</p>
 <p>A million rays leave 1.8e13 draws for each. The <code>rng_ctr</code> column records where a ray's counter stands after an event.</p>
