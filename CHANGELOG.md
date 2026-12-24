@@ -58,6 +58,10 @@ rayx is used from source, in three officially supported ways: as a git submodule
 * The CI builds with GCC, Clang and MSVC, with CUDA and with warnings as errors, and builds and runs the getting started
   program as a project using rayx would. A release is a tag, with its notes from this changelog and versioned docs
 
+## v1.1.1 - 2026-12-24
+
+A test of the release workflow in the fork ichinii/rayx, not a release of rayx.
+
 ## v1.1.0 - 2025-10-24
 
 ### RAYX-CORE
