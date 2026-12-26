@@ -292,8 +292,18 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
   Focusing toroids too: 10 m to 10 m at 1.5° loses 21 %.
 - **Where:** `Tracer/Kernel/Elements/Collision.cpp`, `getToroidCollision`. Newton stops only at a step below 1e-9 mm and returns a miss after
-  50 iterations. The function is a difference of squares of about R², so rounding alone makes larger steps. With a tolerance of
-  1e-7 mm no ray is lost (tried in a copy of the loop). Better: a tolerance relative to R, or stop when the steps no longer shrink.
+  50 iterations. The function is a difference of squares of about R², so rounding alone makes larger steps.
+- **Fix:** factor the difference of squares, so that no two numbers of the size of R² cancel. In `evaluate`, instead of
+  `return -rx * rx + (yy - longRad) * (yy - longRad) + zz * zz;`:
+
+  ```cpp
+  // the depth of the short arc at xx: longRad - rx
+  const double sag = isigro * xx * xx / (glm::abs(shortRad) + sq);
+  return (sag - yy) * (2 * longRad - sag - yy) + zz * zz;
+  ```
+
+  It is the same function, the tolerance stays at 1e-9 mm. Tried on the CPU: no ray is lost in any case of the table, nor from 10 m
+  to 10 m, concave or convex, and all 397 tests pass. Not tried on the GPU.
 - **Docs:** `docs/elements/curvatures.md`, "Status" and "Toroid"; `docs/guide/recipes.md`, "Scan a monochromator"; `docs/limitations.md`;
   `docs/development/pipeline.md`, "Precision"
 
