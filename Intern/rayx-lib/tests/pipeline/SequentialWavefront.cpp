@@ -228,4 +228,22 @@ TEST_P(Pipeline_SequentialWavefront, EventsAreGroupedByObject) {
         ASSERT_LT(std::pair(rays.objectId[i - 1], rays.pathId[i - 1]), std::pair(rays.objectId[i], rays.pathId[i])) << "event " << i;
 }
 
+/**
+ *  A ray that a slit absorbs after a grating keeps the grating's order at the slit, where no order is chosen: every
+ *  attribute of an event is defined, also those the element does not set.
+ */
+TEST_P(Pipeline_SequentialWavefront, AbsorbedRayKeepsTheOrderBefore) {
+    auto beamline = withElement(500, GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 0.0, .vls = {}}, FlatCurvature{});
+    std::get<SurfaceElement>(beamline.objects[2]).behavior = SlitBehavior{RectArea{0.1, 0.1}, std::nullopt};
+
+    const auto rays = expectAlgorithmsAgree(beamline, GetParam(), {.seed = 36});
+    int absorbed    = 0;
+    for (const int i : eventsAt(rays, 2)) {
+        if (rays.eventType[i] != EventType::Absorbed) continue;
+        ++absorbed;
+        EXPECT_EQ(rays.order[i], 1);
+    }
+    EXPECT_GT(absorbed, 0);
+}
+
 INSTANTIATE_TEST_SUITE_P(, Pipeline_SequentialWavefront, testing::ValuesIn(backends()), backendName);

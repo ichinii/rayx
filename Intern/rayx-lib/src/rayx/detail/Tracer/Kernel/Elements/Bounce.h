@@ -44,8 +44,10 @@ struct HitsView {
 
 namespace rayx::detail::kernel {
 
+/// the order is loaded, too: an event at which a ray is absorbed keeps the order of the one before
 constexpr RayAttrMask SHADE_LOAD_ATTRS = RayAttrMask::Position | RayAttrMask::Direction | RayAttrMask::ElectricField |
-                                         RayAttrMask::OpticalPathLength | RayAttrMask::Energy | RayAttrMask::RngCtr;
+                                         RayAttrMask::OpticalPathLength | RayAttrMask::Energy | RayAttrMask::Order |
+                                         RayAttrMask::RngCtr;
 
 constexpr RayAttrMask SHADE_STORE_ATTRS = RayAttrMask::Direction | RayAttrMask::ElectricField | RayAttrMask::OpticalPathLength | RayAttrMask::Order |
                                           RayAttrMask::EventType | RayAttrMask::RngCtr;
