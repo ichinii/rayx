@@ -231,6 +231,13 @@ static_assert(std::is_trivially_copyable_v<CoatingLayer>);
 static_assert(std::is_trivially_copyable_v<MaterialTable>);
 static_assert(std::is_trivially_copyable_v<rayx::detail::complex::Complex>);
 
+/// what the host needs to know about a surface element to launch the right kernels for it
+struct SurfaceElementInfo {
+    int objectId;
+    size_t curvatureIndex;  ///< the alternative its Curvature holds
+    size_t behaviorIndex;   ///< the alternative its Behavior holds
+};
+
 template <typename Acc, typename T>
 using Buf = alpaka::Buf<Acc, T, alpaka::DimInt<1>, int32_t>;
 
@@ -250,6 +257,10 @@ struct TraceParams {
     Buf<Acc, Behavior> surfaceElementBehaviors;
     Buf<Acc, int> surfaceElementObjectIds;
     int numSurfaceElements;
+
+    // host side: which kernels to launch and which events to copy, see Pipeline/SequentialWavefrontTracer.h
+    std::vector<SurfaceElementInfo> surfaceElementInfos;
+    std::vector<bool> objectRecordMaskHost;
 
     Buf<Acc, Source> sources;
     // host side: only read when cutting the trace into batches, see Pipeline/Batch.h

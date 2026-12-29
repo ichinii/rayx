@@ -456,6 +456,25 @@ OptCollisionPoint getPlaneCollision(const glm::dvec3& __restrict rayPosition, co
  *                    Collision Finder
  **************************************************************/
 
+ALPAKA_FN_ACC
+OptCollisionPoint clipToArea(const OptCollisionPoint& __restrict unbounded, const glm::dvec3& __restrict rayDirection,
+                             const model_core::Area& __restrict area) {
+    auto col = unbounded;
+    if (!col) return std::nullopt;
+
+    // the area is applied in the XZ plane.
+    if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) { return std::nullopt; }
+
+    // Both rayDirection and col.normal are in element coordinates.
+    // The collision normal should point 'outward from the surface', meaning it should oppose the ray's direction.
+    // In other words, we want `dot(rayDirection, col.normal) <= 0`.
+    // The default normal may oppose the concave part of the overall shape
+    // Depending on whether the element is hit on a concave or convex surface,
+    // we flip the normal to ensure it points against the ray's direction.
+    if (dot(rayDirection, col->normal) > 0.0) { col->normal *= -1.0; }
+    return col;
+}
+
 // TODO: remove parameter isTriangul, which is required by RAY-UI
 ALPAKA_FN_ACC
 OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
@@ -479,19 +498,7 @@ OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3
         return std::nullopt;
     }
 
-    if (!col) return std::nullopt;
-
-    // the area is applied in the XZ plane.
-    if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) { return std::nullopt; }
-
-    // Both rayDirection and col.normal are in element coordinates.
-    // The collision normal should point 'outward from the surface', meaning it should oppose the ray's direction.
-    // In other words, we want `dot(rayDirection, col.normal) <= 0`.
-    // The default normal may oppose the concave part of the overall shape
-    // Depending on whether the element is hit on a concave or convex surface,
-    // we flip the normal to ensure it points against the ray's direction.
-    if (dot(rayDirection, col->normal) > 0.0) { col->normal *= -1.0; }
-    return col;
+    return clipToArea(col, rayDirection, area);
 }
 
 // checks whether the ray collides with the given element, and returns a Collision accordingly.

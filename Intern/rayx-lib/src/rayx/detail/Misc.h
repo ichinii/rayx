@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 namespace rayx::detail {
@@ -59,5 +60,17 @@ struct variant_contains<T, std::variant<Ts...>> : std::disjunction<std::is_same<
 
 template <typename T, typename Variant>
 inline constexpr bool variant_contains_v = variant_contains<T, Variant>::value;
+
+//////////////////////////////////////////////////////////////
+// variant_dispatch
+//////////////////////////////////////////////////////////////
+
+/// calls fn(std::type_identity<T>{}) with the alternative T that `Variant` has at `index`, without needing a value of it
+template <typename Variant, typename Fn>
+void variant_dispatch(const size_t index, Fn&& fn) {
+    [&]<size_t... I>(std::index_sequence<I...>) {
+        ((I == index ? fn(std::type_identity<std::variant_alternative_t<I, Variant>>{}) : void()), ...);
+    }(std::make_index_sequence<std::variant_size_v<Variant>>{});
+}
 
 }  // namespace rayx::detail

@@ -439,6 +439,15 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
     RAYX_VERB << "uploaded " << beamline.bakedMaterialSet.entries.size() << " material(s) with " << ctx.h_materialEnergies.size()
               << " refractive index value(s)";
 
+    std::vector<model_core::SurfaceElementInfo> surfaceElementInfos;
+    surfaceElementInfos.reserve(ctx.h_surfaceElementGeometries.size());
+    for (size_t i = 0; i < ctx.h_surfaceElementGeometries.size(); ++i)
+        surfaceElementInfos.push_back(model_core::SurfaceElementInfo{
+            .objectId       = ctx.h_surfaceElementObjectIds[i],
+            .curvatureIndex = ctx.h_surfaceElementGeometries[i].curvature.index(),
+            .behaviorIndex  = ctx.h_surfaceElementBehaviors[i].index(),
+        });
+
     return model_core::TraceParams<Acc>{
         // meta data
         .seed           = traceParams.seed,
@@ -461,6 +470,8 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
         .surfaceElementBehaviors  = std::move(d_surfaceElementBehaviors),
         .surfaceElementObjectIds  = std::move(d_surfaceElementObjectIds),
         .numSurfaceElements       = static_cast<int>(ctx.h_surfaceElementGeometries.size()),
+        .surfaceElementInfos      = std::move(surfaceElementInfos),
+        .objectRecordMaskHost     = traceParams.objectRecordMask,
 
         // sources
         .sources         = std::move(d_sources),

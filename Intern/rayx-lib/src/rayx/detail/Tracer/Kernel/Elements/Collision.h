@@ -52,6 +52,35 @@ ALPAKA_FN_ACC OptCollisionPoint getToroidCollision(const glm::dvec3& __restrict 
 
 ALPAKA_FN_ACC OptCollisionPoint getPlaneCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection);
 
+/// where a ray meets the unbounded surface of a curvature, one overload per curvature
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::FlatCurvature&) {
+    return getPlaneCollision(rayPosition, rayDirection);
+}
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::QuadricCurvature& __restrict quadric) {
+    return getQuadricCollision(rayPosition, rayDirection, quadric);
+}
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::CubicCurvature& __restrict cubic) {
+    return getCubicCollision(rayPosition, rayDirection, cubic);
+}
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::ToroidCurvature& __restrict toroid) {
+    return getToroidCollision(rayPosition, rayDirection, toroid, false);
+}
+
+/// `col` if it lies within `area`, with its normal turned against the ray
+ALPAKA_FN_ACC OptCollisionPoint clipToArea(const OptCollisionPoint& __restrict col, const glm::dvec3& __restrict rayDirection,
+                                           const model_core::Area& __restrict area);
+
+/// where a ray meets a surface of a curvature known at compile time, without slope error
+template <typename CurvatureT>
+ALPAKA_FN_ACC OptCollisionPoint findCollisionWithCurvature(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                           const CurvatureT& __restrict curvature, const model_core::Area& __restrict area) {
+    return clipToArea(getCollision(rayPosition, rayDirection, curvature), rayDirection, area);
+}
+
 ALPAKA_FN_ACC OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3& __restrict rayPosition,
                                                                               const glm::dvec3& __restrict rayDirection,
                                                                               const model_core::Curvature& __restrict curvature,

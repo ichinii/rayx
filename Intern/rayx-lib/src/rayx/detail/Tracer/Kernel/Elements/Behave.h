@@ -16,6 +16,7 @@
 #pragma once
 
 #include <alpaka/core/Common.hpp>
+#include <type_traits>
 
 #include "rayx/detail/Tracer/Kernel/Elements/Collision.h"
 #include "rayx/detail/Tracer/Kernel/Ray.h"
@@ -34,5 +35,28 @@ ALPAKA_FN_ACC void behaveFoil(Ray& __restrict ray, const model_core::FoilBehavio
 ALPAKA_FN_ACC void behaveDetector(Ray& __restrict ray);
 ALPAKA_FN_ACC void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const model_core::Behavior& __restrict behavior,
                           const model_core::MaterialTable& __restrict materials);
+
+/// `behave` for a behavior known at compile time
+template <typename BehaviorT>
+ALPAKA_FN_ACC void behaveAs(Ray& __restrict ray, [[maybe_unused]] const CollisionPoint& __restrict col,
+                            [[maybe_unused]] const BehaviorT& __restrict behavior,
+                            [[maybe_unused]] const model_core::MaterialTable& __restrict materials) {
+    if constexpr (std::is_same_v<BehaviorT, model_core::MirrorBehavior>)
+        behaveMirror(ray, behavior, col, materials);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::GratingBehavior>)
+        behaveGrating(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::SlitBehavior>)
+        behaveSlit(ray, behavior);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::RzpBehavior>)
+        behaveRZP(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::CrystalBehavior>)
+        behaveCrystal(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::DetectorBehavior>)
+        behaveDetector(ray);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::FoilBehavior>)
+        behaveFoil(ray, behavior, col, materials);
+    else
+        static_assert(!std::is_same_v<BehaviorT, BehaviorT>, "missing dispatch of a Behavior alternative");
+}
 
 }  // namespace rayx::detail::kernel

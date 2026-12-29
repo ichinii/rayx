@@ -37,6 +37,24 @@ ALPAKA_FN_ACC inline void storeRay(const int i, RaysView& __restrict rays, const
 #undef X
 }
 
+/// loads only the attributes in `Mask` into `ray`, the others keep their value
+template <RayAttrMask Mask>
+ALPAKA_FN_ACC inline void loadRayAttrs(const int i, const RaysView& __restrict rays, Ray& __restrict ray) {
+#define X(snake, upper_snake, camel, pascal, type) \
+    if constexpr (containsAnyOf(Mask, RayAttrMask::pascal)) mapRayAttr<RayAttr::pascal>(ray) = rays.camel[i];
+    RAYX_RAY_ATTRS(X)
+#undef X
+}
+
+/// stores only the attributes in `Mask`, the other columns stay untouched
+template <RayAttrMask Mask>
+ALPAKA_FN_ACC inline void storeRayAttrs(const int i, const RaysView& __restrict rays, const Ray& __restrict ray) {
+#define X(snake, upper_snake, camel, pascal, type) \
+    if constexpr (containsAnyOf(Mask, RayAttrMask::pascal)) rays.camel[i] = mapRayAttr<RayAttr::pascal>(ray);
+    RAYX_RAY_ATTRS(X)
+#undef X
+}
+
 /**
  *  Writes `ray` into event slot `i`, honouring both record masks.
  *
