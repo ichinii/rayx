@@ -238,6 +238,13 @@ struct SurfaceElementInfo {
     bool deflects;          ///< see kernel::deflects
 };
 
+/// consecutive entries of a list of surface elements that all hold the same variant alternative
+struct ElementRange {
+    size_t alternativeIndex;
+    int begin;
+    int end;
+};
+
 template <typename Acc, typename T>
 using Buf = alpaka::Buf<Acc, T, alpaka::DimInt<1>, int32_t>;
 
@@ -259,6 +266,18 @@ struct TraceParams {
     Buf<Acc, int> surfaceElementObjectIds;
     int numSurfaceElements;
     std::vector<SurfaceElementInfo> surfaceElementInfos;
+
+    // non-sequential tracing searches the elements curvature by curvature
+    Buf<Acc, int> elementsByCurvature;  // element indices
+    std::vector<ElementRange> curvatureRanges;
+
+    // and groups the hits by element, the elements of one behavior next to each other. a group is an element's position in
+    // that order
+    Buf<Acc, int> elementGroups;               // the group of each element
+    std::vector<int> groupObjectIds;           // host side, the object of each group
+    std::vector<ElementRange> behaviorRanges;  // ranges of groups
+
+    Buf<Acc, int> objectElements;  // the element index of each object, -1 for a source
 
     Buf<Acc, Source> sources;
     // host side: only read when cutting the trace into batches, see Pipeline/Batch.h

@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <memory>
 #include <numeric>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -466,6 +467,39 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
             .deflects       = kernel::deflects(ctx.h_surfaceElementBehaviors[i]),
         });
 
+    // the elements ordered by the alternative their curvature or behavior holds, otherwise as listed
+    const auto orderElementsBy = [&](size_t model_core::SurfaceElementInfo::*const alternative) {
+        std::vector<int> elements(surfaceElementInfos.size());
+        std::iota(elements.begin(), elements.end(), 0);
+        std::stable_sort(elements.begin(), elements.end(),
+                         [&](const int a, const int b) { return surfaceElementInfos[a].*alternative < surfaceElementInfos[b].*alternative; });
+
+        std::vector<model_core::ElementRange> ranges;
+        for (int i = 0; i < static_cast<int>(elements.size()); ++i) {
+            const auto alternativeIndex = surfaceElementInfos[elements[i]].*alternative;
+            if (ranges.empty() || ranges.back().alternativeIndex != alternativeIndex) ranges.push_back({alternativeIndex, i, i});
+            ranges.back().end = i + 1;
+        }
+        return std::pair(std::move(elements), std::move(ranges));
+    };
+    auto [elementsByCurvature, curvatureRanges] = orderElementsBy(&model_core::SurfaceElementInfo::curvatureIndex);
+    auto [elementsByBehavior, behaviorRanges]   = orderElementsBy(&model_core::SurfaceElementInfo::behaviorIndex);
+
+    std::vector<int> elementGroups(elementsByBehavior.size());
+    std::vector<int> groupObjectIds(elementsByBehavior.size());
+    for (size_t group = 0; group < elementsByBehavior.size(); ++group) {
+        elementGroups[elementsByBehavior[group]] = static_cast<int>(group);
+        groupObjectIds[group]                    = surfaceElementInfos[elementsByBehavior[group]].objectId;
+    }
+
+    std::vector<int> objectElements(numObjects, -1);
+    for (size_t i = 0; i < surfaceElementInfos.size(); ++i) objectElements[surfaceElementInfos[i].objectId] = static_cast<int>(i);
+
+    auto d_elementsByCurvature = upload(ctx, elementsByCurvature);
+    auto d_elementGroups       = upload(ctx, elementGroups);
+    auto d_objectElements      = upload(ctx, objectElements);
+    alpaka::wait(q);
+
     return model_core::TraceParams<Acc>{
         // meta data
         .seed           = traceParams.seed,
@@ -490,6 +524,12 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
         .surfaceElementObjectIds  = std::move(d_surfaceElementObjectIds),
         .numSurfaceElements       = static_cast<int>(ctx.h_surfaceElementGeometries.size()),
         .surfaceElementInfos      = std::move(surfaceElementInfos),
+        .elementsByCurvature      = std::move(d_elementsByCurvature),
+        .curvatureRanges          = std::move(curvatureRanges),
+        .elementGroups            = std::move(d_elementGroups),
+        .groupObjectIds           = std::move(groupObjectIds),
+        .behaviorRanges           = std::move(behaviorRanges),
+        .objectElements           = std::move(d_objectElements),
 
         // sources
         .sources         = std::move(d_sources),

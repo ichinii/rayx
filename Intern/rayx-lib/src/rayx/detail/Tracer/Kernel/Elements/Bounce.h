@@ -46,6 +46,17 @@ struct HitsView {
     bool* fromBehind;
 };
 
+constexpr int NO_ELEMENT = -1;
+
+/// the nearest hits of a non-sequential bounce, indexed by the slot of the ray
+struct NearestHitsView {
+    int* elementIndex;  ///< NO_ELEMENT: the ray ended or hits nothing. Then there is nothing in the other columns
+    double* hitpointX;  ///< in the element's frame
+    double* hitpointY;
+    double* hitpointZ;
+    HitsView hits;
+};
+
 /// the element of a sequential bounce, and the objects the rays come from
 struct SequentialStep {
     const model_core::Transform* before;  ///< of the object before `from`; only read if `elementIndex` > 0
@@ -57,6 +68,23 @@ struct SequentialStep {
     bool lastDeflects;  ///< whether the element before this one does, see LastHit
 };
 
+/// the objects of a beamline as the kernels of a non-sequential bounce need them
+struct SceneView {
+    const model_core::Transform* objectTransforms;
+    const bool* objectRecordMask;
+    const int* objectElements;  ///< the element index of each object, NO_ELEMENT for a source
+    const int* elementObjectIds;
+    const model_core::SurfaceElementGeometry* geometries;
+    const model_core::Behavior* behaviors;
+    model_core::MaterialTable materials;
+};
+
+/// the state of a non-sequential trace before the current one. Nothing at the emission
+struct LastStateView {
+    RaysView state;
+    const int* sourceSlots;  ///< for each slot of the current state, the slot its ray had
+};
+
 }  // namespace rayx::detail
 
 namespace rayx::detail::kernel {
@@ -64,6 +92,9 @@ namespace rayx::detail::kernel {
 /// what a sequential bounce writes. The other attributes are the same for the whole row, or for all rows
 constexpr RayAttrMask SEQUENTIAL_STATE_ATTRS = RayAttrMask::Position | RayAttrMask::Direction | RayAttrMask::ElectricField |
                                                RayAttrMask::OpticalPathLength | RayAttrMask::Order | RayAttrMask::EventType | RayAttrMask::RngCtr;
+
+/// what the state of a non-sequential trace holds. All rays of a batch are from the same source, so that is left out
+constexpr RayAttrMask STATE_ATTRS = RayAttrMask::All & ~RayAttrMask::SourceId;
 
 ALPAKA_FN_ACC inline glm::dvec3 loadPosition(const int i, const RaysView& __restrict state) {
     return {state.positionX[i], state.positionY[i], state.positionZ[i]};
@@ -122,6 +153,71 @@ ALPAKA_FN_ACC void intersectElement(const int i, const SequentialRowView& dst, c
     dst.state.directionZ[i] = direction.z;
 }
 
+/// how the ray in slot `i`, whose last hit was on the element `lastElement`, got there
+ALPAKA_FN_ACC inline LastHit loadLastHit(const int i, const LastStateView& __restrict lastState, const SceneView& __restrict scene,
+                                         const int lastElement) {
+    const auto slot       = lastState.sourceSlots[i];
+    const auto& transform = scene.objectTransforms[lastState.state.objectId[slot]];
+    return {.arriving        = glm::dmat3(transform.out) * loadDirection(slot, lastState.state),
+            .elementIndex    = lastElement,
+            .elementDeflects = deflects(scene.behaviors[lastElement])};
+}
+
+/**
+ *  Searches the elements `elements[0 .. numElements)`, all of curvature `CurvatureT`, for the hit of the ray in slot `i`, by
+ *  the rule of findNearestCollision(), and keeps it if it comes before the one found so far. Launched once per curvature;
+ *  `isFirst` marks the launch that finds the hits uninitialized.
+ */
+template <typename CurvatureT>
+ALPAKA_FN_ACC void intersectNearest(const int i, const RaysView& __restrict state, const LastStateView& __restrict lastState,
+                                    const NearestHitsView& __restrict nearest, const SceneView& __restrict scene, const int* __restrict elements,
+                                    const int numElements, const bool isFirst) {
+    if (isRayTerminated(state.eventType[i])) {
+        if (isFirst) nearest.elementIndex[i] = NO_ELEMENT;
+        return;
+    }
+
+    const auto lastObject  = state.objectId[i];
+    const auto lastElement = scene.objectElements[lastObject];
+    auto rayPosition       = loadPosition(i, state);
+    auto rayDirection      = loadDirection(i, state);
+    rayMatrixMult(scene.objectTransforms[lastObject].out, rayPosition, rayDirection);
+
+    // of the hit found so far, all but what the comparison needs stays where it is
+    const auto previous = isFirst ? NO_ELEMENT : nearest.elementIndex[i];
+    auto best           = CollisionWithElement{.point = {}, .distance = 0, .elementIndex = previous};
+    if (previous != NO_ELEMENT) {
+        best.distance         = nearest.hits.distance[i];
+        best.point.fromBehind = nearest.hits.fromBehind[i];
+    }
+
+    for (int k = 0; k < numElements; ++k) {
+        const auto elementIndex = elements[k];
+        const auto& geometry    = scene.geometries[elementIndex];
+        const auto& transform   = scene.objectTransforms[scene.elementObjectIds[elementIndex]];
+
+        auto position  = rayPosition;
+        auto direction = rayDirection;
+        rayMatrixMult(transform.in, position, direction);
+
+        const auto col = findCollisionAhead(elementIndex == lastElement, position, direction, *std::get_if<CurvatureT>(&geometry.curvature),
+                                            geometry.area, elementIndex);
+        if (!col) continue;
+        if (isAtLastHit(lastElement, *col) &&
+            (isTurnOver(lastElement, *col) || isOnlyTouched(loadLastHit(i, lastState, scene, lastElement), *col, transform)))
+            continue;
+        if (best.elementIndex == NO_ELEMENT || isHitBefore(*col, best)) best = *col;
+    }
+
+    if (isFirst || best.elementIndex != previous) nearest.elementIndex[i] = best.elementIndex;
+    if (best.elementIndex == previous) return;
+
+    storeHit(i, nearest.hits, best);
+    nearest.hitpointX[i] = best.point.hitpoint.x;
+    nearest.hitpointY[i] = best.point.hitpoint.y;
+    nearest.hitpointZ[i] = best.point.hitpoint.z;
+}
+
 /**
  *  What the hit in slot `i` of `hits` does to the ray: the way to it, the slope error, and the element's behavior.
  *
@@ -159,6 +255,31 @@ ALPAKA_FN_ACC void shadeElement(const int i, const SequentialRowView& dst, const
     loadRayAttrs<RayAttrMask::ElectricField | RayAttrMask::OpticalPathLength | RayAttrMask::Energy | RayAttrMask::RngCtr>(i, src.state, ray);
     applyHit(ray, i, hits, *step.from, *step.to, step.geometry->slopeError, *std::get_if<BehaviorT>(step.behavior), materials);
     storeRayAttrs<SEQUENTIAL_STATE_ATTRS & ~RayAttrMask::Position>(i, dst.state, ray);
+}
+
+/// applies the element of behavior `BehaviorT` that the ray in slot `src` of `srcState` hits, and writes its new event to
+/// slot `dst` of `dstState`
+template <typename BehaviorT>
+ALPAKA_FN_ACC void shadeInto(const int dst, const int src, const RaysView& __restrict dstState, const RaysView& __restrict srcState,
+                             const NearestHitsView& __restrict nearest, const SceneView& __restrict scene) {
+    Ray ray;
+    loadRayAttrs<STATE_ATTRS & ~(RayAttrMask::Position | RayAttrMask::EventType | RayAttrMask::Order)>(src, srcState, ray);
+
+    const auto elementIndex = nearest.elementIndex[src];
+    const auto objectId     = scene.elementObjectIds[elementIndex];
+    const auto& from        = scene.objectTransforms[ray.object_id];
+    const auto& to          = scene.objectTransforms[objectId];
+
+    // events that are not recorded do not count
+    if (scene.objectRecordMask[ray.object_id]) ++ray.path_event_id;
+
+    ray.object_id = objectId;
+    ray.position  = glm::dvec3(nearest.hitpointX[src], nearest.hitpointY[src], nearest.hitpointZ[src]);
+    ray.direction = glm::dmat3(to.in) * (glm::dmat3(from.out) * ray.direction);
+
+    applyHit(ray, src, nearest.hits, from, to, scene.geometries[elementIndex].slopeError, *std::get_if<BehaviorT>(&scene.behaviors[elementIndex]),
+             scene.materials);
+    storeRayAttrs<STATE_ATTRS>(dst, dstState, ray);
 }
 
 }  // namespace rayx::detail::kernel

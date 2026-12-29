@@ -334,7 +334,7 @@ std::string deviceAndModeName(const testing::TestParamInfo<std::tuple<DeviceType
     return backendName(device) + (std::get<1>(info.param) ? "Sequential" : "NonSequential");
 }
 
-INSTANTIATE_TEST_SUITE_P(, Pipeline_Wavefront, testing::Combine(testing::ValuesIn(backends()), testing::Values(true)), deviceAndModeName);
+INSTANTIATE_TEST_SUITE_P(, Pipeline_Wavefront, testing::Combine(testing::ValuesIn(backends()), testing::Bool()), deviceAndModeName);
 
 // ---- non-sequential only ----
 

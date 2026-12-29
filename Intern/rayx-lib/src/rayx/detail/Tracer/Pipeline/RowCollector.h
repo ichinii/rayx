@@ -49,6 +49,12 @@ struct EventRow {
     int sourceId;
 };
 
+/// the slots [begin, end)
+struct SlotRange {
+    int begin;
+    int end;
+};
+
 /// appends rows of events to a rayx::Rays, leaving out the slots without an event
 template <typename Acc>
 class RowCollector {
@@ -73,6 +79,39 @@ class RowCollector {
 
 #define X(snake, upper_snake, camel, pascal, type, doc) \
     if (containsAnyOf(attrMask, RayAttrMask::pascal)) appendColumn<RayAttr::pascal>(row, row.state.camel, numEvents, isDense, events.camel);
+        RAYX_RAY_ATTRS(X)
+#undef X
+
+        alpaka::enqueue(copyQueue, rowEvents.copied);
+        return numEvents;
+    }
+
+    /// as above, for the events in `slotRanges`, whose slots hold one each. The state need not hold the source id
+    int collect(const RaysView& state, const std::vector<SlotRange>& slotRanges, const int sourceId, RowEvents<Acc>& rowEvents,
+                const RayAttrMask attrMask, rayx::Rays& events) {
+        auto numEvents = 0;
+        for (const auto& slots : slotRanges) numEvents += slots.end - slots.begin;
+        if (numEvents == 0) return 0;
+
+        finish();
+        alpaka::wait(copyQueue, rowEvents.complete);
+
+        const auto collectColumn = [&]<RayAttr A, typename T>(std::integral_constant<RayAttr, A>, const T* const d_column, std::vector<T>& dst) {
+            auto offset = dst.size();
+            if constexpr (A == RayAttr::SourceId) {
+                dst.resize(offset + numEvents, sourceId);
+            } else {
+                dst.resize(offset + numEvents);
+                for (const auto& slots : slotRanges) {
+                    copyToHost(dst.data() + offset, d_column + slots.begin, slots.end - slots.begin);
+                    offset += static_cast<size_t>(slots.end - slots.begin);
+                }
+            }
+        };
+
+#define X(snake, upper_snake, camel, pascal, type, doc) \
+    if (containsAnyOf(attrMask, RayAttrMask::pascal))   \
+        collectColumn(std::integral_constant<RayAttr, RayAttr::pascal>{}, static_cast<const type*>(state.camel), events.camel);
         RAYX_RAY_ATTRS(X)
 #undef X
 

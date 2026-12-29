@@ -2,8 +2,8 @@
  *  @file
  *  @brief The tracer for one backend: runs the pipeline in Tracer/Pipeline batch by batch and collects the events.
  *
- *  Per batch: RayGenerator -> SequentialWavefrontTracer, which collects the events itself. With the megakernel:
- *  RayGenerator -> BatchTracer -> EventCompactor -> collectEvents.
+ *  Per batch: RayGenerator -> SequentialWavefrontTracer or NonSequentialWavefrontTracer, which collect the events
+ *  themselves. With the megakernel: RayGenerator -> BatchTracer -> EventCompactor -> collectEvents.
  *  The stages share the queues and nothing else; what one hands to the next is defined in Pipeline/Batch.h.
  */
 
@@ -24,6 +24,7 @@
 #include "rayx/detail/Tracer/Pipeline/BatchTracer.h"
 #include "rayx/detail/Tracer/Pipeline/Device.h"
 #include "rayx/detail/Tracer/Pipeline/EventCompactor.h"
+#include "rayx/detail/Tracer/Pipeline/NonSequentialWavefrontTracer.h"
 #include "rayx/detail/Tracer/Pipeline/RayGenerator.h"
 #include "rayx/detail/Tracer/Pipeline/SequentialWavefrontTracer.h"
 #include "rayx/detail/Tracer/model_ir_to_core.h"
@@ -50,6 +51,7 @@ class TracerImpl : public ITracerImpl {
           algorithm(algorithm),
           rayGenerator(makeRayGenerator<Acc>(q, devAcc)),
           sequentialWavefrontTracer(makeSequentialWavefrontTracer<Acc>(q, copyQueue, devHost, devAcc)),
+          nonSequentialWavefrontTracer(makeNonSequentialWavefrontTracer<Acc>(q, copyQueue, devHost, devAcc)),
           batchTracer(makeBatchTracer<Acc>(q, devAcc)),
           eventCompactor(makeEventCompactor<Acc>(q, devHost, devAcc)) {}
 
@@ -85,8 +87,9 @@ class TracerImpl : public ITracerImpl {
             // generate rays from source
             const auto rays = rayGenerator->generate(core, batchIn, numRaysTotal);
 
-            if (algorithm == TraceAlgorithm::Wavefront && core.sequential) {
-                numEventsTotal += sequentialWavefrontTracer->trace(core, batchIn, rays, events);
+            if (algorithm == TraceAlgorithm::Wavefront) {
+                numEventsTotal += core.sequential ? sequentialWavefrontTracer->trace(core, batchIn, rays, events)
+                                                  : nonSequentialWavefrontTracer->trace(core, batchIn, rays, events);
                 continue;
             }
 
@@ -165,6 +168,7 @@ class TracerImpl : public ITracerImpl {
     // the stages share the queues; each one keeps its own buffers
     std::unique_ptr<RayGenerator<Acc>> rayGenerator;
     std::unique_ptr<SequentialWavefrontTracer<Acc>> sequentialWavefrontTracer;
+    std::unique_ptr<NonSequentialWavefrontTracer<Acc>> nonSequentialWavefrontTracer;
     std::unique_ptr<BatchTracer<Acc>> batchTracer;
     std::unique_ptr<EventCompactor<Acc>> eventCompactor;
 };

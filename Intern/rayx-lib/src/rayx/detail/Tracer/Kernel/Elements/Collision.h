@@ -100,6 +100,12 @@ ALPAKA_FN_ACC inline bool isAtLastHit(const int lastElementIndex, const Collisio
     return col.distance <= SAME_PLACE && lastElementIndex >= 0 && col.elementIndex != lastElementIndex;
 }
 
+/// whether a collision for which isAtLastHit() was listed before the last hit, so that the ray is done with it at this place. The backs come after
+/// all fronts
+ALPAKA_FN_ACC inline bool isTurnOver(const int lastElementIndex, const CollisionWithElement& __restrict col) {
+    return !col.point.fromBehind && col.elementIndex < lastElementIndex;
+}
+
 /**
  *  Of the elements at the place of the last hit, the ray meets those that it goes through there. If the last element sent it off, it
  *  only touches one that it comes from and goes back to the same side of.
@@ -460,9 +466,7 @@ ALPAKA_FN_ACC inline OptCollisionWithElement findNearestCollision(const LastHit&
         const auto col = findCollisionAhead(last, position, direction, geometry.curvature, geometry.area, transform, elementIndex);
         if (!col) continue;
 
-        const bool isFront = !col->point.fromBehind;
-        if (isFront && elementIndex < last.elementIndex && col->distance <= SAME_PLACE) continue;  // its turn at this place is over
-
+        if (isAtLastHit(last.elementIndex, *col) && isTurnOver(last.elementIndex, *col)) continue;
         if (!best || isHitBefore(*col, *best)) best = col;
     }
     return best;
