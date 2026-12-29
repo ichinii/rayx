@@ -468,9 +468,10 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
         .maxBatchSize   = traceParams.maxBatchSize.value_or(DEFAULT_MAX_BATCH_SIZE),
 
         // objects
-        .transforms       = std::move(d_transforms),
-        .objectRecordMask = std::move(d_objectRecordMask),
-        .numObjects       = static_cast<int>(numObjects),
+        .transforms           = std::move(d_transforms),
+        .objectRecordMask     = std::move(d_objectRecordMask),
+        .objectRecordMaskHost = objectRecordMask,
+        .numObjects           = static_cast<int>(numObjects),
 
         // elements
         .surfaceElementGeometries = std::move(d_surfaceElementGeometries),

@@ -8,8 +8,10 @@
 
 #pragma once
 
+#include <algorithm>
 #include <alpaka/alpaka.hpp>
 #include <cstdint>
+#include <exception>
 #include <numeric>
 #include <vector>
 
@@ -59,8 +61,12 @@ class TracerImpl : public ITracerImpl {
         auto events         = rayx::Rays();
         auto numEventsTotal = 0;
 
+        // the queue may still be working on `core` and `events` when this function is left, also by an exception
+        const auto waitOnExit = WaitOnExit{q};
+
         for (size_t batchIndex = 0; batchIndex < batches.size(); ++batchIndex) {
             const auto& batchIn = batches[batchIndex];
+            reserveEvents(core, batchIn, batchIndex, numRaysTotal, numEventsTotal, events);
 
             RAYX_VERB << "batch " << (batchIndex + 1) << "/" << batches.size() << ": ray " << batchIn.startIndexSource << " to "
                       << (batchIn.startIndexSource + batchIn.numRays - 1) << " of source object " << batchIn.sourceObjectId << ", room for "
@@ -77,6 +83,7 @@ class TracerImpl : public ITracerImpl {
 
             // collect events
             collectEvents(core, denseEvents, events);
+            alpaka::wait(q);  // the copies write to `events`, which the next batch reallocates
             numEventsTotal += denseEvents.numEvents;
         }
 
@@ -86,10 +93,40 @@ class TracerImpl : public ITracerImpl {
     }
 
   private:
+    /**
+     *  Makes room in `events` ahead, since growing it batch by batch copies everything collected so far again and again. The
+     *  first batch gets room for one event per ray and recorded object. How many there really are is known after it, and
+     *  is assumed for all the others. A wrong guess costs time or some unused memory, nothing else.
+     */
+    static void reserveEvents(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const size_t batchIndex, const int numRaysTotal,
+                              const int numEventsSoFar, rayx::Rays& events) {
+        if (batchIndex > 1) return;
+
+        const auto& recorded        = core.objectRecordMaskHost;
+        const auto numRecorded      = static_cast<double>(std::count(recorded.begin(), recorded.end(), true));
+        const auto numRaysSoFar     = static_cast<double>(batchIn.startIndexGlobal);
+        const auto numEventsGuessed = batchIndex == 0 ? numRecorded * batchIn.numRays : 1.02 * numEventsSoFar / numRaysSoFar * numRaysTotal;
+
+#define X(snake, upper_snake, camel, pascal, type, doc) \
+    if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) events.camel.reserve(static_cast<size_t>(numEventsGuessed));
+        RAYX_RAY_ATTRS(X)
+#undef X
+    }
+
+    struct WaitOnExit {
+        Queue& q;
+        ~WaitOnExit() {
+            // a failed device throws again on every wait, and the first exception is the one to report
+            try {
+                alpaka::wait(q);
+            } catch (const std::exception& e) { RAYX_WARN << "waiting for the device failed: " << e.what(); }
+        }
+    };
+
     void collectEvents(const model_core::TraceParams<Acc>& core, const DenseEvents& dense, rayx::Rays& events) {
         if (dense.numEvents == 0) return;
 
-#define X(snake, upper_snake, camel, pascal, type, doc)                                                    \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                               \
     if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) {                                    \
         const auto offset = events.camel.size();                                                      \
         events.camel.resize(offset + dense.numEvents);                                                \

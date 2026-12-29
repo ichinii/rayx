@@ -34,11 +34,7 @@ namespace detail {
 
 template <typename Out, typename Fn>
 struct EvalKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& acc, Out* out, const Fn fn, const int n) const {
-        const auto i = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (i < n) out[i] = fn(i);
-    }
+    ALPAKA_FN_ACC void operator()(const int i, Out* out, const Fn fn) const { out[i] = fn(i); }
 };
 
 /**
@@ -63,7 +59,7 @@ struct RunnerOnTag : Runner<Out, Fn> {
         auto q             = rayx::detail::TraceQueue<Acc>(devAcc);
 
         auto d_out = alpaka::allocBuf<Out, int32_t>(devAcc, n);
-        rayx::detail::execWithValidWorkDiv<Acc>(devAcc, q, n, EvalKernel<Out, Fn>{}, alpaka::getPtrNative(d_out), fn, n);
+        rayx::detail::forEachIndex<Acc>(devAcc, q, n, EvalKernel<Out, Fn>{}, alpaka::getPtrNative(d_out), fn);
 
         std::vector<Out> out(static_cast<size_t>(n));
         alpaka::memcpy(q, alpaka::createView(devHost, out.data(), n), d_out, n);

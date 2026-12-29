@@ -243,6 +243,7 @@ struct TraceParams {
 
     Buf<Acc, Transform> transforms;
     Buf<Acc, bool> objectRecordMask;
+    std::vector<bool> objectRecordMaskHost;
     int numObjects;
 
     Buf<Acc, SurfaceElementGeometry> surfaceElementGeometries;

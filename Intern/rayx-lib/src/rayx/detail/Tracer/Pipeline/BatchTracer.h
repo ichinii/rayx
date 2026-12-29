@@ -19,22 +19,14 @@
 namespace rayx::detail {
 
 struct TraceSequentialKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const TraceKernelConstState constState, TraceKernelMutableState mutableState,
-                                  const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n) kernel::traceSequential(gid, constState, mutableState);
+    ALPAKA_FN_ACC void operator()(const int gid, const TraceKernelConstState constState, TraceKernelMutableState mutableState) const {
+        kernel::traceSequential(gid, constState, mutableState);
     }
 };
 
 struct TraceNonSequentialKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const TraceKernelConstState constState, TraceKernelMutableState mutableState,
-                                  const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n) kernel::traceNonSequential(gid, constState, mutableState);
+    ALPAKA_FN_ACC void operator()(const int gid, const TraceKernelConstState constState, TraceKernelMutableState mutableState) const {
+        kernel::traceNonSequential(gid, constState, mutableState);
     }
 };
 
@@ -55,16 +47,16 @@ class BatchTracer {
             .eventStoreFlags = alpaka::getPtrNative(*d_eventStoreFlags),
         };
 
-        const auto constState   = kernelConstState(core, batchIn, rays);
-        auto mutableState       = TraceKernelMutableState{
-                  .events          = events.events,
-                  .eventStoreFlags = events.eventStoreFlags,
+        const auto constState = kernelConstState(core, batchIn, rays);
+        auto mutableState     = TraceKernelMutableState{
+                .events          = events.events,
+                .eventStoreFlags = events.eventStoreFlags,
         };
 
         if (core.sequential)
-            execWithValidWorkDiv<Acc>(devAcc, q, batchIn.numRays, TraceSequentialKernel{}, constState, mutableState, batchIn.numRays);
+            forEachIndex<Acc>(devAcc, q, batchIn.numRays, TraceSequentialKernel{}, constState, mutableState);
         else
-            execWithValidWorkDiv<Acc>(devAcc, q, batchIn.numRays, TraceNonSequentialKernel{}, constState, mutableState, batchIn.numRays);
+            forEachIndex<Acc>(devAcc, q, batchIn.numRays, TraceNonSequentialKernel{}, constState, mutableState);
 
         return events;
     }
