@@ -533,23 +533,24 @@ ALPAKA_FN_ACC OptCollisionWithElement nearestCollision(glm::dvec3 rayPosition, g
         const auto& transform = objectTransforms[objectIds[elementIndex]];
         const auto& geometry  = geometries[elementIndex];
 
-        rayMatrixMult(transform.in, rayPosition, rayDirection);
+        // every element starts from the global ray, so that rounding does not add up from one element to the next
+        auto position  = rayPosition;
+        auto direction = rayDirection;
+        rayMatrixMult(transform.in, position, direction);
 
-        const auto current_col = findCollisionInElementCoordsWithoutSlopeError(rayPosition, rayDirection, geometry.curvature, geometry.area, false);
+        const auto current_col = findCollisionInElementCoordsWithoutSlopeError(position, direction, geometry.curvature, geometry.area, false);
         if (current_col) {
             // calculate distance from ray start to intersection point. doing this in element coordinates is totally fine.
-            const auto offset       = current_col->hitpoint - rayPosition;
+            const auto offset       = current_col->hitpoint - position;
             const auto current_dist = glm::length(offset);
 
             // only ahead of the ray: a quadric's or toroid's intersection may lie on the line behind it
-            if (glm::dot(offset, rayDirection) > 0.0 && current_dist < best_dist) {
+            if (glm::dot(offset, direction) > 0.0 && current_dist < best_dist) {
                 best_col     = current_col;
                 best_dist    = current_dist;
                 best_element = elementIndex;
             }
         }
-
-        rayMatrixMult(transform.out, rayPosition, rayDirection);
     }
 
     if (!best_col) return std::nullopt;
