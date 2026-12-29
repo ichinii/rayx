@@ -42,27 +42,19 @@ struct BounceTransforms {
 
 template <typename CurvatureT>
 struct IntersectElementKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const SequentialRowView dst, const SequentialRowView src, const HitsView hits,
-                                  const BounceTransforms transforms, const model_core::SurfaceElementGeometry* __restrict geometry,
-                                  const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n) kernel::intersectElement<CurvatureT>(gid, dst, src, hits, *transforms.from, *transforms.to, *geometry);
+    ALPAKA_FN_ACC void operator()(const int gid, const SequentialRowView dst, const SequentialRowView src, const HitsView hits,
+                                  const BounceTransforms transforms, const model_core::SurfaceElementGeometry* __restrict geometry) const {
+        kernel::intersectElement<CurvatureT>(gid, dst, src, hits, *transforms.from, *transforms.to, *geometry);
     }
 };
 
 template <typename BehaviorT>
 struct ShadeElementKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const SequentialRowView dst, const SequentialRowView src, const HitsView hits,
+    ALPAKA_FN_ACC void operator()(const int gid, const SequentialRowView dst, const SequentialRowView src, const HitsView hits,
                                   const BounceTransforms transforms, const model_core::SurfaceElementGeometry* __restrict geometry,
-                                  const model_core::Behavior* __restrict behavior, const model_core::MaterialTable materials, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n)
-            kernel::shadeElement<BehaviorT>(gid, dst, src, hits, *transforms.from, *transforms.to, geometry->slopeError,
-                                            *std::get_if<BehaviorT>(behavior), materials);
+                                  const model_core::Behavior* __restrict behavior, const model_core::MaterialTable materials) const {
+        kernel::shadeElement<BehaviorT>(gid, dst, src, hits, *transforms.from, *transforms.to, geometry->slopeError,
+                                        *std::get_if<BehaviorT>(behavior), materials);
     }
 };
 
@@ -138,11 +130,10 @@ class SequentialWavefrontTracer {
         const auto* const behavior   = alpaka::getPtrNative(core.surfaceElementBehaviors) + elementIndex;
 
         variant_dispatch<model_core::Curvature>(element.curvatureIndex, [&]<typename CurvatureT>(std::type_identity<CurvatureT>) {
-            execWithValidWorkDiv<Acc>(devAcc, q, n, IntersectElementKernel<CurvatureT>{}, dst, src, hits, bounceTransforms, geometry, n);
+            forEachIndex<Acc>(devAcc, q, n, IntersectElementKernel<CurvatureT>{}, dst, src, hits, bounceTransforms, geometry);
         });
         variant_dispatch<model_core::Behavior>(element.behaviorIndex, [&]<typename BehaviorT>(std::type_identity<BehaviorT>) {
-            execWithValidWorkDiv<Acc>(devAcc, q, n, ShadeElementKernel<BehaviorT>{}, dst, src, hits, bounceTransforms, geometry, behavior,
-                                      core.materials, n);
+            forEachIndex<Acc>(devAcc, q, n, ShadeElementKernel<BehaviorT>{}, dst, src, hits, bounceTransforms, geometry, behavior, core.materials);
         });
     }
 

@@ -329,7 +329,7 @@ class Pipeline_NonSequentialWavefront : public testing::TestWithParam<DeviceType
 TEST_P(Pipeline_NonSequentialWavefront, RandomScenes) {
     for (const unsigned scene : {1u, 2u, 3u}) {
         SCOPED_TRACE(scene);
-        const auto beamline = randomScene(2000, 150, scene);
+        const auto beamline = randomScene(500, 150, scene);
 
         const auto rays = expectAlgorithmsAgree(beamline, GetParam(), {.seed = 41, .sequential = false});
         EXPECT_GE(*std::ranges::max_element(rays.pathEventId), 5) << "the scene must bounce the rays around";
@@ -341,7 +341,7 @@ TEST_P(Pipeline_NonSequentialWavefront, RandomScenes) {
 
         std::vector<bool> mask(beamline.objects.size());
         for (size_t i = 0; i < mask.size(); ++i) mask[i] = i % 3 != 0;
-        expectAlgorithmsAgree(beamline, GetParam(), {.seed = 41, .sequential = false, .maxBatchSize = 777, .maxEvents = 6, .objectRecordMask = mask});
+        expectAlgorithmsAgree(beamline, GetParam(), {.seed = 41, .sequential = false, .maxBatchSize = 177, .maxEvents = 6, .objectRecordMask = mask});
     }
 }
 

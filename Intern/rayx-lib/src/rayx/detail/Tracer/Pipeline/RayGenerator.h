@@ -24,21 +24,15 @@
 namespace rayx::detail {
 
 struct GenerateRaysKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, RaysView dstRays, const int startIndexSource, const int startIndexGlobal,
-                                  const int numRaysTotal, const uint64_t seedOffset, const int sourceObjectId,
-                                  const model_core::Source* __restrict source, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n) {
-            // the ray path index is unique across all sources and batches, so the rng does not depend on the batch size
-            const auto rayPathIndex = startIndexGlobal + gid;
-            // the index within the source, which picks the combination of a ProductSource
-            const auto sourceRayIndex = startIndexSource + gid;
-            auto rng                  = Rng(rayPathIndex, numRaysTotal, seedOffset);
-            const auto ray            = kernel::genRay(rayPathIndex, sourceRayIndex, sourceObjectId, *source, rng);
-            kernel::storeRay(gid, dstRays, ray);
-        }
+    ALPAKA_FN_ACC void operator()(const int gid, RaysView dstRays, const int startIndexSource, const int startIndexGlobal, const int numRaysTotal,
+                                  const uint64_t seedOffset, const int sourceObjectId, const model_core::Source* __restrict source) const {
+        // the ray path index is unique across all sources and batches, so the rng does not depend on the batch size
+        const auto rayPathIndex = startIndexGlobal + gid;
+        // the index within the source, which picks the combination of a ProductSource
+        const auto sourceRayIndex = startIndexSource + gid;
+        auto rng                  = Rng(rayPathIndex, numRaysTotal, seedOffset);
+        const auto ray            = kernel::genRay(rayPathIndex, sourceRayIndex, sourceObjectId, *source, rng);
+        kernel::storeRay(gid, dstRays, ray);
     }
 };
 
@@ -54,8 +48,8 @@ class RayGenerator {
 
         const auto seedOffset = Rng(core.seed).nextUInt64();
 
-        execWithValidWorkDiv<Acc>(devAcc, q, batchIn.numRays, GenerateRaysKernel{}, rays, batchIn.startIndexSource, batchIn.startIndexGlobal,
-                                  numRaysTotal, seedOffset, batchIn.sourceObjectId, batchIn.source, batchIn.numRays);
+        forEachIndex<Acc>(devAcc, q, batchIn.numRays, GenerateRaysKernel{}, rays, batchIn.startIndexSource, batchIn.startIndexGlobal, numRaysTotal,
+                          seedOffset, batchIn.sourceObjectId, batchIn.source);
 
         return rays;
     }

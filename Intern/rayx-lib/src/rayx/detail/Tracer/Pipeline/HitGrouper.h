@@ -30,12 +30,8 @@ constexpr int GROUP_BLOCK_SIZE = 64;
 
 struct CountHitsKernel {
     /// @param counters numGroups rows of numBlocks counters each
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, int* __restrict counters, const int* __restrict hitElements,
-                                  const int* __restrict elementGroups, const int numGroups, const int numRays, const int numBlocks) const {
-        const auto block = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (block >= numBlocks) return;
-
+    ALPAKA_FN_ACC void operator()(const int block, int* __restrict counters, const int* __restrict hitElements, const int* __restrict elementGroups,
+                                  const int numGroups, const int numRays, const int numBlocks) const {
         for (int group = 0; group < numGroups; ++group) counters[group * numBlocks + block] = 0;
 
         const auto begin = block * GROUP_BLOCK_SIZE;
@@ -46,21 +42,14 @@ struct CountHitsKernel {
 };
 
 struct GatherGroupStartsKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, int* __restrict groupStarts, const int* __restrict counters, const int numBlocks,
-                                  const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (gid < n) groupStarts[gid] = counters[gid * numBlocks];
+    ALPAKA_FN_ACC void operator()(const int gid, int* __restrict groupStarts, const int* __restrict counters, const int numBlocks) const {
+        groupStarts[gid] = counters[gid * numBlocks];
     }
 };
 
 struct EnterSourceSlotsKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, int* __restrict sourceSlots, int* __restrict counters, const int* __restrict hitElements,
+    ALPAKA_FN_ACC void operator()(const int block, int* __restrict sourceSlots, int* __restrict counters, const int* __restrict hitElements,
                                   const int* __restrict elementGroups, const int numRays, const int numBlocks) const {
-        const auto block = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (block >= numBlocks) return;
-
         const auto begin = block * GROUP_BLOCK_SIZE;
         const auto end   = begin + GROUP_BLOCK_SIZE < numRays ? begin + GROUP_BLOCK_SIZE : numRays;
         for (int i = begin; i < end; ++i)
@@ -88,23 +77,21 @@ class HitGrouper {
         // one more than there are counters: scanned, it holds the number of hits
         allocOptBuf(q, d_counters, numCounters + 1);
         auto* const counters = alpaka::getPtrNative(*d_counters);
-        execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, CountHitsKernel{}, counters, hitElements, elementGroups, numGroups, numRays, numBlocks);
+        forEachIndex<Acc>(devAcc, q, numBlocks, CountHitsKernel{}, counters, hitElements, elementGroups, numGroups, numRays, numBlocks);
         auto totalView = alpaka::createView(devAcc, counters + numCounters, 1);
         alpaka::memset(q, totalView, 0, 1);
         exclusiveScan.scan(counters, numCounters + 1);
 
         allocOptBuf(q, d_groupStarts, numGroups + 1);
         auto* const groupStarts = alpaka::getPtrNative(*d_groupStarts);
-        execWithValidWorkDiv<Acc>(devAcc, q, numGroups + 1, GatherGroupStartsKernel{}, groupStarts, static_cast<const int*>(counters), numBlocks,
-                                  numGroups + 1);
+        forEachIndex<Acc>(devAcc, q, numGroups + 1, GatherGroupStartsKernel{}, groupStarts, static_cast<const int*>(counters), numBlocks);
         h_groupStarts.resize(numGroups + 1);
         alpaka::memcpy(q, alpaka::createView(devHost, h_groupStarts.data(), numGroups + 1), alpaka::createView(devAcc, groupStarts, numGroups + 1));
         alpaka::enqueue(q, groupStartsArrived);
 
         allocOptBuf(q, d_sourceSlots, numRays);
         auto* const sourceSlots = alpaka::getPtrNative(*d_sourceSlots);
-        execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, EnterSourceSlotsKernel{}, sourceSlots, counters, hitElements, elementGroups, numRays,
-                                  numBlocks);
+        forEachIndex<Acc>(devAcc, q, numBlocks, EnterSourceSlotsKernel{}, sourceSlots, counters, hitElements, elementGroups, numRays, numBlocks);
         return sourceSlots;
     }
 

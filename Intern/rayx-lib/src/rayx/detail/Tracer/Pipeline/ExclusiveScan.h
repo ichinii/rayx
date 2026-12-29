@@ -25,12 +25,7 @@ constexpr int SCAN_BLOCK_SIZE = 64;
 constexpr int numBlocksFor(const int size, const int blockSize) { return (size + blockSize - 1) / blockSize; }
 
 struct SumBlocksKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, int* __restrict sums, const int* __restrict values, const int size,
-                                  const int numBlocks) const {
-        const auto block = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (block >= numBlocks) return;
-
+    ALPAKA_FN_ACC void operator()(const int block, int* __restrict sums, const int* __restrict values, const int size) const {
         const auto begin = block * SCAN_BLOCK_SIZE;
         const auto end   = begin + SCAN_BLOCK_SIZE < size ? begin + SCAN_BLOCK_SIZE : size;
         int sum          = 0;
@@ -41,12 +36,7 @@ struct SumBlocksKernel {
 
 struct ScanBlocksKernel {
     /// @param blockStarts the scanned sums of the blocks; nullptr: there is only one block, starting at 0
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, int* __restrict values, const int* __restrict blockStarts, const int size,
-                                  const int numBlocks) const {
-        const auto block = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-        if (block >= numBlocks) return;
-
+    ALPAKA_FN_ACC void operator()(const int block, int* __restrict values, const int* __restrict blockStarts, const int size) const {
         const auto begin = block * SCAN_BLOCK_SIZE;
         const auto end   = begin + SCAN_BLOCK_SIZE < size ? begin + SCAN_BLOCK_SIZE : size;
         int sum          = blockStarts ? blockStarts[block] : 0;
@@ -79,12 +69,12 @@ class ExclusiveScan {
             allocOptBuf(q, d_sums[level], numBlocks);
             auto* const sums = alpaka::getPtrNative(*d_sums[level]);
 
-            execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, SumBlocksKernel{}, sums, static_cast<const int*>(values), size, numBlocks);
+            forEachIndex<Acc>(devAcc, q, numBlocks, SumBlocksKernel{}, sums, static_cast<const int*>(values), size);
             scanLevel(sums, numBlocks, level + 1);
             blockStarts = sums;
         }
 
-        execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, ScanBlocksKernel{}, values, blockStarts, size, numBlocks);
+        forEachIndex<Acc>(devAcc, q, numBlocks, ScanBlocksKernel{}, values, blockStarts, size);
     }
 
     TraceQueue<Acc> q;

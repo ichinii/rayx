@@ -21,12 +21,10 @@ namespace rayx::detail {
 
 /// moves every flagged element of src to its dense position in dst, which is given by the prefix sum of the flags
 struct ScatterCompactKernel {
-    template <typename Acc, typename T>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, T* __restrict dst, const T* __restrict src, const int* __restrict prefixSum,
-                                  const bool* __restrict flags, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n && flags[gid]) dst[prefixSum[gid]] = src[gid];
+    template <typename T>
+    ALPAKA_FN_ACC void operator()(const int gid, T* __restrict dst, const T* __restrict src, const int* __restrict prefixSum,
+                                  const bool* __restrict flags) const {
+        if (flags[gid]) dst[prefixSum[gid]] = src[gid];
     }
 };
 
@@ -59,8 +57,8 @@ class EventCompactor {
         const auto compact = createView(d_eventsCompact);
 
         auto execKernel = [&]<typename T>(T* const dst, const T* const src) {
-            execWithValidWorkDiv<Acc>(devAcc, q, n, ScatterCompactKernel{}, dst, src, alpaka::getPtrNative(*d_eventStoreFlagsPrefixSum),
-                                      events.eventStoreFlags, n);
+            forEachIndex<Acc>(devAcc, q, n, ScatterCompactKernel{}, dst, src, alpaka::getPtrNative(*d_eventStoreFlagsPrefixSum),
+                              events.eventStoreFlags);
         };
 
 #define X(snake, upper_snake, camel, pascal, type) \

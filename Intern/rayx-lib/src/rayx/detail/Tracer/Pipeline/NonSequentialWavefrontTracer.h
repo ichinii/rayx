@@ -54,38 +54,27 @@ struct SceneView {
 
 template <typename CurvatureT>
 struct IntersectNearestKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const RaysView state, const NearestHitsView hits, const SceneView scene,
-                                  const int* __restrict elements, const int numElements, const bool isFirst, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n)
-            kernel::intersectNearest<CurvatureT>(gid, state, hits, scene.objectTransforms, scene.elementObjectIds, scene.geometries, elements,
-                                                 numElements, isFirst);
+    ALPAKA_FN_ACC void operator()(const int gid, const RaysView state, const NearestHitsView hits, const SceneView scene,
+                                  const int* __restrict elements, const int numElements, const bool isFirst) const {
+        kernel::intersectNearest<CurvatureT>(gid, state, hits, scene.objectTransforms, scene.elementObjectIds, scene.geometries, elements,
+                                             numElements, isFirst);
     }
 };
 
 template <typename BehaviorT>
 struct ShadeIntoKernel {
     /// shades the hits [firstHit, firstHit + n)
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const RaysView dstState, const RaysView srcState, const NearestHitsView hits,
-                                  const SceneView scene, const int* __restrict sourceSlots, const int firstHit, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n)
-            kernel::shadeInto<BehaviorT>(firstHit + gid, sourceSlots[firstHit + gid], dstState, srcState, hits, scene.objectTransforms,
-                                         scene.objectRecordMask, scene.elementObjectIds, scene.geometries, scene.behaviors, scene.materials);
+    ALPAKA_FN_ACC void operator()(const int gid, const RaysView dstState, const RaysView srcState, const NearestHitsView hits, const SceneView scene,
+                                  const int* __restrict sourceSlots, const int firstHit) const {
+        kernel::shadeInto<BehaviorT>(firstHit + gid, sourceSlots[firstHit + gid], dstState, srcState, hits, scene.objectTransforms,
+                                     scene.objectRecordMask, scene.elementObjectIds, scene.geometries, scene.behaviors, scene.materials);
     }
 };
 
 /// ends the rays that hit yet another element, but have no event left to record it
 struct MarkTooManyEventsKernel {
-    template <typename Acc>
-    ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const RaysView state, const int* __restrict hitElements, const int n) const {
-        const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
-
-        if (gid < n && hitElements[gid] != NO_ELEMENT) state.eventType[gid] = EventType::TooManyEvents;
+    ALPAKA_FN_ACC void operator()(const int gid, const RaysView state, const int* __restrict hitElements) const {
+        if (hitElements[gid] != NO_ELEMENT) state.eventType[gid] = EventType::TooManyEvents;
     }
 };
 
@@ -143,8 +132,7 @@ class NonSequentialWavefrontTracer {
 
             const auto isLast = eventIndex == core.maxEvents - 1;
             if (isLast && numHits > 0) {
-                execWithValidWorkDiv<Acc>(devAcc, q, numRays, MarkTooManyEventsKernel{}, states[current], static_cast<const int*>(hits.elementIndex),
-                                          numRays);
+                forEachIndex<Acc>(devAcc, q, numRays, MarkTooManyEventsKernel{}, states[current], static_cast<const int*>(hits.elementIndex));
                 alpaka::enqueue(q, rowEvents[current].complete);
             }
             if (isLast || numHits == 0) {
@@ -181,8 +169,7 @@ class NonSequentialWavefrontTracer {
             const auto* const elements = alpaka::getPtrNative(core.elementsByCurvature) + range.begin;
             const auto numElements     = range.end - range.begin;
             variant_dispatch<model_core::Curvature>(range.alternativeIndex, [&]<typename CurvatureT>(std::type_identity<CurvatureT>) {
-                execWithValidWorkDiv<Acc>(devAcc, q, numRays, IntersectNearestKernel<CurvatureT>{}, state, hits, scene, elements, numElements,
-                                          isFirst, numRays);
+                forEachIndex<Acc>(devAcc, q, numRays, IntersectNearestKernel<CurvatureT>{}, state, hits, scene, elements, numElements, isFirst);
             });
             isFirst = false;
         }
@@ -197,8 +184,7 @@ class NonSequentialWavefrontTracer {
             const auto numHits  = groupStarts[groups.end] - firstHit;
             if (numHits == 0) continue;
             variant_dispatch<model_core::Behavior>(groups.alternativeIndex, [&]<typename BehaviorT>(std::type_identity<BehaviorT>) {
-                execWithValidWorkDiv<Acc>(devAcc, q, numHits, ShadeIntoKernel<BehaviorT>{}, dstState, srcState, hits, scene, sourceSlots, firstHit,
-                                          numHits);
+                forEachIndex<Acc>(devAcc, q, numHits, ShadeIntoKernel<BehaviorT>{}, dstState, srcState, hits, scene, sourceSlots, firstHit);
             });
         }
     }
