@@ -46,7 +46,15 @@ ALPAKA_FN_ACC void behaveMirror(Ray& __restrict ray, const model_core::MirrorBeh
 ALPAKA_FN_ACC void behaveFoil(Ray& __restrict ray, const model_core::FoilBehavior& __restrict foil, const CollisionPoint& __restrict col,
                               const model_core::MaterialTable& __restrict materials);
 ALPAKA_FN_ACC void behaveDetector(Ray& __restrict ray);
-ALPAKA_FN_ACC void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const model_core::Behavior& __restrict behavior,
+
+/**
+ *  What the element does to the ray that hit it.
+ *
+ *  @tparam BehaviorT an alternative of model_core::Behavior, so that a kernel for one behavior holds no code of the others, or the variant
+ *                    itself
+ */
+template <typename BehaviorT>
+ALPAKA_FN_ACC void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const BehaviorT& __restrict behavior,
                           const model_core::MaterialTable& __restrict materials);
 
 //////////////////////////////////////////////////////////////
@@ -310,10 +318,9 @@ ALPAKA_FN_ACC inline void behaveFoil(Ray& __restrict ray, const model_core::Foil
 
 ALPAKA_FN_ACC inline void behaveDetector(Ray& __restrict ray) { ray.order = 0; }
 
-ALPAKA_FN_ACC inline void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const model_core::Behavior& __restrict behavior,
-                                 const model_core::MaterialTable& __restrict materials) {
-    static_assert(std::variant_size_v<model_core::Behavior> == 7, "behave handles every Behavior alternative");
-
+template <typename BehaviorT>
+ALPAKA_FN_ACC inline void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const BehaviorT& __restrict behavior,
+                                 [[maybe_unused]] const model_core::MaterialTable& __restrict materials) {
     // every element acts on its front only
     if (col.fromBehind) {
         ray.order = 0;
@@ -321,20 +328,43 @@ ALPAKA_FN_ACC inline void behave(Ray& __restrict ray, const CollisionPoint& __re
         return;
     }
 
-    if (const auto* mirror = std::get_if<model_core::MirrorBehavior>(&behavior)) {
-        behaveMirror(ray, *mirror, col, materials);
-    } else if (const auto* grating = std::get_if<model_core::GratingBehavior>(&behavior)) {
-        behaveGrating(ray, *grating, col);
-    } else if (const auto* slit = std::get_if<model_core::SlitBehavior>(&behavior)) {
-        behaveSlit(ray, *slit);
-    } else if (const auto* rzp = std::get_if<model_core::RzpBehavior>(&behavior)) {
-        behaveRZP(ray, *rzp, col);
-    } else if (const auto* crystal = std::get_if<model_core::CrystalBehavior>(&behavior)) {
-        behaveCrystal(ray, *crystal, col);
-    } else if (std::holds_alternative<model_core::DetectorBehavior>(behavior)) {
+    if constexpr (std::is_same_v<BehaviorT, model_core::MirrorBehavior>)
+        behaveMirror(ray, behavior, col, materials);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::GratingBehavior>)
+        behaveGrating(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::SlitBehavior>)
+        behaveSlit(ray, behavior);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::RzpBehavior>)
+        behaveRZP(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::CrystalBehavior>)
+        behaveCrystal(ray, behavior, col);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::DetectorBehavior>)
         behaveDetector(ray);
+    else if constexpr (std::is_same_v<BehaviorT, model_core::FoilBehavior>)
+        behaveFoil(ray, behavior, col, materials);
+    else
+        static_assert(!std::is_same_v<BehaviorT, BehaviorT>, "behave handles every Behavior alternative");
+}
+
+template <>
+ALPAKA_FN_ACC inline void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const model_core::Behavior& __restrict behavior,
+                                 const model_core::MaterialTable& __restrict materials) {
+    static_assert(std::variant_size_v<model_core::Behavior> == 7, "behave handles every Behavior alternative");
+
+    if (const auto* mirror = std::get_if<model_core::MirrorBehavior>(&behavior)) {
+        behave(ray, col, *mirror, materials);
+    } else if (const auto* grating = std::get_if<model_core::GratingBehavior>(&behavior)) {
+        behave(ray, col, *grating, materials);
+    } else if (const auto* slit = std::get_if<model_core::SlitBehavior>(&behavior)) {
+        behave(ray, col, *slit, materials);
+    } else if (const auto* rzp = std::get_if<model_core::RzpBehavior>(&behavior)) {
+        behave(ray, col, *rzp, materials);
+    } else if (const auto* crystal = std::get_if<model_core::CrystalBehavior>(&behavior)) {
+        behave(ray, col, *crystal, materials);
+    } else if (const auto* detector = std::get_if<model_core::DetectorBehavior>(&behavior)) {
+        behave(ray, col, *detector, materials);
     } else if (const auto* foil = std::get_if<model_core::FoilBehavior>(&behavior)) {
-        behaveFoil(ray, *foil, col, materials);
+        behave(ray, col, *foil, materials);
     } else {
         RAYX_DETAIL_KERNEL_THROW("invalid behavior type!");
     }

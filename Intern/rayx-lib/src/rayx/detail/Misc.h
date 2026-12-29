@@ -65,4 +65,16 @@ struct contains_type<T, List<Ts...>> : std::disjunction<std::is_same<T, Ts>...> 
 template <typename T, typename List>
 inline constexpr bool contains_type_v = contains_type<T, List>::value;
 
+//////////////////////////////////////////////////////////////
+// variant_dispatch
+//////////////////////////////////////////////////////////////
+
+/// calls fn(std::type_identity<T>{}) with the alternative T that `Variant` has at `index`, without needing a value of it
+template <typename Variant, typename Fn>
+void variant_dispatch(const size_t index, Fn&& fn) {
+    [&]<size_t... I>(std::index_sequence<I...>) {
+        ((I == index ? fn(std::type_identity<std::variant_alternative_t<I, Variant>>{}) : void()), ...);
+    }(std::make_index_sequence<std::variant_size_v<Variant>>{});
+}
+
 }  // namespace rayx::detail

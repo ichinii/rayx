@@ -97,8 +97,7 @@ double surfaceHeight(const model_api::Curvature& curvature, const double x, cons
     if (x == 0 && z == 0) return 0;  // also where a surface by coefficients does not go through the origin: nobody could tell what is meant
 
     // straight down onto it, from above any mirror
-    const auto hit = kernel::findCollisionInElementCoordsWithoutSlopeError(glm::dvec3(x, 1e9, z), glm::dvec3(0, -1, 0), detail::toIr(curvature),
-                                                                           model_ir::UnlimitedArea{}, false);
+    const auto hit = kernel::findCollision(glm::dvec3(x, 1e9, z), glm::dvec3(0, -1, 0), detail::toIr(curvature), model_ir::UnlimitedArea{});
     if (!hit) throw InvalidInputError() << "the element's surface does not reach to x = " << x << " mm, z = " << z << " mm";
     return hit->hitpoint.y;
 }

@@ -13,6 +13,7 @@
 #include <glm/glm.hpp>
 #include <limits>
 #include <optional>
+#include <type_traits>
 #include <variant>
 
 #include "rayx/detail/Tracer/Kernel/Elements/AreaFns.h"
@@ -48,21 +49,15 @@ struct CollisionWithElement {
 static_assert(std::is_trivially_copyable_v<CollisionWithElement>);
 using OptCollisionWithElement = std::optional<CollisionWithElement>;
 
-ALPAKA_FN_ACC OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                    const model_core::QuadricCurvature& __restrict q, const model_core::Area& __restrict area);
-
-ALPAKA_FN_ACC OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                  const model_core::CubicCurvature& __restrict cu);
-
-ALPAKA_FN_ACC OptCollisionPoint getToroidCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                   const model_core::ToroidCurvature& __restrict toroid, bool isTriangul);
-
-ALPAKA_FN_ACC OptCollisionPoint getPlaneCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection);
-
-ALPAKA_FN_ACC OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3& __restrict rayPosition,
-                                                                              const glm::dvec3& __restrict rayDirection,
-                                                                              const model_core::Curvature& __restrict curvature,
-                                                                              const model_core::Area& __restrict area, bool isTriangul);
+/**
+ *  Where a ray meets an element's surface, without slope error, all in the element's coordinates.
+ *
+ *  @tparam CurvatureT an alternative of model_core::Curvature, so that a kernel for one curvature holds no code of the others, or the
+ *                     variant itself
+ */
+template <typename CurvatureT>
+ALPAKA_FN_ACC OptCollisionPoint findCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                              const CurvatureT& __restrict curvature, const model_core::Area& __restrict area);
 
 /// how a ray got to where it is
 struct LastHit {
@@ -87,16 +82,43 @@ ALPAKA_FN_ACC inline bool isHitBefore(const CollisionWithElement& __restrict a, 
 }
 
 /**
- *  Where the ray meets the element `elementIndex` ahead of it, without slope error. All but `last` is in the element's coordinates.
+ *  Where the ray meets the element `elementIndex` ahead of it, without slope error. All in the element's coordinates.
  *
  *  An element may stand right where the ray is: a detector on a mirror, or in the plane of a slit. Round-off then puts it before or behind
  *  the ray. So the search starts a little behind the ray, by SAME_PLACE. Only for the element the ray leaves, it starts as much ahead.
  *
+ *  @param isLeaving whether the element is the one the ray hit last
+ */
+template <typename CurvatureT>
+ALPAKA_FN_ACC OptCollisionWithElement findCollisionAhead(bool isLeaving, const glm::dvec3& __restrict rayPosition,
+                                                         const glm::dvec3& __restrict rayDirection, const CurvatureT& __restrict curvature,
+                                                         const model_core::Area& __restrict area, int elementIndex);
+
+/// whether `col` is where the ray is, at the place of its last hit, but on another element. That is rare, and isOnlyTouched() then tells
+/// whether it is a hit
+ALPAKA_FN_ACC inline bool isAtLastHit(const int lastElementIndex, const CollisionWithElement& __restrict col) {
+    return col.distance <= SAME_PLACE && lastElementIndex >= 0 && col.elementIndex != lastElementIndex;
+}
+
+/**
  *  Of the elements at the place of the last hit, the ray meets those that it goes through there. If the last element sent it off, it
  *  only touches one that it comes from and goes back to the same side of.
  *
- *  @param transform the element's
+ *  @param col       a collision for which isAtLastHit()
+ *  @param transform of the element of `col`
  */
+ALPAKA_FN_ACC inline bool isOnlyTouched(const LastHit& __restrict last, const CollisionWithElement& __restrict col,
+                                        const model_core::Transform& __restrict transform) {
+    // The normal goes to the global frame, not `arriving` to the element's: that would keep `transform.in` in registers for the whole search
+    const auto globalNormal = glm::fmat3(transform.out) * glm::fvec3(col.point.normal);
+
+    // the normal is on the side the ray comes from. It goes through if it also arrived from there
+    if (!(glm::dot(last.arriving, globalNormal) < 0.0f)) return true;
+    // sent off here, the ray is before every element that sent it: it does not come to their backs
+    return last.elementDeflects && col.point.fromBehind;
+}
+
+/// findCollisionAhead() for an element of any curvature, without what the ray only touches
 ALPAKA_FN_ACC OptCollisionWithElement findCollisionAhead(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
                                                          const glm::dvec3& __restrict rayDirection, const model_core::Curvature& __restrict curvature,
                                                          const model_core::Area& __restrict area, const model_core::Transform& __restrict transform,
@@ -135,6 +157,9 @@ ALPAKA_FN_ACC OptCollisionWithElement findNearestCollision(const LastHit& __rest
 // implementation
 //////////////////////////////////////////////////////////////
 
+// One overload of getCollision per curvature: where a ray meets its surface, which reaches beyond the element's area. Only a quadric looks at
+// the area itself, as it has to choose between two hits.
+
 /**
  *  Where a ray passes the element's origin, to start searching for its hit there: a curved surface can be met several times,
  *  and the element is the part of it at the origin. It is a point in the plane y = 0, near which the surface lies, unless the
@@ -161,9 +186,8 @@ ALPAKA_FN_ACC inline glm::dvec3 passingOrigin(const glm::dvec3& __restrict posit
  *  area, that half reaches so far that a flat ray to a concave mirror passes its rim first, from behind. There the hit nearer to
  *  the element's origin counts.
  */
-ALPAKA_FN_ACC inline OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                           const model_core::QuadricCurvature& __restrict q,
-                                                           const model_core::Area& __restrict area) {
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::QuadricCurvature& __restrict q, const model_core::Area& __restrict area) {
     const bool nearestToOrigin = !q.isWholeShape && std::holds_alternative<model_core::UnlimitedArea>(area);
 
     const auto linear   = glm::dvec3(q.a14, q.a24, q.a34);
@@ -219,8 +243,8 @@ ALPAKA_FN_ACC inline OptCollisionPoint getQuadricCollision(const glm::dvec3& __r
  *  Of up to three intersections it finds the one near the element's origin, by Newton's method along the ray, from the point
  *  where the ray passes the origin.
  */
-ALPAKA_FN_ACC inline OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                         const model_core::CubicCurvature& __restrict cu) {
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::CubicCurvature& __restrict cu, const model_core::Area&) {
     const double TOLERANCE   = 1e-9;  // mm
     const int MAX_ITERATIONS = 50;
 
@@ -284,8 +308,8 @@ ALPAKA_FN_ACC inline OptCollisionPoint getCubicCollision(const glm::dvec3& __res
  *
  *  Of up to four intersections it finds the one near the element's origin, by Newton's method along the ray.
  */
-ALPAKA_FN_ACC inline OptCollisionPoint getToroidCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                          const model_core::ToroidCurvature& __restrict toroid, bool isTriangul) {
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::ToroidCurvature& __restrict toroid, const model_core::Area&) {
     const double TOLERANCE   = 1e-9;  // mm
     const int MAX_ITERATIONS = 50;
 
@@ -326,16 +350,14 @@ ALPAKA_FN_ACC inline OptCollisionPoint getToroidCollision(const glm::dvec3& __re
 
     const auto col = CollisionPoint{.hitpoint = hitpoint, .normal = glm::normalize(gradient)};
 
-    if (isTriangul)  // TODO: Hack, Triangulation sensetive to direction apparently. Actual fix or func rework is needed!
-        return col;
-
     // behind the ray
     if (glm::dot(hitpoint - rayPosition, rayDirection) <= 0.0) return std::nullopt;
 
     return col;
 }
 
-ALPAKA_FN_ACC inline OptCollisionPoint getPlaneCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection) {
+ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                    const model_core::FlatCurvature&, const model_core::Area&) {
     // A ray parallel to the plane never crosses it, and one that runs in it has no single hit point. Within round-off: below this slope, it
     // leaves the plane by less than SAME_PLACE over 1 km, and where it crosses is chance
     constexpr double PARALLEL = 1e-12;
@@ -362,40 +384,52 @@ ALPAKA_FN_ACC inline OptCollisionPoint getPlaneCollision(const glm::dvec3& __res
  *                    Collision Finder
  **************************************************************/
 
-// TODO: remove parameter isTriangul, which is required by RAY-UI
-ALPAKA_FN_ACC inline OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3& __restrict rayPosition,
-                                                                                     const glm::dvec3& __restrict rayDirection,
-                                                                                     const model_core::Curvature& __restrict curvature,
-                                                                                     const model_core::Area& __restrict area, const bool isTriangul) {
-    // without std::visit there is no exhaustiveness check, so this stands in for one
-    static_assert(std::variant_size_v<model_core::Curvature> == 4, "an alternative was added to Curvature -- extend the dispatch below");
-
-    OptCollisionPoint col = std::nullopt;
-
-    if (std::holds_alternative<model_core::FlatCurvature>(curvature)) {
-        col = getPlaneCollision(rayPosition, rayDirection);
-    } else if (const auto* quadric = std::get_if<model_core::QuadricCurvature>(&curvature)) {
-        col = getQuadricCollision(rayPosition, rayDirection, *quadric, area);
-    } else if (const auto* cubic = std::get_if<model_core::CubicCurvature>(&curvature)) {
-        col = getCubicCollision(rayPosition, rayDirection, *cubic);
-    } else if (const auto* toroid = std::get_if<model_core::ToroidCurvature>(&curvature)) {
-        col = getToroidCollision(rayPosition, rayDirection, *toroid, isTriangul);
-    } else {
-        RAYX_DETAIL_KERNEL_THROW("invalid curvature type!");
-        return std::nullopt;
-    }
-
+template <typename CurvatureT>
+ALPAKA_FN_ACC inline OptCollisionPoint findCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                     const CurvatureT& __restrict curvature, const model_core::Area& __restrict area) {
+    auto col = getCollision(rayPosition, rayDirection, curvature, area);
     if (!col) return std::nullopt;
-
-    // the area is applied in the XZ plane.
-    if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) { return std::nullopt; }
 
     // Turn the normal to the element's front, to see which face the ray hits, and then against the ray. A quadric gives it there
     // already, as its front may face any way. The front of the others is their +y side, and their normal points to either side.
-    if (!std::holds_alternative<model_core::QuadricCurvature>(curvature) && col->normal.y < 0.0) col->normal *= -1.0;
+    if constexpr (!std::is_same_v<CurvatureT, model_core::QuadricCurvature>) {
+        // the area is applied in the XZ plane.
+        if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) return std::nullopt;
+        if (col->normal.y < 0.0) col->normal *= -1.0;
+    }
     col->fromBehind = glm::dot(rayDirection, col->normal) > 0.0;
     if (col->fromBehind) col->normal *= -1.0;
     return col;
+}
+
+template <>
+ALPAKA_FN_ACC inline OptCollisionPoint findCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                                     const model_core::Curvature& __restrict curvature, const model_core::Area& __restrict area) {
+    // without std::visit there is no exhaustiveness check, so this stands in for one
+    static_assert(std::variant_size_v<model_core::Curvature> == 4, "an alternative was added to Curvature -- extend the dispatch below");
+
+    if (const auto* flat = std::get_if<model_core::FlatCurvature>(&curvature)) return findCollision(rayPosition, rayDirection, *flat, area);
+    if (const auto* quadric = std::get_if<model_core::QuadricCurvature>(&curvature)) return findCollision(rayPosition, rayDirection, *quadric, area);
+    if (const auto* cubic = std::get_if<model_core::CubicCurvature>(&curvature)) return findCollision(rayPosition, rayDirection, *cubic, area);
+    if (const auto* toroid = std::get_if<model_core::ToroidCurvature>(&curvature)) return findCollision(rayPosition, rayDirection, *toroid, area);
+    RAYX_DETAIL_KERNEL_THROW("invalid curvature type!");
+    return std::nullopt;
+}
+
+template <typename CurvatureT>
+ALPAKA_FN_ACC inline OptCollisionWithElement findCollisionAhead(const bool isLeaving, const glm::dvec3& __restrict rayPosition,
+                                                                const glm::dvec3& __restrict rayDirection, const CurvatureT& __restrict curvature,
+                                                                const model_core::Area& __restrict area, const int elementIndex) {
+    const double ahead = isLeaving ? SAME_PLACE : -SAME_PLACE;
+    const auto start   = rayPosition + ahead * rayDirection;
+
+    const auto col = findCollision(start, rayDirection, curvature, area);
+    if (!col) return std::nullopt;
+
+    // only ahead of the start: a quadric's or toroid's intersection may lie on the line behind it
+    const double fromStart = glm::dot(col->hitpoint - start, rayDirection);
+    if (!(fromStart >= 0.0)) return std::nullopt;
+    return CollisionWithElement{.point = *col, .distance = fromStart + ahead, .elementIndex = elementIndex};
 }
 
 ALPAKA_FN_ACC inline OptCollisionWithElement findCollisionAhead(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
@@ -403,29 +437,9 @@ ALPAKA_FN_ACC inline OptCollisionWithElement findCollisionAhead(const LastHit& _
                                                                 const model_core::Curvature& __restrict curvature,
                                                                 const model_core::Area& __restrict area,
                                                                 const model_core::Transform& __restrict transform, const int elementIndex) {
-    const bool isLeaving = elementIndex == last.elementIndex;
-    const double ahead   = isLeaving ? SAME_PLACE : -SAME_PLACE;
-    const auto start     = rayPosition + ahead * rayDirection;
-
-    const auto col = findCollisionInElementCoordsWithoutSlopeError(start, rayDirection, curvature, area, false);
-    if (!col) return std::nullopt;
-
-    // only ahead of the start: a quadric's or toroid's intersection may lie on the line behind it
-    const double fromStart = glm::dot(col->hitpoint - start, rayDirection);
-    if (!(fromStart >= 0.0)) return std::nullopt;
-    const double distance = fromStart + ahead;
-
-    if (distance <= SAME_PLACE && !isLeaving && last.elementIndex >= 0) {
-        // Rare. The normal goes to the global frame, not `arriving` to the element's: that would keep `transform.in` in registers for the
-        // whole search.
-        const auto globalNormal = glm::fmat3(transform.out) * glm::fvec3(col->normal);
-
-        // the normal is on the side the ray comes from. It goes through if it also arrived from there
-        if (!(glm::dot(last.arriving, globalNormal) < 0.0f)) return std::nullopt;
-        // sent off here, the ray is before every element that sent it: it does not come to their backs
-        if (last.elementDeflects && col->fromBehind) return std::nullopt;
-    }
-    return CollisionWithElement{.point = *col, .distance = distance, .elementIndex = elementIndex};
+    const auto col = findCollisionAhead(elementIndex == last.elementIndex, rayPosition, rayDirection, curvature, area, elementIndex);
+    if (col && isAtLastHit(last.elementIndex, *col) && isOnlyTouched(last, *col, transform)) return std::nullopt;
+    return col;
 }
 
 ALPAKA_FN_ACC inline OptCollisionWithElement findNearestCollision(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
