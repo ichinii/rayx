@@ -11,13 +11,20 @@
  *  beam split, it reads with gaps for one bounce.
  *
  *  A state is the row of its bounce's events. It is copied out once the next intersections are known, because the last
- *  events of a path depend on them (EventType::TooManyEvents).
+ *  events of a path depend on them (EventType::TooManyEvents). While it is copied, the device already shades it into the
+ *  other state, and searches the hits of that one:
+ *
+ *      device:  ... | shade k, intersect k+1, group k+1 | shade k+1, intersect k+2, group k+2 | ...
+ *      copies:  ... | row k                             | row k+1                             | ...
+ *
+ *  Shading k+1 overwrites row k, so it waits until row k has been copied, see RowCollector.h.
  */
 
 #pragma once
 
 #include <algorithm>
 #include <alpaka/alpaka.hpp>
+#include <array>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -86,8 +93,12 @@ struct MarkTooManyEventsKernel {
 template <typename Acc>
 class NonSequentialWavefrontTracer {
   public:
-    NonSequentialWavefrontTracer(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc)
-        : q(q), devAcc(devAcc), hitGrouper(q, devHost, devAcc), rowCollector(std::move(q), std::move(devHost), std::move(devAcc)) {}
+    NonSequentialWavefrontTracer(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc)
+        : q(q),
+          devAcc(devAcc),
+          hitGrouper(std::move(q), devHost, devAcc),
+          rowCollector(std::move(copyQueue), std::move(devHost), devAcc),
+          rowEvents{RowEvents<Acc>(devAcc), RowEvents<Acc>(devAcc)} {}
 
     /// @param rays the freshly generated rays. Their buffer serves as one of the two states, so it is overwritten.
     /// @return the number of events appended to `events`
@@ -103,56 +114,68 @@ class NonSequentialWavefrontTracer {
         };
 
         allocRaysBuf(q, d_otherState, batchIn.numRays, kernel::STATE_ATTRS);
-        auto state    = rays;
-        auto newState = createView(d_otherState);
+        const auto states = std::array{rays, createView(d_otherState)};
 
-        // the slots of the state that hold recorded events; at first, every ray's emission
+        // the slots of the current state that hold recorded events; at first, every ray's emission
         auto recordedSlots = std::vector<SlotRange>{};
         if (core.objectRecordMaskHost[batchIn.sourceObjectId]) recordedSlots.push_back({0, batchIn.numRays});
+        alpaka::enqueue(q, rowEvents[0].complete);
 
         auto numRays        = batchIn.numRays;
         auto numEventsTotal = 0;
+        const auto collect  = [&](const int current) {
+            numEventsTotal +=
+                rowCollector.collect(states[current], recordedSlots, batchIn.sourceObjectId, rowEvents[current], core.attrRecordMask, events);
+        };
 
-        for (int eventIndex = 0;; ++eventIndex) {
+        // an emission is never marked as TooManyEvents, so without room for another event there is nothing to find out
+        const auto hasBounces = core.numSurfaceElements > 0 && core.maxEvents > 1;
+        if (!hasBounces) collect(0);
+
+        const auto* sourceSlots = hasBounces ? findHits(core, states[0], hits, scene, numRays) : nullptr;
+
+        for (int eventIndex = 0; hasBounces; ++eventIndex) {
+            const auto current = eventIndex % 2;
+            const auto next    = (eventIndex + 1) % 2;
+
+            const auto& groupStarts = hitGrouper.waitForGroupStarts();
+            const auto numHits      = groupStarts.back();
+
             const auto isLast = eventIndex == core.maxEvents - 1;
-
-            // an emission is never marked, so there is nothing left to find out
-            const auto needsHits = core.numSurfaceElements > 0 && !(isLast && eventIndex == 0);
-            if (needsHits) intersect(core, state, hits, scene, numRays);
-            if (needsHits && isLast)
-                execWithValidWorkDiv<Acc>(devAcc, q, numRays, MarkTooManyEventsKernel{}, state, static_cast<const int*>(hits.elementIndex), numRays);
-
-            for (const auto& slots : recordedSlots) {
-                rowCollector.collect(state, slots, batchIn.sourceObjectId, core.attrRecordMask, events);
-                numEventsTotal += slots.end - slots.begin;
+            if (isLast && numHits > 0) {
+                execWithValidWorkDiv<Acc>(devAcc, q, numRays, MarkTooManyEventsKernel{}, states[current], static_cast<const int*>(hits.elementIndex),
+                                          numRays);
+                alpaka::enqueue(q, rowEvents[current].complete);
+            }
+            if (isLast || numHits == 0) {
+                collect(current);
+                break;
             }
 
-            if (!needsHits || isLast) break;
+            alpaka::wait(q, rowEvents[next].copied);
+            shade(core, states[next], states[current], hits, scene, sourceSlots, groupStarts);
+            alpaka::enqueue(q, rowEvents[next].complete);
 
-            const auto grouped = hitGrouper.group(hits.elementIndex, numRays, alpaka::getPtrNative(core.elementGroups), core.numSurfaceElements);
-            if (grouped.numHits() == 0) break;
+            // the sizes of the groups are needed before the next ones arrive in the same place
+            auto newRecordedSlots = findRecordedSlots(core, groupStarts);
+            sourceSlots           = findHits(core, states[next], hits, scene, numHits);
 
-            for (const auto& groups : core.behaviorRanges) {
-                const auto firstHit = grouped.groupStarts[groups.begin];
-                const auto numHits  = grouped.groupStarts[groups.end] - firstHit;
-                if (numHits == 0) continue;
-                variant_dispatch<model_core::Behavior>(groups.alternativeIndex, [&]<typename BehaviorT>(std::type_identity<BehaviorT>) {
-                    execWithValidWorkDiv<Acc>(devAcc, q, numHits, ShadeIntoKernel<BehaviorT>{}, newState, state, hits, scene, grouped.sourceSlots,
-                                              firstHit, numHits);
-                });
-            }
+            // only now, so that the device has work in the meantime
+            collect(current);
 
-            findRecordedSlots(core, grouped, recordedSlots);
-            numRays = grouped.numHits();
-            std::swap(state, newState);
+            recordedSlots = std::move(newRecordedSlots);
+            numRays       = numHits;
         }
 
+        // the next batch overwrites the states. What the trace queue still does with them comes before that in the same queue
+        rowCollector.finish();
         return numEventsTotal;
     }
 
   private:
-    void intersect(const model_core::TraceParams<Acc>& core, const RaysView& state, const NearestHitsView& hits, const SceneView& scene,
-                   const int numRays) {
+    /// enqueues the search for the nearest hits of `state` and their grouping. Returns the grouped hits' slots, see HitGrouper
+    const int* findHits(const model_core::TraceParams<Acc>& core, const RaysView& state, const NearestHitsView& hits, const SceneView& scene,
+                        const int numRays) {
         auto isFirst = true;
         for (const auto& range : core.curvatureRanges) {
             const auto* const elements = alpaka::getPtrNative(core.elementsByCurvature) + range.begin;
@@ -163,20 +186,36 @@ class NonSequentialWavefrontTracer {
             });
             isFirst = false;
         }
+        return hitGrouper.start(hits.elementIndex, numRays, alpaka::getPtrNative(core.elementGroups), core.numSurfaceElements);
+    }
+
+    /// enqueues the shading of all hits
+    void shade(const model_core::TraceParams<Acc>& core, const RaysView& dstState, const RaysView& srcState, const NearestHitsView& hits,
+               const SceneView& scene, const int* const sourceSlots, const std::vector<int>& groupStarts) {
+        for (const auto& groups : core.behaviorRanges) {
+            const auto firstHit = groupStarts[groups.begin];
+            const auto numHits  = groupStarts[groups.end] - firstHit;
+            if (numHits == 0) continue;
+            variant_dispatch<model_core::Behavior>(groups.alternativeIndex, [&]<typename BehaviorT>(std::type_identity<BehaviorT>) {
+                execWithValidWorkDiv<Acc>(devAcc, q, numHits, ShadeIntoKernel<BehaviorT>{}, dstState, srcState, hits, scene, sourceSlots, firstHit,
+                                          numHits);
+            });
+        }
     }
 
     /// the slots of the groups whose object is recorded, neighbouring groups joined
-    static void findRecordedSlots(const model_core::TraceParams<Acc>& core, const GroupedHits& grouped, std::vector<SlotRange>& slots) {
-        slots.clear();
+    static std::vector<SlotRange> findRecordedSlots(const model_core::TraceParams<Acc>& core, const std::vector<int>& groupStarts) {
+        std::vector<SlotRange> slots;
         for (int group = 0; group < core.numSurfaceElements; ++group) {
-            const auto begin = grouped.groupStarts[group];
-            const auto end   = grouped.groupStarts[group + 1];
+            const auto begin = groupStarts[group];
+            const auto end   = groupStarts[group + 1];
             if (begin == end || !core.objectRecordMaskHost[core.groupObjectIds[group]]) continue;
             if (!slots.empty() && slots.back().end == begin)
                 slots.back().end = end;
             else
                 slots.push_back({begin, end});
         }
+        return slots;
     }
 
     NearestHitsView allocHits(const int n) {
@@ -199,6 +238,7 @@ class NonSequentialWavefrontTracer {
     alpaka::Dev<Acc> devAcc;
     HitGrouper<Acc> hitGrouper;
     RowCollector<Acc> rowCollector;
+    std::array<RowEvents<Acc>, 2> rowEvents;  ///< one per state
 
     RaysBuf<Acc> d_otherState;
 

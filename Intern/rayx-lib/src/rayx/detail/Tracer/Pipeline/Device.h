@@ -16,9 +16,20 @@
 
 namespace rayx::detail {
 
-// TODO: make non-blocking
+/**
+ *  The host goes on while the queue works, on every backend. So the host has to wait before it reads what the device
+ *  writes, and before it changes or frees what the device reads. What runs in different queues is ordered by TraceEvents.
+ */
 template <typename Acc>
-using TraceQueue = alpaka::Queue<Acc, alpaka::Blocking>;
+using TraceQueue = alpaka::Queue<Acc, alpaka::NonBlocking>;
+
+/**
+ *  Marks a point in a queue: alpaka::enqueue(queue, event). The host or another queue can wait for it, with
+ *  alpaka::wait(event) or alpaka::wait(otherQueue, event). That refers to the last time the event was enqueued before the
+ *  call to wait; an event that never was does not hold anything up.
+ */
+template <typename Acc>
+using TraceEvent = alpaka::Event<TraceQueue<Acc>>;
 
 template <typename Acc, typename T>
 using OptBuf = std::optional<alpaka::Buf<Acc, T, alpaka::DimInt<1>, int32_t>>;

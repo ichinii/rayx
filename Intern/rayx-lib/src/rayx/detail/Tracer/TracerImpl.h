@@ -4,7 +4,7 @@
  *
  *  Per batch: RayGenerator -> SequentialWavefrontTracer or NonSequentialWavefrontTracer, which collect the events
  *  themselves. With the megakernel: RayGenerator -> BatchTracer -> EventCompactor -> collectEvents.
- *  The stages share the queue and nothing else; what one hands to the next is defined in Pipeline/Batch.h.
+ *  The stages share the queues and nothing else; what one hands to the next is defined in Pipeline/Batch.h.
  */
 
 #pragma once
@@ -42,10 +42,11 @@ class TracerImpl : public ITracerImpl {
         : devHost(alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0)),
           devAcc(alpaka::getDevByIdx(alpaka::Platform<Acc>{}, deviceIndex)),
           q(devAcc),
+          copyQueue(devAcc),
           algorithm(algorithm),
           rayGenerator(q, devAcc),
-          sequentialWavefrontTracer(q, devHost, devAcc),
-          nonSequentialWavefrontTracer(q, devHost, devAcc),
+          sequentialWavefrontTracer(q, copyQueue, devHost, devAcc),
+          nonSequentialWavefrontTracer(q, copyQueue, devHost, devAcc),
           batchTracer(q, devAcc),
           eventCompactor(q, devHost, devAcc) {}
 
@@ -66,6 +67,9 @@ class TracerImpl : public ITracerImpl {
         const auto batches  = createBatches(core);
         auto events         = rayx::Rays();
         auto numEventsTotal = 0;
+
+        // the queues may still be working on `core` and `events` when this function is left, also by an exception
+        const auto waitOnExit = WaitOnExit{q, copyQueue};
 
         for (size_t batchIndex = 0; batchIndex < batches.size(); ++batchIndex) {
             const auto& batchIn = batches[batchIndex];
@@ -91,6 +95,7 @@ class TracerImpl : public ITracerImpl {
 
             // collect events
             collectEvents(core, denseEvents, events);
+            alpaka::wait(q);  // the copies write to `events`, which the next batch reallocates
             numEventsTotal += denseEvents.numEvents;
         }
 
@@ -100,6 +105,17 @@ class TracerImpl : public ITracerImpl {
     }
 
   private:
+    struct WaitOnExit {
+        Queue& q;
+        Queue& copyQueue;
+        ~WaitOnExit() {
+            // a failed device throws again on every wait, and the first exception is the one to report
+            for (auto* const queue : {&q, &copyQueue}) try {
+                    alpaka::wait(*queue);
+                } catch (const std::exception& e) { RAYX_WARN << "waiting for the device failed: " << e.what(); }
+        }
+    };
+
     void collectEvents(const model_core::TraceParams<Acc>& core, const DenseEvents& dense, rayx::Rays& events) {
         if (dense.numEvents == 0) return;
 
@@ -117,6 +133,7 @@ class TracerImpl : public ITracerImpl {
     DevHost devHost;
     DevAcc devAcc;
     Queue q;
+    Queue copyQueue;  ///< copies events to the host while q traces on
 
     TraceAlgorithm algorithm;
 

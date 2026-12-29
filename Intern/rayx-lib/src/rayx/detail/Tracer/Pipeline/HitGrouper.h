@@ -68,22 +68,20 @@ struct EnterSourceSlotsKernel {
     }
 };
 
-struct GroupedHits {
-    const int* sourceSlots;               ///< on the device: for each hit, ordered by group, the slot of its ray
-    const std::vector<int>& groupStarts;  ///< on the host: group g is [groupStarts[g], groupStarts[g + 1])
-
-    int numHits() const { return groupStarts.back(); }
-};
-
 template <typename Acc>
 class HitGrouper {
   public:
     HitGrouper(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc)
-        : q(q), devHost(std::move(devHost)), devAcc(devAcc), exclusiveScan(std::move(q), std::move(devAcc)) {}
+        : q(q), devHost(std::move(devHost)), devAcc(devAcc), exclusiveScan(std::move(q), devAcc), groupStartsArrived(devAcc) {}
 
-    /// @param hitElements the element each ray hits, or NO_ELEMENT
-    /// @return valid until the next call
-    GroupedHits group(const int* const hitElements, const int numRays, const int* const elementGroups, const int numGroups) {
+    /**
+     *  Enqueues the grouping. The host need not wait for it, unless it wants to know the size of the groups.
+     *
+     *  @param hitElements the element each ray hits, or NO_ELEMENT
+     *  @return on the device: for each hit, ordered by group, the slot of its ray. Valid for what is enqueued before the
+     *          next call
+     */
+    const int* start(const int* const hitElements, const int numRays, const int* const elementGroups, const int numGroups) {
         const auto numBlocks   = numBlocksFor(numRays, GROUP_BLOCK_SIZE);
         const auto numCounters = numGroups * numBlocks;
 
@@ -101,15 +99,20 @@ class HitGrouper {
                                   numGroups + 1);
         h_groupStarts.resize(numGroups + 1);
         alpaka::memcpy(q, alpaka::createView(devHost, h_groupStarts.data(), numGroups + 1), alpaka::createView(devAcc, groupStarts, numGroups + 1));
-        alpaka::wait(q);
+        alpaka::enqueue(q, groupStartsArrived);
 
         allocOptBuf(q, d_sourceSlots, numRays);
         auto* const sourceSlots = alpaka::getPtrNative(*d_sourceSlots);
-        if (h_groupStarts.back() > 0)
-            execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, EnterSourceSlotsKernel{}, sourceSlots, counters, hitElements, elementGroups, numRays,
-                                      numBlocks);
+        execWithValidWorkDiv<Acc>(devAcc, q, numBlocks, EnterSourceSlotsKernel{}, sourceSlots, counters, hitElements, elementGroups, numRays,
+                                  numBlocks);
+        return sourceSlots;
+    }
 
-        return GroupedHits{.sourceSlots = sourceSlots, .groupStarts = h_groupStarts};
+    /// waits for the sizes of the groups last started. Group g is [groupStarts[g], groupStarts[g + 1]), the last entry the
+    /// number of hits. Valid until the next start()
+    const std::vector<int>& waitForGroupStarts() {
+        alpaka::wait(groupStartsArrived);
+        return h_groupStarts;
     }
 
   private:
@@ -117,6 +120,7 @@ class HitGrouper {
     alpaka::DevCpu devHost;
     alpaka::Dev<Acc> devAcc;
     ExclusiveScan<Acc> exclusiveScan;
+    TraceEvent<Acc> groupStartsArrived;
 
     OptBuf<Acc, int> d_counters;
     OptBuf<Acc, int> d_groupStarts;

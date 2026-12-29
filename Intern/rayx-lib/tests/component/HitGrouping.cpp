@@ -61,11 +61,12 @@ struct RunnerOnTag : Runner {
     }
 
     Grouped group(const std::vector<int>& hitElements, const std::vector<int>& elementGroups) override {
-        const auto elements = upload(hitElements);
-        const auto groups   = upload(elementGroups);
-        const auto grouped  = hitGrouper.group(alpaka::getPtrNative(elements), static_cast<int>(hitElements.size()), alpaka::getPtrNative(groups),
-                                               static_cast<int>(elementGroups.size()));
-        return Grouped{.sourceSlots = download(grouped.sourceSlots, grouped.numHits()), .groupStarts = grouped.groupStarts};
+        const auto elements     = upload(hitElements);
+        const auto groups       = upload(elementGroups);
+        const auto* const slots = hitGrouper.start(alpaka::getPtrNative(elements), static_cast<int>(hitElements.size()), alpaka::getPtrNative(groups),
+                                                   static_cast<int>(elementGroups.size()));
+        const auto groupStarts  = hitGrouper.waitForGroupStarts();
+        return Grouped{.sourceSlots = download(slots, groupStarts.back()), .groupStarts = groupStarts};
     }
 
     alpaka::DevCpu devHost  = alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0);

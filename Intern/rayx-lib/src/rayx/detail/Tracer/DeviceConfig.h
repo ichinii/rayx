@@ -26,7 +26,7 @@ namespace rayx {
 enum class DeviceType : uint32_t {
     None = 0,
 
-    CpuSerial   = 1 << 0,  ///< cpu, single threaded
+    CpuSerial   = 1 << 0,  ///< cpu, tracing on a single thread; copying the events may take another
     CpuParallel = 1 << 1,  ///< cpu, multi threaded
     Cuda        = 1 << 2,  ///< nvidia gpu
 

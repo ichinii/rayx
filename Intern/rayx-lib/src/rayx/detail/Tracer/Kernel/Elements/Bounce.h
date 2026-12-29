@@ -29,12 +29,14 @@
 
 namespace rayx::detail {
 
-/// the hits of a sequential bounce, indexed by the slot of the ray. The hit's position is already in the state
-struct HitsView {
-    /// whether the slot's ray hit an object in the current bounce, i.e. whether the slot holds an event
-    bool* isHit;
+/// the events all rays of a batch have at one object of a sequential trace, each in the slot of its ray
+struct SequentialRowView {
+    RaysView state;
+    bool* isHit;  ///< whether the slot's ray hit the object, i.e. whether the slot holds an event
+};
 
-    // only valid where isHit
+/// the hits of a sequential bounce, indexed by the slot of the ray, where it hits. The hit's position is in the new row
+struct HitsView {
     double* distance;  ///< travelled since the previous event
     double* normalX;   ///< of the surface at the hit, in the element's frame, without slope error
     double* normalY;
@@ -64,55 +66,48 @@ namespace rayx::detail::kernel {
 /// what the state of a non-sequential trace holds. All rays of a batch are from the same source, so that is left out
 constexpr RayAttrMask STATE_ATTRS = RayAttrMask::All & ~RayAttrMask::SourceId;
 
-/// the order is loaded, too: an event at which a ray is absorbed keeps the order of the one before
-constexpr RayAttrMask SHADE_LOAD_ATTRS = RayAttrMask::Position | RayAttrMask::Direction | RayAttrMask::ElectricField |
-                                         RayAttrMask::OpticalPathLength | RayAttrMask::Energy | RayAttrMask::Order | RayAttrMask::RngCtr;
-
-constexpr RayAttrMask SHADE_STORE_ATTRS = RayAttrMask::Direction | RayAttrMask::ElectricField | RayAttrMask::OpticalPathLength | RayAttrMask::Order |
-                                          RayAttrMask::EventType | RayAttrMask::RngCtr;
+/// what a sequential bounce writes. The other attributes are the same for the whole row, or for all rows
+constexpr RayAttrMask SEQUENTIAL_STATE_ATTRS = RayAttrMask::Position | RayAttrMask::Direction | RayAttrMask::ElectricField |
+                                               RayAttrMask::OpticalPathLength | RayAttrMask::Order | RayAttrMask::EventType | RayAttrMask::RngCtr;
 
 /**
  *  Intersects the ray in slot `i` with one element of curvature `CurvatureT`.
  *
- *  On a hit, moves the ray to it, in the element's frame. A ray that already ended or that misses keeps its state, and
- *  its slot is marked as holding no event.
+ *  On a hit, writes its position and the ray's incident direction, both in the element's frame, to the new row. If the
+ *  ray already ended or misses, the slot is marked as holding no event. `dst` may be `src`.
  *
  *  @param fromTransform of the object the ray's last event happened at
  *  @param toTransform   of the element
  */
 template <typename CurvatureT>
-ALPAKA_FN_ACC void intersectElement(const int i, const RaysView& __restrict state, const HitsView& __restrict hits,
+ALPAKA_FN_ACC void intersectElement(const int i, const SequentialRowView& dst, const SequentialRowView& src, const HitsView& __restrict hits,
                                     const model_core::Transform& __restrict fromTransform, const model_core::Transform& __restrict toTransform,
                                     const model_core::SurfaceElementGeometry& __restrict geometry) {
-    if (!hits.isHit[i]) return;
-
-    if (isRayTerminated(state.eventType[i])) {
-        hits.isHit[i] = false;
+    if (!src.isHit[i] || isRayTerminated(src.state.eventType[i])) {
+        dst.isHit[i] = false;
         return;
     }
 
-    auto position  = glm::dvec3(state.positionX[i], state.positionY[i], state.positionZ[i]);
-    auto direction = glm::dvec3(state.directionX[i], state.directionY[i], state.directionZ[i]);
+    auto position  = glm::dvec3(src.state.positionX[i], src.state.positionY[i], src.state.positionZ[i]);
+    auto direction = glm::dvec3(src.state.directionX[i], src.state.directionY[i], src.state.directionZ[i]);
     rayMatrixMult(fromTransform.out, position, direction);
     rayMatrixMult(toTransform.in, position, direction);
 
     const auto col = findCollisionWithCurvature(position, direction, *std::get_if<CurvatureT>(&geometry.curvature), geometry.area);
-    if (!col) {
-        hits.isHit[i] = false;
-        return;
-    }
+    dst.isHit[i]   = col.has_value();
+    if (!col) return;
 
     hits.distance[i] = glm::length(position - col->hitpoint);
     hits.normalX[i]  = col->normal.x;
     hits.normalY[i]  = col->normal.y;
     hits.normalZ[i]  = col->normal.z;
 
-    state.positionX[i]  = col->hitpoint.x;
-    state.positionY[i]  = col->hitpoint.y;
-    state.positionZ[i]  = col->hitpoint.z;
-    state.directionX[i] = direction.x;
-    state.directionY[i] = direction.y;
-    state.directionZ[i] = direction.z;
+    dst.state.positionX[i]  = col->hitpoint.x;
+    dst.state.positionY[i]  = col->hitpoint.y;
+    dst.state.positionZ[i]  = col->hitpoint.z;
+    dst.state.directionX[i] = direction.x;
+    dst.state.directionY[i] = direction.y;
+    dst.state.directionZ[i] = direction.z;
 }
 
 /**
@@ -202,20 +197,26 @@ ALPAKA_FN_ACC void applyHit(Ray& __restrict ray, const double distance, const gl
     behaveAs(ray, col, behavior, materials);
 }
 
-/// applies the element of behavior `BehaviorT` that intersectElement() moved the ray in slot `i` to, in place. Slots
-/// without a hit stay untouched
+/// applies the element of behavior `BehaviorT` that intersectElement() found the ray in slot `i` to hit, and completes its
+/// event in the new row. `dst` may be `src`
 template <typename BehaviorT>
-ALPAKA_FN_ACC void shadeInPlace(const int i, const RaysView& __restrict state, const HitsView& __restrict hits,
+ALPAKA_FN_ACC void shadeElement(const int i, const SequentialRowView& dst, const SequentialRowView& src, const HitsView& __restrict hits,
                                 const model_core::Transform& __restrict fromTransform, const model_core::Transform& __restrict toTransform,
                                 const model_core::SlopeError& __restrict slopeError, const BehaviorT& __restrict behavior,
                                 const model_core::MaterialTable& __restrict materials) {
-    if (!hits.isHit[i]) return;
+    if (!dst.isHit[i]) return;
+
+    constexpr auto INTERSECT_ATTRS = RayAttrMask::Position | RayAttrMask::Direction;
+    // the order is loaded, too: an event at which a ray is absorbed keeps the order of the one before
+    constexpr auto PREVIOUS_ATTRS =
+        RayAttrMask::ElectricField | RayAttrMask::OpticalPathLength | RayAttrMask::Energy | RayAttrMask::Order | RayAttrMask::RngCtr;
 
     Ray ray;
-    loadRayAttrs<SHADE_LOAD_ATTRS>(i, state, ray);
+    loadRayAttrs<INTERSECT_ATTRS>(i, dst.state, ray);
+    loadRayAttrs<PREVIOUS_ATTRS>(i, src.state, ray);
     const auto normal = glm::dvec3(hits.normalX[i], hits.normalY[i], hits.normalZ[i]);
     applyHit(ray, hits.distance[i], normal, fromTransform, toTransform, slopeError, behavior, materials);
-    storeRayAttrs<SHADE_STORE_ATTRS>(i, state, ray);
+    storeRayAttrs<SEQUENTIAL_STATE_ATTRS & ~RayAttrMask::Position>(i, dst.state, ray);
 }
 
 /// applies the element of behavior `BehaviorT` that the ray in slot `src` of `srcState` hits, and writes its new event to
