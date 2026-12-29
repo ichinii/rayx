@@ -2,8 +2,8 @@
  *  @file
  *  @brief The tracer for one backend: runs the pipeline in Tracer/Pipeline batch by batch and collects the events.
  *
- *  Per batch, sequential:     RayGenerator -> SequentialWavefrontTracer, which collects the events itself.
- *  Per batch, non-sequential: RayGenerator -> BatchTracer -> EventCompactor -> collectEvents.
+ *  Per batch: RayGenerator -> SequentialWavefrontTracer or NonSequentialWavefrontTracer, which collect the events
+ *  themselves. With the megakernel: RayGenerator -> BatchTracer -> EventCompactor -> collectEvents.
  *  The stages share the queue and nothing else; what one hands to the next is defined in Pipeline/Batch.h.
  */
 
@@ -19,14 +19,15 @@
 #include "rayx/detail/Tracer/Pipeline/BatchTracer.h"
 #include "rayx/detail/Tracer/Pipeline/Device.h"
 #include "rayx/detail/Tracer/Pipeline/EventCompactor.h"
+#include "rayx/detail/Tracer/Pipeline/NonSequentialWavefrontTracer.h"
 #include "rayx/detail/Tracer/Pipeline/RayGenerator.h"
 #include "rayx/detail/Tracer/Pipeline/SequentialWavefrontTracer.h"
 #include "rayx/detail/Tracer/model_ir_to_core.h"
 
 namespace rayx::detail {
 
-/// how sequential tracing runs. The megakernel stays as the reference the wavefront is tested against
-enum class SequentialAlgorithm { Wavefront, Megakernel };
+/// how the kernels are cut. The megakernel stays as the reference the wavefront is tested against
+enum class TraceAlgorithm { Wavefront, Megakernel };
 
 /// orchestrates the stages to trace a beamline and collect the events
 template <typename AccTag>
@@ -37,13 +38,14 @@ class TracerImpl : public ITracerImpl {
     using DevAcc  = alpaka::Dev<Acc>;
     using Queue   = TraceQueue<Acc>;
 
-    explicit TracerImpl(int deviceIndex, SequentialAlgorithm sequentialAlgorithm = SequentialAlgorithm::Wavefront)
+    explicit TracerImpl(int deviceIndex, TraceAlgorithm algorithm = TraceAlgorithm::Wavefront)
         : devHost(alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0)),
           devAcc(alpaka::getDevByIdx(alpaka::Platform<Acc>{}, deviceIndex)),
           q(devAcc),
-          sequentialAlgorithm(sequentialAlgorithm),
+          algorithm(algorithm),
           rayGenerator(q, devAcc),
           sequentialWavefrontTracer(q, devHost, devAcc),
+          nonSequentialWavefrontTracer(q, devHost, devAcc),
           batchTracer(q, devAcc),
           eventCompactor(q, devHost, devAcc) {}
 
@@ -75,8 +77,9 @@ class TracerImpl : public ITracerImpl {
             // generate rays from source
             const auto rays = rayGenerator.generate(core, batchIn, numRaysTotal);
 
-            if (core.sequential && sequentialAlgorithm == SequentialAlgorithm::Wavefront) {
-                numEventsTotal += sequentialWavefrontTracer.trace(core, batchIn, rays, events);
+            if (algorithm == TraceAlgorithm::Wavefront) {
+                numEventsTotal += core.sequential ? sequentialWavefrontTracer.trace(core, batchIn, rays, events)
+                                                  : nonSequentialWavefrontTracer.trace(core, batchIn, rays, events);
                 continue;
             }
 
@@ -115,11 +118,12 @@ class TracerImpl : public ITracerImpl {
     DevAcc devAcc;
     Queue q;
 
-    SequentialAlgorithm sequentialAlgorithm;
+    TraceAlgorithm algorithm;
 
     // the stages share the queue; each one keeps its own buffers
     RayGenerator<Acc> rayGenerator;
     SequentialWavefrontTracer<Acc> sequentialWavefrontTracer;
+    NonSequentialWavefrontTracer<Acc> nonSequentialWavefrontTracer;
     BatchTracer<Acc> batchTracer;
     EventCompactor<Acc> eventCompactor;
 };

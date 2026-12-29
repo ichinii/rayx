@@ -12,6 +12,7 @@
 #include <complex>
 #include <cstdint>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -34,6 +35,12 @@ struct EventRow {
     int sourceId;
 };
 
+/// the slots [begin, end)
+struct SlotRange {
+    int begin;
+    int end;
+};
+
 /// appends rows of events to a rayx::Rays, leaving out the slots without an event
 template <typename Acc>
 class RowCollector {
@@ -54,6 +61,28 @@ class RowCollector {
 #undef X
 
         return numEvents;
+    }
+
+    /// appends the attributes in `attrMask` of the events in `slots`, which hold one each, to `events`. The state need not
+    /// hold the source id
+    void collect(const RaysView& state, const SlotRange& slots, const int sourceId, const RayAttrMask attrMask, rayx::Rays& events) {
+        const auto numEvents = slots.end - slots.begin;
+
+        const auto append = [&]<RayAttr A, typename T>(std::integral_constant<RayAttr, A>, const T* const d_column, std::vector<T>& dst) {
+            const auto offset = dst.size();
+            if constexpr (A == RayAttr::SourceId) {
+                dst.resize(offset + numEvents, sourceId);
+            } else {
+                dst.resize(offset + numEvents);
+                copyToHost(dst.data() + offset, d_column + slots.begin, numEvents);
+            }
+        };
+
+#define X(snake, upper_snake, camel, pascal, type)    \
+    if (containsAnyOf(attrMask, RayAttrMask::pascal)) \
+        append(std::integral_constant<RayAttr, RayAttr::pascal>{}, static_cast<const type*>(state.camel), events.camel);
+        RAYX_RAY_ATTRS(X)
+#undef X
     }
 
   private:

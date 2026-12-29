@@ -18,9 +18,6 @@ ALPAKA_FN_ACC
 void traceSequential(const int gid, const TraceKernelConstState& __restrict constState, TraceKernelMutableState& __restrict mutableState) {
     auto ray = loadRay(gid, constState.rays);
     RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS(ray.object_id, constState.numObjects);
-    // TODO: do we want to increment here? its a design question. in case one traces one beamline and uses events to trace another beamline, the
-    // ray_path_id does not overlap, because it was incremented
-    ++ray.path_event_id;
 
     const auto stored = storeRay(getRecordIndex(gid, 0, constState.outputEventsGridStride), mutableState.eventStoreFlags, mutableState.events, ray,
                                  constState.objectRecordMask, ray.object_id, constState.attrRecordMask);
@@ -65,8 +62,6 @@ ALPAKA_FN_ACC
 void traceNonSequential(const int gid, const TraceKernelConstState& __restrict constState, TraceKernelMutableState& __restrict mutableState) {
     auto ray = loadRay(gid, constState.rays);
     RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS(ray.object_id, constState.numObjects);
-    // TODO: see above (traceSequential)
-    ++ray.path_event_id;
 
     const auto stored = storeRay(getRecordIndex(gid, 0, constState.outputEventsGridStride), mutableState.eventStoreFlags, mutableState.events, ray,
                                  constState.objectRecordMask, ray.object_id, constState.attrRecordMask);

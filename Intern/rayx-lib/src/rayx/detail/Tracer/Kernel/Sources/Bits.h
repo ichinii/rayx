@@ -10,8 +10,8 @@
 
 namespace rayx::detail::kernel {
 
-/// path_event_id of a freshly generated ray: the trace kernel increments it before recording the emitted event, event 0
-inline constexpr int SOURCE_PATH_EVENT_ID = -1;
+/// path_event_id of a freshly generated ray, whose state is its emitted event, event 0
+inline constexpr int SOURCE_PATH_EVENT_ID = 0;
 
 /**
  *  The frame of a ray that leaves at horizontal angle `phi` and vertical angle `psi` away from the main ray (0, 0, 1),

@@ -6,7 +6,7 @@
  *  curvature and which behavior comes next, and launches one kernel that handles only this curvature, then one that
  *  handles only this behavior:
  *
- *      for each element: IntersectKernel<Curvature> -> ShadeKernel<Behavior> -> RowCollector
+ *      for each element: IntersectElementKernel<Curvature> -> ShadeInPlaceKernel<Behavior> -> RowCollector
  *
  *  A ray keeps its slot for the whole trace, and the kernels work in place on the rays as RayGenerator made them. After
  *  each element that is recorded, the state is the row of its events and is copied out, before the next element
@@ -38,7 +38,7 @@ struct BounceTransforms {
 };
 
 template <typename CurvatureT>
-struct IntersectKernel {
+struct IntersectElementKernel {
     template <typename Acc>
     ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const RaysView state, const HitsView hits, const BounceTransforms transforms,
                                   const model_core::SurfaceElementGeometry* __restrict geometry, const int n) const {
@@ -49,7 +49,7 @@ struct IntersectKernel {
 };
 
 template <typename BehaviorT>
-struct ShadeKernel {
+struct ShadeInPlaceKernel {
     template <typename Acc>
     ALPAKA_FN_ACC void operator()(const Acc& __restrict acc, const RaysView state, const HitsView hits, const BounceTransforms transforms,
                                   const model_core::SurfaceElementGeometry* __restrict geometry, const model_core::Behavior* __restrict behavior,
@@ -57,8 +57,8 @@ struct ShadeKernel {
         const auto gid = static_cast<int>(alpaka::getIdx<alpaka::Grid, alpaka::Threads>(acc)[0]);
 
         if (gid < n)
-            kernel::shadeHit<BehaviorT>(gid, state, hits, *transforms.from, *transforms.to, geometry->slopeError, *std::get_if<BehaviorT>(behavior),
-                                        materials);
+            kernel::shadeInPlace<BehaviorT>(gid, state, hits, *transforms.from, *transforms.to, geometry->slopeError,
+                                            *std::get_if<BehaviorT>(behavior), materials);
     }
 };
 
@@ -103,11 +103,11 @@ class SequentialWavefrontTracer {
             const auto* const behavior  = alpaka::getPtrNative(core.surfaceElementBehaviors) + elementIndex;
 
             variant_dispatch<model_core::Curvature>(element.curvatureIndex, [&]<typename CurvatureT>(std::type_identity<CurvatureT>) {
-                execWithValidWorkDiv<Acc>(devAcc, q, n, IntersectKernel<CurvatureT>{}, state, hits, bounceTransforms, geometry, n);
+                execWithValidWorkDiv<Acc>(devAcc, q, n, IntersectElementKernel<CurvatureT>{}, state, hits, bounceTransforms, geometry, n);
             });
             variant_dispatch<model_core::Behavior>(element.behaviorIndex, [&]<typename BehaviorT>(std::type_identity<BehaviorT>) {
-                execWithValidWorkDiv<Acc>(devAcc, q, n, ShadeKernel<BehaviorT>{}, state, hits, bounceTransforms, geometry, behavior, core.materials,
-                                          n);
+                execWithValidWorkDiv<Acc>(devAcc, q, n, ShadeInPlaceKernel<BehaviorT>{}, state, hits, bounceTransforms, geometry, behavior,
+                                          core.materials, n);
             });
 
             row.objectId = element.objectId;

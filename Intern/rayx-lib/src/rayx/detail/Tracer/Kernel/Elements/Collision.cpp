@@ -11,7 +11,6 @@
 #include "rayx/detail/Tracer/Kernel/Utils.h"
 
 namespace {
-constexpr double COLLISION_EPSILON = 1e-6;
 }  // unnamed namespace
 
 namespace rayx::detail::kernel {

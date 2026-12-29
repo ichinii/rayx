@@ -21,6 +21,9 @@
 
 namespace rayx::detail::kernel {
 
+/// how far a ray is moved forward before searching its next hit, so that it does not hit the surface it starts on [mm]
+constexpr double COLLISION_EPSILON = 1e-6;
+
 struct CollisionPoint {
     glm::dvec3 hitpoint;
     glm::dvec3 normal;
