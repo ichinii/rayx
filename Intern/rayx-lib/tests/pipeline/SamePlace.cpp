@@ -227,7 +227,8 @@ TEST_P(Pipeline_SamePlace, CrossingDetectors) {
     }
 }
 
-/// two mirrors at a right angle send the beam back, and no ray gets behind them, not even in the edge. There, one hit has to do
+/// two mirrors at a right angle send the beam back, and none of it goes straight on through the edge. Within SAME_PLACE of it, a ray may hit
+/// only one of them, and leave to the side
 TEST_P(Pipeline_SamePlace, RightAngleOfTwoMirrors) {
     const double side   = 100;
     const double offset = side / 2 * std::sqrt(0.5);

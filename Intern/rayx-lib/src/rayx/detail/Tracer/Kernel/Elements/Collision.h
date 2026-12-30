@@ -91,9 +91,20 @@ ALPAKA_FN_ACC OptCollisionWithElement findCollisionAhead(const LastHit& __restri
 /**
  *  The nearest element the ray collides with, searching all of them, without slope error. Draws no random number.
  *
- *  Elements at the same place are hit one after the other: those that the ray hits from the front in the order they are listed, then the
- *  others. As this order only goes forward, a ray hits no more elements at a place than there are, also in an edge where they send it to
- *  each other. The price is that in an edge sharper than 90 degrees, a ray within SAME_PLACE of it may slip through.
+ *  Elements at the same place, within SAME_PLACE along the ray, are hit one after the other: those that the ray hits from the front in the
+ *  order they are listed, then the others. A hit from behind ends the ray.
+ *
+ *  Guaranteed:
+ *  - A ray does not pass through an element because another one is at the same place, and is not absorbed by the back of one it never went
+ *    through. So its way is right, whichever of the elements record it.
+ *  - A ray hits an element at most once at a place, so it never goes round in circles there.
+ *
+ *  Not guaranteed:
+ *  - Which elements record the ray where a mirror or grating is among them: it hides those listed after it.
+ *  - The edge between two mirrors. A ray that has to go back there to one listed earlier, or already hit, passes through it. This takes a
+ *    hit within a few SAME_PLACE of the edge, at an edge of any angle, and gets more likely the sharper it is.
+ *  - An edge within a single element. The search for the element the ray leaves starts SAME_PLACE ahead, which can skip the other side. No
+ *    curvature has an edge today; one that does is better split into faces, each with its own index.
  *
  *  @param rayPosition      global, as `rayDirection`
  *  @param objectTransforms indexed by object id, so element `i` uses `objectTransforms[objectIds[i]]`
