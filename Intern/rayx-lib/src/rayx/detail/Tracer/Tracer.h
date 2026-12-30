@@ -25,8 +25,9 @@ struct TraceModeSequential {};
 
 /**
  *  Each ray goes on to the nearest element ahead of it, whichever that is, until it hits none, is absorbed or reaches
- *  maxEvents: elements in any order, any of them any number of times. The order of the objects does not matter, and there
- *  may be any number of sources, anywhere among them.
+ *  maxEvents: elements in any order, any of them any number of times. There may be any number of sources, anywhere among
+ *  the objects. Their order matters only for elements at the same place, within 1e-6 mm, as a detector in the plane of a
+ *  slit: a ray hits them one after the other as they are listed, those whose back it hits last.
  */
 struct TraceModeNonSequential {
     /// the most events a path records, its emission included; >= 1. A ray that reaches it with a hit and would still hit

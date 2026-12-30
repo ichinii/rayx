@@ -4,15 +4,10 @@
 #include <limits>
 #include <variant>
 
-#include "rayx/detail/Tracer/Kernel/Elements/ApplySlopeError.h"
 #include "rayx/detail/Tracer/Kernel/Elements/AreaFns.h"
 #include "rayx/detail/Tracer/Kernel/Elements/Cubic.h"
 #include "rayx/detail/Tracer/Kernel/Throw.h"
 #include "rayx/detail/Tracer/Kernel/Utils.h"
-
-namespace {
-constexpr double COLLISION_EPSILON = 1e-6;
-}  // unnamed namespace
 
 namespace rayx::detail::kernel {
 
@@ -284,88 +279,66 @@ OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3
     return col;
 }
 
-// checks whether the ray collides with the given element, and returns a Collision accordingly.
 ALPAKA_FN_ACC
-OptCollisionPoint findCollisionInElementCoords(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                               const model_core::SurfaceElementGeometry& __restrict geometry, Rng& __restrict rng) {
-    auto col = findCollisionInElementCoordsWithoutSlopeError(rayPosition, rayDirection, geometry.curvature, geometry.area, false);
+OptCollisionWithElement findCollisionAhead(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
+                                           const glm::dvec3& __restrict rayDirection, const model_core::Curvature& __restrict curvature,
+                                           const model_core::Area& __restrict area, const model_core::Transform& __restrict transform,
+                                           const int elementIndex) {
+    const bool isLeaving = elementIndex == last.elementIndex;
+    const double ahead   = isLeaving ? SAME_PLACE : -SAME_PLACE;
+    const auto start     = rayPosition + ahead * rayDirection;
 
+    const auto col = findCollisionInElementCoordsWithoutSlopeError(start, rayDirection, curvature, area, false);
     if (!col) return std::nullopt;
 
-    col->normal = applySlopeError(col->normal, geometry.slopeError, SlopeErrorOrientation::Cartesian, rng);
+    // only ahead of the start: a quadric's or toroid's intersection may lie on the line behind it
+    const double fromStart = glm::dot(col->hitpoint - start, rayDirection);
+    if (!(fromStart >= 0.0)) return std::nullopt;
+    const double distance = fromStart + ahead;
 
-    return col;
-}
+    if (distance <= SAME_PLACE && !isLeaving && last.elementIndex >= 0) {
+        // Rare. The normal goes to the global frame, not `arriving` to the element's: that would keep `transform.in` in registers for the
+        // whole search.
+        const auto globalNormal = glm::fmat3(transform.out) * glm::fvec3(col->normal);
 
-namespace {
-
-/// the nearest collision ahead of the ray among all elements, in its element's coordinates, without slope error
-ALPAKA_FN_ACC OptCollisionWithElement nearestCollision(glm::dvec3 rayPosition, glm::dvec3 rayDirection,
-                                                       const model_core::SurfaceElementGeometry* __restrict geometries,
-                                                       const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds,
-                                                       const int numSurfaceElements) {
-    // global coordinates of first intersection point of ray among all elements in beamline
-    OptCollisionPoint best_col = std::nullopt;
-
-    // the distance the ray has to travel to reach `best_col`.
-    auto best_dist = std::numeric_limits<double>::max();
-
-    // best element so far
-    auto best_element = 0;
-
-    // move ray slightly forward.
-    // -> prevents hitting an element very close to the previous collision.
-    // -> prevents self-intersection.
-    rayPosition += rayDirection * COLLISION_EPSILON;
-
-    // Find intersection point through all elements
-    for (int elementIndex = 0; elementIndex < numSurfaceElements; ++elementIndex) {
-        const auto& transform = objectTransforms[objectIds[elementIndex]];
-        const auto& geometry  = geometries[elementIndex];
-
-        rayMatrixMult(transform.in, rayPosition, rayDirection);
-
-        const auto current_col = findCollisionInElementCoordsWithoutSlopeError(rayPosition, rayDirection, geometry.curvature, geometry.area, false);
-        if (current_col) {
-            // calculate distance from ray start to intersection point. doing this in element coordinates is totally fine.
-            const auto offset       = current_col->hitpoint - rayPosition;
-            const auto current_dist = glm::length(offset);
-
-            // only ahead of the ray: a quadric's or toroid's intersection may lie on the line behind it
-            if (glm::dot(offset, rayDirection) > 0.0 && current_dist < best_dist) {
-                best_col     = current_col;
-                best_dist    = current_dist;
-                best_element = elementIndex;
-            }
-        }
-
-        rayMatrixMult(transform.out, rayPosition, rayDirection);
+        // the normal is on the side the ray comes from. It goes through if it also arrived from there
+        if (!(glm::dot(last.arriving, globalNormal) < 0.0f)) return std::nullopt;
+        // sent off here, the ray is before every element that sent it: it does not come to their backs
+        if (last.elementDeflects && col->fromBehind) return std::nullopt;
     }
-
-    if (!best_col) return std::nullopt;
-    return CollisionWithElement{.point = *best_col, .elementIndex = best_element};
-}
-
-}  // namespace
-
-ALPAKA_FN_ACC
-OptCollisionWithElement findCollisionWithElements(const glm::dvec3 rayPosition, const glm::dvec3 rayDirection,
-                                                  const model_core::SurfaceElementGeometry* __restrict geometries,
-                                                  const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds,
-                                                  const int numSurfaceElements, Rng& __restrict rng) {
-    auto col = nearestCollision(rayPosition, rayDirection, geometries, objectTransforms, objectIds, numSurfaceElements);
-    if (!col) return std::nullopt;
-
-    // the slope error is drawn only for the element hit, so that a ray draws the same random numbers as in sequential
-    // tracing, and no other element's normal is tilted
-    col->point.normal = applySlopeError(col->point.normal, geometries[col->elementIndex].slopeError, SlopeErrorOrientation::Cartesian, rng);
-    return col;
+    return CollisionWithElement{.point = *col, .distance = distance, .elementIndex = elementIndex};
 }
 
 ALPAKA_FN_ACC
-bool hitsAnyElement(const glm::dvec3 rayPosition, const glm::dvec3 rayDirection, const model_core::SurfaceElementGeometry* __restrict geometries,
-                    const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds, const int numSurfaceElements) {
-    return nearestCollision(rayPosition, rayDirection, geometries, objectTransforms, objectIds, numSurfaceElements).has_value();
+OptCollisionWithElement findNearestCollision(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
+                                             const glm::dvec3& __restrict rayDirection,
+                                             const model_core::SurfaceElementGeometry* __restrict geometries,
+                                             const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds,
+                                             const int numSurfaceElements) {
+    OptCollisionWithElement best = std::nullopt;
+
+    for (int elementIndex = 0; elementIndex < numSurfaceElements; ++elementIndex) {
+        const auto& geometry  = geometries[elementIndex];
+        const auto& transform = objectTransforms[objectIds[elementIndex]];
+
+        auto position  = rayPosition;
+        auto direction = rayDirection;
+        rayMatrixMult(transform.in, position, direction);
+
+        const auto col = findCollisionAhead(last, position, direction, geometry.curvature, geometry.area, transform, elementIndex);
+        if (!col) continue;
+
+        const bool isFront = !col->point.fromBehind;
+        if (isFront && elementIndex < last.elementIndex && col->distance <= SAME_PLACE) continue;  // its turn at this place is over
+
+        if (best) {
+            const bool isSamePlace = glm::abs(col->distance - best->distance) <= SAME_PLACE;
+            const bool isBetter    = isSamePlace ? isFront && best->point.fromBehind : col->distance < best->distance;
+            if (!isBetter) continue;
+        }
+        best = col;
+    }
+    return best;
 }
 
 }  // namespace rayx::detail::kernel

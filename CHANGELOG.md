@@ -41,6 +41,8 @@ rayx is used from source, in three officially supported ways: as a git submodule
   RAY-UI's matrix source is imported as one
 * `LinSpaceDistribution`, and `WeightedValuesDistribution`s that are smooth, drawn from a linear density between their
   values
+* Elements may stand at the same place, a detector in the plane of a slit or on a mirror, or the two sides of a mirror. A ray hits them
+  one after the other, as they are listed, where round-off used to decide which of them it hits. List a detector before its mirror
 
 ### Removed
 

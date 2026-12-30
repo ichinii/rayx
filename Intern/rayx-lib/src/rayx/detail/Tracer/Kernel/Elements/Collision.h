@@ -11,11 +11,14 @@
 #include <alpaka/core/Common.hpp>
 #include <glm/glm.hpp>
 #include <optional>
+#include <variant>
 
-#include "rayx/detail/Tracer/Kernel/Rng.h"
 #include "rayx/detail/Tracer/model_core.h"
 
 namespace rayx::detail::kernel {
+
+/// Two points of a ray's way this close together are the same place [mm]. Far above round-off, 1e-11 for a coordinate of 100 m
+constexpr double SAME_PLACE = 1e-6;
 
 struct CollisionPoint {
     glm::dvec3 hitpoint;
@@ -33,6 +36,7 @@ using OptCollisionPoint = std::optional<CollisionPoint>;
 
 struct CollisionWithElement {
     CollisionPoint point;
+    double distance;  ///< along the ray [mm]; down to -SAME_PLACE for an element at the place the ray is at
     int elementIndex;
 };
 static_assert(std::is_trivially_copyable_v<CollisionWithElement>);
@@ -54,23 +58,51 @@ ALPAKA_FN_ACC OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(co
                                                                               const model_core::Curvature& __restrict curvature,
                                                                               const model_core::Area& __restrict area, bool isTriangul);
 
-ALPAKA_FN_ACC OptCollisionPoint findCollisionInElementCoords(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                             const model_core::SurfaceElementGeometry& __restrict geometry, Rng& __restrict rng);
+/// how a ray got to where it is
+struct LastHit {
+    glm::fvec3 arriving  = {0, 0, 0};  ///< the global direction it arrived there with
+    int elementIndex     = -1;         ///< the element it hit there; -1: none, it is still at the source
+    bool elementDeflects = false;      ///< whether this element sends rays elsewhere
+};
+
+/// whether an element sends rays elsewhere. A slit does not: diffraction takes a ray through it all the same
+ALPAKA_FN_ACC inline bool deflects(const model_core::Behavior& __restrict behavior) {
+    static_assert(std::variant_size_v<model_core::Behavior> == 7, "deflects knows every Behavior alternative");
+    return !std::holds_alternative<model_core::DetectorBehavior>(behavior) && !std::holds_alternative<model_core::SlitBehavior>(behavior) &&
+           !std::holds_alternative<model_core::FoilBehavior>(behavior);
+}
 
 /**
- *  The nearest element the ray collides with, searching all of them.
+ *  Where the ray meets the element `elementIndex` ahead of it, without slope error. All but `last` is in the element's coordinates.
  *
+ *  An element may stand right where the ray is: a detector on a mirror, or in the plane of a slit. Round-off then puts it before or behind
+ *  the ray. So the search starts a little behind the ray, by SAME_PLACE. Only for the element the ray leaves, it starts as much ahead.
+ *
+ *  Of the elements at the place of the last hit, the ray meets those that it goes through there. If the last element sent it off, it
+ *  only touches one that it comes from and goes back to the same side of.
+ *
+ *  @param transform the element's
+ */
+ALPAKA_FN_ACC OptCollisionWithElement findCollisionAhead(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
+                                                         const glm::dvec3& __restrict rayDirection, const model_core::Curvature& __restrict curvature,
+                                                         const model_core::Area& __restrict area, const model_core::Transform& __restrict transform,
+                                                         int elementIndex);
+
+/**
+ *  The nearest element the ray collides with, searching all of them, without slope error. Draws no random number.
+ *
+ *  Elements at the same place are hit one after the other: those that the ray hits from the front in the order they are listed, then the
+ *  others. As this order only goes forward, a ray hits no more elements at a place than there are, also in an edge where they send it to
+ *  each other. The price is that in an edge sharper than 90 degrees, a ray within SAME_PLACE of it may slip through.
+ *
+ *  @param rayPosition      global, as `rayDirection`
  *  @param objectTransforms indexed by object id, so element `i` uses `objectTransforms[objectIds[i]]`
  *  @param objectIds        maps an element index to its object id
  */
-ALPAKA_FN_ACC OptCollisionWithElement findCollisionWithElements(glm::dvec3 rayPosition, glm::dvec3 rayDirection,
-                                                                const model_core::SurfaceElementGeometry* __restrict geometries,
-                                                                const model_core::Transform* __restrict objectTransforms,
-                                                                const int* __restrict objectIds, int numSurfaceElements, Rng& __restrict rng);
-
-/// whether a ray at `rayPosition` along `rayDirection`, both global, would hit any element ahead of it. Draws no random
-/// number
-ALPAKA_FN_ACC bool hitsAnyElement(glm::dvec3 rayPosition, glm::dvec3 rayDirection, const model_core::SurfaceElementGeometry* __restrict geometries,
-                                  const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds, int numSurfaceElements);
+ALPAKA_FN_ACC OptCollisionWithElement findNearestCollision(const LastHit& __restrict last, const glm::dvec3& __restrict rayPosition,
+                                                           const glm::dvec3& __restrict rayDirection,
+                                                           const model_core::SurfaceElementGeometry* __restrict geometries,
+                                                           const model_core::Transform* __restrict objectTransforms, const int* __restrict objectIds,
+                                                           int numSurfaceElements);
 
 }  // namespace rayx::detail::kernel

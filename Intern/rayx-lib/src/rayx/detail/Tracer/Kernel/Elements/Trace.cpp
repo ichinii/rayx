@@ -1,6 +1,7 @@
 #include "rayx/detail/Tracer/Kernel/Elements/Trace.h"
 
 #include "rayx/detail/Tracer/Kernel/ElectricField.h"
+#include "rayx/detail/Tracer/Kernel/Elements/ApplySlopeError.h"
 #include "rayx/detail/Tracer/Kernel/Elements/Behave.h"
 #include "rayx/detail/Tracer/Kernel/Elements/Collision.h"
 #include "rayx/detail/Tracer/Kernel/EventType.h"
@@ -29,6 +30,7 @@ void traceSequential(const int gid, const TraceKernelConstState& __restrict cons
     // the source emits in its own frame: bring the ray into the global frame
     rayMatrixMult(constState.objectTransforms[ray.object_id].out, ray.position, ray.direction, ray.electric_field);
 
+    LastHit last;
     for (int elementIndex = 0; elementIndex < constState.numSurfaceElements; ++elementIndex) {
         if (isRayTerminated(ray.event_type)) break;
 
@@ -36,21 +38,25 @@ void traceSequential(const int gid, const TraceKernelConstState& __restrict cons
         const auto objectId   = constState.surfaceElementObjectIds[elementIndex];
         const auto& transform = constState.objectTransforms[objectId];
 
+        const auto arriving = ray.direction;
         rayMatrixMult(transform.in, ray.position, ray.direction, ray.electric_field);
 
-        const auto col = findCollisionInElementCoords(ray.position, ray.direction, geometry, ray.rng);
+        auto col = findCollisionAhead(last, ray.position, ray.direction, geometry.curvature, geometry.area, transform, elementIndex);
 
         // no element was hit. tracing is done!
         if (!col) break;
+        last = LastHit{
+            .arriving = arriving, .elementIndex = elementIndex, .elementDeflects = deflects(constState.surfaceElementBehaviors[elementIndex])};
 
-        const auto col_optical_distance = glm::length(ray.position - col->hitpoint);
-        ray.optical_path_length += col_optical_distance;
-        ray.electric_field = advanceElectricField(ray.electric_field, energyToWaveLength(ray.energy), col_optical_distance);
-        ray.position       = col->hitpoint;
+        col->point.normal = applySlopeError(col->point.normal, geometry.slopeError, SlopeErrorOrientation::Cartesian, ray.rng);
+
+        ray.optical_path_length += col->distance;
+        ray.electric_field = advanceElectricField(ray.electric_field, energyToWaveLength(ray.energy), col->distance);
+        ray.position       = col->point.hitpoint;
         ray.object_id      = objectId;
         ray.event_type     = EventType::HitElement;
 
-        behave(ray, *col, constState.surfaceElementBehaviors[elementIndex], constState.materials);
+        behave(ray, col->point, constState.surfaceElementBehaviors[elementIndex], constState.materials);
 
         RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS(ray.object_id, constState.numObjects);
         const auto stored = storeRay(getRecordIndex(gid, ray.object_id, constState.outputEventsGridStride), mutableState.eventStoreFlags,
@@ -77,27 +83,34 @@ void traceNonSequential(const int gid, const TraceKernelConstState& __restrict c
     rayMatrixMult(constState.objectTransforms[ray.object_id].out, ray.position, ray.direction, ray.electric_field);
 
     // a path records at most maxEvents events, its emission included: the hits fill slots 1 to maxEvents - 1
+    LastHit last;
     for (int hitIndex = 0; hitIndex < constState.maxEvents - 1; ++hitIndex) {
         if (isRayTerminated(ray.event_type)) break;
 
-        const auto col = findCollisionWithElements(ray.position, ray.direction, constState.surfaceElementGeometries, constState.objectTransforms,
-                                                   constState.surfaceElementObjectIds, constState.numSurfaceElements, ray.rng);
+        auto col = findNearestCollision(last, ray.position, ray.direction, constState.surfaceElementGeometries, constState.objectTransforms,
+                                        constState.surfaceElementObjectIds, constState.numSurfaceElements);
 
         // no element was hit. tracing is done!
         if (!col) break;
 
+        // the slope error is drawn only for the element hit, so that a ray draws the same random numbers as in sequential tracing, and no
+        // other element's normal is tilted
+        col->point.normal = applySlopeError(col->point.normal, constState.surfaceElementGeometries[col->elementIndex].slopeError,
+                                            SlopeErrorOrientation::Cartesian, ray.rng);
+
+        const auto& behavior  = constState.surfaceElementBehaviors[col->elementIndex];
+        last                  = LastHit{.arriving = ray.direction, .elementIndex = col->elementIndex, .elementDeflects = deflects(behavior)};
         const auto objectId   = constState.surfaceElementObjectIds[col->elementIndex];
         const auto& transform = constState.objectTransforms[objectId];
         rayMatrixMult(transform.in, ray.position, ray.direction, ray.electric_field);
 
-        const auto col_optical_distance = glm::length(ray.position - col->point.hitpoint);
-        ray.optical_path_length += col_optical_distance;
-        ray.electric_field = advanceElectricField(ray.electric_field, energyToWaveLength(ray.energy), col_optical_distance);
+        ray.optical_path_length += col->distance;
+        ray.electric_field = advanceElectricField(ray.electric_field, energyToWaveLength(ray.energy), col->distance);
         ray.position       = col->point.hitpoint;
         ray.object_id      = objectId;
         ray.event_type     = EventType::HitElement;
 
-        behave(ray, col->point, constState.surfaceElementBehaviors[col->elementIndex], constState.materials);
+        behave(ray, col->point, behavior, constState.materials);
 
         // the last slot: a ray that would still hit an element ends here, as TooManyEvents. The ray is in the element's frame
         // here, the search needs the global one
@@ -105,8 +118,8 @@ void traceNonSequential(const int gid, const TraceKernelConstState& __restrict c
             auto position  = ray.position;
             auto direction = ray.direction;
             rayMatrixMult(transform.out, position, direction);
-            if (hitsAnyElement(position, direction, constState.surfaceElementGeometries, constState.objectTransforms,
-                               constState.surfaceElementObjectIds, constState.numSurfaceElements))
+            if (findNearestCollision(last, position, direction, constState.surfaceElementGeometries, constState.objectTransforms,
+                                     constState.surfaceElementObjectIds, constState.numSurfaceElements))
                 ray.event_type = EventType::TooManyEvents;
         }
 

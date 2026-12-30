@@ -63,8 +63,8 @@ None of these is left in the IR.
 
 Warnings rather than errors.
 
-- [ ] Two elements closer than 1e-6 mm, a detector in the plane of a slit for example. Sequential tracing then loses rays at random, by round-off, and
-  non-sequential tracing records only one of the two. More of a bug in the tracer than in the input
+- [ ] An element at the same place as a mirror or grating, on its front, and listed after it, such as a detector on a mirror: no ray hits it,
+  and sequential tracing ends there. Listed before, it works
 - [ ] Something that deflects without an `area`, in non-sequential tracing. `traceBeam` refuses it already
 - [ ] A slit's opening or beamstop reaches beyond the blade
 - [ ] A detector or a slit with a slope error

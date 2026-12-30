@@ -27,13 +27,13 @@ namespace rayx {
 
 namespace {
 
-namespace kernel   = detail::kernel;
-namespace model_ir = detail::model_ir;
+namespace kernel     = detail::kernel;
+namespace model_ir   = detail::model_ir;
+namespace model_core = detail::model_core;
 
 constexpr double PI = 3.14159265358979323846;
 
-/// points of the beam this close are the same [mm]. Beyond the coordinates' round-off, below anything that matters
-constexpr double SAME_POINT = 1e-6;
+using kernel::SAME_PLACE;
 
 /// below this sine to the element's normal, the ray hits head on: where it would be deflected to is lost in round-off
 constexpr double HEAD_ON = 1e-9;
@@ -100,7 +100,7 @@ double surfaceHeight(const model_api::Curvature& curvature, const double x, cons
 }
 
 void checkDistance(const double distance) {
-    if (!(distance >= -SAME_POINT && std::isfinite(distance)))
+    if (!(distance >= -SAME_PLACE && std::isfinite(distance)))
         throw InvalidInputError() << "cannot place an element " << distance << " mm down the beam: the distance must be >= 0"
                                   << (distance < 0 ? ". Is it the distance to a virtual focus?" : "");
 }
@@ -246,110 +246,89 @@ struct Rules {
 class Scene {
   public:
     explicit Scene(const model_api::Beamline& beamline) : m_objects(detail::toIrObjects(beamline)) {
-        for (const auto& object : m_objects) {
-            const auto* element = std::get_if<model_ir::SurfaceElement>(&object);
-            m_elements.push_back(element);
-            m_toLocal.push_back(element ? glm::inverse(element->globalTransform) : glm::dmat4(1.0));
+        for (int objectId = 0; objectId < size(); ++objectId) {
+            const auto* e = element(objectId);
+            const auto m  = e ? e->globalTransform : glm::dmat4(1.0);
+            m_transforms.push_back({.in = e ? glm::inverse(m) : m, .out = m});
+            m_elementIndices.push_back(e ? static_cast<int>(m_objectIds.size()) : -1);
+            if (!e) continue;
+            m_objectIds.push_back(objectId);
+            m_geometries.push_back({.area = e->area, .curvature = e->curvature, .slopeError = {0, 0}});
         }
     }
-    Scene(const Scene&) = delete;  // m_elements points into m_objects
 
-    int size() const { return static_cast<int>(m_elements.size()); }
+    int size() const { return static_cast<int>(m_objects.size()); }
 
     /// nullptr for a source
-    const model_ir::SurfaceElement* element(const int objectId) const { return m_elements.at(objectId); }
+    const model_ir::SurfaceElement* element(const int objectId) const { return std::get_if<model_ir::SurfaceElement>(&m_objects.at(objectId)); }
 
     Way follow(BeamRay ray, const Rules& rules) const {
         Way way;
         bool blocked = false;
+        kernel::LastHit last;
         while (true) {
-            const auto found = next(ray, way.steps, rules);
+            const auto found = next(ray, last, static_cast<int>(way.steps.size()), rules);
             if (!found) return way;
             if (static_cast<int>(way.steps.size()) == rules.maxHits) {
                 way.ending = Way::Ending::MaxHits;
                 return way;
             }
 
-            const auto& element = *m_elements[found->objectId];
-            const auto& at      = found->point.hitpoint;
-            const auto leaving  = behind(*found, rules);
-            blocked             = blocked || leaving.blocked || !kernel::inArea(element.area, at.x, at.z);
+            const int objectId = m_objectIds[found->elementIndex];
+            const auto& e      = *element(objectId);
+            const auto& at     = found->point.hitpoint;
+            const auto& m      = m_transforms[objectId];
+            const auto leaving = behind(objectId, glm::dmat3(m.in) * ray.forward, found->point, rules);
+            blocked            = blocked || leaving.blocked || !kernel::inArea(e.area, at.x, at.z);
 
-            const auto& m = element.globalTransform;
             // straight on keeps the exact direction and axes
-            const auto position = glm::dvec3(m * glm::dvec4(at, 1));
-            const auto out      = leaving.direction ? turned(ray, position, glm::normalize(glm::dmat3(m) * *leaving.direction))
+            const auto position = glm::dvec3(m.out * glm::dvec4(at, 1));
+            const auto out      = leaving.direction ? turned(ray, position, glm::normalize(glm::dmat3(m.out) * *leaving.direction))
                                                     : BeamRay{.position = position, .forward = ray.forward, .right = ray.right};
-            way.steps.push_back({.objectId = found->objectId, .distance = found->distance, .local = at, .in = ray, .out = out, .blocked = blocked});
-            ray = out;
+            way.steps.push_back({.objectId = objectId, .distance = found->distance, .local = at, .in = ray, .out = out, .blocked = blocked});
+            last = {.arriving = ray.forward, .elementIndex = found->elementIndex, .elementDeflects = leaving.direction.has_value()};
+            ray  = out;
 
             if (leaving.ending != Way::Ending::NothingAhead) {
                 way.ending   = leaving.ending;
-                way.endingAt = found->objectId;
+                way.endingAt = objectId;
                 return way;
             }
         }
     }
 
   private:
-    struct Found {
-        int objectId;
-        double distance;
-        glm::dvec3 direction;  ///< of the ray, local
-        kernel::CollisionPoint point;
-    };
-
     struct Leaving {
         std::optional<glm::dvec3> direction{};  ///< local; nullopt: straight on
         bool blocked       = false;
         Way::Ending ending = Way::Ending::NothingAhead;
     };
 
-    /// whether the ray has just hit the object: its last hit is at the point where the ray is
-    static bool standsOn(const std::vector<Step>& steps, const int objectId) {
-        for (auto step = steps.rbegin(); step != steps.rend(); ++step) {
-            if (step->objectId == objectId) return true;
-            if (step->distance > SAME_POINT) return false;
-        }
-        return false;
-    }
+    /// the next hit, found as the tracer does
+    kernel::OptCollisionWithElement next(const BeamRay& ray, const kernel::LastHit& last, const int numHits, const Rules& rules) const {
+        if (rules.route == Route::Nearest)
+            return kernel::findNearestCollision(last, ray.position, ray.forward, m_geometries.data(), m_transforms.data(), m_objectIds.data(),
+                                                static_cast<int>(m_objectIds.size()));
 
-    std::optional<Found> collide(const BeamRay& ray, const std::vector<Step>& steps, const int objectId, const model_ir::Area& area) const {
-        const auto& toLocal  = m_toLocal[objectId];
-        const auto position  = glm::dvec3(toLocal * glm::dvec4(ray.position, 1));
-        const auto direction = glm::dvec3(toLocal * glm::dvec4(ray.forward, 0));
+        if (numHits >= static_cast<int>(rules.path.size())) return std::nullopt;
+        const int objectId    = rules.path[numHits];
+        const int index       = m_elementIndices[objectId];
+        const auto& transform = m_transforms[objectId];
+        auto position         = ray.position;
+        auto direction        = ray.forward;
+        kernel::rayMatrixMult(transform.in, position, direction);
 
-        // Start a little ahead, as the tracer does, not to hit the same point again. But an element may stand right where the last hit is:
-        // for all others start a little behind
-        const auto start = position + (standsOn(steps, objectId) ? SAME_POINT : -SAME_POINT) * direction;
-        const auto hit   = kernel::findCollisionInElementCoordsWithoutSlopeError(start, direction, m_elements[objectId]->curvature, area, false);
-        if (!hit || !(glm::dot(hit->hitpoint - start, direction) >= 0)) return std::nullopt;
-        return Found{.objectId = objectId, .distance = glm::dot(hit->hitpoint - position, direction), .direction = direction, .point = *hit};
-    }
-
-    std::optional<Found> next(const BeamRay& ray, const std::vector<Step>& steps, const Rules& rules) const {
-        std::optional<Found> found;
-        if (rules.route == Route::Nearest) {
-            for (int i = 0; i < size(); ++i) {
-                if (!m_elements[i]) continue;
-                const auto hit = collide(ray, steps, i, m_elements[i]->area);
-                if (hit && (!found || hit->distance < found->distance)) found = hit;
-            }
-        } else if (steps.size() < rules.path.size()) {
-            const int i = rules.path[steps.size()];
-            found       = collide(ray, steps, i, m_elements[i]->area);
-            if (!found && rules.route == Route::Given) found = collide(ray, steps, i, model_ir::UnlimitedArea{});
-        }
-        return found;
+        const auto& geometry = m_geometries[index];
+        const auto within    = kernel::findCollisionAhead(last, position, direction, geometry.curvature, geometry.area, transform, index);
+        if (within || rules.route == Route::Listed) return within;
+        return kernel::findCollisionAhead(last, position, direction, geometry.curvature, model_ir::UnlimitedArea{}, transform, index);
     }
 
     /// how the ray goes on from a hit
-    Leaving behind(const Found& found, const Rules& rules) const {
-        const int objectId = found.objectId;
-        const auto& in     = found.direction;
-        const auto& at     = found.point.hitpoint;
-        const auto& normal = found.point.normal;
-        if (found.point.fromBehind) return {.blocked = true};
+    Leaving behind(const int objectId, const glm::dvec3& in, const kernel::CollisionPoint& point, const Rules& rules) const {
+        const auto& at     = point.hitpoint;
+        const auto& normal = point.normal;
+        if (point.fromBehind) return {.blocked = true};
 
         const auto needsEnergy = Leaving{.blocked = true, .ending = Way::Ending::NeedsEnergy};
         const auto noSuchOrder = Leaving{.blocked = true, .ending = Way::Ending::NoSuchOrder};
@@ -395,12 +374,16 @@ class Scene {
                 [](const model_ir::FoilBehavior&) { return Leaving{}; },
                 [](const model_ir::DetectorBehavior&) { return Leaving{}; },
             },
-            m_elements[objectId]->behavior);
+            element(objectId)->behavior);
     }
 
     std::vector<model_ir::Object> m_objects;
-    std::vector<const model_ir::SurfaceElement*> m_elements;  ///< per object
-    std::vector<glm::dmat4> m_toLocal;                        ///< per object
+
+    // as the kernel wants them
+    std::vector<model_core::Transform> m_transforms;               ///< per object
+    std::vector<int> m_elementIndices;                             ///< per object, -1 for a source
+    std::vector<int> m_objectIds;                                  ///< per element
+    std::vector<model_core::SurfaceElementGeometry> m_geometries;  ///< per element
 };
 
 /// whether an element sends the beam elsewhere
@@ -665,7 +648,7 @@ BeamCoordinates BeamRay::toward(const glm::dvec3& target, const double distance)
     checkDistance(distance);
     const auto way  = target - (position + distance * forward);
     const auto side = way - glm::dot(way, forward) * forward;
-    if (!(glm::length(way) > SAME_POINT)) throw InvalidInputError() << "the mirror would stand on its target";
+    if (!(glm::length(way) > SAME_PLACE)) throw InvalidInputError() << "the mirror would stand on its target";
 
     // half the angle the beam turns by
     const double grazing = std::atan2(glm::length(side), glm::dot(way, forward)) / 2;
