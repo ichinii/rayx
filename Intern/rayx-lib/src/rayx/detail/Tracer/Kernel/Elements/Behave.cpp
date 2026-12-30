@@ -279,7 +279,14 @@ void behaveFoil(Ray& __restrict ray, const model_core::FoilBehavior& __restrict 
         theta = thetaAbove;
     }
 
-    ray.electric_field = interceptFoil(ray.electric_field, ray.direction, col.normal, amplitudes.t);
+    // The amplitude holds the way through the stack, from the point the ray hits to the foil's back. The ray goes on from the
+    // point it hits, so it travels the same way again: take the phase of this way through vacuum back
+    double totalThickness = foil.substrateThickness;
+    for (int j = 0; j < numLayers; ++j) totalThickness += coating.layers[j].thickness;
+    const auto freeFlight = layerPhase(incidentAngle, vacuum_ior, -totalThickness, wavelength);
+    const auto transmit   = ComplexFresnelCoeffs{.s = amplitudes.t.s * freeFlight, .p = amplitudes.t.p * freeFlight};
+
+    ray.electric_field = interceptFoil(ray.electric_field, ray.direction, col.normal, transmit);
     ray.order          = 0;
 }
 

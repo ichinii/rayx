@@ -386,4 +386,46 @@ TEST_P(Analytic_FoilStack, BackFaceTransmitsTheSame) {
     }
 }
 
+/**
+ *  The phase behind a foil, against the same beam without it: the foil replaces a layer of vacuum of its own total thickness
+ *  d, which would have delayed the wave by exp(i k0 sin(theta) d), by the stack, which transmits T_0 (airy). So the field at
+ *  the detector changes by the factor T_0 exp(-i k0 sin(theta) d). For a foil of vacuum that is 1.
+ *  Tolerance: that of the amplitude as in BackFaceTransmitsTheSame, plus the interpolation error of the indices, and 1e-5 for
+ *  the phase k0 L = 8e9 rad of the 200 mm flight, which double precision holds to 2e-6.
+ */
+TEST_P(Analytic_FoilStack, PhaseIsThatOfTheReplacedVacuum) {
+    const double energy = foilEnergy();
+    const double k0     = 2 * PI / wavelength(energy);
+    const auto foil     = coatedFoil();
+    const auto stack    = coatedStack();
+    double d            = 0;
+    for (const double layer : stack.thickness) d += layer;
+
+    auto source = pointSource(1, energy);
+    for (const bool sPolarized : {true, false}) {
+        source.polarization = sPolarized ? horizontalPolarization() : verticalPolarization();
+        const auto free     = trace(Beamline{{source, detector(screenAt({0, 0, 200}))}}, GetParam());
+        const auto before   = field(free, eventsAt(free, 1).at(0));
+        for (const double theta : FOIL_GRAZING) {
+            const auto after = transmitted(foil, theta, energy, sPolarized, false, GetParam());
+            ASSERT_TRUE(after.has_value()) << theta;
+
+            const auto amplitude = [&](const std::vector<cplx>& n) {
+                const auto result = airy(n, stack.thickness, theta, energy);
+                return sPolarized ? result.ts : result.tp;
+            };
+            const auto t     = amplitude(indicesOf(stack));
+            double tolerance = 1e-5 + airy(indicesOf(stack), stack.thickness, theta, energy).roundoff;
+            for (size_t m = 0; m < stack.indices.size(); ++m) {
+                tolerance += std::abs(amplitude(indicesOf(stack, static_cast<int>(m), stack.indices[m].spreadRe)) - t);
+                tolerance += std::abs(amplitude(indicesOf(stack, static_cast<int>(m), cplx(0, stack.indices[m].spreadIm))) - t);
+            }
+            const auto expected = t * std::exp(cplx(0, -k0 * std::sin(theta) * d));
+            double difference   = 0;
+            for (int k = 0; k < 3; ++k) difference += std::norm((*after)[k] - expected * before[k]);
+            EXPECT_LE(std::sqrt(difference), tolerance) << (sPolarized ? "s" : "p") << " at " << theta / DEG << " deg";
+        }
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Analytic_FoilStack, testing::ValuesIn(backends()), backendName);
