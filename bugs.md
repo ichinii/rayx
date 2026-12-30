@@ -94,6 +94,22 @@ No bugs, but to be done before this branch is merged.
 
 # Ideas
 
+## One text per field, for doxygen and Python
+
+The descriptions of the api's fields are comments now, and Python's docstrings need them as strings. The macros of the reflection can hold
+them once: the compiler never sees a comment inside a macro, but doxygen fills it in. `Rays` works this way already. If the macro only lists
+the fields of an ordinary struct, doxygen needs an alias, tested with 1.9.8:
+
+```cpp
+#define DESCRIBE(Struct, field, doc) /** @fielddoc{Struct::field} doc */ ...  // and `doc` as a string
+```
+
+```
+ALIASES = "fielddoc{1}=@var \1 ^^ @brief "
+```
+
+- [ ] A text per field in the reflection macro, from the start
+
 ## Examples in Python and C++, with a link to try them
 
 Most users will write Python. Every example in the docs is shown in Python and in C++, in tabs, and has a "Try it" link that

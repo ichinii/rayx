@@ -196,10 +196,10 @@ RAY-UI's counterpart belongs in `translateSource` in `Io/Rml/RmlSources.cpp`. Do
 The example is the grazing angle at a hit.
 
 1. **`Rays.h`**: a line at the end of `RAYX_RAY_ATTRS`, with a `\` behind the line before it. It generates the column, the mask, the names, the device buffers, and the csv and
-   hdf5 columns. Describe it in the comment of `Rays`.
+   hdf5 columns. The text at the end describes it, in the [reference](../rayxLib/structrayx_1_1Rays.md) and in `rayAttrDocs`.
 
     ```cpp
-    X(grazing_angle, GRAZING_ANGLE, grazingAngle, GrazingAngle, double)
+    X(grazing_angle, GRAZING_ANGLE, grazingAngle, GrazingAngle, double, "the angle between the arriving ray and the surface [rad]")
     ```
 
 2. **`Tracer/Kernel/Ray.h`**: a member at the end of `Ray`, and its line in `mapRayAttr`.
