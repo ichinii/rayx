@@ -186,7 +186,8 @@ RAY-UI's cone [focuses a little further out](../guide/ray-ui.md#how-exact-it-is)
 
     ```python
     # preview, not released yet
-    axes = rayx.convert(rayx.EllipsoidAxes, rayx.EllipsoidArms(2000.0, 1000.0, 0.05))
+    # whatever struct of an ellipsoid the mirror has
+    mirror.curvature = rayx.convert(rayx.EllipsoidAxes, mirror.curvature)
 
     # which image does this sphere have, for a source at 2 m and 50 mrad?
     sphere = rayx.SphereRadius(radius=26678.0, bend=rayx.Bend.Concave)
@@ -196,7 +197,8 @@ RAY-UI's cone [focuses a little further out](../guide/ray-ui.md#how-exact-it-is)
 === "C++"
 
     ```cpp
-    const auto axes = rayx::convert<rayx::EllipsoidAxes>(rayx::EllipsoidArms{2000.0, 1000.0, 0.05});
+    // whatever struct of an ellipsoid the mirror has
+    mirror.curvature = rayx::convert<rayx::EllipsoidAxes>(mirror.curvature);
 
     // which image does this sphere have, for a source at 2 m and 50 mrad?
     const auto sphere = rayx::SphereRadius{.radius = 26678.0, .bend = rayx::Bend::Concave};
@@ -212,7 +214,7 @@ RAY-UI's cone [focuses a little further out](../guide/ray-ui.md#how-exact-it-is)
 | `ConeRadii` | `ConeLength`, `ConeUpstreamRadius`, `ConeDownstreamRadius` |
 | any other | nothing |
 
-The magnification is $q / p$. If nothing fits, `convert` throws `InvalidInputError`.
+The magnification is $q / p$. If the curvature is another shape, or nothing fits, `convert` throws `InvalidInputError`.
 
 ## Quadric
 

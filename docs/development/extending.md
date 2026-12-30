@@ -76,17 +76,18 @@ RAY-UI has such an element.
 
 ## A curvature
 
-Each shape has one struct per way to give it, and a variant over these, its family. `Curvature` is the variant over the families, see
-[Curvatures](../elements/curvatures.md#one-shape-several-structs).
+Each shape has one struct per way to give it, see [Curvatures](../elements/curvatures.md#one-shape-several-structs). A tuple in
+`Model/model_api.h` lists those of one shape, for example `SphereTypes`. The variant `Curvature` and the concept `SphereCurvature` come
+from these lists.
 
 **Another way to give a shape there is**, for example a sphere by its curvature $1 / R$:
 
-1. **`Model/model_api.h`**: the struct, added to the family, here `SphereCurvature`.
-2. **`Model/model_api_convert.cpp`**: a `toMain` overload that turns it into the family's main struct, the one `toMain` returns.
-3. **`Model/model_api_convert.h`, `.cpp`**: a `convertCurvature` overload that gives the new struct. If the shape leaves something open,
-   it takes that as an argument.
+1. **`Model/model_api.h`**: the struct, added to the list, here `SphereTypes`.
+2. **`Model/model_api_convert.h`, `.cpp`**: a `toMain` overload that turns it into the shape's main struct, the one the others return, too.
+3. In the same files, a `fromMain` overload that gives the new struct. If the shape leaves something open, it takes that as an argument.
+4. **`Model/model_api_to_ir.cpp`**: the number of api curvatures in the `static_assert` of `toIr(Context&, const model_api::Curvature&)`.
 
-The lowering stays as it is: it starts from the main struct. **Tests**: there and back in `tests/component/Curvatures.cpp`, and a line in
+The lowering itself stays as it is: it starts from the main struct. **Tests**: there and back in `tests/component/Curvatures.cpp`, and a line in
 `Analytic_Curvatures.RepresentationsOfAShapeTraceTheSame`.
 
 **A new shape of second order.** The example is a parabola across the beam, $x^2 = 2 R y$. No kernel code is needed:
@@ -163,7 +164,7 @@ To allow the area as a [slit](../elements/slits-and-detectors.md#slits)'s openin
 
 The example is a parallel beam from a rectangle.
 
-1. **`Model/model_api.h`**: the struct, with `globalTransform` and `numRays` like the others. Add it to `Source`.
+1. **`Model/model_api.h`**: the struct, with `globalTransform` and `numRays` like the others. Add it to `SourceTypes`.
 2. **`Model/model_ir.h`**: the same. `numRays` must exist here, `toCore` reads it.
 3. **`Model/model_api_to_ir.cpp`**: a `toIr` overload above the one for `Object`, and the number in that function's `static_assert`.
 4. **`Tracer/model_core.h`**: a struct with only what a ray needs, without `globalTransform` and `numRays`. Add it to `Source`.
