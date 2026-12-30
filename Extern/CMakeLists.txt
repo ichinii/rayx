@@ -64,7 +64,9 @@ if(RAYX_ENABLE_CUDA)
         message(STATUS "Compiling device code for cuda architectures: \"${CMAKE_CUDA_ARCHITECTURES}\"")
 
         rayx_set_backend(alpaka_ACC_GPU_CUDA_ENABLE ON)
-        rayx_set_backend(alpaka_RELOCATABLE_DEVICE_CODE ON)
+        # off: the kernel code is header only, so each .cpp that launches kernels sees all the code they call. nvcc then
+        # inlines it without device link time optimization, and there is nothing to link on the device
+        rayx_set_backend(alpaka_RELOCATABLE_DEVICE_CODE OFF)
         rayx_set_backend(alpaka_DISABLE_VENDOR_RNG ON)
     else()
         if(RAYX_REQUIRE_CUDA)
