@@ -265,6 +265,31 @@ TEST_P(Analytic_Focusing, ToroidImagesPointToPoint) {
 }
 
 /**
+ *  A cone focuses sagittally: rays that leave the source horizontally spread and meet the mirror at its centre cross at the exit
+ *  arm q, by Coddington's equation for the radius it is built from. At all these angles, the fitted slope of the image
+ *  coordinate over the emission angle vanishes there; it is p + q without focusing. The cone's radius follows the ideal one
+ *  linearly between the mirror's ends, which leaves 1e-3 at the centre.
+ */
+TEST_P(Analytic_Focusing, ConeFocusesSagittallyAtItsExitArm) {
+    const double p = 2000, q = 1000;
+    for (const double theta : {0.05, 0.1, 0.2}) {
+        SCOPED_TRACE("grazing " + std::to_string(theta));
+        auto source        = pointSource(2000);
+        source.rayAngle[0] = UniformDistribution{0.0, 1e-3};
+        const glm::dvec3 mirrorPos(0, 0, p);
+        const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ConeCurvature{theta, p, q, 400}, RectArea{40, 400});
+        const auto screen = detector(screenAt(mirrorPos + q * beamDirection(2 * theta), 2 * theta));
+
+        const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+        const auto spot = spotAt(rays, 2);
+        ASSERT_GT(spot.x.size(), 1900u);
+        std::vector<double> phi;
+        for (const int e : spot.emission) phi.push_back(phiOf(direction(rays, e)));
+        EXPECT_LT(std::abs(fitSlope(phi, spot.x)), 1e-3 * (p + q));
+    }
+}
+
+/**
  *  A cylinder given without a radius, `radius` 0, gets the one that images entranceArmLength p onto exitArmLength q at the
  *  grazing angle theta (Coddington): R = 2 / (sin(theta) (1/p + 1/q)) if bent along the beam, rho = 2 sin(theta) / (1/p + 1/q)
  *  if bent across it. So it gives the same rays as the cylinder with that radius.

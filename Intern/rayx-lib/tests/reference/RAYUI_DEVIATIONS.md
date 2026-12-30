@@ -25,6 +25,22 @@ Evidence: with Ray-UI's stopping rule built in, all four cases match Ray-UI with
 Size: 1e-6 to 1e-5 mm in position at the toroid's image plane, 1e-9 to 2e-8 in direction. On the toroidal reflection
 zone plate the slightly different hit tilts the normal by 3e-6 rad, which a metre further on is 4e-3 mm.
 
+### Cone radius
+
+Cases: `Cone`, `MultilayerCone`, `MultilayerCone_AtCone`.
+
+To focus sagittally from the entrance arm to the exit arm, a mirror needs the radius of curvature
+2 sin(theta) / (1/r1 + 1/r2) across the beam, measured along its normal. Ray-UI computes this radius at both ends of the
+cone, and then takes it for the distance to the cone's axis. The radius of curvature is larger than that, by 1 / cos(delta)
+with delta the angle between the surface and the axis, so Ray-UI's cone focuses too far. rayx takes it for what it is
+(`Analytic_Focusing.ConeFocusesSagittallyAtItsExitArm`).
+
+Evidence: with Ray-UI's reading of the radius built in, all three cases match Ray-UI within the normal tolerances
+(1e-8 mm, 1e-10), so it is the whole difference.
+
+Size: for these files, 10 m to 1 m at 10 degrees, Ray-UI's focus lies at 1058 mm instead of 1000 mm. That is 0.27 mm at the
+image plane, where the outermost ray should be at 0. It grows with the square of the angle: 0.3 % at 50 mrad.
+
 ## Ray-UI quirks
 
 ### Crystal frame export

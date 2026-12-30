@@ -76,6 +76,10 @@ const char* const TOROID_NEWTON =
     "rayx intersects toroids to 1e-9 mm; Ray-UI stops its Newton iteration at steps below 1e-4 mm and keeps the point from "
     "before the last step (RAYUI_DEVIATIONS.md, toroid intersection)";
 
+const char* const CONE_RADIUS =
+    "Ray-UI takes the radius of curvature a cone needs for its distance to the cone's axis, so its focus lies too far (RAYUI_DEVIATIONS.md, "
+    "cone radius)";
+
 struct ReferenceCase {
     const char* name;
     const char* rml;
@@ -139,12 +143,15 @@ std::vector<ReferenceCase> cases() {
         {"ellipsoid_ip_200mirrormis", "ellipsoid_ip_200mirrormis.rml", "ellipsoid_ip_200mirrormis.csv", matrix(STANDARD_200), F::Beam},
         {"pm_ell_ip_200mirrormis", "pm_ell_ip_200mirrormis.rml", "pm_ell_ip_200mirrormis.csv", matrix(STANDARD_200), F::Beam},
         {"CylinderDefault", "CylinderDefault.rml", "CylinderDefault.csv", matrix(STANDARD_200), F::Beam},
-        {"Cone", "Cone.rml", "Cone.csv", matrix(STANDARD_200), F::Beam},
+        // measured: 2.74e-1 mm, 2.82e-4; at the cone 1.13e-2 mm
+        {"Cone", "Cone.rml", "Cone.csv", matrix(STANDARD_200), F::Beam, false, std::nullopt, KnownDeviation{2.8e-1, 2.9e-4, CONE_RADIUS}},
         // a cone with a two layer Au coating; Ray-UI derived the reflectivity from the material, so S0 is compared.
         // 1e-3: Ray-UI prints S0 with 6 digits, and both codes compute Fresnel reflectivity from tabulated optical
         // constants (assumed Henke's for Au at 19.3 g/cm^3), whose interpolation may differ in the 4th digit
-        {"MultilayerCone", "MultilayerCone.rml", "MultilayerCone.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Beam, false, 1e-3},
-        {"MultilayerCone_AtCone", "MultilayerCone.rml", "Cone-RawRaysOutgoing.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Same, false, 1e-3},
+        {"MultilayerCone", "MultilayerCone.rml", "MultilayerCone.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Beam, false, 1e-3,
+         KnownDeviation{2.8e-1, 2.9e-4, CONE_RADIUS}},
+        {"MultilayerCone_AtCone", "MultilayerCone.rml", "Cone-RawRaysOutgoing.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Same, false, 1e-3,
+         KnownDeviation{1.2e-2, 2.9e-4, CONE_RADIUS}},
         // gratings
         {"PlaneGratingDeviationDefault", "PlaneGratingDeviationDefault.rml", "PlaneGratingDeviationDefault.csv", matrix(STANDARD_20), F::Beam},
         {"PlaneGratingDeviationAz", "PlaneGratingDeviationAz.rml", "PlaneGratingDeviationAz.csv", matrix(STANDARD_20), F::Beam},

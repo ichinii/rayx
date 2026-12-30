@@ -224,7 +224,10 @@ model_ir::Curvature toIr(Context&, const model_api::ConeCurvature& curv) {
     double upstreamRadius_R     = 2 * sthmax / (1 / rmax1 + 1 / rmax2);
     double downstreamRadius_rho = 2 * sthmin / (1 / rmin1 + 1 / rmin2);
 
-    auto cm = std::pow((upstreamRadius_R - downstreamRadius_rho) / zl, 2);
+    // Both are radii of curvature of the surface, across the beam. Along a line of the cone at the angle delta to its axis, that
+    // radius shrinks by tan(delta) per length: it is the distance to the axis divided by cos(delta)
+    const double tanDelta = (upstreamRadius_R - downstreamRadius_rho) / zl;
+    const double cm       = tanDelta * tanDelta / (1 + tanDelta * tanDelta);  // sin^2(delta)
 
     int icurv  = 0;
     double a11 = 1 - cm;
@@ -234,7 +237,7 @@ model_ir::Curvature toIr(Context&, const model_api::ConeCurvature& curv) {
 
     if (a22 > 0) icurv = 1;
     if (a23 != 0) {
-        a24 = -a23 * (upstreamRadius_R / std::sqrt(cm) - zl / 2);
+        a24 = -a23 * (upstreamRadius_R / tanDelta - zl / 2);
     } else if (a23 == 0) {
         a24 = -upstreamRadius_R;
     }
