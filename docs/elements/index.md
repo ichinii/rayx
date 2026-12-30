@@ -36,7 +36,7 @@ The surface touches the element's local xz plane at the origin, its normal is +y
 | [`DetectorBehavior`](slits-and-detectors.md#detectors) | nothing, it only records | none |
 
 Where only the direction changes, the field turns with it and keeps its intensity. No element changes the energy.
-Every element can have any area, curvature and behavior: a spherical grating is a `SphereCurvature` with a
+Every element can have any area, curvature and behavior: a spherical grating is a `SphereRadius` with a
 `GratingBehavior`.
 
 ## Example

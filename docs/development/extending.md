@@ -76,29 +76,37 @@ RAY-UI has such an element.
 
 ## A curvature
 
-!!! note "The curvatures are about to be reworked"
-    Ask before you add one. See their [status](../elements/curvatures.md#status).
+Each shape has one struct per way to give it, and a variant over these, its family. `Curvature` is the variant over the families, see
+[Curvatures](../elements/curvatures.md#one-shape-several-structs).
 
-There are two ways. The example is a parabolic cylinder, $z^2 = 2 R y$.
+**Another way to give a shape there is**, for example a sphere by its curvature $1 / R$:
 
-**As a quadric**, if the surface is one of second order. No kernel code is needed:
+1. **`Model/model_api.h`**: the struct, added to the family, here `SphereCurvature`.
+2. **`Model/model_api_convert.cpp`**: a `toMain` overload that turns it into the family's main struct, the one `toMain` returns.
+3. **`Model/model_api_convert.h`, `.cpp`**: a `convertCurvature` overload that gives the new struct. If the shape leaves something open,
+   it takes that as an argument.
+
+The lowering stays as it is: it starts from the main struct. **Tests**: there and back in `tests/component/Curvatures.cpp`, and a line in
+`Analytic_Curvatures.RepresentationsOfAShapeTraceTheSame`.
+
+**A new shape of second order.** The example is a parabola across the beam, $x^2 = 2 R y$. No kernel code is needed:
 
 1. **`Model/model_api.h`**: the struct, added to `Curvature`.
-2. **`Model/model_api_to_ir.cpp`**: a `toIr` overload that returns a `model_ir::QuadricCurvature`, and the number of api curvatures in the
-   `static_assert` of `toIr(Context&, const model_api::Curvature&)`.
+2. **`Model/model_api_to_ir.cpp`**: a `toIr` overload that returns a quadric, and the number of api curvatures in the `static_assert` of
+   `toIr(Context&, const model_api::Curvature&)`.
 
     ```cpp
-    model_ir::Curvature toIr(Context&, const model_api::ParabolicCylinderCurvature& curv) {
+    model_ir::Curvature toIr(Context& ctx, const model_api::SagittalParabolaCurvature& curv) {
         const auto& [radius] = curv;
-        model_ir::QuadricCurvature quadric{};
-        quadric.icurv = 1;
-        quadric.a33   = 1;
-        quadric.a24   = -radius;
-        return quadric;
+        auto quadric         = model_api::QuadricCurvature{};
+        quadric.front        = model_api::QuadricFront::Negative;
+        quadric.a11          = 1;
+        quadric.a24          = -radius;
+        return toIr(ctx, quadric);
     }
     ```
 
-`icurv` tells which side of the surface is its front, see [Quadric](../elements/curvatures.md#quadric): for $a_{24} < 0$ it is 1.
+For $a_{24} < 0$ the front is `Negative`, see [Quadric](../elements/curvatures.md#quadric).
 
 **With its own intersection**, for any other surface:
 
@@ -109,10 +117,10 @@ There are two ways. The example is a parabolic cylinder, $z^2 = 2 R y$.
 
     ```cpp
     ALPAKA_FN_ACC
-    OptCollisionPoint getParabolicCylinderCollision(
+    OptCollisionPoint getSagittalParabolaCollision(
         const glm::dvec3& __restrict rayPosition,
         const glm::dvec3& __restrict rayDirection,
-        const model_core::ParabolicCylinderCurvature& __restrict curvature);
+        const model_core::SagittalParabolaCurvature& __restrict curvature);
     ```
 
 | Your function | Its caller |
@@ -124,7 +132,7 @@ There are two ways. The example is a parabolic cylinder, $z^2 = 2 R y$.
 
 An iteration needs a limit on its steps. Return `std::nullopt` when it is reached.
 
-**Tests.** `Invariant_Mirror`: the hits lie on the surface, and the rays reflect about its normal. `Analytic_Focusing`: the focus is where
+**Tests.** `Invariant_Mirror`: the hits lie on the surface, and the rays reflect about its normal. `Analytic_Curvatures`: the focus is where
 theory says. `Pipeline_NonSequentialEquivalence`: both modes agree. Document it in [Curvatures](../elements/curvatures.md).
 
 ## An area

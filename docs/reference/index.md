@@ -43,11 +43,16 @@ Distributions of their values: [`UniformDistribution`](../rayxLib/structrayx_1_1
 Areas: [`UnlimitedArea`](../rayxLib/structrayx_1_1model__api_1_1UnlimitedArea.md), [`RectArea`](../rayxLib/structrayx_1_1model__api_1_1RectArea.md), [`EllipseArea`](../rayxLib/structrayx_1_1model__api_1_1EllipseArea.md),
 [`TrapezoidArea`](../rayxLib/structrayx_1_1model__api_1_1TrapezoidArea.md), see [Areas](../elements/areas.md).
 
-Curvatures: [`FlatCurvature`](../rayxLib/structrayx_1_1model__api_1_1FlatCurvature.md), [`SphereCurvature`](../rayxLib/structrayx_1_1model__api_1_1SphereCurvature.md),
-[`EllipsoidCurvature`](../rayxLib/structrayx_1_1model__api_1_1EllipsoidCurvature.md), [`ParaboloidCurvature`](../rayxLib/structrayx_1_1model__api_1_1ParaboloidCurvature.md),
-[`ConeCurvature`](../rayxLib/structrayx_1_1model__api_1_1ConeCurvature.md), [`CylinderCurvature`](../rayxLib/structrayx_1_1model__api_1_1CylinderCurvature.md),
-[`QuadricCurvature`](../rayxLib/structrayx_1_1model__api_1_1QuadricCurvature.md), [`ToroidCurvature`](../rayxLib/structrayx_1_1model__api_1_1ToroidCurvature.md),
-[`CubicCurvature`](../rayxLib/structrayx_1_1model__api_1_1CubicCurvature.md), see [Curvatures](../elements/curvatures.md).
+Curvatures: [`FlatCurvature`](../rayxLib/structrayx_1_1model__api_1_1FlatCurvature.md), [`SphereArms`](../rayxLib/structrayx_1_1model__api_1_1SphereArms.md), [`SphereRadius`](../rayxLib/structrayx_1_1model__api_1_1SphereRadius.md),
+[`CylinderArms`](../rayxLib/structrayx_1_1model__api_1_1CylinderArms.md), [`CylinderRadius`](../rayxLib/structrayx_1_1model__api_1_1CylinderRadius.md), [`ToroidArms`](../rayxLib/structrayx_1_1model__api_1_1ToroidArms.md),
+[`ToroidSeparateArms`](../rayxLib/structrayx_1_1model__api_1_1ToroidSeparateArms.md), [`ToroidRadii`](../rayxLib/structrayx_1_1model__api_1_1ToroidRadii.md), [`EllipsoidArms`](../rayxLib/structrayx_1_1model__api_1_1EllipsoidArms.md),
+[`EllipsoidAxes`](../rayxLib/structrayx_1_1model__api_1_1EllipsoidAxes.md), [`EllipticCylinderArms`](../rayxLib/structrayx_1_1model__api_1_1EllipticCylinderArms.md), [`EllipticCylinderAxes`](../rayxLib/structrayx_1_1model__api_1_1EllipticCylinderAxes.md),
+[`TriaxialEllipsoidArms`](../rayxLib/structrayx_1_1model__api_1_1TriaxialEllipsoidArms.md), [`TriaxialEllipsoidAxes`](../rayxLib/structrayx_1_1model__api_1_1TriaxialEllipsoidAxes.md), [`ParaboloidArm`](../rayxLib/structrayx_1_1model__api_1_1ParaboloidArm.md),
+[`ParaboloidVertex`](../rayxLib/structrayx_1_1model__api_1_1ParaboloidVertex.md), [`ParabolicCylinderArm`](../rayxLib/structrayx_1_1model__api_1_1ParabolicCylinderArm.md), [`ParabolicCylinderVertex`](../rayxLib/structrayx_1_1model__api_1_1ParabolicCylinderVertex.md),
+[`HyperboloidArms`](../rayxLib/structrayx_1_1model__api_1_1HyperboloidArms.md), [`HyperboloidAxes`](../rayxLib/structrayx_1_1model__api_1_1HyperboloidAxes.md), [`HyperbolicCylinderArms`](../rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderArms.md),
+[`HyperbolicCylinderAxes`](../rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderAxes.md), [`ConeArms`](../rayxLib/structrayx_1_1model__api_1_1ConeArms.md), [`ConeAngle`](../rayxLib/structrayx_1_1model__api_1_1ConeAngle.md),
+[`ConeRadii`](../rayxLib/structrayx_1_1model__api_1_1ConeRadii.md), [`QuadricCurvature`](../rayxLib/structrayx_1_1model__api_1_1QuadricCurvature.md), [`CubicCurvature`](../rayxLib/structrayx_1_1model__api_1_1CubicCurvature.md),
+see [Curvatures](../elements/curvatures.md).
 
 ## Tracing and results
 

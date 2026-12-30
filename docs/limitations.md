@@ -55,7 +55,7 @@ A cheap check of any beamline: trace a single ray along the axis, and see that i
 
 ## The api is not stable yet
 
-It was rewritten after version 1.1, and curvatures and placement will change again.
+It was rewritten after version 1.1, and placement will change again.
 
 The bugs behind this page, with their places in the code, are listed in
 [`bugs.md`](https://github.com/ichinii/rayx/blob/statically_typed_api_doc/bugs.md).

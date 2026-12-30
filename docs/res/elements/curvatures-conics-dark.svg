@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>an ellipsoid images one focus onto the other; a paraboloid turns rays from its focus into a parallel beam</title>
-<text x="122.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">EllipsoidCurvature</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 520" width="480" height="520" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>an ellipsoid images one focus onto the other; a paraboloid turns rays from its focus into a parallel beam; a hyperboloid moves the focus of a converging beam, or the point a beam seems to come from</title>
+<text x="122.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">Ellipsoid</text>
 <text x="122.0" y="37.0" fill="#a4a9b5" text-anchor="middle" font-size="13">focus to focus</text>
 <path d="M56.0 176.6L59.3 178.0L62.6 179.3L65.9 180.5L69.2 181.6L72.5 182.7L75.8 183.6L79.1 184.5L82.4 185.4L85.7 186.1L89.0 186.8L92.3 187.4L95.6 188.0L98.9 188.4L102.2 188.9L105.5 189.2L108.8 189.5L112.1 189.7L115.4 189.9L118.7 190.0L122.0 190.0L125.3 190.0L128.6 189.9L131.9 189.7L135.2 189.5L138.5 189.2L141.8 188.8L145.1 188.4L148.4 187.9L151.7 187.3L155.0 186.7L158.3 185.9L161.6 185.1L164.9 184.2L168.2 183.3L171.5 182.2L174.8 181.0L178.1 179.8L181.4 178.4L184.7 176.9L188.0 175.3" stroke="#e4e6eb" stroke-width="3" stroke-linejoin="round" fill="none"/>
 <path d="M29.1 106.4L70.0 181.9" stroke="#338ced" stroke-width="1.5" fill="none"/>
@@ -18,7 +18,7 @@
 <text x="204.0" y="109.7" fill="#e76624" text-anchor="middle" font-size="14">image</text>
 <text x="34.0" y="152.0" fill="#a4a9b5" text-anchor="start" font-size="15" font-style="italic">p</text>
 <text x="194.0" y="152.0" fill="#a4a9b5" text-anchor="start" font-size="15" font-style="italic">q</text>
-<text x="362.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">ParaboloidCurvature</text>
+<text x="362.0" y="18.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">Paraboloid</text>
 <text x="362.0" y="37.0" fill="#a4a9b5" text-anchor="middle" font-size="13">focus to parallel beam</text>
 <path d="M296.0 182.6L299.3 183.4L302.6 184.2L305.9 184.9L309.2 185.5L312.5 186.1L315.8 186.7L319.1 187.2L322.4 187.6L325.7 188.0L329.0 188.4L332.3 188.7L335.6 189.0L338.9 189.2L342.2 189.4L345.5 189.6L348.8 189.8L352.1 189.9L355.4 189.9L358.7 190.0L362.0 190.0L365.3 190.0L368.6 189.9L371.9 189.9L375.2 189.8L378.5 189.7L381.8 189.5L385.1 189.3L388.4 189.1L391.7 188.9L395.0 188.7L398.3 188.4L401.6 188.1L404.9 187.8L408.2 187.5L411.5 187.1L414.8 186.8L418.1 186.4L421.4 186.0L424.7 185.5L428.0 185.1" stroke="#e4e6eb" stroke-width="3" stroke-linejoin="round" fill="none"/>
 <path d="M269.1 106.4L310.0 185.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
@@ -39,6 +39,55 @@
 <circle cx="269.1" cy="106.4" r="4" fill="#e76624"/>
 <text x="265.1" y="96.4" fill="#e76624" text-anchor="middle" font-size="14">source</text>
 <text x="274.0" y="152.0" fill="#a4a9b5" text-anchor="start" font-size="15" font-style="italic">r</text>
+<text x="110.0" y="268.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">Hyperboloid</text>
+<text x="110.0" y="287.0" fill="#a4a9b5" text-anchor="middle" font-size="13">virtual source</text>
+<path d="M60.0 402.5L62.5 402.6L65.0 402.8L67.5 402.9L70.0 403.0L72.5 403.1L75.0 403.2L77.5 403.3L80.0 403.4L82.5 403.5L85.0 403.6L87.5 403.6L90.0 403.7L92.5 403.8L95.0 403.8L97.5 403.9L100.0 403.9L102.5 404.0L105.0 404.0L107.5 404.0L110.0 404.0L112.5 404.0L115.0 404.0L117.5 404.0L120.0 403.9L122.5 403.9L125.0 403.8L127.5 403.7L130.0 403.6L132.5 403.5L135.0 403.4L137.5 403.2L140.0 403.1L142.5 402.9L145.0 402.7L147.5 402.5L150.0 402.2L152.5 402.0L155.0 401.7L157.5 401.4L160.0 401.0" stroke="#e4e6eb" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<path d="M7.3 359.6L72.0 403.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M72.0 403.1L217.8 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M72.0 403.1L173.2 347.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M29.1 356.3L91.0 403.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M91.0 403.7L217.8 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M91.0 403.7L173.2 347.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M52.0 351.8L110.0 404.0" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M110.0 404.0L217.8 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M110.0 404.0L173.2 347.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M76.5 346.0L129.0 403.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M129.0 403.7L217.8 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M129.0 403.7L173.2 347.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M102.9 338.8L148.0 402.4" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M148.0 402.4L217.8 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M148.0 402.4L173.2 347.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<circle cx="217.8" cy="501.0" r="4" fill="#e76624"/>
+<circle cx="173.2" cy="347.1" r="4" fill="#e76624"/>
+<text x="209.8" y="505.0" fill="#e76624" text-anchor="end" font-size="14">source</text>
+<text x="175.2" y="337.1" fill="#e76624" text-anchor="middle" font-size="14">image</text>
+<text x="372.0" y="268.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">Hyperboloid</text>
+<text x="372.0" y="287.0" fill="#a4a9b5" text-anchor="middle" font-size="13">virtual image</text>
+<path d="M322.0 401.0L324.5 401.4L327.0 401.7L329.5 402.0L332.0 402.2L334.5 402.5L337.0 402.7L339.5 402.9L342.0 403.1L344.5 403.2L347.0 403.4L349.5 403.5L352.0 403.6L354.5 403.7L357.0 403.8L359.5 403.9L362.0 403.9L364.5 404.0L367.0 404.0L369.5 404.0L372.0 404.0L374.5 404.0L377.0 404.0L379.5 404.0L382.0 403.9L384.5 403.9L387.0 403.8L389.5 403.8L392.0 403.7L394.5 403.6L397.0 403.6L399.5 403.5L402.0 403.4L404.5 403.3L407.0 403.2L409.5 403.1L412.0 403.0L414.5 402.9L417.0 402.8L419.5 402.6L422.0 402.5" stroke="#e4e6eb" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<path d="M308.8 347.1L334.0 402.4" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M334.0 402.4L264.2 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M379.1 338.8L377.7 347.6L371.2 343.0Z" fill="#338ced"/>
+<path d="M334.0 402.4L376.2 342.8" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M308.8 347.1L353.0 403.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M353.0 403.7L264.2 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M405.5 346.0L403.1 354.6L397.2 349.2Z" fill="#338ced"/>
+<path d="M353.0 403.7L402.2 349.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M308.8 347.1L372.0 404.0" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M372.0 404.0L264.2 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M430.0 351.8L426.7 360.1L421.3 354.2Z" fill="#338ced"/>
+<path d="M372.0 404.0L426.2 355.2" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M308.8 347.1L391.0 403.7" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M391.0 403.7L264.2 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M452.9 356.3L449.0 364.3L444.1 357.9Z" fill="#338ced"/>
+<path d="M391.0 403.7L448.9 359.3" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M308.8 347.1L410.0 403.1" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<path d="M410.0 403.1L264.2 501.0" stroke="#a4a9b5" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<path d="M474.7 359.6L470.3 367.4L465.9 360.7Z" fill="#338ced"/>
+<path d="M410.0 403.1L470.6 362.4" stroke="#338ced" stroke-width="1.5" fill="none"/>
+<circle cx="308.8" cy="347.1" r="4" fill="#e76624"/>
+<circle cx="264.2" cy="501.0" r="4" fill="#e76624"/>
+<text x="304.8" y="337.1" fill="#e76624" text-anchor="middle" font-size="14">source</text>
+<text x="272.2" y="505.0" fill="#e76624" text-anchor="start" font-size="14">image</text>
 <path d="M48.0 238.0L40.0 242.0L40.0 234.0Z" fill="#e4e6eb"/>
 <path d="M14.0 238.0L43.0 238.0" stroke="#e4e6eb" stroke-width="1.4" fill="none"/>
 <path d="M14.0 204.0L18.0 212.0L10.0 212.0Z" fill="#e4e6eb"/>

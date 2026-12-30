@@ -57,11 +57,7 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
 
         def toroid(p, q, grazing):
             """images a point at distance p to a point at distance q"""
-            return rayx.ToroidCurvature(
-                longRadius=2 / ((1 / p + 1 / q) * np.sin(grazing)),
-                shortRadius=2 * np.sin(grazing) / (1 / p + 1 / q),
-                toroidType=rayx.ToroidType.Concave,
-            )
+            return rayx.ToroidArms(entranceArmLength=p, exitArmLength=q, grazingAngle=grazing)
 
         gold = rayx.MirrorBehavior(substrate=rayx.materials.bulk.Au, coating=[])
         P, Q = 2000.0, 1000.0  # source to mirror, mirror to focus [mm]
@@ -146,11 +142,8 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
 
         // images a point at distance p to a point at distance q
         const auto toroid = [](double p, double q, double grazing) {
-            return rayx::ToroidCurvature{
-                .longRadius  = 2 / ((1 / p + 1 / q) * std::sin(grazing)),
-                .shortRadius = 2 * std::sin(grazing) / (1 / p + 1 / q),
-                .toroidType  = rayx::ToroidType::Concave,
-            };
+            return rayx::ToroidArms{
+                .entranceArmLength = p, .exitArmLength = q, .grazingAngle = grazing};
         };
 
         const auto gold =

@@ -60,7 +60,9 @@ their number, set `numSamples` to n in all four distributions of `rayOrigin` and
   [non-sequentially](tracing.md#non-sequential).
 - **Placement** comes only from `worldPosition` and `worldXdirection`, `Y` and `Z`, which RAY-UI computes when it saves,
   misalignment included. Change angles and distances in RAY-UI, not in the file: there, `distancePreceding` moves
-  nothing, and `grazingIncAngle` does not turn the element but reshapes a cone or paraboloid, and tilts the latter.
+  nothing, and `grazingIncAngle` does not turn the element.
+- **Curvatures** come from what RAY-UI writes out: the radii, or an ellipsoid's or paraboloid's arms. If an ellipsoid's design angle does
+  not belong to its arms, it gets the arms that belong to its half axes.
 - **Groups** are resolved: their placement is applied to the objects in them.
 
 ## Objects

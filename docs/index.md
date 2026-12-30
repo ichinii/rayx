@@ -83,8 +83,7 @@ A small monochromator, traced with RAYX: the grating splits the energies, the sl
 - **Efficiency** of gratings and zone plates, surface roughness, height profiles, lenses, heat load.
 - **Checking your input.** It does so in few cases only. Most mistakes give a wrong result without a message.
 
-Some [curvatures](elements/curvatures.md#status) do not work yet, and large toroids lose rays. Read the [limitations](limitations.md) before you rely on a
-result.
+Read the [limitations](limitations.md) before you rely on a result.
 
 ## What belongs to RAYX
 

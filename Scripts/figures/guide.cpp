@@ -25,10 +25,8 @@ rayx::SurfaceElement element(const glm::dmat4& transform, const rayx::Behavior& 
 }
 
 /// images a point at distance p to a point at distance q
-rayx::ToroidCurvature toroid(const double p, const double q, const double grazing) {
-    return {.longRadius  = 2 / ((1 / p + 1 / q) * std::sin(grazing)),
-            .shortRadius = 2 * std::sin(grazing) / (1 / p + 1 / q),
-            .toroidType  = rayx::ToroidType::Concave};
+rayx::ToroidArms toroid(const double p, const double q, const double grazing) {
+    return {.entranceArmLength = p, .exitArmLength = q, .grazingAngle = grazing};
 }
 
 /// every event in global coordinates
