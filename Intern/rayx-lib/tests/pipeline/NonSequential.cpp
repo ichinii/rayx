@@ -567,6 +567,25 @@ TEST_P(Pipeline_NonSequential, MaxEventsBelowOneThrows) {
 }
 
 /**
+ *  A batch has room for maxEvents events of each of its rays. A number of slots beyond 2^30 is rejected instead of overflowing,
+ *  however it comes about; with a smaller batch the same trace runs.
+ */
+TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
+    const auto beamline = Beamline{{lineSource(1000), detector(screenAt({0, 0, 100}))}};
+    const auto params   = [](const int maxEvents, const int maxBatchSize) {
+        return TraceParams{.seed             = 1,
+                             .traceMode        = TraceModeNonSequential{.maxEvents = maxEvents},
+                             .objectRecordMask = {},
+                             .attrRecordMask   = RayAttrMask::PathId,
+                             .maxBatchSize     = maxBatchSize};
+    };
+    auto tracer = Tracer(DeviceConfig(GetParam()));
+    EXPECT_THROW(tracer.trace(beamline, params(1 << 21, 1000)), InvalidInputError);
+    EXPECT_THROW(tracer.trace(beamline, params(1 << 30, 1000)), InvalidInputError);
+    EXPECT_EQ(tracer.trace(beamline, params(1 << 17, 32)).size(), 2000);
+}
+
+/**
  *  "there may be any number of sources, anywhere among them": detector D1 at z = 100 (object 0), source S1 at the
  *  origin emitting along +z (object 1, 30 rays), detector D2 at z = 300 (object 2), source S2 at z = 400 emitting along
  *  -z (object 3, 20 rays). S1's rays: emission at object 1, D1, D2. S2's rays: emission at object 3, D2 (from its back

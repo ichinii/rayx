@@ -7,8 +7,10 @@
 
 #include <algorithm>
 #include <alpaka/alpaka.hpp>
+#include <cstdint>
 #include <vector>
 
+#include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Tracer/Kernel/RaysView.h"
 #include "rayx/detail/Tracer/model_core.h"
 
@@ -23,6 +25,9 @@ namespace rayx::detail {
  *  per row.
  */
 constexpr int EVENT_ROW_ALIGNMENT = 32;
+
+/// the most event slots of a batch: buffers are indexed by int, and their sizes rounded up to a power of two
+constexpr int64_t MAX_EVENTS_CAPACITY = int64_t{1} << 30;
 
 struct BatchIn {
     int startIndexSource;
@@ -64,12 +69,18 @@ std::vector<BatchIn> createBatches(const model_core::TraceParams<Acc>& core) {
             const auto numRaysBatch     = std::min(core.maxBatchSize, numRaysSource - startIndexSource);
             const auto eventsGridStride = (numRaysBatch + EVENT_ROW_ALIGNMENT - 1) / EVENT_ROW_ALIGNMENT * EVENT_ROW_ALIGNMENT;
 
+            const auto eventsCapacity = static_cast<int64_t>(eventsGridStride) * core.maxEvents;
+            if (eventsCapacity > MAX_EVENTS_CAPACITY)
+                throw InvalidInputError() << "a batch of " << numRaysBatch << " rays with up to " << core.maxEvents
+                                          << " events each needs more than 2^30 event slots: lower TraceParams::maxBatchSize or "
+                                             "TraceModeNonSequential::maxEvents";
+
             batches.push_back(BatchIn{
                 .startIndexSource = startIndexSource,
                 .startIndexGlobal = startIndexGlobal,
                 .numRays          = numRaysBatch,
                 .eventsGridStride = eventsGridStride,
-                .eventsCapacity   = eventsGridStride * core.maxEvents,
+                .eventsCapacity   = static_cast<int>(eventsCapacity),
                 .sourceObjectId   = core.sourceObjectIds[sourceIndex],
                 .source           = source,
             });
