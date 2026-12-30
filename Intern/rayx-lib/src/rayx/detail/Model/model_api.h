@@ -239,8 +239,8 @@ struct RzpBehavior {
     int imageType;
     int rzpType;                   ///< 0 elliptical, 1 meridional (lines vary along z only, as a VLS grating's); no other value
     int derivationMethod;          ///< 0, derived by formulas; no other value. Not used by the tracer
-    int designOrderOfDiffraction;  ///< not used by the tracer, which derives the pattern for `orderOfDiffraction`
-    int orderOfDiffraction;        ///< the order every ray is diffracted into; != 0
+    int designOrderOfDiffraction;  ///< the order the pattern images the design's source point onto its image point in; != 0
+    int orderOfDiffraction;        ///< the order every ray is diffracted into; any integer, 0 reflects
     int additionalOrder;           ///< 0 none, 1 each ray is reflected in order 0 instead with probability 1/2; no other value
     double designWavelength;       ///< [nm]; > 0
     double fresnelZOffset;         ///< [mm]. Not used by the tracer, which designs by `designBetaAngle`

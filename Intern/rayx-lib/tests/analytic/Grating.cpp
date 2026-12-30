@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <map>
 #include <vector>
 
 #include "analytic/Optics.h"
@@ -73,6 +74,55 @@ TEST_P(Analytic_Grating, ZerothOrderIsSpecular) {
         EXPECT_NEAR(d.x, 0.0, 1e-12);
         EXPECT_NEAR(d.y, std::sin(ALPHA), 1e-12) << "at " << rays.energy[i] << " eV";
         EXPECT_NEAR(d.z, std::cos(ALPHA), 1e-12) << "at " << rays.energy[i] << " eV";
+    }
+}
+
+/**
+ *  The lines of a zone plate are fixed by its design, for the design order. So another order m changes the direction's component
+ *  along the surface by m times as much as order 1 at every point, and only the design order goes from the design's source
+ *  point to its image point: along (0, sin beta, cos beta) at the origin, if designed for the energy of the ray.
+ */
+TEST_P(Analytic_Grating, ZonePlateLinesAreThoseOfTheDesignOrder) {
+    const double alpha = 0.1, beta = 0.12, arm = 1000, energy = 100;
+    const int designOrder = -1;
+    const auto changesOf  = [&](const int m) {
+        const RzpBehavior plate{.imageType                         = 0,
+                                 .rzpType                           = 0,
+                                 .derivationMethod                  = 0,
+                                 .designOrderOfDiffraction          = designOrder,
+                                 .orderOfDiffraction                = m,
+                                 .additionalOrder                   = 0,
+                                 .designWavelength                  = wavelength(energy) * 1e6,
+                                 .fresnelZOffset                    = 0,
+                                 .designSagittalEntranceArmLength   = arm,
+                                 .designSagittalExitArmLength       = arm,
+                                 .designMeridionalEntranceArmLength = arm,
+                                 .designMeridionalExitArmLength     = arm,
+                                 .designAlphaAngle                  = alpha,
+                                 .designBetaAngle                   = beta};
+        // the chief ray, and two beside it
+        const auto source = productSource({-1e-3, 0.0, 1e-3}, {0.0}, {energy}, horizontalPolarization());
+        const auto at     = mirrorAt({0, 0, arm}, alpha);
+        const auto rays   = trace(Beamline{{source, surface(at, plate)}}, GetParam());
+        const auto emit   = emissionEventByPath(rays);
+        std::map<int, glm::dvec3> changes;
+        for (const int i : eventsAt(rays, 1)) {
+            EXPECT_EQ(rays.eventType[i], EventType::HitElement);
+            changes[rays.pathId[i]] = direction(rays, i) - glm::transpose(glm::dmat3(at)) * direction(rays, emit.at(rays.pathId[i]));
+        }
+        return changes;
+    };
+
+    const auto design = changesOf(designOrder);
+    ASSERT_EQ(design.size(), 3u);
+    EXPECT_NEAR(design.at(1).z, std::cos(beta) - std::cos(alpha), 1e-9) << "the chief ray leaves at the design's angle";
+    for (const int m : {-2, 0, 1, 2}) {
+        const auto changes = changesOf(m);
+        ASSERT_EQ(changes.size(), 3u) << "order " << m;
+        for (const auto& [id, change] : changes) {
+            EXPECT_NEAR(change.x, design.at(id).x * m / designOrder, 1e-12) << "order " << m << ", ray " << id;
+            EXPECT_NEAR(change.z, design.at(id).z * m / designOrder, 1e-12) << "order " << m << ", ray " << id;
+        }
     }
 }
 

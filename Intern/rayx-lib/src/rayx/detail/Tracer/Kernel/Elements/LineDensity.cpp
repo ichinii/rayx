@@ -54,7 +54,7 @@ void RZPLineDensity(const glm::dvec3& __restrict position, const glm::dvec3& __r
     double alpha   = b.designAlphaAngle;
     double beta    = b.designBetaAngle;
     double WL      = 1e-06 * b.designWavelength;  // source energy/design energy
-    int Ord        = b.orderOfDiffraction;
+    int Ord        = b.designOrderOfDiffraction;
 
     double FX = normal.x;
     double FY = normal.y;
