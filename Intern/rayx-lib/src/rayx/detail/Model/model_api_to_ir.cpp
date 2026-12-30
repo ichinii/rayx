@@ -31,8 +31,8 @@ class Context {
     std::vector<Material> releaseMaterials() { return std::move(m_materials); }
 
     /**
-     *  the index `material` gets in the baked material set. deduped on formula *and* density,
-     *  because the same formula at two densities is two different refractive index tables.
+     *  the index `material` gets in the baked material set. equal materials share one. the same formula
+     *  at two densities is two materials, with two different refractive index tables.
      */
     int registerMaterial(const Material& material) {
         auto it = std::find(m_materials.begin(), m_materials.end(), material);
