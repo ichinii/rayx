@@ -21,15 +21,13 @@ namespace rayx::detail::kernel {
 
 /**
  *  The unit normal of the diffracting lattice planes at a point of the surface with the normal `normal`: turned against it by
- *  `offsetAngle`, so that the planes rise along local +z. The surface's normal points to the side the ray comes from, but the
- *  planes do not turn with the ray, hence the sign.
+ *  `offsetAngle`, so that the planes rise along local +z.
  */
 ALPAKA_FN_ACC
 inline glm::dvec3 getLatticeNormal(const glm::dvec3& __restrict normal, const double offsetAngle) {
     if (offsetAngle == 0) return normal;
     const auto alongZ = glm::normalize(glm::dvec3(0, 0, 1) - normal.z * normal);
-    const double side = normal.y < 0 ? -1.0 : 1.0;
-    return glm::cos(offsetAngle) * normal - side * glm::sin(offsetAngle) * alongZ;
+    return glm::cos(offsetAngle) * normal - glm::sin(offsetAngle) * alongZ;
 }
 
 /**

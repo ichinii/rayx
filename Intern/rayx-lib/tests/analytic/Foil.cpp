@@ -168,18 +168,14 @@ Expectation expectTransmission(const FoilStack& stack, const double theta, const
 
 /**
  *  one ray straight along z through a foil at z = 100 mm, tilted to grazing angle `theta` (rotation about x, so the
- *  plane of incidence is vertical: horizontal polarization is s, vertical is p), onto a detector at z = 200 mm. With
- *  `fromBehind` the foil is turned by 180 deg about its local z (local x and y reversed), so the ray meets the same
- *  plane at the same angle but on the face opposite to the one it meets otherwise. Returns the field at the detector,
- *  or nothing if the ray does not get there.
+ *  plane of incidence is vertical: horizontal polarization is s, vertical is p), onto a detector at z = 200 mm. Returns the
+ *  field at the detector, or nothing if the ray does not get there.
  */
 std::optional<ElectricField> transmitted(const FoilBehavior& foil, const double theta, const double energy, const bool sPolarized,
-                                         const bool fromBehind, const DeviceType device) {
-    auto transform = mirrorAt({0, 0, 100}, theta);
-    if (fromBehind) transform[0] = -transform[0], transform[1] = -transform[1];
+                                         const DeviceType device) {
     auto source         = pointSource(1, energy);
     source.polarization = sPolarized ? horizontalPolarization() : verticalPolarization();
-    const auto rays     = trace(Beamline{{source, surface(transform, foil), detector(screenAt({0, 0, 200}))}}, device);
+    const auto rays     = trace(Beamline{{source, surface(mirrorAt({0, 0, 100}, theta), foil), detector(screenAt({0, 0, 200}))}}, device);
     const auto hits     = eventsAt(rays, 2);
     if (hits.size() != 1) return std::nullopt;
     return field(rays, hits.front());
@@ -282,15 +278,15 @@ namespace {
  *  traces `foil` at every angle of FOIL_GRAZING, s and p, and compares the transmitted intensity with the reference
  *  `stack`. Also: s stays s (an isotropic stack does not mix s and p).
  */
-void compareWithAiry(const FoilBehavior& foil, const FoilStack& stack, const DeviceType device, const bool fromBehind = false) {
+void compareWithAiry(const FoilBehavior& foil, const FoilStack& stack, const DeviceType device) {
     const double energy = foilEnergy();
     double worst        = 0;
     std::string worstAt;
     for (const bool sPolarized : {true, false}) {
         for (const double theta : FOIL_GRAZING) {
             std::ostringstream at;
-            at << std::setprecision(10) << (sPolarized ? "s" : "p") << " at " << theta / DEG << " deg" << (fromBehind ? ", from behind" : "");
-            const auto E = transmitted(foil, theta, energy, sPolarized, fromBehind, device);
+            at << std::setprecision(10) << (sPolarized ? "s" : "p") << " at " << theta / DEG << " deg";
+            const auto E = transmitted(foil, theta, energy, sPolarized, device);
             if (!E) {
                 ADD_FAILURE() << at.str() << ": the ray must be transmitted to the detector";
                 continue;
@@ -345,52 +341,14 @@ TEST_P(Analytic_FoilStack, CoatedFoilFollowsAiry) {
     compareWithAiry(coatedFoil(), stack, device);
 }
 
-/**
- *  Reciprocity: between vacuum on both sides a stack transmits the same complex amplitude whichever way it is
- *  crossed, so a ray that meets the foil's other face must be transmitted, not absorbed, with the same field. The
- *  same foil is traced once as placed and once turned by 180 deg about its local z (`transmitted`), at every angle,
- *  s and p, for the coated and the bare foil. The fields at the detector (one frame for both) must agree, and the ray
- *  from behind must also follow the reference.
- *
- *  Tolerance on the field difference: each traced amplitude lies within the round-off bound of airy (`roundoff`) and
- *  the 1e-6 relative margin of expectTransmission (in amplitude 5e-7 |t|) of the exact one, so the two lie within
- *  twice that of each other.
- */
-TEST_P(Analytic_FoilStack, BackFaceTransmitsTheSame) {
-    const auto device   = GetParam();
-    const double energy = foilEnergy();
-    struct Case {
-        const char* name;
-        FoilBehavior foil;
-        FoilStack stack;
-    };
-    const std::vector<Case> cases = {{"coated", coatedFoil(), coatedStack()}, {"bare", bareFoil(), bareStack()}};
-    for (const auto& c : cases) {
-        SCOPED_TRACE(c.name);
-        compareWithAiry(c.foil, c.stack, device, true);
-        for (const bool sPolarized : {true, false}) {
-            for (const double theta : FOIL_GRAZING) {
-                std::ostringstream at;
-                at << std::setprecision(10) << (sPolarized ? "s" : "p") << " at " << theta / DEG << " deg";
-                const auto front = transmitted(c.foil, theta, energy, sPolarized, false, device);
-                const auto back  = transmitted(c.foil, theta, energy, sPolarized, true, device);
-                ASSERT_TRUE(front && back) << at.str() << ": both rays must be transmitted";
-                const auto res   = airy(indicesOf(c.stack), c.stack.thickness, theta, energy);
-                const double tol = 2 * (res.roundoff + 5e-7 * std::abs(sPolarized ? res.ts : res.tp));
-                double diff      = 0;
-                for (int k = 0; k < 3; ++k) diff += std::norm((*front)[k] - (*back)[k]);
-                EXPECT_LE(std::sqrt(diff), tol) << at.str() << ": front " << (*front)[0] << ", " << (*front)[1] << ", " << (*front)[2] << "; back "
-                                                << (*back)[0] << ", " << (*back)[1] << ", " << (*back)[2];
-            }
-        }
-    }
-}
+/// the same foil without its coating: vacuum | Si | vacuum
+TEST_P(Analytic_FoilStack, BareFoilFollowsAiry) { compareWithAiry(bareFoil(), bareStack(), GetParam()); }
 
 /**
  *  The phase behind a foil, against the same beam without it: the foil replaces a layer of vacuum of its own total thickness
  *  d, which would have delayed the wave by exp(i k0 sin(theta) d), by the stack, which transmits T_0 (airy). So the field at
  *  the detector changes by the factor T_0 exp(-i k0 sin(theta) d). For a foil of vacuum that is 1.
- *  Tolerance: that of the amplitude as in BackFaceTransmitsTheSame, plus the interpolation error of the indices, and 1e-5 for
+ *  Tolerance: the round-off of airy, plus the interpolation error of the indices, and 1e-5 for
  *  the phase k0 L = 8e9 rad of the 200 mm flight, which double precision holds to 2e-6.
  */
 TEST_P(Analytic_FoilStack, PhaseIsThatOfTheReplacedVacuum) {
@@ -407,7 +365,7 @@ TEST_P(Analytic_FoilStack, PhaseIsThatOfTheReplacedVacuum) {
         const auto free     = trace(Beamline{{source, detector(screenAt({0, 0, 200}))}}, GetParam());
         const auto before   = field(free, eventsAt(free, 1).at(0));
         for (const double theta : FOIL_GRAZING) {
-            const auto after = transmitted(foil, theta, energy, sPolarized, false, GetParam());
+            const auto after = transmitted(foil, theta, energy, sPolarized, GetParam());
             ASSERT_TRUE(after.has_value()) << theta;
 
             const auto amplitude = [&](const std::vector<cplx>& n) {

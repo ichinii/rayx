@@ -224,9 +224,6 @@ void behaveMirror(Ray& __restrict ray, const model_core::MirrorBehavior& __restr
  *  the ray enters down to the substrate. The transmission amplitude is the recursion of `transmitStep` from the back
  *  up: the substrate's back surface, then the substrate as a layer of `foil.substrateThickness`, then one step per
  *  coating layer.
- *
- *  Transmission is reciprocal, so a ray from either face sees the stack in the same order (see
- *  model_api::FoilBehavior): the angle is taken to the normal on the side the ray comes from.
  */
 ALPAKA_FN_ACC
 void behaveFoil(Ray& __restrict ray, const model_core::FoilBehavior& __restrict foil, const CollisionPoint& __restrict col,
@@ -238,7 +235,7 @@ void behaveFoil(Ray& __restrict ray, const model_core::FoilBehavior& __restrict 
     const complex::Complex vacuum_ior    = getRefractiveIndex(ray.energy, vacuum_material, materials);
     const complex::Complex substrate_ior = getRefractiveIndex(ray.energy, foil.substrate, materials);
 
-    double angle = glm::acos(glm::abs(glm::dot(ray.direction, col.normal)));  // in rad, to the normal on the side the ray comes from
+    double angle = glm::acos(glm::abs(glm::dot(ray.direction, col.normal)));  // in rad, to the normal
 
 #if !defined(RAYX_CUDA_ENABLED)
     // std::isnan is not tagged as device function, when compiling with nvcc
@@ -296,6 +293,13 @@ ALPAKA_FN_ACC
 void behave(Ray& __restrict ray, const CollisionPoint& __restrict col, const model_core::Behavior& __restrict behavior,
             const model_core::MaterialTable& __restrict materials) {
     static_assert(std::variant_size_v<model_core::Behavior> == 7, "behave handles every Behavior alternative");
+
+    // every element acts on its front only
+    if (col.fromBehind) {
+        ray.order = 0;
+        terminateRay(ray.event_type, EventType::Absorbed);
+        return;
+    }
 
     if (const auto* mirror = std::get_if<model_core::MirrorBehavior>(&behavior)) {
         behaveMirror(ray, *mirror, col, materials);

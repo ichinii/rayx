@@ -15,6 +15,7 @@
  *    psi: (cos psi sin phi, -sin psi, cos psi cos phi).
  *  - An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle
  *    theta travels along local (0, -sin theta, cos theta); a mirror reflects it to (0, sin theta, cos theta).
+ *  - The front of an element is its +y side. A ray that hits it from behind is absorbed, whatever the element's behavior.
  *  - Fields are complex amplitudes of e^{i(k.r - omega t)}: in free space a ray's phase grows by +k times its optical
  *    path. Refractive indices are n = 1 - delta + i beta, beta >= 0 absorbing.
  *  - Every number must be finite: no NaN, no infinity.
@@ -91,7 +92,10 @@ using DiffractiveArea = std::variant<RectArea, EllipseArea>;
 
 struct FlatCurvature {};
 
+/// the surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0
 struct QuadricCurvature {
+    /// which side of a closed shape is the element: 1 the one where the left hand side falls towards +y, as at the origin of a
+    /// concave mirror, whose a24 < 0; -1 where it rises, as for a convex one; no other value
     int icurv;
     double a11;
     double a12;
@@ -207,7 +211,7 @@ struct CoatingLayer {
  */
 using Coating = std::vector<CoatingLayer>;
 
-/// records the rays hitting it, and lets them pass unchanged
+/// records the rays hitting it, and lets them pass unchanged, from the front as every element
 struct DetectorBehavior {};
 
 /**
@@ -267,8 +271,7 @@ struct CrystalBehavior {
 };
 
 /**
- *  A foil transmits through the stack vacuum | coating | substrate | vacuum. Transmission through a foil is reciprocal:
- *  a foil transmits the same from either face, so rayx walks the stack in this one order for a ray hitting either face.
+ *  A foil transmits through the stack vacuum | coating | substrate | vacuum.
  */
 struct FoilBehavior {
     Material substrate;         ///< as `CoatingLayer::material`

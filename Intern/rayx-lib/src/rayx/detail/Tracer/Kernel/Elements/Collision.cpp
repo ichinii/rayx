@@ -16,119 +16,6 @@ constexpr double COLLISION_EPSILON = 1e-6;
 
 namespace rayx::detail::kernel {
 
-/**************************************************************
- *                    Quadric collision
- **************************************************************/
-ALPAKA_FN_ACC
-OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                      const model_core::QuadricCurvature& __restrict q) {
-    CollisionPoint col;
-    col.hitpoint = glm::dvec3(0, 0, 0);
-    col.normal   = glm::dvec3(0, 0, 0);
-
-    int cs     = 1;
-    int d_sign = q.icurv;
-    if (glm::abs(rayDirection[1]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[1]) >= glm::abs(rayDirection[2])) {
-        cs = 2;
-    } else if (glm::abs(rayDirection[2]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[2]) >= glm::abs(rayDirection[1])) {
-        cs = 3;
-    }
-
-    double x = 0;
-    double y = 0;
-    double z = 0;
-    double a = 0;
-    double b = 0;
-    double c = 0;
-
-    if (cs == 1) {
-        double aml = rayDirection[1] / rayDirection[0];
-        double anl = rayDirection[2] / rayDirection[0];
-        y          = rayPosition[1] - aml * rayPosition[0];
-        z          = rayPosition[2] - anl * rayPosition[0];
-        d_sign     = int(glm::sign(rayDirection[0]) * q.icurv);
-
-        a = q.a11 + 2 * q.a12 * aml + q.a22 * aml * aml + 2 * q.a13 * anl + 2 * q.a23 * aml * anl + q.a33 * anl * anl;
-        b = q.a14 + q.a24 * aml + q.a34 * anl + (q.a12 + q.a22 * aml + q.a23 * anl) * y + (q.a13 + q.a23 * aml + q.a33 * anl) * z;
-        c = q.a44 + q.a22 * y * y + 2 * q.a34 * z + q.a33 * z * z + 2 * y * (q.a24 + q.a23 * z);
-
-        double bbac = b * b - a * c;
-        if (bbac < 0) {
-            return std::nullopt;
-        } else {
-            if (glm::abs(a) > glm::abs(c) * 1e-10) {
-                x = (-b + d_sign * sqrt(bbac)) / a;
-            } else {
-                x = (-c / 2) / b;
-            }
-        }
-        y = y + aml * x;
-        z = z + anl * x;
-    } else if (cs == 2) {
-        double alm = rayDirection[0] / rayDirection[1];
-        double anm = rayDirection[2] / rayDirection[1];
-        x          = rayPosition[0] - alm * rayPosition[1];
-        z          = rayPosition[2] - anm * rayPosition[1];
-        d_sign     = int(glm::sign(rayDirection[1]) * q.icurv);
-
-        a = q.a22 + 2 * q.a12 * alm + q.a11 * alm * alm + 2 * q.a23 * anm + 2 * q.a13 * alm * anm + q.a33 * anm * anm;
-        b = q.a24 + q.a14 * alm + q.a34 * anm + (q.a12 + q.a11 * alm + q.a13 * anm) * x + (q.a23 + q.a13 * alm + q.a33 * anm) * z;
-        c = q.a44 + q.a11 * x * x + 2 * q.a34 * z + q.a33 * z * z + 2 * x * (q.a14 + q.a13 * z);
-
-        double bbac = b * b - a * c;
-        if (bbac < 0) {
-            return std::nullopt;
-        } else {
-            if (glm::abs(a) > glm::abs(c) * 1e-10) {
-                y = (-b + d_sign * sqrt(bbac)) / a;
-            } else {
-                y = (-c / 2) / b;
-            }
-        }
-        x = x + alm * y;
-        z = z + anm * y;
-    } else {
-        double aln = rayDirection[0] / rayDirection[2];
-        double amn = rayDirection[1] / rayDirection[2];
-        // firstParam = aln;
-        // secondParam = amn;
-        x      = rayPosition[0] - aln * rayPosition[2];
-        y      = rayPosition[1] - amn * rayPosition[2];
-        d_sign = int(glm::sign(rayDirection[2]) * q.icurv);
-
-        a = q.a33 + 2 * q.a13 * aln + q.a11 * aln * aln + 2 * q.a23 * amn + 2 * q.a12 * aln * amn + q.a22 * amn * amn;
-        b = q.a34 + q.a14 * aln + q.a24 * amn + (q.a13 + q.a11 * aln + q.a12 * amn) * x + (q.a23 + q.a12 * aln + q.a22 * amn) * y;
-        c = q.a44 + q.a11 * x * x + 2 * q.a24 * y + q.a22 * y * y + 2 * x * (q.a14 + q.a12 * y);
-
-        double bbac = b * b - a * c;
-        if (bbac < 0) {
-            return std::nullopt;
-        } else {
-            if (glm::abs(a) > glm::abs(c) * 1e-10) {  // pow(10, double(-10))) {
-                z = (-b + d_sign * sqrt(bbac)) / a;
-            } else {
-                z = (-c / 2) / b;
-            }
-        }
-        x = x + aln * z;
-        y = y + amn * z;
-        // rayPosition = glm::dvec3(a, b, c);
-    }
-
-    // intersection point is in the negative direction (behind the position when the direction is followed forwards), set weight to 0
-    if ((x - rayPosition.x) / rayDirection.x < 0 || (y - rayPosition.y) / rayDirection.y < 0 || (z - rayPosition.z) / rayDirection.z < 0) {
-        return std::nullopt;
-    }
-
-    col.hitpoint = glm::dvec3(x, y, z);
-
-    double fx  = 2 * q.a14 + 2 * q.a11 * x + 2 * q.a12 * y + 2 * q.a13 * z;
-    double fy  = 2 * q.a24 + 2 * q.a12 * x + 2 * q.a22 * y + 2 * q.a23 * z;
-    double fz  = 2 * q.a34 + 2 * q.a13 * x + 2 * q.a23 * y + 2 * q.a33 * z;
-    col.normal = normalize(glm::dvec3(fx, fy, fz));
-    return col;
-}
-
 namespace {
 
 /**
@@ -144,6 +31,58 @@ ALPAKA_FN_ACC glm::dvec3 passingOrigin(const glm::dvec3& __restrict position, co
 }
 
 }  // namespace
+
+/**************************************************************
+ *                    Quadric collision
+ **************************************************************/
+/**
+ *  The surface F = 0 with
+ *      F = a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44.
+ *
+ *  A ray meets it up to twice. The element is only the side of the surface that faces +y with its front, where F falls towards +y
+ *  for `icurv` 1 and rises for -1. Of the hits on this side and ahead of the ray it takes the one nearer to the element's origin,
+ *  whichever face the ray meets there.
+ */
+ALPAKA_FN_ACC
+OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
+                                      const model_core::QuadricCurvature& __restrict q) {
+    const auto linear   = glm::dvec3(q.a14, q.a24, q.a34);
+    const auto multiply = [&](const glm::dvec3& v) {
+        return glm::dvec3(q.a11 * v.x + q.a12 * v.y + q.a13 * v.z,  //
+                          q.a12 * v.x + q.a22 * v.y + q.a23 * v.z,  //
+                          q.a13 * v.x + q.a23 * v.y + q.a33 * v.z);
+    };
+
+    // along the ray, a distance t from `start`: F = a t^2 + 2 b t + c
+    const auto start          = passingOrigin(rayPosition, rayDirection);
+    const auto Qstart         = multiply(start);
+    const auto Qdir           = multiply(rayDirection);
+    const double a            = glm::dot(rayDirection, Qdir);
+    const double b            = glm::dot(rayDirection, Qstart + linear);
+    const double c            = glm::dot(start, Qstart + 2.0 * linear) + q.a44;
+    const double discriminant = b * b - a * c;
+    if (!(discriminant >= 0)) return std::nullopt;
+
+    // the two roots without a difference of nearly equal numbers. If the ray meets the surface only once, the other is infinite
+    const double sum      = -(b + (b < 0 ? -1.0 : 1.0) * glm::sqrt(discriminant));
+    const double roots[2] = {c / sum, sum / a};
+
+    OptCollisionPoint nearest = std::nullopt;
+    double nearestDistance    = std::numeric_limits<double>::max();
+    for (int i = 0; i < 2; ++i) {
+        const double distance = glm::abs(roots[i]);
+        if (!(distance < nearestDistance)) continue;  // NaN and infinity, too
+
+        const auto hitpoint = start + roots[i] * rayDirection;
+        const auto gradient = multiply(hitpoint) + linear;
+        if (!(gradient.y * q.icurv < 0)) continue;                         // the other side of the shape
+        if (glm::dot(hitpoint - rayPosition, rayDirection) < 0) continue;  // behind the ray
+
+        nearestDistance = distance;
+        nearest         = CollisionPoint{.hitpoint = hitpoint, .normal = glm::normalize(gradient)};
+    }
+    return nearest;
+}
 
 /**************************************************************
  *                    Cubic collision
@@ -329,13 +268,11 @@ OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3
     // the area is applied in the XZ plane.
     if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) { return std::nullopt; }
 
-    // Both rayDirection and col.normal are in element coordinates.
-    // The collision normal should point 'outward from the surface', meaning it should oppose the ray's direction.
-    // In other words, we want `dot(rayDirection, col.normal) <= 0`.
-    // The default normal may oppose the concave part of the overall shape
-    // Depending on whether the element is hit on a concave or convex surface,
-    // we flip the normal to ensure it points against the ray's direction.
-    if (dot(rayDirection, col->normal) > 0.0) { col->normal *= -1.0; }
+    // The front of every element is its +y side. The curvatures give a normal to either side: turn it to the front, to see which
+    // face the ray hits, and then against the ray.
+    if (col->normal.y < 0.0) col->normal *= -1.0;
+    col->fromBehind = glm::dot(rayDirection, col->normal) > 0.0;
+    if (col->fromBehind) col->normal *= -1.0;
     return col;
 }
 

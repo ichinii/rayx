@@ -19,7 +19,8 @@ namespace rayx::detail::kernel {
 
 struct CollisionPoint {
     glm::dvec3 hitpoint;
-    glm::dvec3 normal;
+    glm::dvec3 normal;        ///< on the side the ray comes from
+    bool fromBehind = false;  ///< whether that is the back of the element, its -y side
 };
 static_assert(std::is_trivially_copyable_v<CollisionPoint>);
 

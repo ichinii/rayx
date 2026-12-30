@@ -350,6 +350,79 @@ TEST_P(Invariant_Mirror, SurfacesBehindTheRayAreMissed) {
     }
 }
 
+/**
+ *  An element's front is its +y side. A ray that hits it from behind ends there as Absorbed: whatever the element does and
+ *  whatever its shape, at any angle, in both modes. The event keeps the direction and the field the ray arrives with, and its
+ *  position lies on the element, near its origin: not on the far side of a closed shape.
+ */
+TEST_P(Invariant_Mirror, HitsFromBehindAreAbsorbed) {
+    const std::pair<const char*, Behavior> behaviors[] = {
+        {"detector", DetectorBehavior{}},
+        {"slit", SlitBehavior{RectArea{1000, 1000}, std::nullopt}},
+        {"foil", FoilBehavior{materials::bulk::Be, 1.0, {}}},
+        {"mirror", goldMirror()},
+        {"grating", GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 100, .vls = {}}},
+        {"zone plate", RzpBehavior{0, 0, 0, -1, -1, 0, 12.4, 0, 1000, 1000, 1000, 1000, 0.1, 0.12}},
+        {"crystal", CrystalBehavior{0.62712, 0.16019, 0.05, 113.681, 1.730, 43.850, -42.119, 42.119, 43.850}},
+    };
+    CubicCurvature cubic{};
+    cubic.a11 = cubic.a22 = cubic.a33                    = 1;
+    cubic.a24                                            = -5000;
+    cubic.b32                                            = 0.01;
+    const std::pair<const char*, Curvature> curvatures[] = {
+        {"flat", FlatCurvature{}},
+        {"concave sphere", SphereCurvature{5000}},
+        {"convex sphere", SphereCurvature{-5000}},
+        {"cylinder along z", CylinderCurvature{CylinderDirection::LongRadiusR, 5000, 0, 0, 0}},
+        {"cylinder along x", CylinderCurvature{CylinderDirection::ShortRadiusRho, 500, 0, 0, 0}},
+        {"ellipsoid", EllipsoidCurvature{2000, 1000, std::sqrt(2000.0 * 1000) * std::sin(0.3), 1500, 0.3, FigureRotation::Yes, 1}},
+        {"paraboloid", ParaboloidCurvature{1000, 2000 * std::sin(0.3) * std::sin(0.3), 0, 0.3, 1}},
+        {"cone", ConeCurvature{0.3, 2000, 1000, 100}},
+        {"concave toroid", ToroidCurvature{5000, 500, ToroidType::Concave}},
+        {"convex toroid", ToroidCurvature{5000, 500, ToroidType::Convex}},
+        {"cubic", cubic},
+    };
+
+    constexpr int numRays = 50;
+    for (const double grazing : {0.1, 0.8, PI / 2}) {
+        // turned about its local z by half a turn, so that the beam arrives at its back
+        const auto transform = mirrorAt({0, 0, 1000}, grazing) * rigidMotion({0, 0, 1}, PI, {0, 0, 0});
+        for (const auto& [behaviorName, behavior] : behaviors) {
+            for (const auto& [curvatureName, curvature] : curvatures) {
+                for (const bool sequential : {true, false}) {
+                    SCOPED_TRACE(std::string(behaviorName) + ", " + curvatureName + ", grazing " + std::to_string(grazing) +
+                                 (sequential ? ", sequential" : ", non-sequential"));
+                    Beamline b;
+                    b.objects.push_back(spreadSource(numRays, glm::dmat4(1.0), 0.002));
+                    b.objects.push_back(surface(transform, behavior, curvature, RectArea{100, 100}));
+                    b.objects.push_back(detector(screenAt({0, 0, 3000})));
+                    const auto transforms = transformsOf(b);
+
+                    auto params = TraceParams{.seed             = 1,
+                                              .traceMode        = TraceModeSequential{},
+                                              .objectRecordMask = {},
+                                              .attrRecordMask   = RayAttrMask::All,
+                                              .maxBatchSize     = std::nullopt};
+                    if (!sequential) params.traceMode = TraceModeNonSequential{.maxEvents = std::nullopt};
+                    const auto rays = Tracer(DeviceConfig(GetParam())).trace(b, params);
+
+                    ASSERT_EQ(rays.size(), 2 * numRays) << "the emissions and the hits from behind";
+                    for (const auto& [id, events] : groupPaths(rays)) {
+                        const int e = events.at(1);
+                        ASSERT_EQ(rays.objectId[e], 1);
+                        ASSERT_EQ(rays.eventType[e], EventType::Absorbed);
+                        ASSERT_EQ(rays.order[e], 0);
+                        const auto ray = emitted(rays, transforms, events);
+                        ASSERT_NEAR(glm::length(globalDirection(rays, transforms, e) - ray.direction), 0.0, DIR_TOL);
+                        ASSERT_NEAR(intensity(field(rays, e)), 1.0, 1e-12);
+                        ASSERT_LT(glm::length(position(rays, e)), 5 / std::sin(grazing));
+                    }
+                }
+            }
+        }
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Invariant_Mirror, testing::ValuesIn(backends()), backendName);
 
 // ---- areas ----

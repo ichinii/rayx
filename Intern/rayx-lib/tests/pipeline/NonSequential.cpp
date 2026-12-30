@@ -3,8 +3,8 @@
  *  @brief Non-sequential tracing (TraceModeNonSequential in Tracer.h), tested against its specification:
  *
  *      Each ray goes on to the nearest element ahead of it, whichever that is, until it hits none, is absorbed or
- *      reaches maxEvents: elements in any order, any of them any number of times, from either face. The order of the
- *      objects does not matter, and there may be any number of sources, anywhere among them.
+ *      reaches maxEvents: elements in any order, any of them any number of times. The order of the objects does not
+ *      matter, and there may be any number of sources, anywhere among them.
  *
  *  Two kinds of tests: beamlines without anything non-sequential about them must trace exactly as in sequential mode,
  *  and small beamlines whose non-sequential paths follow from their geometry.
@@ -375,13 +375,12 @@ TEST_P(Pipeline_NonSequential, ObjectOrderDoesNotMatter) {
 }
 
 /**
- *  A ray hits an element a second time, from its other face: a detector at z = 100 and a lossless mirror
+ *  A ray hits an element a second time, from behind, which absorbs it: a detector at z = 100 and a lossless mirror
  *  perpendicular to z at z = 200 behind it. A ray along +z passes the detector (event 1, travelling along its local
- *  -y), is reflected straight back (event 2, leaving along the mirror's local +y), passes the detector again from
- *  behind (event 3, local +y), at the same local (x0, 0, 0) each time, and goes back past the source, where there is
- *  nothing. The optical path grows by 100 mm from event to event.
+ *  -y), is reflected straight back (event 2, leaving along the mirror's local +y), and ends at the detector's back
+ *  (event 3, Absorbed, local +y), at the same local (x0, 0, 0) each time. The optical path grows by 100 mm from event to event.
  */
-TEST_P(Pipeline_NonSequential, BackReflectionHitsDetectorAgain) {
+TEST_P(Pipeline_NonSequential, BackReflectionEndsAtTheDetectorsBack) {
     const int n         = 40;
     const auto beamline = Beamline{{lineSource(n), detector(screenAt({0, 0, 100})), surface(screenAt({0, 0, 200}), losslessMirror())}};
     const auto rays     = traceNonSequential(beamline, GetParam());
@@ -395,7 +394,7 @@ TEST_P(Pipeline_NonSequential, BackReflectionHitsDetectorAgain) {
         for (int k = 1; k <= 3; ++k) {
             const int i = events.at(k);
             EXPECT_EQ(rays.objectId[i], expectedObject[k - 1]) << "path " << path << ", event " << k;
-            EXPECT_EQ(rays.eventType[i], EventType::HitElement) << "path " << path << ", event " << k;
+            EXPECT_EQ(rays.eventType[i], k == 3 ? EventType::Absorbed : EventType::HitElement) << "path " << path << ", event " << k;
             EXPECT_NEAR(rays.positionX[i], x0, POSITION_TOLERANCE) << "path " << path << ", event " << k;
             EXPECT_NEAR(rays.positionY[i], 0.0, POSITION_TOLERANCE) << "path " << path << ", event " << k;
             EXPECT_NEAR(rays.positionZ[i], 0.0, POSITION_TOLERANCE) << "path " << path << ", event " << k;
@@ -588,8 +587,8 @@ TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
 /**
  *  "there may be any number of sources, anywhere among them": detector D1 at z = 100 (object 0), source S1 at the
  *  origin emitting along +z (object 1, 30 rays), detector D2 at z = 300 (object 2), source S2 at z = 400 emitting along
- *  -z (object 3, 20 rays). S1's rays: emission at object 1, D1, D2. S2's rays: emission at object 3, D2 (from its back
- *  face), D1 (from its back face). Each detector hit at local (x0, 0, 0). Rays.h: path_id numbers the sources' rays one
+ *  -z (object 3, 20 rays). S1's rays: emission at object 1, D1, D2. S2's rays: emission at object 3, and D2 from
+ *  behind, which absorbs them. Each detector hit at local (x0, 0, 0). Rays.h: path_id numbers the sources' rays one
  *  after another in beamline order, so S1's rays are paths 0 .. 29 and S2's 30 .. 49. source_id is the index in
  *  Beamline::objects of the source that emitted the ray, the same for every event of the path: 1 for S1's paths, 3 for
  *  S2's, and the emission's object_id ("at the emission, the source") equals it.
@@ -604,19 +603,19 @@ TEST_P(Pipeline_NonSequential, SeveralSourcesAnywhere) {
     ASSERT_EQ(static_cast<int>(paths.size()), n1 + n2);
     for (const auto& [path, events] : paths) {
         SCOPED_TRACE("path " + std::to_string(path));
-        ASSERT_EQ(events.size(), 3u);
         const bool first = path < n1;
+        ASSERT_EQ(events.size(), first ? 3u : 2u);
         const int e      = events.at(0);
         EXPECT_EQ(rays.objectId[e], first ? 1 : 3);
         EXPECT_EQ(rays.eventType[e], EventType::Emitted);
         EXPECT_EQ(rays.sourceId[e], rays.objectId[e]) << "the emission is at the source that emitted the ray";
         for (const auto& [eventId, i] : events) EXPECT_EQ(rays.sourceId[i], first ? 1 : 3) << "event " << eventId;
         const double x0 = rays.positionX[e];  // both sources' local x is the global x
-        const int expectedObject[] = {first ? 0 : 2, first ? 2 : 0};
-        for (int k = 1; k <= 2; ++k) {
+        const int expectedObject[] = {first ? 0 : 2, 2};
+        for (int k = 1; k < static_cast<int>(events.size()); ++k) {
             const int i = events.at(k);
             EXPECT_EQ(rays.objectId[i], expectedObject[k - 1]) << "event " << k;
-            EXPECT_EQ(rays.eventType[i], EventType::HitElement) << "event " << k;
+            EXPECT_EQ(rays.eventType[i], first ? EventType::HitElement : EventType::Absorbed) << "event " << k;
             EXPECT_NEAR(rays.positionX[i], x0, POSITION_TOLERANCE) << "event " << k;
             EXPECT_NEAR(rays.positionZ[i], 0.0, POSITION_TOLERANCE) << "event " << k;
             // the detectors face -z: S1's rays arrive along their local -y, S2's along local +y
