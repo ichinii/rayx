@@ -2626,6 +2626,10 @@ follows the <a href="../gratings/#grating-equation">grating equation</a>, in x a
 <td></td>
 </tr>
 <tr>
+<td><code>designDiffractionOrder</code></td>
+<td>the order <span class="arithmatex">\(m_d\)</span> that goes to the design's image, not 0</td>
+</tr>
+<tr>
 <td><code>imageType</code></td>
 <td>what is imaged onto what, see below</td>
 </tr>
@@ -2638,8 +2642,8 @@ follows the <a href="../gratings/#grating-equation">grating equation</a>, in x a
 <td></td>
 </tr>
 <tr>
-<td><code>orderOfDiffraction</code></td>
-<td>not 0, see the note</td>
+<td><code>diffractionOrder</code></td>
+<td>the order <span class="arithmatex">\(m\)</span> of every ray, any integer, 0 reflects</td>
 </tr>
 <tr>
 <td><code>additionalOrder</code></td>
@@ -2654,16 +2658,16 @@ follows the <a href="../gratings/#grating-equation">grating equation</a>, in x a
 <td>set to 0</td>
 </tr>
 <tr>
-<td><code>designOrderOfDiffraction</code><br><code>fresnelZOffset</code></td>
+<td><code>fresnelZOffset</code></td>
 <td>no effect</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">The order does not matter</p>
-<p>The lines are always designed for <code>orderOfDiffraction</code> itself, so every order, positive or negative, goes to the design's
-image. Only order 0 leaves in another direction: <code>additionalOrder</code> = 1 sends half of the rays there.</p>
-</div>
+<p>The lines are fixed by the design. Another order <span class="arithmatex">\(m\)</span> changes a ray's direction along the surface by <span class="arithmatex">\(m / m_d\)</span> times as much as the
+design order, so it misses the design's image: at the origin it leaves at</p>
+<div class="arithmatex">\[
+\cos\beta_m = \cos\alpha + \frac{m}{m_d} (\cos\beta - \cos\alpha)
+\]</div>
 <h2 id="image-types">Image types<a class="headerlink" href="#image-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2718,8 +2722,8 @@ image. Only order 0 leaves in another direction: <code>additionalOrder</code> = 
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">imageType</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">rzpType</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">derivationMethod</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">designOrderOfDiffraction</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">orderOfDiffraction</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">designDiffractionOrder</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">diffractionOrder</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">additionalOrder</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">designWavelength</span><span class="o">=</span><span class="mf">1239.842</span> <span class="o">/</span> <span class="mf">640.0</span><span class="p">,</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">fresnelZOffset</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
@@ -2741,8 +2745,8 @@ image. Only order 0 leaves in another direction: <code>additionalOrder</code> = 
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">.</span><span class="n">imageType</span><span class="w">                         </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="p">.</span><span class="n">rzpType</span><span class="w">                           </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="p">.</span><span class="n">derivationMethod</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">.</span><span class="n">designOrderOfDiffraction</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">.</span><span class="n">orderOfDiffraction</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">.</span><span class="n">designDiffractionOrder</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">.</span><span class="n">diffractionOrder</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="p">.</span><span class="n">additionalOrder</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">.</span><span class="n">designWavelength</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="mf">1239.842</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">640.0</span><span class="p">,</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="p">.</span><span class="n">fresnelZOffset</span><span class="w">                    </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
@@ -2916,7 +2920,6 @@ spot of less than 0.5 µm. Tested with spheres and toroids.</p>
 <ul>
 <li><strong>No efficiency, no material, no phase</strong>, as for <a href="../gratings/#limitations">gratings</a>. In particular, the fields of the rays that meet in the
   focus are not in phase, so do not sum them.</li>
-<li><strong>Front side only.</strong> See <a href="../#front-and-back">Front and back</a>.</li>
 <li>The beam must arrive as designed: <a href="../../guide/placement/">place</a> the plate at <code>designAlphaAngle</code> and at the entrance distance.
   RAYX does not check it.</li>
 </ul>

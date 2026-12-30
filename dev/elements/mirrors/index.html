@@ -2582,8 +2582,7 @@ coating, the ray's energy and its grazing angle θ.</p>
 </tbody>
 </table>
 <p>The mirror's <a href="../curvatures/">curvature</a>, <a href="../slope-errors/">slope error</a> and <a href="../areas/">area</a> belong to the
-<a href="../">element</a>, not to the behavior. A flat mirror also reflects <a href="../#front-and-back">from behind</a>, with the same
-coating.</p>
+<a href="../">element</a>, not to the behavior. From behind, it <a href="../#front-and-back">absorbs</a>.</p>
 <h2 id="coatings">Coatings<a class="headerlink" href="#coatings" title="Permanent link">&para;</a></h2>
 <p>A coating is a list of any length. Each <code>CoatingLayer</code> has a <code>material</code> and a <code>thickness</code> in <strong>nm</strong>, at least 0. A multilayer is
 the list written out, layer by layer:</p>
@@ -2781,7 +2780,7 @@ records only the mirror, so <span class="arithmatex">\(|E|^2\)</span> is the ref
 <li>A layer has the same thickness everywhere on the mirror.</li>
 <li>The ray turns at the surface. Its path through the coating shows in the phase of the field, not in its position or
   <code>optical_path_length</code>.</li>
-<li>There is no lossless mirror. A <a href="../gratings/">grating</a> of <code>orderOfDiffraction</code> 0 reflects like one.</li>
+<li>There is no lossless mirror. A <a href="../gratings/">grating</a> of <code>diffractionOrder</code> 0 reflects like one.</li>
 <li>An energy outside the <a href="../../guide/materials/#energy-range">materials' tables</a> gives a wrong reflectivity without a warning.</li>
 </ul>
 <p>Reference: <a href="../../rayxLib/structrayx_1_1model__api_1_1MirrorBehavior/"><code>MirrorBehavior</code></a>,

@@ -2596,7 +2596,7 @@ density can vary along z.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>orderOfDiffraction</code></td>
+<td><code>diffractionOrder</code></td>
 <td></td>
 <td>the order <span class="arithmatex">\(m\)</span> of every ray, any integer</td>
 </tr>
@@ -2659,7 +2659,7 @@ N(z) = N_0 \,(1 &amp; + 2 v_0 z + 3 v_1 z^2 + 4 v_2 z^3 \\
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">alpha</span> <span class="o">=</span> <span class="n">deflection</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">arcsin</span><span class="p">(</span><span class="n">sine</span><span class="p">)</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">behavior</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">GratingBehavior</span><span class="p">(</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">orderOfDiffraction</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">diffractionOrder</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">lineDensity</span><span class="o">=</span><span class="n">line_density</span><span class="p">,</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">vls</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">)</span>
@@ -2676,7 +2676,7 @@ N(z) = N_0 \,(1 &amp; + 2 v_0 z + 3 v_1 z^2 + 4 v_2 z^3 \\
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">deflection</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">asin</span><span class="p">(</span><span class="n">sine</span><span class="p">);</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">behavior</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">GratingBehavior</span><span class="p">{</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="p">.</span><span class="n">orderOfDiffraction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">,</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="p">.</span><span class="n">diffractionOrder</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">,</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">.</span><span class="n">lineDensity</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">lineDensity</span><span class="p">,</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="p">.</span><span class="n">vls</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="p">{},</span>
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">};</span>
@@ -2793,7 +2793,6 @@ g &amp;= m \lambda N, \quad k = c_\text{ff}^2 - 1
 <li><strong>One order per trace.</strong> To see several orders, trace once for each.</li>
 <li><strong>No phase.</strong> The lines do not add their phase of one wavelength per line and order. Behind a grating, rays of a coherent
   wave no longer have the right phase to each other, so do not sum their fields. Order 0 is not affected.</li>
-<li><strong>Front side only.</strong> See <a href="../#front-and-back">Front and back</a>.</li>
 </ul>
 <p>Reference: <a href="../../rayxLib/structrayx_1_1model__api_1_1GratingBehavior/"><code>GratingBehavior</code></a></p>
 

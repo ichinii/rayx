@@ -2555,6 +2555,10 @@
 
 <h1 id="struct-rayxmodel_apiquadriccurvature">Struct rayx::model_api::QuadricCurvature<a class="headerlink" href="#struct-rayxmodel_apiquadriccurvature" title="Permanent link">&para;</a></h1>
 <p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="../namespacerayx_1_1model__api/"><strong>model_api</strong></a> <strong>&gt;</strong> <a href="./"><strong>QuadricCurvature</strong></a></p>
+<p><em>the surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0</em> </p>
+<ul>
+<li><code>#include &lt;model_api.h&gt;</code></li>
+</ul>
 <h2 id="public-attributes">Public Attributes<a class="headerlink" href="#public-attributes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2664,6 +2668,7 @@
 <h3 id="variable-icurv">variable icurv<a class="headerlink" href="#variable-icurv" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="o">::</span><span class="n">icurv</span><span class="p">;</span>
 </span></code></pre></div>
+<p>which side of a closed shape is the element: 1 the one where the left hand side falls towards +y, as at the origin of a concave mirror, whose a24 &lt; 0; -1 where it rises, as for a convex one; no other value </p>
 <hr>
 
 <hr />

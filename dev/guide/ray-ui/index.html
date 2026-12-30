@@ -2744,7 +2744,7 @@ the elements after it.</p>
 <p>With "100%" the rays go the same way, but their intensities are lower than in RAY-UI: RAYX has
 <a href="../../elements/mirrors/#limitations">no lossless mirror</a>.</p>
 <h2 id="what-is-skipped">What is not imported<a class="headerlink" href="#what-is-skipped" title="Permanent link">&para;</a></h2>
-<p>Each of these is a line in the verbose log, with one exception.</p>
+<p>Each of these is a line in the verbose log.</p>
 <table>
 <thead>
 <tr>
@@ -2850,10 +2850,6 @@ the elements after it.</p>
 <td>the pattern is centered</td>
 </tr>
 <tr>
-<td>zone plate: a design order other than the order</td>
-<td>designed for the order; <strong>not in the log</strong></td>
-</tr>
-<tr>
 <td><strong>Others</strong></td>
 <td></td>
 </tr>
@@ -2891,6 +2887,11 @@ agree within about 10⁻⁸ mm and directions within 10⁻¹⁰, with these exce
 <td>toroids</td>
 <td>10⁻⁶ to 10⁻⁵ mm on the image plane, 4 × 10⁻³ mm behind a toroidal zone plate</td>
 <td>deliberate: RAYX finds the hit on the surface to 10⁻⁹ mm, RAY-UI stops earlier</td>
+</tr>
+<tr>
+<td>cones</td>
+<td>0.3 mm on the image plane, at 10° grazing</td>
+<td>deliberate: RAY-UI's cone focuses too far, by 0.3 % at 50 mrad and 6 % at 10°</td>
 </tr>
 <tr>
 <td>one export at a crystal</td>

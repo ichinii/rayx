@@ -2450,6 +2450,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#variable-designdiffractionorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable designDiffractionOrder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#variable-designmeridionalentrancearmlength" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2465,17 +2476,6 @@
     <span class="md-ellipsis">
       
         variable designMeridionalExitArmLength
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#variable-designorderofdiffraction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        variable designOrderOfDiffraction
       
     </span>
   </a>
@@ -2516,6 +2516,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#variable-diffractionorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable diffractionOrder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#variable-fresnelzoffset" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2531,17 +2542,6 @@
     <span class="md-ellipsis">
       
         variable imageType
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#variable-orderofdiffraction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        variable orderOfDiffraction
       
     </span>
   </a>
@@ -2629,16 +2629,16 @@
 <td style="text-align: left;"><a href="#variable-designbetaangle"><strong>designBetaAngle</strong></a>  <br><em>grazing angle of diffraction at the origin [rad]</em></td>
 </tr>
 <tr>
+<td style="text-align: right;">int</td>
+<td style="text-align: left;"><a href="#variable-designdiffractionorder"><strong>designDiffractionOrder</strong></a>  <br><em>the order the pattern images the design's source point onto its image point in; != 0</em></td>
+</tr>
+<tr>
 <td style="text-align: right;">double</td>
 <td style="text-align: left;"><a href="#variable-designmeridionalentrancearmlength"><strong>designMeridionalEntranceArmLength</strong></a>  <br><em>meridional distance from the source to the origin [mm]; used by</em> <code>imageType</code> <em>12 only</em></td>
 </tr>
 <tr>
 <td style="text-align: right;">double</td>
 <td style="text-align: left;"><a href="#variable-designmeridionalexitarmlength"><strong>designMeridionalExitArmLength</strong></a>  <br><em>meridional distance from the origin to the image [mm]; used by</em> <code>imageType</code> <em>12 only</em></td>
-</tr>
-<tr>
-<td style="text-align: right;">int</td>
-<td style="text-align: left;"><a href="#variable-designorderofdiffraction"><strong>designOrderOfDiffraction</strong></a>  <br><em>not used by the tracer, which derives the pattern for</em> <code>orderOfDiffraction</code> __</td>
 </tr>
 <tr>
 <td style="text-align: right;">double</td>
@@ -2653,16 +2653,16 @@
 <td style="text-align: left;"><a href="#variable-designwavelength"><strong>designWavelength</strong></a>  <br><em>[nm]; &gt; 0</em></td>
 </tr>
 <tr>
+<td style="text-align: right;">int</td>
+<td style="text-align: left;"><a href="#variable-diffractionorder"><strong>diffractionOrder</strong></a>  <br><em>the order every ray is diffracted into; any integer, 0 reflects</em></td>
+</tr>
+<tr>
 <td style="text-align: right;">double</td>
 <td style="text-align: left;"><a href="#variable-fresnelzoffset"><strong>fresnelZOffset</strong></a>  <br><em>[mm]. Not used by the tracer, which designs by</em> <code>designBetaAngle</code> __</td>
 </tr>
 <tr>
 <td style="text-align: right;">int</td>
 <td style="text-align: left;"><a href="#variable-imagetype"><strong>imageType</strong></a>  <br></td>
-</tr>
-<tr>
-<td style="text-align: right;">int</td>
-<td style="text-align: left;"><a href="#variable-orderofdiffraction"><strong>orderOfDiffraction</strong></a>  <br><em>the order every ray is diffracted into; != 0</em></td>
 </tr>
 <tr>
 <td style="text-align: right;">int</td>
@@ -2697,21 +2697,21 @@
 </span></code></pre></div></p>
 <hr>
 
+<h3 id="variable-designdiffractionorder">variable designDiffractionOrder<a class="headerlink" href="#variable-designdiffractionorder" title="Permanent link">&para;</a></h3>
+<p><em>the order the pattern images the design's source point onto its image point in; != 0</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designDiffractionOrder</span><span class="p">;</span>
+</span></code></pre></div></p>
+<hr>
+
 <h3 id="variable-designmeridionalentrancearmlength">variable designMeridionalEntranceArmLength<a class="headerlink" href="#variable-designmeridionalentrancearmlength" title="Permanent link">&para;</a></h3>
 <p><em>meridional distance from the source to the origin [mm]; used by</em> <code>imageType</code> <em>12 only</em>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designMeridionalEntranceArmLength</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designMeridionalEntranceArmLength</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-designmeridionalexitarmlength">variable designMeridionalExitArmLength<a class="headerlink" href="#variable-designmeridionalexitarmlength" title="Permanent link">&para;</a></h3>
 <p><em>meridional distance from the origin to the image [mm]; used by</em> <code>imageType</code> <em>12 only</em>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designMeridionalExitArmLength</span><span class="p">;</span>
-</span></code></pre></div></p>
-<hr>
-
-<h3 id="variable-designorderofdiffraction">variable designOrderOfDiffraction<a class="headerlink" href="#variable-designorderofdiffraction" title="Permanent link">&para;</a></h3>
-<p><em>not used by the tracer, which derives the pattern for</em> <code>orderOfDiffraction</code> __
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designOrderOfDiffraction</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">designMeridionalExitArmLength</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
@@ -2733,22 +2733,22 @@
 </span></code></pre></div></p>
 <hr>
 
+<h3 id="variable-diffractionorder">variable diffractionOrder<a class="headerlink" href="#variable-diffractionorder" title="Permanent link">&para;</a></h3>
+<p><em>the order every ray is diffracted into; any integer, 0 reflects</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">diffractionOrder</span><span class="p">;</span>
+</span></code></pre></div></p>
+<hr>
+
 <h3 id="variable-fresnelzoffset">variable fresnelZOffset<a class="headerlink" href="#variable-fresnelzoffset" title="Permanent link">&para;</a></h3>
 <p><em>[mm]. Not used by the tracer, which designs by</em> <code>designBetaAngle</code> __
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">fresnelZOffset</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">fresnelZOffset</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-imagetype">variable imageType<a class="headerlink" href="#variable-imagetype" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">imageType</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">imageType</span><span class="p">;</span>
 </span></code></pre></div>
 <p>what it images, RAY-UI's codes: 0 point to point, 4 point to horizontal line, 5 point to horizontal divergent line, 12 astigmatic to astigmatic; no other value </p>
-<hr>
-
-<h3 id="variable-orderofdiffraction">variable orderOfDiffraction<a class="headerlink" href="#variable-orderofdiffraction" title="Permanent link">&para;</a></h3>
-<p><em>the order every ray is diffracted into; != 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">RzpBehavior</span><span class="o">::</span><span class="n">orderOfDiffraction</span><span class="p">;</span>
-</span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-rzptype">variable rzpType<a class="headerlink" href="#variable-rzptype" title="Permanent link">&para;</a></h3>

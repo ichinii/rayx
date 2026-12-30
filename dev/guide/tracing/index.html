@@ -2794,8 +2794,8 @@ beamlines with one intended path. It is the faster mode, it does not search for 
 <li>Only the next element in the list counts. Whatever else stands in the way is ignored.</li>
 </ul>
 <h3 id="non-sequential">Non-sequential<a class="headerlink" href="#non-sequential" title="Permanent link">&para;</a></h3>
-<p>Each ray goes on to the nearest element ahead of it, any number of times, until nothing is ahead or it is absorbed. It
-may hit an element from behind, but <a href="../../elements/#front-and-back">not every element works from there</a>. Use it for
+<p>Each ray goes on to the nearest element ahead of it, any number of times, until nothing is ahead or it is absorbed. Elements
+<a href="../../elements/#front-and-back">absorb rays from behind</a>. Use it for
 stray light, multiple reflections, several sources, or a beam of which parts hit different elements. RAYX never splits a
 ray.</p>
 <ul>
@@ -2964,7 +2964,7 @@ that is 720 MB for everything against 28 MB for the detector alone.</p>
 <h2 id="batches">Batches<a class="headerlink" href="#batches" title="Permanent link">&para;</a></h2>
 <p>RAYX traces the rays in batches, by default 131072 at a time, so that the device's memory does not limit their number.
 If a GPU runs out of memory, lower <code>maxBatchSize</code> or, in non-sequential mode, <code>maxEvents</code>: a batch reserves room for that
-many events per ray. The batch size changes no event, only the <a href="../results/#order-of-the-rows">order of the rows</a>.</p>
+many events per ray. A batch with room for more than 2^30 events is an <code>InvalidInputError</code>. The batch size changes no event, only the <a href="../results/#order-of-the-rows">order of the rows</a>.</p>
 <p>Reference: <a href="../../rayxLib/classrayx_1_1Tracer/"><code>Tracer</code></a>, <a href="../../rayxLib/structrayx_1_1TraceParams/"><code>TraceParams</code></a>,
 <a href="../../rayxLib/classrayx_1_1DeviceConfig/"><code>DeviceConfig</code></a></p>
 

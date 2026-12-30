@@ -2600,44 +2600,9 @@ Every element can have any area, curvature and behavior: a spherical grating is 
 </div>
 </div>
 <h2 id="front-and-back">Front and back<a class="headerlink" href="#front-and-back" title="Permanent link">&para;</a></h2>
-<p>Elements are made to be hit from the front, the +y side. From behind, the result depends on the curvature
-and on the behavior, in both tracing modes:</p>
-<table>
-<thead>
-<tr>
-<th>Curvature</th>
-<th>From −y</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>flat, <a href="curvatures/#toroid">toroid</a>, <a href="curvatures/#cubic">cubic</a></td>
-<td>hit</td>
-</tr>
-<tr>
-<td>sphere, cylinder, ellipsoid, paraboloid, cone, <a href="curvatures/#quadric">quadric</a></td>
-<td>missed, or hit at a wrong place: a sphere near normal incidence at y = 2R</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>Behavior</th>
-<th>If hit from −y</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>mirror, crystal, foil, slit, detector</td>
-<td>acts as from the front</td>
-</tr>
-<tr>
-<td>grating, zone plate</td>
-<td>wrong: the ray passes through instead of being reflected</td>
-</tr>
-</tbody>
-</table>
+<p>The front of an element is its +y side. A ray that hits it from behind ends there as
+<a href="../guide/results/#event-types"><code>Absorbed</code></a>, in both tracing modes: at every element, whatever its curvature and its behavior, slits,
+foils and detectors too. <a href="../guide/placement/">Place</a> them facing the beam.</p>
 <p>Reference: <a href="../rayxLib/structrayx_1_1model__api_1_1SurfaceElement/"><code>SurfaceElement</code></a></p>
 
 

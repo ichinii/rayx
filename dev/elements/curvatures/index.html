@@ -2755,12 +2755,12 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 <tr>
 <td><a href="#paraboloid"><code>ParaboloidCurvature</code></a></td>
 <td>verified</td>
-<td>type 1 needs a negative <code>parameterP</code></td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#cone"><code>ConeCurvature</code></a></td>
 <td>verified, approximate</td>
-<td>focus slightly too far</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#quadric"><code>QuadricCurvature</code></a></td>
@@ -2973,7 +2973,7 @@ angle <code>incidenceAngle</code>; none of the three may be 0 then. With any oth
 <tr>
 <td><code>parameterP</code></td>
 <td><span class="arithmatex">\(2 r \sin^2\theta\)</span></td>
-<td><span class="arithmatex">\(-2 r \sin^2\theta\)</span></td>
+<td>the same; its sign does not matter</td>
 </tr>
 <tr>
 <td><code>parameterPType</code></td>
@@ -2992,10 +2992,9 @@ angle <code>incidenceAngle</code>; none of the three may be 0 then. With any oth
 </tr>
 </tbody>
 </table>
-<p>With the wrong sign of <code>parameterP</code> the rays miss the mirror.</p>
 <h2 id="cone">Cone<a class="headerlink" href="#cone" title="Permanent link">&para;</a></h2>
 <p>Focuses sagittally only, like <code>ShortRadiusRho</code>. Its radius shrinks downstream, so a long mirror keeps its focus: traced
-from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.004 mm wide (rms) instead of 0.2 mm with a cylinder.</p>
+from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.0005 mm wide (rms) instead of 0.2 mm with a cylinder.</p>
 <table>
 <thead>
 <tr>
@@ -3018,7 +3017,7 @@ from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.004 mm wide (rms) instead
 </tr>
 </tbody>
 </table>
-<p>The focus lies a little further out than <span class="arithmatex">\(q\)</span>: by 0.3 % at 50 mrad and 1.3 % at 100 mrad, for the example above.</p>
+<p>RAY-UI's cone <a href="../../guide/ray-ui/#how-exact-it-is">focuses a little further out</a>.</p>
 <h2 id="quadric">Quadric<a class="headerlink" href="#quadric" title="Permanent link">&para;</a></h2>
 <p>Any surface of second order:</p>
 <div class="arithmatex">\[
@@ -3029,9 +3028,9 @@ F = {} &amp; a_{11} x^2 + a_{22} y^2 + a_{33} z^2 \\
 \end{aligned}
 \]</div>
 <p>For the origin on the surface and the normal along y, set <span class="arithmatex">\(a_{14} = a_{34} = a_{44} = 0\)</span>.</p>
-<p>A ray can meet such a surface twice. <code>icurv</code> picks the hit: 1 where the ray goes from <span class="arithmatex">\(F &lt; 0\)</span> to <span class="arithmatex">\(F &gt; 0\)</span>, −1 where it
-goes from <span class="arithmatex">\(F &gt; 0\)</span> to <span class="arithmatex">\(F &lt; 0\)</span>; no other value. For a beam from +y, that is
-1 if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and −1 if <span class="arithmatex">\(a_{24} &gt; 0\)</span>. Two examples, all other coefficients 0:</p>
+<p>The element is only the side of a closed shape whose front faces +y. <code>icurv</code> tells which one: 1 where <span class="arithmatex">\(F\)</span> falls towards +y, −1 where it
+rises; no other value. At the origin, that is
+1 if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and −1 if <span class="arithmatex">\(a_{24} &gt; 0\)</span>. A ray can meet this side twice, RAYX takes the hit nearer to the origin. Two examples, all other coefficients 0:</p>
 <table>
 <thead>
 <tr>
@@ -3053,8 +3052,7 @@ goes from <span class="arithmatex">\(F &gt; 0\)</span> to <span class="arithmate
 </tr>
 </tbody>
 </table>
-<p>The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics. This is why they
-cannot be hit <a href="../#front-and-back">from behind</a>.</p>
+<p>The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics.</p>
 <h2 id="cubic">Cubic<a class="headerlink" href="#cubic" title="Permanent link">&para;</a></h2>
 <p>A <a href="#quadric">quadric</a> with six more terms of third order. The surface is</p>
 <div class="arithmatex">\[
@@ -3065,7 +3063,7 @@ rotated against the element's by this angle,</p>
 <div class="arithmatex">\[
 y' = y \cos\psi - z \sin\psi \qquad z' = z \cos\psi + y \sin\psi
 \]</div>
-<p>A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, from either side, so there is no <code>icurv</code>.</p>
+<p>A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, so there is no <code>icurv</code>.</p>
 <p>Reference: <a href="../../reference/#elements">all curvatures</a></p>
 
 

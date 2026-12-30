@@ -2790,12 +2790,8 @@ up to a power of two of elements:</p>
 <p>The result adds the recorded bytes per event, over all batches. Measured on the CPU, where host and device share the RAM: 131072 rays
 through 10 detectors, 1.44 million events, peak at 660 MB. Recording fewer
 <a href="../../guide/tracing/#what-is-recorded">attributes</a> helps most, a smaller <code>maxBatchSize</code> helps next.</p>
-<div class="admonition warning">
-<p class="admonition-title">Very large <code>maxEvents</code></p>
-<p>The slots are allocated for <code>maxEvents</code>, even if no ray gets that far. More than 2^30 of them do not fit into the 32 bit numbers
-used, and the trace fails with <code>std::bad_alloc</code> or crashes. A full batch of the default size reaches that with a <code>maxEvents</code> above
-8192. Lower <code>maxBatchSize</code> along with it.</p>
-</div>
+<p>The slots are allocated for <code>maxEvents</code>, even if no ray gets that far. More than 2^30 of them are an <code>InvalidInputError</code>: a full batch of
+the default size reaches that with a <code>maxEvents</code> above 8192. Lower <code>maxBatchSize</code> along with it.</p>
 <h2 id="backends">Backends<a class="headerlink" href="#backends" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/alpaka-group/alpaka">alpaka</a> compiles the same kernel for the serial CPU, OpenMP and CUDA. <code>Tracer/Backends.h</code> is the
 only list of them. A <code>Tracer</code> picks one, once, from its <a href="../../guide/tracing/#devices"><code>DeviceConfig</code></a>, and creates a <code>TracerImpl</code> for it.

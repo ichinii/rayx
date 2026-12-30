@@ -2395,10 +2395,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#variable-linedensity" class="md-nav__link">
+  <a href="#variable-diffractionorder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable lineDensity
+        variable diffractionOrder
       
     </span>
   </a>
@@ -2406,10 +2406,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#variable-orderofdiffraction" class="md-nav__link">
+  <a href="#variable-linedensity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable orderOfDiffraction
+        variable lineDensity
       
     </span>
   </a>
@@ -2481,12 +2481,12 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: right;">double</td>
-<td style="text-align: left;"><a href="#variable-linedensity"><strong>lineDensity</strong></a>  <br></td>
+<td style="text-align: right;">int</td>
+<td style="text-align: left;"><a href="#variable-diffractionorder"><strong>diffractionOrder</strong></a>  <br><em>the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">int</td>
-<td style="text-align: left;"><a href="#variable-orderofdiffraction"><strong>orderOfDiffraction</strong></a>  <br><em>the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side</em></td>
+<td style="text-align: right;">double</td>
+<td style="text-align: left;"><a href="#variable-linedensity"><strong>lineDensity</strong></a>  <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::array&lt; double, 6 &gt;</td>
@@ -2495,16 +2495,16 @@
 </tbody>
 </table>
 <h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
-<h3 id="variable-linedensity">variable lineDensity<a class="headerlink" href="#variable-linedensity" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">GratingBehavior</span><span class="o">::</span><span class="n">lineDensity</span><span class="p">;</span>
-</span></code></pre></div>
-<p>line density at the local origin [lines/mm]; &gt;= 0 </p>
+<h3 id="variable-diffractionorder">variable diffractionOrder<a class="headerlink" href="#variable-diffractionorder" title="Permanent link">&para;</a></h3>
+<p><em>the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">GratingBehavior</span><span class="o">::</span><span class="n">diffractionOrder</span><span class="p">;</span>
+</span></code></pre></div></p>
 <hr>
 
-<h3 id="variable-orderofdiffraction">variable orderOfDiffraction<a class="headerlink" href="#variable-orderofdiffraction" title="Permanent link">&para;</a></h3>
-<p><em>the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">GratingBehavior</span><span class="o">::</span><span class="n">orderOfDiffraction</span><span class="p">;</span>
-</span></code></pre></div></p>
+<h3 id="variable-linedensity">variable lineDensity<a class="headerlink" href="#variable-linedensity" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">GratingBehavior</span><span class="o">::</span><span class="n">lineDensity</span><span class="p">;</span>
+</span></code></pre></div>
+<p>line density at the local origin [lines/mm]; &gt;= 0 </p>
 <hr>
 
 <h3 id="variable-vls">variable vls<a class="headerlink" href="#variable-vls" title="Permanent link">&para;</a></h3>
