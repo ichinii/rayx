@@ -550,21 +550,20 @@ Curvature curvatureWith(const std::string& file, const std::vector<std::pair<std
 /// figureRotation 1 is a cylinder, and 2 scales the curvature across the beam by parameter_a11
 TEST(Reference_RmlImport, FigureRotation) {
     const auto plane = curvatureWith("Ellipsoid.rml", {{"figureRotation", "1"}});
-    EXPECT_TRUE(std::holds_alternative<EllipticCylinderArms>(std::get<EllipticCylinderCurvature>(plane)));
+    EXPECT_TRUE(std::holds_alternative<EllipticCylinderArms>(plane));
 
     const auto a11       = curvatureWith("Ellipsoid.rml", {{"figureRotation", "2"}, {"parameter_a11", "0.5"}});
-    const auto& triaxial = std::get<TriaxialEllipsoidArms>(std::get<TriaxialEllipsoidCurvature>(a11));
+    const auto& triaxial = std::get<TriaxialEllipsoidArms>(a11);
     EXPECT_NEAR(triaxial.sagittalRadius, 2 * 315.7239593944188, 1e-9) << "twice that of the ellipsoid of revolution";
 
-    EXPECT_TRUE(std::holds_alternative<ParabolicCylinderCurvature>(curvatureWith("paraboloid_matrix_IP.rml", {{"figureRotation", "1"}})));
+    EXPECT_TRUE(std::holds_alternative<ParabolicCylinderArm>(curvatureWith("paraboloid_matrix_IP.rml", {{"figureRotation", "1"}})));
     const auto paraboloid = curvatureWith("paraboloid_matrix_IP.rml", {{"figureRotation", "2"}, {"parameter_a11", "0.5"}});
     EXPECT_EQ(std::get<QuadricCurvature>(paraboloid).a11, 0.5);
 }
 
 /// a cylinder without a radius takes the one of its arms. RAY-UI's radius for this file is 10470.4917875
 TEST(Reference_RmlImport, CylinderWithoutRadius) {
-    const auto cylinder = std::get<CylinderCurvature>(curvatureWith("CylinderDefault.rml", {{"radius", "0"}}));
-    ASSERT_TRUE(std::holds_alternative<CylinderArms>(cylinder));
+    const auto cylinder = std::get<CylinderArms>(curvatureWith("CylinderDefault.rml", {{"radius", "0"}}));
     EXPECT_NEAR(convert<CylinderRadius>(cylinder).radius, 10470.4917875, 1e-6);
 }
 

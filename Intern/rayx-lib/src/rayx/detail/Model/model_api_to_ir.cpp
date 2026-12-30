@@ -104,7 +104,7 @@ model_ir::Curvature toIr(Context&, const model_api::CubicCurvature& curv) {
     };
 }
 
-// Each family is lowered from one of its representations, which `convert` gives: the shape's equation is written once.
+// Each shape is lowered from one of its representations, which `convert` gives: its equation is written once.
 // All but the toroid are quadrics.
 
 /// `acrossX` x^2 + y^2 + `alongZ` z^2 = +-2 `radius` y, with + for concave
@@ -125,18 +125,21 @@ model_api::QuadricCurvature circularQuadric(const double acrossX, const double a
     };
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::SphereCurvature& curv) {
+template <SphereCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [radius, bend] = model_api::convert<model_api::SphereRadius>(curv);
     return toIr(ctx, circularQuadric(1, 1, radius, bend));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::CylinderCurvature& curv) {
+template <CylinderCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [direction, radius, bend] = model_api::convert<model_api::CylinderRadius>(curv);
     const bool meridional                 = direction == model_api::CylinderDirection::Meridional;
     return toIr(ctx, circularQuadric(meridional ? 0 : 1, meridional ? 1 : 0, radius, bend));
 }
 
-model_ir::Curvature toIr(Context&, const model_api::ToroidCurvature& curv) {
+template <ToroidCurvature T>
+model_ir::Curvature toIr(Context&, const T& curv) {
     const auto& [meridionalRadius, sagittalRadius, meridionalBend, sagittalBend] = model_api::convert<model_api::ToroidRadii>(curv);
     // the type is the way both radii bend; the sagittal one bends the other way if it is negative
     return model_ir::ToroidCurvature{
@@ -159,44 +162,52 @@ model_api::QuadricCurvature oneArmQuadric(const double focusArm, const double gr
     return conicQuadric(focusArm, focus == model_api::ParabolaFocus::Source ? 1 : -1, grazingAngle, a11);
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::EllipsoidCurvature& curv) {
+template <EllipsoidCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::EllipsoidArms>(curv);
     return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 1));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::EllipticCylinderCurvature& curv) {
+template <EllipticCylinderCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::EllipticCylinderArms>(curv);
     return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 0));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::TriaxialEllipsoidCurvature& curv) {
+template <TriaxialEllipsoidCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [entranceArm, exitArm, grazingAngle, sagittalRadius] = model_api::convert<model_api::TriaxialEllipsoidArms>(curv);
     auto quadric                                                     = twoArmQuadric(entranceArm, exitArm, grazingAngle, 1);
     quadric.a11 = std::abs(quadric.a24) / sagittalRadius;  // near the origin, a11 x^2 = 2 |a24| y = 2 a11 rho y
     return toIr(ctx, quadric);
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::ParaboloidCurvature& curv) {
+template <ParaboloidCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [focusArm, grazingAngle, focus] = model_api::convert<model_api::ParaboloidArm>(curv);
     return toIr(ctx, oneArmQuadric(focusArm, grazingAngle, focus, 1));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::ParabolicCylinderCurvature& curv) {
+template <ParabolicCylinderCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [focusArm, grazingAngle, focus] = model_api::convert<model_api::ParabolicCylinderArm>(curv);
     return toIr(ctx, oneArmQuadric(focusArm, grazingAngle, focus, 0));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::HyperboloidCurvature& curv) {
+template <HyperboloidCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::HyperboloidArms>(curv);
     return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 1));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::HyperbolicCylinderCurvature& curv) {
+template <HyperbolicCylinderCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::HyperbolicCylinderArms>(curv);
     return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 0));
 }
 
-model_ir::Curvature toIr(Context& ctx, const model_api::ConeCurvature& curv) {
+template <ConeCurvature T>
+model_ir::Curvature toIr(Context& ctx, const T& curv) {
     const auto& [sagittalRadius, halfOpeningAngle, bend] = model_api::convert<model_api::ConeAngle>(curv);
 
     // With the axis u = (0, sin(delta), -cos(delta)) through the tip A = (0, 0, rho / tan(delta)), the points P at the angle delta to it:
@@ -268,7 +279,7 @@ model_ir::DiffractiveArea toIr(Context& ctx, const model_api::DiffractiveArea& a
 
 model_ir::Curvature toIr(Context& ctx, const model_api::Curvature& curv) {
     // the api has more curvatures than the ir: they are lowered above
-    static_assert(std::variant_size_v<model_api::Curvature> == 14 && std::variant_size_v<model_ir::Curvature> == 4);
+    static_assert(std::variant_size_v<model_api::Curvature> == 27 && std::variant_size_v<model_ir::Curvature> == 4);
     return std::visit([&](const auto& c) -> model_ir::Curvature { return toIr(ctx, c); }, curv);
 }
 

@@ -103,45 +103,8 @@ ArmsAndAngle armsOfRadius(const double signedRadius, const CylinderDirection dir
 }
 
 //////////////////////////////////////////////////////////////
-// each family has one main representation. The others are converted to it, and from it to where they are wanted
+// ellipses, parabolas and hyperbolas
 //////////////////////////////////////////////////////////////
-
-SphereRadius toMain(const SphereRadius& c) { return c; }
-SphereRadius toMain(const SphereArms& c) {
-    const double radius = radiusOf(inverseFocalLength(c.entranceArmLength, c.exitArmLength), CylinderDirection::Meridional, c.grazingAngle);
-    return {.radius = std::abs(radius), .bend = bendOf(radius)};
-}
-
-CylinderRadius toMain(const CylinderRadius& c) { return c; }
-CylinderRadius toMain(const CylinderArms& c) {
-    const double radius = radiusOf(inverseFocalLength(c.entranceArmLength, c.exitArmLength), c.direction, c.grazingAngle);
-    return {.direction = c.direction, .radius = std::abs(radius), .bend = bendOf(radius)};
-}
-
-ToroidSeparateArms separate(const ToroidArms& c) {
-    return {
-        .meridionalEntranceArmLength = c.entranceArmLength,
-        .meridionalExitArmLength     = c.exitArmLength,
-        .sagittalEntranceArmLength   = c.entranceArmLength,
-        .sagittalExitArmLength       = c.exitArmLength,
-        .grazingAngle                = c.grazingAngle,
-    };
-}
-
-ToroidRadii toMain(const ToroidRadii& c) { return c; }
-ToroidRadii toMain(const ToroidSeparateArms& c) {
-    const double meridional =
-        radiusOf(inverseFocalLength(c.meridionalEntranceArmLength, c.meridionalExitArmLength), CylinderDirection::Meridional, c.grazingAngle);
-    const double sagittal =
-        radiusOf(inverseFocalLength(c.sagittalEntranceArmLength, c.sagittalExitArmLength), CylinderDirection::Sagittal, c.grazingAngle);
-    return {
-        .meridionalRadius = std::abs(meridional),
-        .sagittalRadius   = std::abs(sagittal),
-        .meridionalBend   = bendOf(meridional),
-        .sagittalBend     = bendOf(sagittal),
-    };
-}
-ToroidRadii toMain(const ToroidArms& c) { return toMain(separate(c)); }
 
 // Of an ellipse with the half axes a and b, |p + q| = 2 a and p q sin^2(theta) = b^2. The same holds for a hyperbola with p q < 0 and
 // -b^2.
@@ -158,30 +121,10 @@ Axes ellipseAxes(const Arms& c) {
     return {.longHalfAxis = std::abs(p + q) / 2, .shortHalfAxis = std::sqrt(p * q) * std::sin(c.grazingAngle), .entranceArmLength = p};
 }
 
-EllipsoidArms toMain(const EllipsoidArms& c) { return c; }
-EllipsoidArms toMain(const EllipsoidAxes& c) { return ellipseArms<EllipsoidArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength); }
-
-EllipticCylinderArms toMain(const EllipticCylinderArms& c) { return c; }
-EllipticCylinderArms toMain(const EllipticCylinderAxes& c) {
-    return ellipseArms<EllipticCylinderArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength);
-}
-
 /// the sagittal radius of the ellipsoid of revolution with these arms [mm]. Another half axis c across the beam scales it by c^2 / b^2
 double revolutionSagittalRadius(const EllipsoidArms& c) {
     const double p = c.entranceArmLength, q = c.exitArmLength;
     return std::abs(radiusOf(inverseFocalLength(p, q), CylinderDirection::Sagittal, c.grazingAngle));
-}
-
-TriaxialEllipsoidArms toMain(const TriaxialEllipsoidArms& c) { return c; }
-TriaxialEllipsoidArms toMain(const TriaxialEllipsoidAxes& c) {
-    const auto arms    = ellipseArms<EllipsoidArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength);
-    const double ratio = c.sagittalHalfAxis / c.shortHalfAxis;
-    return {
-        .entranceArmLength = arms.entranceArmLength,
-        .exitArmLength     = arms.exitArmLength,
-        .grazingAngle      = arms.grazingAngle,
-        .sagittalRadius    = revolutionSagittalRadius(arms) * ratio * ratio,
-    };
 }
 
 // the vertex radius of a parabola is 2 r sin^2(theta), with r the arm to its focus
@@ -196,12 +139,6 @@ Vertex parabolaVertex(const Arm& c) {
     const double sine = std::sin(c.grazingAngle);
     return {.vertexRadius = 2 * std::abs(c.focusArmLength) * sine * sine, .focusArmLength = c.focusArmLength, .focus = c.focus};
 }
-
-ParaboloidArm toMain(const ParaboloidArm& c) { return c; }
-ParaboloidArm toMain(const ParaboloidVertex& c) { return parabolaArm<ParaboloidArm>(c); }
-
-ParabolicCylinderArm toMain(const ParabolicCylinderArm& c) { return c; }
-ParabolicCylinderArm toMain(const ParabolicCylinderVertex& c) { return parabolaArm<ParabolicCylinderArm>(c); }
 
 /// HyperboloidArms, or a struct like it. Concave means that the virtual arm is the longer one, so that the arms add up to less than 0
 template <typename Arms, typename Axes>
@@ -221,33 +158,6 @@ Axes hyperbolaAxes(const Arms& c) {
         .entranceArmLength  = p,
         .bend               = p + q < 0 ? Bend::Concave : Bend::Convex,
     };
-}
-
-HyperboloidArms toMain(const HyperboloidArms& c) { return c; }
-HyperboloidArms toMain(const HyperboloidAxes& c) { return hyperbolaArms<HyperboloidArms>(c); }
-
-HyperbolicCylinderArms toMain(const HyperbolicCylinderArms& c) { return c; }
-HyperbolicCylinderArms toMain(const HyperbolicCylinderAxes& c) { return hyperbolaArms<HyperbolicCylinderArms>(c); }
-
-ConeAngle toMain(const ConeAngle& c) { return c; }
-ConeAngle toMain(const ConeArms& c) {
-    const double inverseF = inverseFocalLength(c.entranceArmLength, c.exitArmLength);
-    const double radius   = radiusOf(inverseF, CylinderDirection::Sagittal, c.grazingAngle);
-    // p / (p + q) = (1 / q) / (1 / p + 1 / q)
-    const double tangent = std::sin(2 * c.grazingAngle) * inverse(c.exitArmLength) / inverseF;
-    return {.sagittalRadius = std::abs(radius), .halfOpeningAngle = std::atan(tangent), .bend = bendOf(radius)};
-}
-ConeAngle toMain(const ConeRadii& c) {
-    return {
-        .sagittalRadius   = (c.upstreamRadius + c.downstreamRadius) / 2,
-        .halfOpeningAngle = std::atan((c.upstreamRadius - c.downstreamRadius) / c.length),
-        .bend             = c.bend,
-    };
-}
-
-template <typename... Representations>
-auto toMain(const std::variant<Representations...>& family) {
-    return std::visit([](const auto& c) { return toMain(c); }, family);
 }
 
 //////////////////////////////////////////////////////////////
@@ -327,21 +237,102 @@ double coneLength(const ConeAngle& cone, const LengthOfCone& given) {
 }  // namespace
 
 //////////////////////////////////////////////////////////////
-// conversions
+// to the main representation
 //////////////////////////////////////////////////////////////
 
-void convertCurvature(const SphereCurvature& from, SphereRadius& to) { to = toMain(from); }
-void convertCurvature(const CylinderCurvature& from, CylinderRadius& to) { to = toMain(from); }
-void convertCurvature(const ToroidCurvature& from, ToroidRadii& to) { to = toMain(from); }
-void convertCurvature(const ToroidArms& from, ToroidSeparateArms& to) { to = separate(from); }
-void convertCurvature(const EllipsoidCurvature& from, EllipsoidArms& to) { to = toMain(from); }
-void convertCurvature(const EllipsoidCurvature& from, EllipsoidAxes& to) { to = ellipseAxes<EllipsoidAxes>(toMain(from)); }
-void convertCurvature(const EllipticCylinderCurvature& from, EllipticCylinderArms& to) { to = toMain(from); }
-void convertCurvature(const EllipticCylinderCurvature& from, EllipticCylinderAxes& to) { to = ellipseAxes<EllipticCylinderAxes>(toMain(from)); }
-void convertCurvature(const TriaxialEllipsoidCurvature& from, TriaxialEllipsoidArms& to) { to = toMain(from); }
+ToroidSeparateArms separateArms(const ToroidArms& c) {
+    return {
+        .meridionalEntranceArmLength = c.entranceArmLength,
+        .meridionalExitArmLength     = c.exitArmLength,
+        .sagittalEntranceArmLength   = c.entranceArmLength,
+        .sagittalExitArmLength       = c.exitArmLength,
+        .grazingAngle                = c.grazingAngle,
+    };
+}
 
-void convertCurvature(const TriaxialEllipsoidCurvature& from, TriaxialEllipsoidAxes& to) {
-    const auto main = toMain(from);
+SphereRadius toMain(const SphereRadius& c) { return c; }
+SphereRadius toMain(const SphereArms& c) {
+    const double radius = radiusOf(inverseFocalLength(c.entranceArmLength, c.exitArmLength), CylinderDirection::Meridional, c.grazingAngle);
+    return {.radius = std::abs(radius), .bend = bendOf(radius)};
+}
+
+CylinderRadius toMain(const CylinderRadius& c) { return c; }
+CylinderRadius toMain(const CylinderArms& c) {
+    const double radius = radiusOf(inverseFocalLength(c.entranceArmLength, c.exitArmLength), c.direction, c.grazingAngle);
+    return {.direction = c.direction, .radius = std::abs(radius), .bend = bendOf(radius)};
+}
+
+ToroidRadii toMain(const ToroidRadii& c) { return c; }
+ToroidRadii toMain(const ToroidSeparateArms& c) {
+    const double meridional =
+        radiusOf(inverseFocalLength(c.meridionalEntranceArmLength, c.meridionalExitArmLength), CylinderDirection::Meridional, c.grazingAngle);
+    const double sagittal =
+        radiusOf(inverseFocalLength(c.sagittalEntranceArmLength, c.sagittalExitArmLength), CylinderDirection::Sagittal, c.grazingAngle);
+    return {
+        .meridionalRadius = std::abs(meridional),
+        .sagittalRadius   = std::abs(sagittal),
+        .meridionalBend   = bendOf(meridional),
+        .sagittalBend     = bendOf(sagittal),
+    };
+}
+ToroidRadii toMain(const ToroidArms& c) { return toMain(separateArms(c)); }
+
+EllipsoidArms toMain(const EllipsoidArms& c) { return c; }
+EllipsoidArms toMain(const EllipsoidAxes& c) { return ellipseArms<EllipsoidArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength); }
+
+EllipticCylinderArms toMain(const EllipticCylinderArms& c) { return c; }
+EllipticCylinderArms toMain(const EllipticCylinderAxes& c) {
+    return ellipseArms<EllipticCylinderArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength);
+}
+
+TriaxialEllipsoidArms toMain(const TriaxialEllipsoidArms& c) { return c; }
+TriaxialEllipsoidArms toMain(const TriaxialEllipsoidAxes& c) {
+    const auto arms    = ellipseArms<EllipsoidArms>(c.longHalfAxis, c.shortHalfAxis, c.entranceArmLength);
+    const double ratio = c.sagittalHalfAxis / c.shortHalfAxis;
+    return {
+        .entranceArmLength = arms.entranceArmLength,
+        .exitArmLength     = arms.exitArmLength,
+        .grazingAngle      = arms.grazingAngle,
+        .sagittalRadius    = revolutionSagittalRadius(arms) * ratio * ratio,
+    };
+}
+
+ParaboloidArm toMain(const ParaboloidArm& c) { return c; }
+ParaboloidArm toMain(const ParaboloidVertex& c) { return parabolaArm<ParaboloidArm>(c); }
+
+ParabolicCylinderArm toMain(const ParabolicCylinderArm& c) { return c; }
+ParabolicCylinderArm toMain(const ParabolicCylinderVertex& c) { return parabolaArm<ParabolicCylinderArm>(c); }
+
+HyperboloidArms toMain(const HyperboloidArms& c) { return c; }
+HyperboloidArms toMain(const HyperboloidAxes& c) { return hyperbolaArms<HyperboloidArms>(c); }
+
+HyperbolicCylinderArms toMain(const HyperbolicCylinderArms& c) { return c; }
+HyperbolicCylinderArms toMain(const HyperbolicCylinderAxes& c) { return hyperbolaArms<HyperbolicCylinderArms>(c); }
+
+ConeAngle toMain(const ConeAngle& c) { return c; }
+ConeAngle toMain(const ConeArms& c) {
+    const double inverseF = inverseFocalLength(c.entranceArmLength, c.exitArmLength);
+    const double radius   = radiusOf(inverseF, CylinderDirection::Sagittal, c.grazingAngle);
+    // p / (p + q) = (1 / q) / (1 / p + 1 / q)
+    const double tangent = std::sin(2 * c.grazingAngle) * inverse(c.exitArmLength) / inverseF;
+    return {.sagittalRadius = std::abs(radius), .halfOpeningAngle = std::atan(tangent), .bend = bendOf(radius)};
+}
+ConeAngle toMain(const ConeRadii& c) {
+    return {
+        .sagittalRadius   = (c.upstreamRadius + c.downstreamRadius) / 2,
+        .halfOpeningAngle = std::atan((c.upstreamRadius - c.downstreamRadius) / c.length),
+        .bend             = c.bend,
+    };
+}
+
+//////////////////////////////////////////////////////////////
+// from the main representation
+//////////////////////////////////////////////////////////////
+
+void fromMain(const EllipsoidArms& main, EllipsoidAxes& to) { to = ellipseAxes<EllipsoidAxes>(main); }
+void fromMain(const EllipticCylinderArms& main, EllipticCylinderAxes& to) { to = ellipseAxes<EllipticCylinderAxes>(main); }
+
+void fromMain(const TriaxialEllipsoidArms& main, TriaxialEllipsoidAxes& to) {
     const auto arms = EllipsoidArms{main.entranceArmLength, main.exitArmLength, main.grazingAngle};
     const auto axes = ellipseAxes<EllipsoidAxes>(arms);
 
@@ -353,29 +344,18 @@ void convertCurvature(const TriaxialEllipsoidCurvature& from, TriaxialEllipsoidA
     };
 }
 
-void convertCurvature(const ParaboloidCurvature& from, ParaboloidArm& to) { to = toMain(from); }
-void convertCurvature(const ParaboloidCurvature& from, ParaboloidVertex& to) { to = parabolaVertex<ParaboloidVertex>(toMain(from)); }
-void convertCurvature(const ParabolicCylinderCurvature& from, ParabolicCylinderArm& to) { to = toMain(from); }
-void convertCurvature(const ParabolicCylinderCurvature& from, ParabolicCylinderVertex& to) {
-    to = parabolaVertex<ParabolicCylinderVertex>(toMain(from));
-}
-void convertCurvature(const HyperboloidCurvature& from, HyperboloidArms& to) { to = toMain(from); }
-void convertCurvature(const HyperboloidCurvature& from, HyperboloidAxes& to) { to = hyperbolaAxes<HyperboloidAxes>(toMain(from)); }
-void convertCurvature(const HyperbolicCylinderCurvature& from, HyperbolicCylinderArms& to) { to = toMain(from); }
-void convertCurvature(const HyperbolicCylinderCurvature& from, HyperbolicCylinderAxes& to) {
-    to = hyperbolaAxes<HyperbolicCylinderAxes>(toMain(from));
-}
-void convertCurvature(const ConeCurvature& from, ConeAngle& to) { to = toMain(from); }
+void fromMain(const ParaboloidArm& main, ParaboloidVertex& to) { to = parabolaVertex<ParaboloidVertex>(main); }
+void fromMain(const ParabolicCylinderArm& main, ParabolicCylinderVertex& to) { to = parabolaVertex<ParabolicCylinderVertex>(main); }
+void fromMain(const HyperboloidArms& main, HyperboloidAxes& to) { to = hyperbolaAxes<HyperboloidAxes>(main); }
+void fromMain(const HyperbolicCylinderArms& main, HyperbolicCylinderAxes& to) { to = hyperbolaAxes<HyperbolicCylinderAxes>(main); }
 
-void convertCurvature(const SphereCurvature& from, const ArmsOfRadius& given, SphereArms& to) {
-    const auto main          = toMain(from);
+void fromMain(const SphereRadius& main, const ArmsOfRadius& given, SphereArms& to) {
     const auto [arms, angle] = armsOfRadius(withSign(main.radius, main.bend), CylinderDirection::Meridional, given);
 
     to = {.entranceArmLength = arms.entranceArmLength, .exitArmLength = arms.exitArmLength, .grazingAngle = angle};
 }
 
-void convertCurvature(const CylinderCurvature& from, const ArmsOfRadius& given, CylinderArms& to) {
-    const auto main          = toMain(from);
+void fromMain(const CylinderRadius& main, const ArmsOfRadius& given, CylinderArms& to) {
     const auto [arms, angle] = armsOfRadius(withSign(main.radius, main.bend), main.direction, given);
 
     to = {
@@ -386,8 +366,7 @@ void convertCurvature(const CylinderCurvature& from, const ArmsOfRadius& given, 
     };
 }
 
-void convertCurvature(const ToroidCurvature& from, const OneArm& given, ToroidArms& to) {
-    const auto main = toMain(from);
+void fromMain(const ToroidRadii& main, const OneArm& given, ToroidArms& to) {
     if (main.meridionalBend != main.sagittalBend) throw InvalidInputError() << "a saddle does not focus both ways onto the same point";
 
     // sin^2(theta) = rho / R
@@ -398,8 +377,7 @@ void convertCurvature(const ToroidCurvature& from, const OneArm& given, ToroidAr
     to = {.entranceArmLength = arms.entranceArmLength, .exitArmLength = arms.exitArmLength, .grazingAngle = grazingAngle};
 }
 
-void convertCurvature(const ToroidCurvature& from, const ArmsOfToroid& given, ToroidSeparateArms& to) {
-    const auto main         = toMain(from);
+void fromMain(const ToroidRadii& main, const ArmsOfToroid& given, ToroidSeparateArms& to) {
     const double meridional = withSign(main.meridionalRadius, main.meridionalBend);
     const double sagittal   = withSign(main.sagittalRadius, main.sagittalBend);
 
@@ -432,10 +410,9 @@ void convertCurvature(const ToroidCurvature& from, const ArmsOfToroid& given, To
                given);
 }
 
-void convertCurvature(const ConeCurvature& from, const ArmsOfCone& given, ConeArms& to) { to = coneArms(toMain(from), given); }
+void fromMain(const ConeAngle& main, const ArmsOfCone& given, ConeArms& to) { to = coneArms(main, given); }
 
-void convertCurvature(const ConeCurvature& from, const LengthOfCone& given, ConeRadii& to) {
-    const auto main      = toMain(from);
+void fromMain(const ConeAngle& main, const LengthOfCone& given, ConeRadii& to) {
     const double length  = coneLength(main, given);
     const double change  = std::tan(main.halfOpeningAngle) * length / 2;
     const double maximum = std::numeric_limits<double>::max();

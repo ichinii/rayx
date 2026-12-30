@@ -382,11 +382,11 @@ GratingBehavior readGratingBehavior(ObjectReader& r) {
 //////////////////////////////////////////////////////////////
 
 /// a radius as RAY-UI writes it, < 0 for convex
-SphereCurvature sphere(const double signedRadius) {
+SphereRadius sphere(const double signedRadius) {
     return SphereRadius{.radius = std::abs(signedRadius), .bend = signedRadius < 0 ? Bend::Convex : Bend::Concave};
 }
 
-ToroidCurvature readToroid(ObjectReader& r) {
+ToroidRadii readToroid(ObjectReader& r) {
     // RAY-UI's toroids are concave, but for a radius < 0
     const double meridional = r.number("longRadius"), sagittal = r.number("shortRadius");
     return ToroidRadii{

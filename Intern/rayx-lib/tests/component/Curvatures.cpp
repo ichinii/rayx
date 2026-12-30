@@ -1,6 +1,6 @@
 /**
  *  @file
- *  @brief Converting a curvature between the representations of its family. That they describe the same surface, and image what they
+ *  @brief Converting a curvature between the representations of its shape. That they describe the same surface, and image what they
  *  promise, is traced in analytic/Curvatures.cpp.
  */
 
@@ -44,8 +44,8 @@ concept Convertible = requires(const From& from) { convert<To>(from); };
 template <typename To, typename From, typename Given>
 concept ConvertibleWith = requires(const From& from, const Given& given) { convert<To>(from, given); };
 
-// within a family, from any representation and from the family itself
-static_assert(Convertible<EllipsoidAxes, EllipsoidArms> && Convertible<EllipsoidAxes, EllipsoidCurvature>);
+// within a shape, and from a curvature, whatever it holds
+static_assert(Convertible<EllipsoidAxes, EllipsoidArms> && Convertible<EllipsoidAxes, Curvature>);
 static_assert(Convertible<EllipsoidArms, EllipsoidArms> && Convertible<SphereRadius, SphereArms>);
 // not to another shape
 static_assert(!Convertible<SphereRadius, EllipsoidArms> && !Convertible<EllipticCylinderArms, EllipsoidArms>);
@@ -53,6 +53,7 @@ static_assert(!Convertible<SphereRadius, EllipsoidArms> && !Convertible<Elliptic
 static_assert(!Convertible<SphereArms, SphereRadius> && ConvertibleWith<SphereArms, SphereRadius, EntranceArmAndAngle>);
 static_assert(!Convertible<ConeRadii, ConeAngle> && ConvertibleWith<ConeRadii, ConeAngle, ConeLength>);
 static_assert(!Convertible<ToroidSeparateArms, ToroidRadii> && Convertible<ToroidSeparateArms, ToroidArms>);
+static_assert(ConvertibleWith<SphereArms, Curvature, EntranceArmAndAngle> && !ConvertibleWith<SphereArms, Curvature, ConeLength>);
 static_assert(!ConvertibleWith<SphereArms, SphereRadius, ConeLength> && !ConvertibleWith<ToroidArms, ToroidRadii, GrazingAngle>);
 
 }  // namespace
@@ -60,12 +61,30 @@ static_assert(!ConvertibleWith<SphereArms, SphereRadius, ConeLength> && !Convert
 /// a representation is stored as it is given, directly in a Curvature
 TEST(Component_Curvatures, KeepTheirRepresentation) {
     Curvature curvature                              = EllipsoidAxes{.longHalfAxis = 1500, .shortHalfAxis = 70, .entranceArmLength = 2000};
-    auto& ellipsoid                                  = std::get<EllipsoidCurvature>(curvature);
-    std::get<EllipsoidAxes>(ellipsoid).shortHalfAxis = 60;
-    EXPECT_EQ(std::get<EllipsoidAxes>(ellipsoid).shortHalfAxis, 60);
+    auto& axes                                       = std::get<EllipsoidAxes>(curvature);
+    axes.shortHalfAxis                               = 60;
+    EXPECT_EQ(std::get<EllipsoidAxes>(curvature).shortHalfAxis, 60);
+}
 
-    ellipsoid = convert<EllipsoidArms>(ellipsoid);
-    EXPECT_NEAR(std::get<EllipsoidArms>(ellipsoid).exitArmLength, 1000, 1e-9);
+/// a curvature converts without a look at what it holds, as long as it is the right shape
+TEST(Component_Curvatures, ConvertsWhateverItHolds) {
+    Curvature curvature = EllipsoidArms{.entranceArmLength = 2000, .exitArmLength = 1000, .grazingAngle = 0.05};
+    curvature           = convert<EllipsoidAxes>(curvature);
+    const auto axes     = std::get<EllipsoidAxes>(curvature);
+    expectNear(axes.longHalfAxis, 1500, "long half axis");
+    EXPECT_EQ(convert<EllipsoidAxes>(curvature).shortHalfAxis, axes.shortHalfAxis) << "unchanged, as it is one already";
+    expectNear(convert<EllipsoidArms>(curvature).exitArmLength, 1000, "exit arm");
+    EXPECT_THROW(convert<SphereRadius>(curvature), InvalidInputError) << "another shape";
+    EXPECT_THROW(convert<FlatCurvature>(curvature), InvalidInputError);
+    EXPECT_THROW(convert<SphereArms>(curvature, EntranceArmAndAngle{2000.0, 0.05}), InvalidInputError);
+
+    curvature = SphereRadius{26678, Bend::Concave};
+    EXPECT_THROW(convert<SphereArms>(curvature), InvalidInputError) << "the arms are open";
+    curvature = convert<SphereArms>(curvature, EntranceArmAndAngle{2000.0, 0.05});
+    EXPECT_EQ(std::get<double>(convert<SphereArms>(curvature).entranceArmLength), 2000) << "these are arms";
+
+    curvature = FlatCurvature{};
+    EXPECT_NO_THROW(convert<FlatCurvature>(curvature));
 }
 
 /// a^2 = b^2 + c^2 and a tangent that makes equal angles with both arms: the axes of ellipses, and back

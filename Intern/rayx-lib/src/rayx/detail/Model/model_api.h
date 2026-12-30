@@ -42,6 +42,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <variant>
 #include <vector>
@@ -94,8 +95,8 @@ using DiffractiveArea = std::variant<RectArea, EllipseArea>;
  *  coefficients can say otherwise.
  *
  *  A shape can be given in several ways: by its radii, by its half axes, or by what it images. Each way is a struct of its own, and
- *  those of one shape form a variant, its family, for example EllipsoidCurvature. A beamline keeps the struct it was given.
- *  `convert` turns one into another of the same family, see model_api_convert.h.
+ *  Curvature is the variant of all of them. A beamline keeps the struct it was given. `convert` turns one into another of the same
+ *  shape, see model_api_convert.h.
  *
  *  Words used throughout:
  *  - meridional: along the beam, local z; sagittal: across it, local x.
@@ -136,8 +137,6 @@ struct SphereArms {
     double grazingAngle;          ///< theta [rad]
 };
 
-using SphereCurvature = std::variant<SphereRadius, SphereArms>;
-
 //////////////////////////////////////////////////////////////
 // circular cylinder
 //////////////////////////////////////////////////////////////
@@ -162,8 +161,6 @@ struct CylinderArms {
     ArmLength exitArmLength;      ///< q [mm]
     double grazingAngle;          ///< theta [rad]
 };
-
-using CylinderCurvature = std::variant<CylinderRadius, CylinderArms>;
 
 //////////////////////////////////////////////////////////////
 // toroid
@@ -193,8 +190,6 @@ struct ToroidSeparateArms {
     double grazingAngle;                    ///< [rad]
 };
 
-using ToroidCurvature = std::variant<ToroidRadii, ToroidArms, ToroidSeparateArms>;
-
 //////////////////////////////////////////////////////////////
 // ellipse. It images one focus onto the other without aberrations
 //////////////////////////////////////////////////////////////
@@ -212,8 +207,6 @@ struct EllipsoidAxes {
     double entranceArmLength;  ///< tells where on the ellipsoid the origin lies [mm]; between -2 and 2 `longHalfAxis`, as in EllipsoidArms
 };
 
-using EllipsoidCurvature = std::variant<EllipsoidArms, EllipsoidAxes>;
-
 /// an ellipse along the beam, straight across it: focuses meridionally only, as one of a pair of Kirkpatrick-Baez mirrors
 struct EllipticCylinderArms {
     double entranceArmLength;  ///< as in EllipsoidArms
@@ -226,8 +219,6 @@ struct EllipticCylinderAxes {
     double shortHalfAxis;      ///< as in EllipsoidAxes
     double entranceArmLength;  ///< as in EllipsoidAxes
 };
-
-using EllipticCylinderCurvature = std::variant<EllipticCylinderArms, EllipticCylinderAxes>;
 
 /// the ellipse along the beam, with any radius across it: an ellipsoid of three half axes
 struct TriaxialEllipsoidArms {
@@ -243,8 +234,6 @@ struct TriaxialEllipsoidAxes {
     double sagittalHalfAxis;   ///< along local x [mm]; > 0
     double entranceArmLength;  ///< as in EllipsoidAxes
 };
-
-using TriaxialEllipsoidCurvature = std::variant<TriaxialEllipsoidArms, TriaxialEllipsoidAxes>;
 
 //////////////////////////////////////////////////////////////
 // parabola. It images its focus onto infinity, or parallel light onto its focus, without aberrations
@@ -269,8 +258,6 @@ struct ParaboloidVertex {
     ParabolaFocus focus;
 };
 
-using ParaboloidCurvature = std::variant<ParaboloidArm, ParaboloidVertex>;
-
 /// a parabola along the beam, straight across it: acts meridionally only
 struct ParabolicCylinderArm {
     double focusArmLength;  ///< as in ParaboloidArm
@@ -283,8 +270,6 @@ struct ParabolicCylinderVertex {
     double focusArmLength;  ///< as in ParaboloidVertex
     ParabolaFocus focus;
 };
-
-using ParabolicCylinderCurvature = std::variant<ParabolicCylinderArm, ParabolicCylinderVertex>;
 
 //////////////////////////////////////////////////////////////
 // hyperbola. It images one focus onto the other without aberrations, one of them virtual: it moves the focus of a beam
@@ -305,8 +290,6 @@ struct HyperboloidAxes {
     Bend bend;                  ///< whether the reflecting side is the inside of its half, or the outside
 };
 
-using HyperboloidCurvature = std::variant<HyperboloidArms, HyperboloidAxes>;
-
 /// a hyperbola along the beam, straight across it: acts meridionally only
 struct HyperbolicCylinderArms {
     double entranceArmLength;  ///< as in HyperboloidArms
@@ -320,8 +303,6 @@ struct HyperbolicCylinderAxes {
     double entranceArmLength;   ///< as in HyperboloidAxes
     Bend bend;                  ///< as in HyperboloidAxes
 };
-
-using HyperbolicCylinderCurvature = std::variant<HyperbolicCylinderArms, HyperbolicCylinderAxes>;
 
 //////////////////////////////////////////////////////////////
 // cone
@@ -349,8 +330,6 @@ struct ConeRadii {
     double length;            ///< [mm]; > 0. It does not bound the surface, the element's area does
     Bend bend;
 };
-
-using ConeCurvature = std::variant<ConeAngle, ConeArms, ConeRadii>;
 
 //////////////////////////////////////////////////////////////
 // by coefficients
@@ -403,9 +382,58 @@ struct CubicCurvature {
     double psi;
 };
 
-using Curvature = std::variant<FlatCurvature, SphereCurvature, CylinderCurvature, ToroidCurvature, EllipsoidCurvature, EllipticCylinderCurvature,
-                               TriaxialEllipsoidCurvature, ParaboloidCurvature, ParabolicCylinderCurvature, HyperboloidCurvature,
-                               HyperbolicCylinderCurvature, ConeCurvature, QuadricCurvature, CubicCurvature>;
+}  // namespace rayx::model_api
+
+namespace rayx::detail {
+
+/**
+ *  Which representations belong to the same shape. These tuples are only lists of types, nobody makes one: the variant Curvature and the
+ *  concepts below come from them. Shapes with a single representation need none.
+ */
+using SphereTypes             = std::tuple<model_api::SphereRadius, model_api::SphereArms>;
+using CylinderTypes           = std::tuple<model_api::CylinderRadius, model_api::CylinderArms>;
+using ToroidTypes             = std::tuple<model_api::ToroidRadii, model_api::ToroidArms, model_api::ToroidSeparateArms>;
+using EllipsoidTypes          = std::tuple<model_api::EllipsoidArms, model_api::EllipsoidAxes>;
+using EllipticCylinderTypes   = std::tuple<model_api::EllipticCylinderArms, model_api::EllipticCylinderAxes>;
+using TriaxialEllipsoidTypes  = std::tuple<model_api::TriaxialEllipsoidArms, model_api::TriaxialEllipsoidAxes>;
+using ParaboloidTypes         = std::tuple<model_api::ParaboloidArm, model_api::ParaboloidVertex>;
+using ParabolicCylinderTypes  = std::tuple<model_api::ParabolicCylinderArm, model_api::ParabolicCylinderVertex>;
+using HyperboloidTypes        = std::tuple<model_api::HyperboloidArms, model_api::HyperboloidAxes>;
+using HyperbolicCylinderTypes = std::tuple<model_api::HyperbolicCylinderArms, model_api::HyperbolicCylinderAxes>;
+using ConeTypes               = std::tuple<model_api::ConeAngle, model_api::ConeArms, model_api::ConeRadii>;
+
+template <typename T>
+concept SphereCurvature = contains_type_v<T, SphereTypes>;
+template <typename T>
+concept CylinderCurvature = contains_type_v<T, CylinderTypes>;
+template <typename T>
+concept ToroidCurvature = contains_type_v<T, ToroidTypes>;
+template <typename T>
+concept EllipsoidCurvature = contains_type_v<T, EllipsoidTypes>;
+template <typename T>
+concept EllipticCylinderCurvature = contains_type_v<T, EllipticCylinderTypes>;
+template <typename T>
+concept TriaxialEllipsoidCurvature = contains_type_v<T, TriaxialEllipsoidTypes>;
+template <typename T>
+concept ParaboloidCurvature = contains_type_v<T, ParaboloidTypes>;
+template <typename T>
+concept ParabolicCylinderCurvature = contains_type_v<T, ParabolicCylinderTypes>;
+template <typename T>
+concept HyperboloidCurvature = contains_type_v<T, HyperboloidTypes>;
+template <typename T>
+concept HyperbolicCylinderCurvature = contains_type_v<T, HyperbolicCylinderTypes>;
+template <typename T>
+concept ConeCurvature = contains_type_v<T, ConeTypes>;
+
+}  // namespace rayx::detail
+
+namespace rayx::model_api {
+
+/// any representation of any shape
+using Curvature = rayx::detail::variant_of_t<FlatCurvature, rayx::detail::SphereTypes, rayx::detail::CylinderTypes, rayx::detail::ToroidTypes,
+                                             rayx::detail::EllipsoidTypes, rayx::detail::EllipticCylinderTypes, rayx::detail::TriaxialEllipsoidTypes,
+                                             rayx::detail::ParaboloidTypes, rayx::detail::ParabolicCylinderTypes, rayx::detail::HyperboloidTypes,
+                                             rayx::detail::HyperbolicCylinderTypes, rayx::detail::ConeTypes, QuadricCurvature, CubicCurvature>;
 
 /// random tilts of the surface normal, drawn per hit
 struct SlopeError {
