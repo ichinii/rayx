@@ -30,6 +30,8 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - `clang-format` 18 formats 8 files differently than they are in the repository; the version is fixed nowhere.
 - `UndulatorSigmaType::Accurate` has no source for its numbers, and its divergence is a quarter smaller than the fit that is common in the
   literature (0.53 instead of 0.69 √(λ/L)).
+- Every source is a batch of its own, and a ray has room for 8 + 2 × objects events in non-sequential tracing. With hundreds of small
+  sources, the trace mostly moves empty slots (`Tracer/Pipeline/Batch.h`, `EventCompactor.h`).
 - No test covers: the undulator, crystal intensities other than the peak, the effect of slope errors, hits on a
   `TrapezoidArea`.
 
