@@ -4,6 +4,7 @@
 #include <optional>
 #include <set>
 #include <utility>
+#include <vector>
 
 #include "rayx/detail/Misc.h"
 #include "rayx/detail/Model/model_api_to_ir.h"
@@ -12,35 +13,51 @@ namespace rayx::detail {
 
 namespace {
 
-bool isFixed(const model_api::Distribution& dist) {
+/// the value all `values` share, nullopt if they differ
+std::optional<double> commonValue(const std::vector<double>& values) {
+    const bool same = !values.empty() && std::all_of(values.begin(), values.end(), [&](const double v) { return v == values.front(); });
+    return same ? std::optional(values.front()) : std::nullopt;
+}
+
+/// the one value `dist` takes, nullopt if it takes several
+std::optional<double> fixedValue(const model_api::Distribution& dist) {
+    using Value = std::optional<double>;
     return std::visit(overload{
-                          [](double) { return true; },
-                          [](const model_api::UniformDistribution& d) { return d.width == 0; },
-                          [](const model_api::GaussianDistribution& d) { return d.standardDeviation == 0; },
-                          [](const model_api::WeightedValuesDistribution& d) {
-                              return std::all_of(d.values.begin(), d.values.end(), [&](double v) { return v == d.values.front(); });
-                          },
+                          [](const double d) -> Value { return d; },
+                          [](const model_api::UniformDistribution& d) { return d.width == 0 ? Value(d.center) : std::nullopt; },
+                          [](const model_api::GaussianDistribution& d) { return d.standardDeviation == 0 ? Value(d.mean) : std::nullopt; },
+                          [](const model_api::WeightedValuesDistribution& d) { return commonValue(d.values); },
                       },
                       dist);
 }
 
-bool isFixed(const model_api::ProductDistribution& dist) {
+std::optional<double> fixedValue(const model_api::ProductDistribution& dist) {
+    using Value = std::optional<double>;
     return std::visit(overload{
-                          [](double) { return true; },
-                          [](const model_api::ValuesDistribution& d) {
-                              return std::all_of(d.values.begin(), d.values.end(), [&](double v) { return v == d.values.front(); });
-                          },
-                          [](const model_api::LinSpaceDistribution& d) { return d.numSamples == 1 || d.from == d.to; },
+                          [](const double d) -> Value { return d; },
+                          [](const model_api::ValuesDistribution& d) { return commonValue(d.values); },
+                          [](const model_api::LinSpaceDistribution& d) { return d.numSamples == 1 || d.from == d.to ? Value(d.from) : std::nullopt; },
                       },
                       dist);
 }
 
-/// coherent: a point or a plane wave, i.e. fixed transverse origin or fixed angles, and fixed depth and energy
+/**
+ *  coherent: all rays belong to one point or plane wave, of one energy. They start with the same phase, at the same depth.
+ *  - a point wave: from one point, in any directions
+ *  - a plane wave: in one direction, from points of one wavefront, which is perpendicular to it. The points spread along x, y
+ *    or both, so the direction (cos psi sin phi, -sin psi, cos psi cos phi) must not have a component along either of those
+ */
 template <typename D>
 bool isCoherent(const std::array<D, 3>& origin, const std::array<D, 2>& angle, const D& energy) {
-    const bool transverseOriginFixed = isFixed(origin[0]) && isFixed(origin[1]);
-    const bool angleFixed            = isFixed(angle[0]) && isFixed(angle[1]);
-    return (transverseOriginFixed || angleFixed) && isFixed(origin[2]) && isFixed(energy);
+    if (!fixedValue(origin[2]) || !fixedValue(energy)) return false;
+
+    const bool xFixed = fixedValue(origin[0]).has_value();
+    const bool yFixed = fixedValue(origin[1]).has_value();
+    if (xFixed && yFixed) return true;
+
+    const auto phi = fixedValue(angle[0]);
+    const auto psi = fixedValue(angle[1]);
+    return phi && psi && (xFixed || *phi == 0) && (yFixed || *psi == 0);
 }
 
 int distributionSize(const model_api::ProductDistribution& dist) {

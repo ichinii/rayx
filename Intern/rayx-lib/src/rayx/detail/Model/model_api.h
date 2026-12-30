@@ -391,8 +391,9 @@ struct PointSource {
     /// ray's intensity
     LocalElectricField polarization;
 
-    /// whether all rays belong to one wave: a point or a plane wave, i.e. fixed transverse origin or fixed angles,
-    /// and fixed depth and energy
+    /// whether all rays belong to one wave of one energy: a point wave, i.e. a fixed origin, or a plane wave, i.e. fixed angles
+    /// and a fixed depth, with an origin that spreads only perpendicular to the direction: along x only if phi is 0, along y
+    /// only if psi is 0. For a tilted plane wave, tilt the source by its `globalTransform`
     RAYX_API bool isCoherent() const;
 };
 
