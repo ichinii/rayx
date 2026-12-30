@@ -29,6 +29,10 @@ rayx is used from source, in three officially supported ways: as a git submodule
 * `rayx::Tracer` traces a beamline on a device chosen with `rayx::DeviceConfig`, with `TraceParams`: the seed,
   sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one
   column per attribute, which `writeCsv` and `writeH5` write to files
+* `rayx::traceBeam` follows one ideal ray through a beamline. Elements are placed along it by distance, direction and grazing angle,
+  and read back in the same coordinates. It gives the focus behind any element, follows a chosen order of a grating, and tells what the
+  beam misses, where it is blocked, and where sequential tracing would end. `rayx::Pose` is a position with three angles, and
+  `rayx::toTransform` and `rayx::toPose` convert it to a `globalTransform` and back
 * `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips
 
 ### New

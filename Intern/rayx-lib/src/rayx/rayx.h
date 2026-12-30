@@ -4,8 +4,8 @@
  *
  *  Include only this header. Every other header lives under rayx/detail/: include none of them directly, they may move
  *  or change without notice. They do document the api this header declares, though: Model/model_api.h the beamline,
- *  Model/model_api_convert.h converting its curvatures, Tracer/Tracer.h tracing, Rays.h the result. Everything in the namespace rayx::detail is
- * internal.
+ *  Model/model_api_convert.h converting its curvatures, Tracer/TraceBeam.h placing its objects, Tracer/Tracer.h tracing, Rays.h the result.
+ *  Everything in the namespace rayx::detail is internal.
  */
 
 #pragma once
@@ -17,9 +17,11 @@
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Io/Rml.h"
 #include "rayx/detail/Material/Materials.h"
+#include "rayx/detail/Model/Pose.h"
 #include "rayx/detail/Model/model_api.h"
 #include "rayx/detail/Model/model_api_convert.h"
 #include "rayx/detail/Tracer/DeviceConfig.h"
+#include "rayx/detail/Tracer/TraceBeam.h"
 #include "rayx/detail/Tracer/Tracer.h"
 
 namespace rayx {

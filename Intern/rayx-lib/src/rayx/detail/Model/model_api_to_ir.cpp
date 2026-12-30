@@ -612,6 +612,14 @@ model_ir::BakedMaterialSet toIr(Context ctx) {
     };
 }
 
+std::vector<model_ir::Object> toIrObjects(Context& ctx, const model_api::Beamline& beamline) {
+    std::vector<model_ir::Object> objects;
+    const auto& [apiObjects] = beamline;
+    objects.reserve(apiObjects.size());
+    for (const auto& object : apiObjects) objects.push_back(toIr(ctx, object));
+    return objects;
+}
+
 }  // namespace
 
 //////////////////////////////////////////////////////////////
@@ -620,12 +628,7 @@ model_ir::BakedMaterialSet toIr(Context ctx) {
 
 model_ir::Beamline toIr(const model_api::Beamline& beamline) {
     Context ctx;
-
-    std::vector<model_ir::Object> objects;
-    const auto& [apiObjects] = beamline;
-    objects.reserve(apiObjects.size());
-    for (const auto& object : apiObjects) objects.push_back(toIr(ctx, object));
-
+    auto objects          = toIrObjects(ctx, beamline);
     auto bakedMaterialSet = toIr(std::move(ctx));
 
     RAYX_VERB << "lowered to " << objects.size() << " object(s) and " << bakedMaterialSet.entries.size() << " material(s)";
@@ -634,6 +637,16 @@ model_ir::Beamline toIr(const model_api::Beamline& beamline) {
         .objects          = std::move(objects),
         .bakedMaterialSet = std::move(bakedMaterialSet),
     };
+}
+
+std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline) {
+    Context ctx;
+    return toIrObjects(ctx, beamline);
+}
+
+model_ir::Curvature toIr(const model_api::Curvature& curvature) {
+    Context ctx;
+    return toIr(ctx, curvature);
 }
 
 }  // namespace rayx::detail

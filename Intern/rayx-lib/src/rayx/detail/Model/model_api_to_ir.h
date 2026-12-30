@@ -37,4 +37,10 @@ ProductDimensions productDimensions(const model_api::ProductSource& source);
  */
 model_ir::Beamline toIr(const model_api::Beamline& beamline);
 
+/// lowers only the objects. Their materials are indices into a set that nobody bakes: enough for where a ray goes, and it needs no data
+std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline);
+
+/// lowers one curvature, as that of an element with an area
+model_ir::Curvature toIr(const model_api::Curvature& curvature);
+
 }  // namespace rayx::detail
