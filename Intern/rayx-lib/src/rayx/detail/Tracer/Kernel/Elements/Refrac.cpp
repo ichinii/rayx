@@ -18,7 +18,7 @@ calculates refracted ray
 ALPAKA_FN_ACC
 void refrac2D(Ray& __restrict ray, glm::dvec3 normal, double density_z, double density_x) {
     // Rotation to fit collision normal to element normal (see Wiki)
-    double eps1 = -glm::atan(normal.x / normal.y);
+    double eps1 = -glm::atan(normal.x, normal.y);  // of both, as the normal may point below the xz plane
     double del1 = glm::asin(normal.z);
 
     double cos_d = glm::cos(-del1);
