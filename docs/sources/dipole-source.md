@@ -13,8 +13,10 @@ Each ray is drawn like this:
 ```mermaid
 graph TD
   A["φ, uniform"] --> B[start on the arc]
-  E["energy, from the spectrum"] --> P["ψ, from the radiation at this energy"]
-  P --> F["polarization, from energy and ψ"]
+  E["energy, from the spectrum"] --> R["angle to the electron, from the radiation at this energy"]
+  R --> F["polarization, from energy and this angle"]
+  R --> P["ψ, the sum of both"]
+  D["angle of the electron, Gaussian"] --> P
 ```
 
 ## Fields
@@ -30,7 +32,7 @@ graph TD
 | `photonEnergy` | eV | centre of the energy band |
 | `energySpread` | eV | full width of the energy band, 0 for a single energy |
 | `horizontalDivergence` | rad | full width of φ |
-| `verticalElectronBeamDivergence` | mrad | standard deviation; currently practically without effect, see [Limitations](#limitations) |
+| `verticalElectronBeamDivergence` | **µrad** | vertical divergence of the electron beam, standard deviation, cut off at 4.5 of them |
 | `globalTransform` | | places the source |
 
 RAYX does not derive the critical energy, so compute it:
@@ -61,6 +63,8 @@ Traced with 1.7 GeV and R = 4.35 m
 - The higher the photon energy, the narrower the beam.
 - In the orbit plane the light is linearly polarized, horizontally. Off it, it becomes circular, with opposite
   handedness above and below. $V = 2\,\text{Im}(E_h^* E_v)$, $I = |E_h|^2 + |E_v|^2$.
+- A divergent electron beam widens the beam: its divergence and that of the radiation add in quadrature. The polarization
+  of a ray follows from its angle to the electron.
 
 ## Example
 
@@ -117,11 +121,5 @@ Traced with 1.7 GeV and R = 4.35 m
 !!! warning "Weigh the rays with I / I₀, not with |E|²"
     Both the number of rays and each ray's $|E|^2$ follow the radiation's intensity. The sum of $|E|^2$ counts it twice and makes
     the beam look too narrow. Divide by the emitted intensity of the same ray, see [Intensity](../guide/results.md#intensity).
-
-!!! warning "`verticalElectronBeamDivergence` has practically no effect"
-    Realistic values in mrad do not widen the beam yet.
-
-- **Keep the energy band narrow.** Vertical angles end at three standard deviations of the band's centre energy. In a band from
-  20 eV to 10 keV this cuts the wide angles of the low energies: the rms below 500 eV is 0.42 instead of 0.49 mrad.
 
 Reference: [`DipoleSource`](../rayxLib/structrayx_1_1model__api_1_1DipoleSource.md)

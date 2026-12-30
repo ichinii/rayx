@@ -25,7 +25,7 @@ Curvature exaggerated
 | [`ParaboloidCurvature`](#paraboloid) | verified | type 1 needs a negative `parameterP` |
 | [`ConeCurvature`](#cone) | verified, approximate | focus slightly too far |
 | [`QuadricCurvature`](#quadric) | verified | hit from one side only |
-| [`CubicCurvature`](#cubic) | **wrong**, do not use | |
+| [`CubicCurvature`](#cubic) | hits and reflection verified | |
 
 Verified means: traced, and the rays hit the surface, reflect about its normal and focus where theory says.
 
@@ -218,10 +218,19 @@ cannot be hit [from behind](index.md#front-and-back).
 
 ## Cubic
 
-A quadric with six more terms of third order.
+A [quadric](#quadric) with six more terms of third order. The surface is
 
-!!! warning "Do not use `CubicCurvature`"
-    Every hit is recorded at x = 0, and the normal ignores the terms of third order, so rays are reflected in wrong
-    directions.
+$$
+F + b_{12} x^2 y + b_{13} x^2 z + b_{21} x y^2 + b_{23} y^2 z + b_{31} x z^2 + b_{32} y z^2 = 0
+$$
+
+with $F$ and its coefficients $a_{ij}$ as above. `psi` turns the surface about x: the coefficients belong to coordinates that are
+rotated against the element's by this angle,
+
+$$
+y' = y \cos\psi - z \sin\psi \qquad z' = z \cos\psi + y \sin\psi
+$$
+
+A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, from either side, so there is no `icurv`.
 
 Reference: [all curvatures](../reference/index.md#elements)

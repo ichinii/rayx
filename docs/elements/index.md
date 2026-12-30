@@ -83,7 +83,7 @@ and on the behavior, in both tracing modes:
 
 | Curvature | From −y |
 |---|---|
-| flat, [toroid](curvatures.md#toroid) | hit |
+| flat, [toroid](curvatures.md#toroid), [cubic](curvatures.md#cubic) | hit |
 | sphere, cylinder, ellipsoid, paraboloid, cone, [quadric](curvatures.md#quadric) | missed, or hit at a wrong place: a sphere near normal incidence at y = 2R |
 
 | Behavior | If hit from −y |

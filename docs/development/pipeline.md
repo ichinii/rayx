@@ -52,8 +52,7 @@ All numbers are `double`, the phase of the field included.
 | Surface | Method | Error |
 |---|---|---|
 | flat, quadric | closed form | round-off |
-| toroid | Newton's method along the ray, to steps below 1e-9 mm. No hit after 50 steps | round-off |
-| cubic | Newton's method taken over from RAY-UI, to steps below 1e-3 mm, with parts in `float` | large, see [curvatures](../elements/curvatures.md) |
+| toroid, cubic | Newton's method along the ray, to steps below 1e-9 mm. No hit after 50 steps | round-off |
 
 Measured on a flat surface, a sphere and a toroid of 20 m radius, hit 1 m from the source: at most 6e-12 mm off the surface.
 

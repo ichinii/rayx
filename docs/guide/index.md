@@ -46,7 +46,7 @@ Lengths are in mm, angles in rad, energies in eV. The exceptions:
 | nm | thickness of [coatings](../elements/mirrors.md#coatings) and [foils](../elements/foils.md), `designWavelength` of [zone plates](../elements/zone-plates.md), `dSpacing2` of [crystals](../elements/crystals.md); nm³ for `unitCellVolume` |
 | arcsec | [slope errors](../elements/slope-errors.md) |
 | m, µm, µrad | [undulator](../sources/simple-undulator-source.md): length; size and divergence of the electron beam |
-| m, GeV, keV, mrad | [dipole](../sources/dipole-source.md): radius, electron energy, critical energy, divergence of the electron beam |
+| m, GeV, keV, µrad | [dipole](../sources/dipole-source.md): radius, electron energy, critical energy, divergence of the electron beam |
 | 1/mm, g/cm³ | line density of [gratings](../elements/gratings.md), density of [materials](materials.md) |
 
 ## Names in Python and C++

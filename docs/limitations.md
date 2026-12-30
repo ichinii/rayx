@@ -38,14 +38,14 @@ with theory by hand. What did not agree is in the next section.
 | Where | Problem | Until it is fixed |
 |---|---|---|
 | [Toroids](elements/curvatures.md#toroid) | near normal incidence all rays can miss | use a sphere there |
-| [Curvatures](elements/curvatures.md#status) | `CubicCurvature` is wrong, four others are wrong for certain values or angles | check the status table |
-| [Curved elements](elements/index.md#front-and-back) | from behind, all but toroids are missed or hit at a wrong place | hit them from the front |
+| [Curvatures](elements/curvatures.md#status) | four of them are wrong or inaccurate for certain values or angles | check the status table |
+| [Curved elements](elements/index.md#front-and-back) | from behind, all but toroids and cubics are missed or hit at a wrong place | hit them from the front |
 | [Gratings, zone plates](elements/index.md#front-and-back) | rays from behind pass through | hit them from the front |
 | [Zone plates](elements/zone-plates.md) | every order goes where the design order should go | trace the design order only |
 | [Crystals](elements/crystals.md#asymmetric-cut) | asymmetric ones reflect into the wrong direction | use symmetric ones |
 | [Tilted slits](elements/slits-and-detectors.md#limits-of-the-model) | diffract too little | place them perpendicular to the beam |
 | [Foils](elements/foils.md#limitations) | the phase behind them has an offset | matters only for interference |
-| [Dipole source](sources/dipole-source.md#limitations) | its intensity counts twice; the vertical divergence of the electron beam has practically no effect; in a wide energy band, low energies are too narrow | weigh with [I / I₀](guide/results.md#intensity), keep the band narrow |
+| [Dipole source](sources/dipole-source.md#limitations) | its intensity counts twice | weigh with [I / I₀](guide/results.md#intensity) |
 
 ## What RAYX does not check
 

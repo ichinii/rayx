@@ -7,21 +7,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
 ## Dipole source
 
-### 1. `verticalElectronBeamDivergence` has practically no effect
-
-- **Expected:** the electron beam's divergence widens the vertical angles, its unit is mrad (`Model/model_api.h:488`).
-- **Actual:** measured rms of psi at 500 eV, 1.7 GeV, R = 4.35 m:
-
-  | Value | 0 | 1 | 100 | 500 |
-  |---|---|---|---|---|
-  | rms psi [mrad] | 0.339 | 0.339 | 0.373 | 0.846 |
-
-- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:172` cuts the draw at 0.002 standard deviations, `:200` scales the
-  value by 0.001.
-- **Suspicion:** the code expects µrad. The RML import passes RAY-UI's `verEbeamDiv` on unconverted
-  (`Io/Rml/RmlSources.cpp:360`), so check its unit too. Even in µrad the draw is close to uniform, not Gaussian.
-- **Docs:** `docs/sources/dipole-source.md`, table "Fields" and section "Limitations"; `docs/limitations.md`
-
 ### 2. The intensity counts twice
 
 - **Expected:** either the density of the rays or their |E|² follows the radiation's intensity.
@@ -76,31 +61,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Docs:** `docs/guide/results.md`, "Order of the rows"; `docs/guide/tracing.md`, "Batches"
 
 ## Curvatures
-
-### 8. `CubicCurvature`: every ray is treated as if it were at x = 0
-
-- **Expected:** the hit keeps the ray's x.
-- **Actual:** position and direction get x = 0. Measured, R = 20000 mm, phi = 1 mrad from 1 m: hit at x = 0 instead of 1 mm.
-- **Where:** `Tracer/Kernel/Elements/Cubic.cpp:12` and `:22`
-- **Docs:** `docs/elements/curvatures.md`, "Status" and "Cubic"; also for 9 to 11; `docs/limitations.md`
-
-### 9. `CubicCurvature`: the normal ignores the terms of third order
-
-- **Actual:** `fx, fy, fz` use only the a coefficients. Measured with y = z² / (10000 − z²) at z = −42.8 mm: the slope used
-  for the reflection is −0.00856, that of the surface −0.01282.
-- **Where:** `Tracer/Kernel/Elements/Collision.cpp`, end of `getCubicCollision`
-
-### 10. `CubicCurvature`: wrong hits when a ray travels mainly along local y
-
-- **Actual:** in the branch `cs == 2` the term `2 a24 yy + a44 + a22 yy²` is only partly multiplied by `am²`. Measured: 0.034 mm
-  off the surface at 0.8 rad grazing, fine at 0.05 rad.
-- **Where:** `Collision.cpp`, `getCubicCollision`. The branch `cs == 1` seems to have a similar misplaced bracket (`cu.a44 * al²`),
-  not measured.
-
-### 11. `CubicCurvature`: hits behind the ray count in sequential tracing
-
-- **Actual:** the check is commented out. Measured: a source at z = 2000 mm emitting along +z hits an element at z = 1000 mm.
-- **Where:** `Collision.cpp`, `getCubicCollision`, "intersection point is in the negative direction"
 
 ### 14. `ParaboloidCurvature` type 1 needs a negative `parameterP`
 
@@ -221,14 +181,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Where:** `Tracer/model_ir_to_core.h`, `Model/model_api_to_ir.cpp`: use structured bindings, as the other `toIr` do
 - **Docs:** `docs/development/model-layers.md`, "Where the compiler is silent"
 
-### 34. Dipole: in a wide energy band the vertical angles of low energies are cut
-
-- **Expected:** each ray's vertical angle follows the radiation at its own energy.
-- **Actual:** the angles are drawn within three standard deviations of the band's *centre* energy. Measured, band 20 eV to 10 keV: rms of psi
-  below 500 eV 0.417 mrad instead of 0.491, nothing beyond 0.89 mrad.
-- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp`
-- **Docs:** `docs/sources/dipole-source.md`, "Limitations"; `docs/limitations.md`
-
 ### 36. A tilted slit deflects too little
 
 - **Expected:** a slit w × h met at the grazing angle θ deflects by about λ/w in x and λ/(h sin θ) in the plane of the tilt.
@@ -252,7 +204,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - `clang-format` 18 formats 8 files differently than they are in the repository; the version is fixed nowhere.
 - `UndulatorSigmaType::Accurate` has no source for its numbers, and its divergence is a quarter smaller than the fit that is common in the
   literature (0.53 instead of 0.69 √(λ/L)).
-- No test covers: the undulator, crystal intensities, the diffraction of rectangular slits, convex shapes other than the sphere, `FigureRotation::Plane` and `A11`, hits on a cubic, the effect of slope errors, hits on a
+- No test covers: the undulator, crystal intensities, the diffraction of rectangular slits, convex shapes other than the sphere, `FigureRotation::Plane` and `A11`, the effect of slope errors, hits on a
   `TrapezoidArea`.
 
 # Fixed
@@ -261,6 +213,11 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 
 | | Bug |
 |---|---|
+| 1 | `verticalElectronBeamDivergence` has practically no effect |
+| 8 | `CubicCurvature`: every ray is treated as if it were at x = 0 |
+| 9 | `CubicCurvature`: the normal ignores the terms of third order |
+| 10 | `CubicCurvature`: wrong hits when a ray travels mainly along local y |
+| 11 | `CubicCurvature`: hits behind the ray count in sequential tracing |
 | 12 | `SphereCurvature` with a negative radius is hit on the far side |
 | 13 | `CylinderCurvature` with radius 0: every ray misses |
 | 21 | A ray in or parallel to a flat element's plane hits at NaN or infinity |
@@ -268,6 +225,7 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 | 27 | Circular openings diffract too little by a factor of √2 |
 | 28 | `order` of an `Absorbed` event is that of the previous element |
 | 33 | A release does not update the version in `flake.nix` (no test) |
+| 34 | Dipole: in a wide energy band the vertical angles of low energies are cut |
 | 35 | Rays miss large toroids at random |
 
 # Cleanup
