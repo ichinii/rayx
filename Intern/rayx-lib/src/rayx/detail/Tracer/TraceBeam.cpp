@@ -754,29 +754,29 @@ const BeamFocus& BeamPath::focus(const std::optional<int> after) const {
 
 std::ostream& operator<<(std::ostream& os, const BeamPath& path) {
     const auto degrees = [](const double rad) { return rad * 180 / PI; };
-    const auto near    = [](const double a, const double b) { return std::abs(a - b) < 1e-6; };
+    const auto isAt    = [](const double a, const double b) { return std::abs(a - b) < 1e-6; };
 
     std::ostringstream s;  // keeps the flags of `os`
     s << std::fixed;
     for (const auto& hit : path.hits) {
         const auto& c = hit.coordinates;
         s << "object " << std::left << std::setw(5) << hit.objectId << std::right << std::setprecision(1) << std::setw(10) << c.distance << " mm  ";
-        if (near(c.grazing, PI / 2)) {
+        if (isAt(c.grazing, PI / 2)) {
             s << "head on";
         } else {
-            if (near(c.direction, BeamDirection::Up))
+            if (isAt(c.direction, BeamDirection::Up))
                 s << "up     ";
-            else if (near(c.direction, BeamDirection::Left))
+            else if (isAt(c.direction, BeamDirection::Left))
                 s << "left   ";
-            else if (near(c.direction, BeamDirection::Right))
+            else if (isAt(c.direction, BeamDirection::Right))
                 s << "right  ";
-            else if (near(std::abs(c.direction), BeamDirection::Down))
+            else if (isAt(std::abs(c.direction), BeamDirection::Down))
                 s << "down   ";
             else
                 s << std::setprecision(2) << std::setw(7) << degrees(c.direction);
             s << std::setprecision(4) << std::setw(9) << degrees(c.grazing);
         }
-        if (!near(c.spin, 0)) s << "  spin " << std::setprecision(2) << degrees(c.spin);
+        if (!isAt(c.spin, 0)) s << "  spin " << std::setprecision(2) << degrees(c.spin);
         if (std::abs(c.hitX) >= 5e-4 || std::abs(c.hitZ) >= 5e-4) s << "  hit " << std::setprecision(3) << c.hitX << ", " << c.hitZ << " mm";
         if (hit.blocked) s << "  blocked";
         s << '\n';
