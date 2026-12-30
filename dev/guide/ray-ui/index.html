@@ -2635,6 +2635,8 @@ the elements after it.</p>
   nothing, and <code>grazingIncAngle</code> does not turn the element.</li>
 <li><strong>Curvatures</strong> come from what RAY-UI writes out: the radii, or an ellipsoid's or paraboloid's arms. If an ellipsoid's design angle does
   not belong to its arms, it gets the arms that belong to its half axes.</li>
+<li><strong>Figure rotation</strong> of an ellipsoid or paraboloid: "Yes" gives the shape itself, "plane" its
+  <a href="../../elements/curvatures/#ellipsoid-paraboloid-hyperboloid">cylinder</a>, and "a11" an ellipsoid of three half axes or a quadric.</li>
 <li><strong>Groups</strong> are resolved: their placement is applied to the objects in them.</li>
 </ul>
 <h2 id="objects">Objects<a class="headerlink" href="#objects" title="Permanent link">&para;</a></h2>
@@ -2897,8 +2899,34 @@ agree within about 10⁻⁸ mm and directions within 10⁻¹⁰, with these exce
 </tr>
 </tbody>
 </table>
-<p>Intensities are compared for one coated mirror only, they agree within 10⁻³. Random sources are not compared with RAY-UI
-exports.</p>
+<p>Intensities agree, too. Nearly all of these files are set to "100%", so only two say something about a material:</p>
+<table>
+<thead>
+<tr>
+<th>Compared</th>
+<th>Agree within</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>everything without loss: mirrors, gratings, zone plates</td>
+<td>10⁻⁹</td>
+</tr>
+<tr>
+<td>a mirror with two layers of gold</td>
+<td>10⁻³</td>
+</tr>
+<tr>
+<td>a crystal, at one angle and energy</td>
+<td>10⁻⁵</td>
+</tr>
+<tr>
+<td>a foil</td>
+<td>not compared: RAY-UI's export shows no loss, although the file asks for one</td>
+</tr>
+</tbody>
+</table>
+<p>Random sources are not compared with RAY-UI exports.</p>
 <div class="admonition note">
 <p class="admonition-title">Open: the sign of circular polarization</p>
 <p>It is not known which handedness RAY-UI's <code>circularPol</code> has. An imported beam with circular polarization may have the

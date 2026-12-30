@@ -1295,6 +1295,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#which-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which one?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#one-shape-several-structs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2576,6 +2587,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#which-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which one?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#one-shape-several-structs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2756,6 +2778,41 @@ along +y. <strong>Concave</strong> means bent towards +y, the side the beam arri
 <p>Curvature exaggerated</p>
 </figcaption>
 </figure>
+<h2 id="which-one">Which one?<a class="headerlink" href="#which-one" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>The mirror should</th>
+<th>Take</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>image a point onto a point</td>
+<td><a href="#ellipsoid"><code>EllipsoidArms</code></a>, sharp; or <a href="#toroid"><code>ToroidArms</code></a>, easier to make, with aberrations</td>
+</tr>
+<tr>
+<td>make the beam parallel, or focus a parallel one</td>
+<td><a href="#paraboloid"><code>ParaboloidArm</code></a>, or a toroid with a <code>Parallel</code> arm</td>
+</tr>
+<tr>
+<td>focus along the beam only, as in a <a href="../../guide/recipes/#focus-with-a-kb-pair">KB pair</a></td>
+<td><a href="#ellipsoid"><code>EllipticCylinderArms</code></a>, or <a href="#sphere-and-cylinder"><code>CylinderArms</code></a>, <code>Meridional</code></td>
+</tr>
+<tr>
+<td>focus across the beam only</td>
+<td><a href="#sphere-and-cylinder"><code>CylinderArms</code></a>, <code>Sagittal</code>; or <a href="#cone"><code>ConeArms</code></a> for a long mirror</td>
+</tr>
+<tr>
+<td>focus differently along and across</td>
+<td><a href="#toroid"><code>ToroidSeparateArms</code></a></td>
+</tr>
+<tr>
+<td>move the focus of a beam that already converges</td>
+<td><a href="#hyperboloid"><code>HyperboloidArms</code></a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="one-shape-several-structs">One shape, several structs<a class="headerlink" href="#one-shape-several-structs" title="Permanent link">&para;</a></h2>
 <p>A shape can be given by what it images, by its radii or by its half axes. Take the one you have the numbers for:</p>
 <table>
@@ -2879,10 +2936,43 @@ along +y. <strong>Concave</strong> means bent towards +y, the side the beam arri
 <li>All lengths are in mm, all angles in rad.</li>
 <li>θ belongs to the shape. It does not place the element, its <a href="../../guide/placement/">transform</a> does.</li>
 <li>An arm below 0 is <strong>virtual</strong>: the beam arrives converging towards a source beyond the mirror, or leaves as if it came from an image
-  there.</li>
+  there. Arms are never 0.</li>
 <li>For a parallel beam, give a sphere, cylinder, toroid or cone <code>Parallel</code> instead of a length. The ellipsoid becomes a
   <a href="#paraboloid">paraboloid</a>.</li>
 </ul>
+<p>The signs of the arms also tell the bend:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Concave</th>
+<th>Convex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sphere, cylinder, toroid, cone</td>
+<td><span class="arithmatex">\(1/p + 1/q &gt; 0\)</span></td>
+<td><span class="arithmatex">\(1/p + 1/q &lt; 0\)</span></td>
+</tr>
+<tr>
+<td><a href="#ellipsoid">ellipsoid</a> and its cylinders</td>
+<td>both arms &gt; 0</td>
+<td>both arms &lt; 0</td>
+</tr>
+<tr>
+<td><a href="#paraboloid">paraboloid</a></td>
+<td>arm &gt; 0</td>
+<td>arm &lt; 0</td>
+</tr>
+<tr>
+<td><a href="#hyperboloid">hyperboloid</a></td>
+<td>the virtual arm is the longer one</td>
+<td>the real arm is the longer one</td>
+</tr>
+</tbody>
+</table>
+<p>If <span class="arithmatex">\(1/p + 1/q = 0\)</span>, two <code>Parallel</code> arms included, the surface would be flat: the trace throws <code>InvalidInputError</code>.</p>
 <p>At the origin, the radii along z (<a href="../../reference/glossary/#meridional">meridional</a>, <span class="arithmatex">\(R\)</span>) and along x
 (<a href="../../reference/glossary/#sagittal">sagittal</a>, <span class="arithmatex">\(\rho\)</span>) that focus from <span class="arithmatex">\(p\)</span> to <span class="arithmatex">\(q\)</span> are</p>
 <div class="arithmatex">\[
@@ -2984,16 +3074,16 @@ x^2 + \left(\sqrt{(y - R)^2 + z^2} - |R - \rho|\right)^2 = \rho^2
 <p>Each also comes as a cylinder with the same profile along z, straight along x. It focuses meridionally only: a Kirkpatrick-Baez (KB)
 pair is two elliptic cylinders, one deflecting up or down, the other sideways.</p>
 <h3 id="ellipsoid">Ellipsoid<a class="headerlink" href="#ellipsoid" title="Permanent link">&para;</a></h3>
-<p>Both arms real. In <code>EllipsoidAxes</code>, <code>entranceArmLength</code> tells where on the ellipsoid the mirror lies:</p>
+<p>Both arms real, or both virtual for its outside. In <code>EllipsoidAxes</code>, <code>entranceArmLength</code> tells where on the ellipsoid the mirror lies:</p>
 <div class="arithmatex">\[
-a = \frac{p + q}{2} \qquad b = \sqrt{p \, q} \, \sin\theta
+a = \frac{|p + q|}{2} \qquad b = \sqrt{p \, q} \, \sin\theta
 \]</div>
 <p><code>TriaxialEllipsoidArms</code> has the same profile along z, and any <code>sagittalRadius</code> along x.</p>
 <h3 id="paraboloid">Paraboloid<a class="headerlink" href="#paraboloid" title="Permanent link">&para;</a></h3>
 <p>One arm, to the focus. <code>focus</code> tells what lies there: with <code>Source</code> it collimates, with <code>Image</code> it focuses parallel light. In
-<code>ParaboloidVertex</code>, the radius at the tip replaces the angle: <span class="arithmatex">\(2 \, r \sin^2\theta\)</span> for the arm <span class="arithmatex">\(r\)</span>.</p>
+<code>ParaboloidVertex</code>, the radius at the tip replaces the angle: <span class="arithmatex">\(2 \, |r| \sin^2\theta\)</span> for the arm <span class="arithmatex">\(r\)</span>.</p>
 <h3 id="hyperboloid">Hyperboloid<a class="headerlink" href="#hyperboloid" title="Permanent link">&para;</a></h3>
-<p>One arm real, the other virtual. It moves the focus of a beam, and is concave if the virtual arm is the longer one.</p>
+<p>One arm real, the other virtual. It moves the focus of a beam.</p>
 <div class="arithmatex">\[
 a = \frac{|p + q|}{2} \qquad b = \sqrt{-p \, q} \, \sin\theta
 \]</div>
@@ -3083,7 +3173,9 @@ from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.0006 mm wide (rms) instea
 </tr>
 </tbody>
 </table>
-<p>The magnification is <span class="arithmatex">\(q / p\)</span>. If the curvature is another shape, or nothing fits, <code>convert</code> throws <code>InvalidInputError</code>.</p>
+<p>The magnification is <span class="arithmatex">\(q / p\)</span>. <code>convert</code> throws <code>InvalidInputError</code> if the curvature is another shape, if something is missing, or if no arms and
+angle fit. In C++, what can never work does not even compile, such as making an ellipsoid from a <code>SphereRadius</code>.</p>
+<p>Reference: <a href="../../rayxLib/model__api__convert_8h/"><code>model_api_convert.h</code></a></p>
 <h2 id="quadric">Quadric<a class="headerlink" href="#quadric" title="Permanent link">&para;</a></h2>
 <p>Any surface of second order:</p>
 <div class="arithmatex">\[

@@ -2569,7 +2569,8 @@ one, the kernel would need <code>std::vector</code>.</p>
 <h2 id="what-each-step-does">What each step does<a class="headerlink" href="#what-each-step-does" title="Permanent link">&para;</a></h2>
 <p><strong><code>toIr</code></strong>, in <code>Model/model_api_to_ir.cpp</code>:</p>
 <ul>
-<li>turns sphere, ellipsoid, paraboloid, cone and cylinder into a quadric. Nine <a href="../../elements/curvatures/">curvatures</a> become four</li>
+<li>turns every <a href="../../elements/curvatures/">curvature</a> but flat, toroid and cubic into a quadric. 27 structs become four. Each shape is lowered from
+  one of its structs, which <a href="../../elements/curvatures/#converting"><code>convert</code></a> gives, so its equation is written once</li>
 <li>collects the <a href="../../guide/materials/">materials</a>, each once, and computes a table of refractive indices for each. A constant
   index is a table of one entry. Layers and substrates keep only an index</li>
 <li>turns the <code>couplingId</code>s of a <a href="../../sources/point-and-product-source/"><code>ProductSource</code></a> into numbered dimensions</li>

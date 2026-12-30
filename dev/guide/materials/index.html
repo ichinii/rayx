@@ -2766,7 +2766,7 @@ and the same at 60 keV as at 30 keV.</p>
 each element when it first reads the table.</p>
 <h2 id="constant-index">A constant refractive index<a class="headerlink" href="#constant-index" title="Permanent link">&para;</a></h2>
 <p><code>ConstantRefractiveIndex</code> has one field, <code>refractiveIndex</code>: the complex number <span class="arithmatex">\(n + ik\)</span>, not 0, with <span class="arithmatex">\(k \ge 0\)</span>. It holds at every
-photon energy. Two are predefined:</p>
+photon energy. For any other index, the trace throws <code>InvalidInputError</code>. Two are predefined:</p>
 <table>
 <thead>
 <tr>
