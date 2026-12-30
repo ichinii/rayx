@@ -49,7 +49,7 @@ $$
 G_1(y) = y \int_y^\infty K_{5/3}(x)\, dx \qquad y = E / E_c
 $$
 
-It is largest at $0.29\,E_c$. Every ray therefore stands for the same radiated power, not for the same number of photons.
+It is largest at $0.29\,E_c$. Every ray has the intensity 1 and stands for the same radiated power, not for the same number of photons.
 Within a narrow band there is no difference. In a wide one, weigh each ray with $1/E$ to count photons.
 
 ## Vertical angle and polarization
@@ -115,11 +115,5 @@ Traced with 1.7 GeV and R = 4.35 m
         .horizontalDivergence           = 1e-3,
     };
     ```
-
-## Limitations
-
-!!! warning "Weigh the rays with I / I₀, not with |E|²"
-    Both the number of rays and each ray's $|E|^2$ follow the radiation's intensity. The sum of $|E|^2$ counts it twice and makes
-    the beam look too narrow. Divide by the emitted intensity of the same ray, see [Intensity](../guide/results.md#intensity).
 
 Reference: [`DipoleSource`](../rayxLib/structrayx_1_1model__api_1_1DipoleSource.md)

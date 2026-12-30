@@ -5,37 +5,6 @@ After fixing a bug here, check that the documentation in `docs/` still tells the
 Found while writing the documentation. The numbers stay when a bug is [fixed](#fixed). Paths are relative to `Intern/rayx-lib/src/rayx/detail/`, line
 numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
-## Dipole source
-
-### 2. The intensity counts twice
-
-- **Expected:** either the density of the rays or their |E|² follows the radiation's intensity.
-- **Actual:** both do. Summing |E|² gives a beam that is too narrow: measured rms of psi 0.284 mrad instead of 0.339 mrad,
-  at 500 eV. |E|² is not normalized either, it is of the order of 1e13.
-- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:270` draws psi by intensity, `:314` gives the ray a field of that
-  intensity.
-- **Docs:** `docs/sources/dipole-source.md`, section "Limitations"; `docs/limitations.md`
-
-### 3. The spectrum drops by about 37 % below 1e-4 critical energies
-
-- **Expected:** a continuous spectrum.
-- **Actual:** the approximation for low energies gives 0.062 where the table starts with 0.097. Its factor 1.333 should be
-  about 2.15.
-- **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp:97`. The approximation for high energies in `:95` is never used,
-  the table overwrites it, and it is wrong as well (see the TODO there).
-- **Docs:** none
-
-## Point and product source
-
-### 4. `isCoherent()` is true for tilted plane waves
-
-- **Expected:** true only if all rays belong to one wave.
-- **Actual:** true for any fixed angles. All rays start with the same phase in the plane z = 0, so with angles other than 0
-  the wavefront is not perpendicular to the rays. Measured at phi = 1 mrad, 1 keV, a 1 mm wide source: the optical path
-  lengths on a screen across the beam differ by 806 wavelengths.
-- **Where:** `Model/model_api.cpp:43`
-- **Docs:** `docs/sources/point-and-product-source.md`, section "Coherent waves"
-
 ## Comments in the headers
 
 ### 5. Random draws also depend on the total number of rays
@@ -68,34 +37,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Actual:** with a positive one every ray misses. RAY-UI writes it negative, so imports are fine. The type is a `double`, too.
 - **Where:** `toIr(ParaboloidCurvature)`; `Model/model_api.h`
 - **Docs:** `docs/elements/curvatures.md`, "Paraboloid"; `docs/limitations.md`
-
-### 15. `EllipsoidCurvature` with `designGrazingIncidenceAngle` 0 is a wrong ellipsoid
-
-- **Expected:** by the comment "if design angle not given, take incidenceAngle".
-- **Actual:** the origin lies at the end of the short axis, right only for equal arms. Measured, 2 m to 1 m at 50 mrad:
-  1/q = 0.757e-3 instead of 1e-3 per mm.
-- **Where:** `toIr(EllipsoidCurvature)`
-- **Docs:** `docs/elements/curvatures.md`, "Ellipsoid"; `docs/limitations.md`
-
-### 16. `ToroidType::Convex` is a saddle
-
-- **Expected:** convex both ways.
-- **Actual:** only the short radius changes its sign. A negative `longRadius` works and gives the missing cases.
-- **Where:** `Collision.cpp`, `getToroidCollision`; the enum in `Model/model_api.h` says nothing
-- **Docs:** `docs/elements/curvatures.md`, "Toroid"; also for 17 and 18; `docs/limitations.md`
-
-### 17. Toroid: rays with |x| above `shortRadius` hit instead of missing
-
-- **Actual:** x is clamped to 0.95 ρ. Measured, ρ = 50 mm: rays at x = 51, 60 and 200 mm all hit at (47.5, 34.8, −63.7).
-- **Where:** `getToroidCollision`, `if (xx * xx > shortRad * shortRad)`
-
-### 18. Toroid: rays miss it near normal incidence, or hit at NaN
-
-- **Expected:** a toroid can be hit at any angle, as a sphere can.
-- **Actual:** traced with R = ρ = 1000 mm at normal incidence, a fan of 2 mrad: no ray is lost with the source at 999 mm, **all** at 1001 mm,
-  half of them at 2000 mm. Without any z component in the direction the position is NaN and the event `HitElement`.
-- **Where:** `getToroidCollision`. It starts where the ray crosses the plane z = 0, for a ray almost along y far from the surface, and
-  runs to the other side of the ring. `normalized_dir` divides by z.
 
 ### 19. `ConeCurvature` focuses slightly too far
 
@@ -139,25 +80,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Where:** `Tracer/Kernel/Elements/LineDensity.cpp:57`, `Io/Rml/RmlElements.cpp:635`
 - **Docs:** `docs/elements/zone-plates.md`, table "Fields"; `docs/limitations.md`
 
-## Crystals, slits, foils
-
-### 26. An asymmetrically cut crystal reflects into the wrong direction
-
-- **Expected:** with `offsetAngle` α, in at θB − α, out at θB + α.
-- **Actual:** the reflectivity includes α, the direction does not. Measured, Si(111), 10 keV, α = 5°: in and out at 6.40°, instead
-  of out at 16.40°.
-- **Where:** `Tracer/Kernel/Elements/Behave.cpp:55`
-- **Docs:** `docs/elements/crystals.md`, "Asymmetric cut"; `docs/limitations.md`
-
-### 29. The phase behind a foil counts the foil's thickness twice
-
-- **Expected:** a foil of vacuum changes nothing.
-- **Actual:** the transmission amplitude contains the full crossing, but the free flight over the same distance is added too.
-  Measured, 100 nm Be at 1 keV: k d too much. Intensity and polarization are right.
-- **Where:** `Behave.cpp`, `behaveFoil`. A factor exp(−i k d sin θ) would fix it. `tests/analytic/Foil.cpp` compares with an amplitude
-  that has the same error.
-- **Docs:** `docs/elements/foils.md`, "Limitations"; `docs/limitations.md`
-
 ## Others
 
 ### 30. `maxBatchSize` × `maxEvents` overflows 32 bits
@@ -166,28 +88,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Actual:** with the default batch size, `maxEvents` above 8192 throws `std::bad_alloc`, 32770 is a segmentation fault.
 - **Where:** `Tracer/Pipeline/Batch.h`, `eventsCapacity`; `Tracer/Pipeline/Device.h`, `nextPowerOfTwo` returns `int`
 - **Docs:** `docs/development/pipeline.md`, "Memory"
-
-### 31. Every trace with Pt, Er or Mg warns about something the user cannot change
-
-- **Actual:** "dropped 1 row(s) of the nff table of 'Pt' whose energy did not increase", for rayx's own tables.
-- **Where:** `Material/Nff.cpp`, `loadNffTable`. Clean the three files, or log it as verbose.
-- **Docs:** `docs/guide/materials.md`, "Energy range"
-
-### 32. A new field of `model_ir` can get lost on the way to the device
-
-- **Expected:** drift between the models fails to compile, as in `toIr`.
-- **Actual:** a field that `toCore` does not carry on compiles without a warning. The same holds for new fields and enumerators of the
-  curvatures that `toIr` turns into a quadric (sphere, ellipsoid, paraboloid, cone, cylinder).
-- **Where:** `Tracer/model_ir_to_core.h`, `Model/model_api_to_ir.cpp`: use structured bindings, as the other `toIr` do
-- **Docs:** `docs/development/model-layers.md`, "Where the compiler is silent"
-
-### 36. A tilted slit deflects too little
-
-- **Expected:** a slit w × h met at the grazing angle θ deflects by about λ/w in x and λ/(h sin θ) in the plane of the tilt.
-- **Actual:** in x by sin θ too little, in the plane of the tilt by λ/h, without 1/sin θ. Measured at π/4 and 0.1 rad.
-- **Where:** `Tracer/Kernel/Elements/Behave.cpp`, `behaveSlit` adds the deflections to spherical angles about the slit's normal, and passes the
-  unprojected width and height to `fraun_diff`.
-- **Docs:** `docs/elements/slits-and-detectors.md`, "Limits of the model"; `docs/limitations.md`
 
 ## Small things
 
@@ -204,7 +104,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - `clang-format` 18 formats 8 files differently than they are in the repository; the version is fixed nowhere.
 - `UndulatorSigmaType::Accurate` has no source for its numbers, and its divergence is a quarter smaller than the fit that is common in the
   literature (0.53 instead of 0.69 √(λ/L)).
-- No test covers: the undulator, crystal intensities, the diffraction of rectangular slits, convex shapes other than the sphere, `FigureRotation::Plane` and `A11`, the effect of slope errors, hits on a
+- No test covers: the undulator, crystal intensities other than the peak, the convex cylinder, `FigureRotation::Plane` and `A11`, the effect of slope errors, hits on a
   `TrapezoidArea`.
 
 # Fixed
@@ -214,19 +114,31 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 | | Bug |
 |---|---|
 | 1 | `verticalElectronBeamDivergence` has practically no effect |
+| 2 | The intensity counts twice |
+| 3 | The spectrum drops by about 37 % below 1e-4 critical energies |
+| 4 | `isCoherent()` is true for tilted plane waves |
 | 8 | `CubicCurvature`: every ray is treated as if it were at x = 0 |
 | 9 | `CubicCurvature`: the normal ignores the terms of third order |
 | 10 | `CubicCurvature`: wrong hits when a ray travels mainly along local y |
 | 11 | `CubicCurvature`: hits behind the ray count in sequential tracing |
 | 12 | `SphereCurvature` with a negative radius is hit on the far side |
 | 13 | `CylinderCurvature` with radius 0: every ray misses |
+| 15 | `EllipsoidCurvature` with `designGrazingIncidenceAngle` 0 is a wrong ellipsoid |
+| 16 | `ToroidType::Convex` is a saddle |
+| 17 | Toroid: rays with |x| above `shortRadius` hit instead of missing |
+| 18 | Toroid: rays miss it near normal incidence, or hit at NaN |
 | 21 | A ray in or parallel to a flat element's plane hits at NaN or infinity |
 | 24 | The recorded direction of `BeyondHorizon` is wrong on curved surfaces |
+| 26 | An asymmetrically cut crystal reflects into the wrong direction |
 | 27 | Circular openings diffract too little by a factor of √2 |
 | 28 | `order` of an `Absorbed` event is that of the previous element |
+| 29 | The phase behind a foil counts the foil's thickness twice |
+| 31 | Every trace with Pt, Er or Mg warns about something the user cannot change (no test) |
+| 32 | A new field of `model_ir` can get lost on the way to the device (no test) |
 | 33 | A release does not update the version in `flake.nix` (no test) |
 | 34 | Dipole: in a wide energy band the vertical angles of low energies are cut |
 | 35 | Rays miss large toroids at random |
+| 36 | A tilted slit deflects too little |
 
 # Cleanup
 

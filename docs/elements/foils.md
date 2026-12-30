@@ -72,8 +72,4 @@ $|E|^2$ at the foil over that at the event before, read off as [for a mirror](mi
 
 No roughness, as on a [mirror](mirrors.md#limitations), no scattering, no fluorescence and no supporting grid.
 
-!!! warning "The phase behind a foil has an offset"
-    The field's phase counts the foil's thickness twice, once in the foil and once in the free flight. It matters only when
-    you [compare phases](../guide/polarization.md#interference) with rays that went around the foil.
-
 Reference: [`FoilBehavior`](../rayxLib/structrayx_1_1model__api_1_1FoilBehavior.md)

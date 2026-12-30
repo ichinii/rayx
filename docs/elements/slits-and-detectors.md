@@ -83,8 +83,8 @@ The pattern is right only far behind the slit, well beyond the distance $w^2 / \
 - **The whole opening counts**, even if the beam is narrower. A thin beam through a wide opening is deflected too, by the wide opening's
   pattern.
 - **Far field only.** Closer than $w^2 / \lambda$, the real pattern is about as wide as the opening, with fringes of its own.
-- **Perpendicular to the beam only.** On a slit tilted to the grazing angle θ the deflections are too small: along x by a factor of
-  $\sin\theta$, and in the plane of the tilt the shorter projection of the opening is ignored.
+- **Tilted slits** spread the components of the direction along the opening's width and height. At the grazing angle θ, the deflection
+  in the plane of the tilt is therefore larger by $1 / \sin\theta$: the beam sees a lower opening.
 
 ### A slit without diffraction
 

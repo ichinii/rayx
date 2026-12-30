@@ -14,7 +14,7 @@ def ticks(values): return [(v, f'{v:g}'.replace('-', '−')) for v in values]
 
 
 def geometry():
-    f = F('elements/crystals-geometry', 480, 240, 'side view of an asymmetrically cut crystal: the lattice planes rise along the beam by the offset angle, so the grazing angle to the surface is smaller than the Bragg angle')
+    f = F('elements/crystals-geometry', 480, 240, 'side view of an asymmetrically cut crystal: the lattice planes rise along the beam by the offset angle, so the beam arrives at a smaller grazing angle to the surface than it leaves at')
     ox, oy, bottom = 240, 120, 205
     slope, theta = math.tan(math.radians(10)), math.radians(18)
     f.poly([(30, oy), (450, oy), (450, bottom), (30, bottom)], 'grid', 0.5, close=True, fill='{grid}'); f.line(30, oy, 450, oy, 'ink', 2)
@@ -22,9 +22,11 @@ def geometry():
         plane = [(x, oy + 20 * k - (x - ox) * slope) for x in range(30, 451, 2)]
         plane = [p for p in plane if oy + 2 <= p[1] <= bottom]
         if len(plane) > 1: f.line(*plane[0], *plane[-1], 'mut', 1.2)
-    f.line(ox, oy, ox + 190, oy - 190 * slope, 'mut', 1.2, dash='5 4'); f.text(334, 72, 'lattice planes', 'mut', sz=14)
+    f.line(ox, oy, ox + 190, oy - 190 * slope, 'mut', 1.2, dash='5 4'); f.text(364, 78, 'lattice planes', 'mut', sz=14)
     f.line(ox, oy, ox - 145, oy + 145 * slope, 'b', 1.4, dash='5 4')
     f.line(ox - 200 * math.cos(theta), oy - 200 * math.sin(theta), ox, oy, 'a', 2.4, arrow=True); f.text(60, 48, 'beam', 'a')
+    out = math.radians(18 + 2 * 10)
+    f.line(ox, oy, ox + 135 * math.cos(out), oy - 135 * math.sin(out), 'a', 2.4, arrow=True)
     f.poly(arc(ox, oy, 75, 180, 162), 'a', 1.6); f.text(143, 112, 'θ', 'a', b=True)
     f.poly(arc(ox, oy, 110, 0, 10), 'b', 1.6); f.text(356, 114, 'α', 'b', b=True)
     f.poly(arc(ox, oy, 130, 162, 190), 'ink', 1.6)

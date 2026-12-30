@@ -26,9 +26,9 @@ RAYX traces independent rays. Each carries its own electric field, and no ray kn
 | **Positions, directions** | grating equation, focusing | [ray by ray](guide/ray-ui.md#how-exact-it-is), all elements but slits, paraboloids and "Experts Optics" |
 | **Intensity** of mirrors, coatings, foils | Fresnel, Parratt, thin films | one coated mirror |
 | **Polarization** | amplitudes and phases of s and p | no, and the sign of RAY-UI's circular light is not known |
-| **Crystals** | no | direction only |
-| **Diffraction at slits** | no | no |
-| **Sources** | point source; vertical angles of the dipole; not the undulator | only the matrix source |
+| **Crystals** | direction, peak reflectivity | direction only |
+| **Diffraction at slits** | angles behind rectangles and circles, also tilted | no |
+| **Sources** | point source; spectrum and vertical angles of the dipole; not the undulator | only the matrix source |
 
 The table lists the automatic tests. For these pages, slits, rocking curves and the undulator's formulas were also compared
 with theory by hand. What did not agree is in the next section.
@@ -37,15 +37,10 @@ with theory by hand. What did not agree is in the next section.
 
 | Where | Problem | Until it is fixed |
 |---|---|---|
-| [Toroids](elements/curvatures.md#toroid) | near normal incidence all rays can miss | use a sphere there |
-| [Curvatures](elements/curvatures.md#status) | four of them are wrong or inaccurate for certain values or angles | check the status table |
+| [Curvatures](elements/curvatures.md#status) | the paraboloid needs a negative parameter for one type, the cone focuses slightly too far | check the status table |
 | [Curved elements](elements/index.md#front-and-back) | from behind, all but toroids and cubics are missed or hit at a wrong place | hit them from the front |
 | [Gratings, zone plates](elements/index.md#front-and-back) | rays from behind pass through | hit them from the front |
 | [Zone plates](elements/zone-plates.md) | every order goes where the design order should go | trace the design order only |
-| [Crystals](elements/crystals.md#asymmetric-cut) | asymmetric ones reflect into the wrong direction | use symmetric ones |
-| [Tilted slits](elements/slits-and-detectors.md#limits-of-the-model) | diffract too little | place them perpendicular to the beam |
-| [Foils](elements/foils.md#limitations) | the phase behind them has an offset | matters only for interference |
-| [Dipole source](sources/dipole-source.md#limitations) | its intensity counts twice | weigh with [I / I₀](guide/results.md#intensity) |
 
 ## What RAYX does not check
 

@@ -248,7 +248,7 @@ to 1 % of their height
 It is valid only if:
 
 - all rays belong to one [coherent](../reference/glossary.md#coherent) wave: one [coherent source](../sources/point-and-product-source.md#coherent-waves) of one energy
-- there are only mirrors on the way, without slope errors. Gratings, zone plates and slits change a ray's direction without
+- there are only mirrors and foils on the way, without slope errors. Gratings, zone plates and slits change a ray's direction without
   the matching change of its phase
 - the pixels are much smaller than the fringes
 - every pixel gets many rays, and equally many from each path. The sum weighs a path by its number of rays

@@ -45,7 +45,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 | `Emitted` | 1 | the ray leaves its source | |
 | `HitElement` | 2 | the ray hits an element and goes on | |
 | `Absorbed` | 4 | a [slit](../elements/slits-and-detectors.md#slits) stops the ray, by its blade or beamstop | yes |
-| `BeyondHorizon` | 5 | the diffraction order does not exist for this ray at a [grating](../elements/gratings.md) or [zone plate](../elements/zone-plates.md) | yes |
+| `BeyondHorizon` | 5 | the diffraction order does not exist for this ray at a [grating](../elements/gratings.md), [zone plate](../elements/zone-plates.md) or [asymmetrically cut crystal](../elements/crystals.md#asymmetric-cut) | yes |
 | `TooManyEvents` | 6 | the ray reached [`maxEvents`](tracing.md#non-sequential) and would hit more | yes |
 
 `Uninitialized` (0) and `FatalError` (3) are reserved; a trace does not produce them. The numbers are those of hdf5 files, csv
@@ -78,9 +78,8 @@ $$
 T = \frac{1}{N} \sum_{\text{arriving rays}} \frac{I}{I_0}
 $$
 
-[Transmission](recipes.md#transmission) has the code. The ratio per ray is right for every source. The plain sum of $|E|^2$
-is wrong for a [dipole](../sources/dipole-source.md#limitations), it counts the radiation's intensity twice. To count a
-dipole's photons instead of its power, see its [spectrum](../sources/dipole-source.md#spectrum).
+[Transmission](recipes.md#transmission) has the code. A [dipole's](../sources/dipole-source.md) rays all start with $I_0 = 1$, other sources' with that
+of their `polarization`. To count a dipole's photons instead of its power, see its [spectrum](../sources/dipole-source.md#spectrum).
 
 ## csv
 

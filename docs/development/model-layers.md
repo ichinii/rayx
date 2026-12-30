@@ -59,23 +59,20 @@ In the kernel, `behaveMirror` calls `getRefractiveIndex(energy, material, materi
 ## Keeping the models in step
 
 Each choice, such as area or behavior, is a `std::variant` in all three models. The types of `model_api` and `model_ir` are declared
-independently. Where `toIr` converts one to one, the compiler sees a difference:
+independently. Every `toIr` and `toCore` takes its input apart, so the compiler sees a difference:
 
 | You change | What happens |
 |---|---|
 | a field of an api struct | error: the structured binding in `toIr` has the wrong number of names |
-| a field of an ir or core struct | warning `-Wmissing-field-initializers` |
+| a field of an ir struct | warning `-Wmissing-field-initializers` in `toIr`, and the error above in `toCore` if the core has a struct of its own |
+| a field of a core struct | warning `-Wmissing-field-initializers` in `toCore` |
 | an api enumerator | warning `-Wswitch` |
 | an alternative of a variant | errors: a `static_assert`, and the deleted fallback `toIr` or `toCore` |
 
 The CI treats [warnings as errors](testing.md#continuous-integration).
 
 !!! warning "Where the compiler is silent"
-    - a new field or enumerator of a curvature that becomes a quadric: sphere, ellipsoid, paraboloid, cone, cylinder. Their `toIr` reads
-      single fields and compares enumerators with `if`
-    - a new `model_ir` field of a type with a struct of its own in `model_core`: mirror, foil, slit, `SurfaceElement` and every source.
-      `toCore` does not notice that it drops the field
-    - a new `model_ir` enumerator
+    A new `model_ir` enumerator: the kernel compares most of them with `if`.
 
 Which places to touch when you add something is listed in [Extending RAYX](extending.md).
 

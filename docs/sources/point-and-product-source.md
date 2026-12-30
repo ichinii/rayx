@@ -154,8 +154,8 @@ All rays start with the same phase. If they also belong to one wave, the source 
 
 The energy must be fixed too. `isCoherent()` checks these rules on either source.
 
-!!! warning "Tilt a plane wave with `globalTransform`"
-    With angles other than 0, the rays are tilted but the wavefront is not. `isCoherent()` returns true nonetheless.
+To tilt a plane wave, use `globalTransform`. Angles other than 0 tilt the rays but not the wavefront, so the source is not coherent
+any more.
 
 Reference: [`PointSource`](../rayxLib/structrayx_1_1model__api_1_1PointSource.md),
 [`ProductSource`](../rayxLib/structrayx_1_1model__api_1_1ProductSource.md)

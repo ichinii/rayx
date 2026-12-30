@@ -104,8 +104,7 @@ within the ranges of all its materials.
     and the same at 60 keV as at 30 keV.
 
 RAYX has no function that returns the range. Its verbose log (`rayx.set_log_verbose_enabled(True)`) names the range of
-each element when it first reads the table. For Pt, Er and Mg RAYX also warns about rows it dropped from the table. These are
-duplicate energies, the warning is harmless.
+each element when it first reads the table.
 
 ## Where the tables are
 

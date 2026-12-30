@@ -22,7 +22,7 @@ def patches():
     patch(c[2],lambda x,z:x*x/125/(1-.55*z/Z),'ConeCurvature','narrower downstream')
     patch(c[3],lambda x,z:(x*x+z*z)/200,'SphereCurvature','one radius')
     patch(c[4],lambda x,z:x*x/95+z*z/400,'ToroidCurvature','Concave')
-    patch(c[5],lambda x,z:-x*x/95+z*z/400,'ToroidCurvature','Convex')
+    patch(c[5],lambda x,z:-x*x/95-z*z/400,'ToroidCurvature','Convex')
     o=(66,350); axes(f,o,(42,28,42))
     f.text(150,350,'bent along z: meridional, in the plane of incidence','mut',sz=14); f.text(150,372,'bent along x: sagittal, across it','mut',sz=14)
     f.save()

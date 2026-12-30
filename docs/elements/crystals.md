@@ -7,7 +7,7 @@ $$
 \lambda = 2d \sin\theta_B
 $$
 
-No ray ends here: each is reflected, and its [intensity](../guide/results.md#intensity) becomes the reflectivity at its angle and
+With a symmetric cut no ray ends here: each is reflected, and its [intensity](../guide/results.md#intensity) becomes the reflectivity at its angle and
 energy. Away from the Bragg condition that is almost 0.
 
 ![rocking curve of Si(111) at 10 keV for s and p polarization](../res/elements/crystals-rocking-curve-light.svg#only-light)
@@ -88,7 +88,7 @@ Si(111) at 10 keV, hit at the centre of the rocking curve. The structure factors
 ![lattice planes that rise along the beam by the angle alpha](../res/elements/crystals-geometry-dark.svg#only-dark)
 
 With a positive `offsetAngle` α, the lattice planes rise along +z. The beam then meets the Bragg condition at the smaller
-grazing angle $\theta = \theta_B - \alpha$ to the surface. The rocking curve changes its width, by $1/\sqrt{b}$:
+grazing angle $\theta = \theta_B - \alpha$ to the surface, and leaves at $\theta_B + \alpha$. The rocking curve changes its width, by $1/\sqrt{b}$:
 
 $$
 b = \frac{\sin(\theta_B - \alpha)}{\sin(\theta_B + \alpha)}
@@ -100,9 +100,9 @@ $$
 | α = 0 | 1 | 29 µrad |
 | α = −5° | 2.5 | 18 µrad |
 
-!!! warning "The reflected beam has the wrong direction if α ≠ 0"
-    It should leave at $\theta_B + \alpha$ to the surface. RAYX mirrors it at the surface instead, so it leaves at $\theta_B - \alpha$. The
-    intensity is right, everything downstream is misplaced.
+The height of the beam changes too, by $1/b$. A ray along −z meets the planes from the other side: it arrives at
+$\theta_B + \alpha$ and leaves at $\theta_B - \alpha$. If no reflected ray can leave the crystal, the path ends as
+[`BeyondHorizon`](../guide/results.md#event-types).
 
 ## Limitations
 

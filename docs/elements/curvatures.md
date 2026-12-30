@@ -20,8 +20,8 @@ Curvature exaggerated
 | `FlatCurvature` | verified | |
 | [`SphereCurvature`](#sphere-and-cylinder) | verified, both signs | |
 | [`CylinderCurvature`](#sphere-and-cylinder) | verified, both signs | |
-| [`ToroidCurvature`](#toroid) | verified | **loses rays** near normal incidence; `Convex` turns only the short radius |
-| [`EllipsoidCurvature`](#ellipsoid) | verified | **wrong** for a design angle of 0 |
+| [`ToroidCurvature`](#toroid) | verified, at any angle | |
+| [`EllipsoidCurvature`](#ellipsoid) | verified | |
 | [`ParaboloidCurvature`](#paraboloid) | verified | type 1 needs a negative `parameterP` |
 | [`ConeCurvature`](#cone) | verified, approximate | focus slightly too far |
 | [`QuadricCurvature`](#quadric) | verified | hit from one side only |
@@ -49,7 +49,7 @@ A radius for each direction, so one mirror focuses both to the same point:
 |---|---|---|
 | `longRadius` | mm | $R$, along z |
 | `shortRadius` | mm | $\rho$, along x |
-| `toroidType` | | `Concave` to focus, `Convex` see below |
+| `toroidType` | | `Concave` or `Convex`, along both directions |
 
 === "Python"
 
@@ -82,16 +82,13 @@ A radius for each direction, so one mirror focuses both to the same point:
 The hits satisfy
 
 $$
-x^2 + \left(\sqrt{(y - R)^2 + z^2} - (R \mp \rho)\right)^2 = \rho^2
+x^2 + \left(\sqrt{(y - R)^2 + z^2} - |R - \rho|\right)^2 = \rho^2
 $$
 
-with − for `Concave` and + for `Convex`.
+with both radii taken negative for `Convex`.
 
-- `Convex` is a saddle: convex along x, still concave along z. A negative `longRadius` makes it convex along z too.
-- Keep the [area](areas.md) narrower than $2\rho$. A ray further out than $\rho$ is recorded on the surface at a wrong
-  place instead of missing it.
-- Do not use it near normal incidence. From further away than `longRadius`, all rays can miss it; without any z component in the
-  direction, the hit position is NaN. Take a [sphere](#sphere-and-cylinder).
+- For a saddle, make one of the radii negative: it then bends the other way than `toroidType` says.
+- A toroid ends at $x = \pm\rho$. A ray further out misses it.
 
 ## Sphere and cylinder
 
@@ -125,7 +122,7 @@ From a source at $p$ to an image at $q$:
 | `entranceArmLength`, `exitArmLength` | $p$, $q$ |
 | `shortHalfAxisB` | $\sqrt{p\,q}\, \sin\theta$ |
 | `longHalfAxisA` | $(p + q) / 2$ |
-| `designGrazingIncidenceAngle` | θ, never 0 |
+| `designGrazingIncidenceAngle` | θ, or 0: RAYX then takes it from the fields above |
 | `figureRotation` | `Yes`: ellipsoid; `Plane`: an elliptical cylinder, bent along z only; `A11`: in between, by `parameterA11` |
 | `parameterA11` | sagittal curvature, 0 none, 1 full; only used with `A11` |
 
