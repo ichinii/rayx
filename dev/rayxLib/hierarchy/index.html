@@ -2434,6 +2434,9 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceKernelMutableState/"><strong>rayx::detail::TraceKernelMutableState</strong></a> <em>stores all mutable buffers</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceNonSequentialKernel/"><strong>rayx::detail::TraceNonSequentialKernel</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceSequentialKernel/"><strong>rayx::detail::TraceSequentialKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1as__tuple/"><strong>rayx::detail::as_tuple</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1as__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::as_tuple&lt; std::tuple&lt; Ts... &gt; &gt;</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1contains__type/"><strong>rayx::detail::contains_type</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionPoint/"><strong>rayx::detail::kernel::CollisionPoint</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1ComplexFresnelCoeffs/"><strong>rayx::detail::kernel::ComplexFresnelCoeffs</strong></a> </li>
@@ -2485,11 +2488,8 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__ir_1_1WeightedValuesDistribution/"><strong>rayx::detail::model_ir::WeightedValuesDistribution</strong></a> <em>see</em> <a href="../structrayx_1_1model__api_1_1WeightedValuesDistribution/"><em><strong>model_api::WeightedValuesDistribution</strong></em></a> __</li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__ir_1_1WeightedValuesDistribution_1_1Weights/"><strong>rayx::detail::model_ir::WeightedValuesDistribution::Weights</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1rml_1_1RayUiDensity/"><strong>rayx::detail::rml::RayUiDensity</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__cat/"><strong>rayx::detail::variant_cat</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::variant_cat&lt; std::variant&lt; Ts... &gt; &gt;</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_00_01std_1_1variant_3_01Us_8_8_8_01_4_01_4/"><strong>rayx::detail::variant_cat&lt; std::variant&lt; Ts... &gt;, std::variant&lt; Us... &gt; &gt;</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_00_01std_1_1variant_3_6a5007cd9f1bdd0ff77cf3165030509b/"><strong>rayx::detail::variant_cat&lt; std::variant&lt; Ts... &gt;, std::variant&lt; Us... &gt;, Vars... &gt;</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__contains/"><strong>rayx::detail::variant_contains</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__of__tuple/"><strong>rayx::detail::variant_of_tuple</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__of__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::variant_of_tuple&lt; std::tuple&lt; Ts... &gt; &gt;</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1BothArms/"><strong>rayx::model_api::BothArms</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1BothMeridionalArms/"><strong>rayx::model_api::BothMeridionalArms</strong></a> <em>the meridional arms fix the grazing angle</em> </li>
@@ -2584,12 +2584,12 @@
 </li>
 </ul>
 </li>
-<li><strong>class</strong> <strong>Ts...</strong>    <ul>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1overload/"><strong>rayx::detail::overload</strong></a> </li>
+<li><strong>class</strong> <strong>std::disjunction&lt; std::is_same&lt; T, Ts &gt;... &gt;</strong>    <ul>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1contains__type_3_01T_00_01List_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::contains_type&lt; T, List&lt; Ts... &gt; &gt;</strong></a> </li>
 </ul>
 </li>
-<li><strong>class</strong> <strong>std::disjunction&lt; std::is_same&lt; T, Ts &gt;... &gt;</strong>    <ul>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__contains_3_01T_00_01std_1_1variant_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::variant_contains&lt; T, std::variant&lt; Ts... &gt; &gt;</strong></a> </li>
+<li><strong>class</strong> <strong>Ts...</strong>    <ul>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1overload/"><strong>rayx::detail::overload</strong></a> </li>
 </ul>
 </li>
 </ul>

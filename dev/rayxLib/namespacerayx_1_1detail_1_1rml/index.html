@@ -2621,11 +2621,11 @@
 <td style="text-align: left;"><a href="#function-readplacement"><strong>readPlacement</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">std::optional&lt; model_api::Element &gt;</td>
+<td style="text-align: right;">std::optional&lt; model_api::Object &gt;</td>
 <td style="text-align: left;"><a href="#function-translateelement"><strong>translateElement</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, const glm::dmat4 &amp; parentTransform, bool &amp; skipped) <br><em>as translateSource, for elements</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">std::optional&lt; model_api::Source &gt;</td>
+<td style="text-align: right;">std::optional&lt; model_api::Object &gt;</td>
 <td style="text-align: left;"><a href="#function-translatesource"><strong>translateSource</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, const glm::dmat4 &amp; parentTransform, bool &amp; skipped) <br></td>
 </tr>
 <tr>
@@ -2674,7 +2674,7 @@
 
 <h3 id="function-translateelement">function translateElement<a class="headerlink" href="#function-translateelement" title="Permanent link">&para;</a></h3>
 <p><em>as translateSource, for elements</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Element</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateElement</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateElement</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">parentTransform</span><span class="p">,</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>
@@ -2683,7 +2683,7 @@
 <hr>
 
 <h3 id="function-translatesource">function translateSource<a class="headerlink" href="#function-translatesource" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Source</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateSource</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateSource</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">parentTransform</span><span class="p">,</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>

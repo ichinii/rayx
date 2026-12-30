@@ -2693,16 +2693,17 @@ fraction equals <code>transmission</code> within <code>K_SIGMA</code> standard e
 <p><strong>Also</strong>: a page and a row in the table of <a href="../../elements/#behaviors">Elements</a>, the changelog, and <code>translateElement</code> in <code>Io/Rml/RmlElements.cpp</code> if
 RAY-UI has such an element.</p>
 <h2 id="a-curvature">A curvature<a class="headerlink" href="#a-curvature" title="Permanent link">&para;</a></h2>
-<p>Each shape has one struct per way to give it, and a variant over these, its family. <code>Curvature</code> is the variant over the families, see
-<a href="../../elements/curvatures/#one-shape-several-structs">Curvatures</a>.</p>
+<p>Each shape has one struct per way to give it, see <a href="../../elements/curvatures/#one-shape-several-structs">Curvatures</a>. A tuple in
+<code>Model/model_api.h</code> lists those of one shape, for example <code>SphereTypes</code>. The variant <code>Curvature</code> and the concept <code>SphereCurvature</code> come
+from these lists.</p>
 <p><strong>Another way to give a shape there is</strong>, for example a sphere by its curvature <span class="arithmatex">\(1 / R\)</span>:</p>
 <ol>
-<li><strong><code>Model/model_api.h</code></strong>: the struct, added to the family, here <code>SphereCurvature</code>.</li>
-<li><strong><code>Model/model_api_convert.cpp</code></strong>: a <code>toMain</code> overload that turns it into the family's main struct, the one <code>toMain</code> returns.</li>
-<li><strong><code>Model/model_api_convert.h</code>, <code>.cpp</code></strong>: a <code>convertCurvature</code> overload that gives the new struct. If the shape leaves something open,
-   it takes that as an argument.</li>
+<li><strong><code>Model/model_api.h</code></strong>: the struct, added to the list, here <code>SphereTypes</code>.</li>
+<li><strong><code>Model/model_api_convert.h</code>, <code>.cpp</code></strong>: a <code>toMain</code> overload that turns it into the shape's main struct, the one the others return, too.</li>
+<li>In the same files, a <code>fromMain</code> overload that gives the new struct. If the shape leaves something open, it takes that as an argument.</li>
+<li><strong><code>Model/model_api_to_ir.cpp</code></strong>: the number of api curvatures in the <code>static_assert</code> of <code>toIr(Context&amp;, const model_api::Curvature&amp;)</code>.</li>
 </ol>
-<p>The lowering stays as it is: it starts from the main struct. <strong>Tests</strong>: there and back in <code>tests/component/Curvatures.cpp</code>, and a line in
+<p>The lowering itself stays as it is: it starts from the main struct. <strong>Tests</strong>: there and back in <code>tests/component/Curvatures.cpp</code>, and a line in
 <code>Analytic_Curvatures.RepresentationsOfAShapeTraceTheSame</code>.</p>
 <p><strong>A new shape of second order.</strong> The example is a parabola across the beam, <span class="arithmatex">\(x^2 = 2 R y\)</span>. No kernel code is needed:</p>
 <ol>
@@ -2789,7 +2790,7 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 <h2 id="a-source">A source<a class="headerlink" href="#a-source" title="Permanent link">&para;</a></h2>
 <p>The example is a parallel beam from a rectangle.</p>
 <ol>
-<li><strong><code>Model/model_api.h</code></strong>: the struct, with <code>globalTransform</code> and <code>numRays</code> like the others. Add it to <code>Source</code>.</li>
+<li><strong><code>Model/model_api.h</code></strong>: the struct, with <code>globalTransform</code> and <code>numRays</code> like the others. Add it to <code>SourceTypes</code>.</li>
 <li><strong><code>Model/model_ir.h</code></strong>: the same. <code>numRays</code> must exist here, <code>toCore</code> reads it.</li>
 <li><strong><code>Model/model_api_to_ir.cpp</code></strong>: a <code>toIr</code> overload above the one for <code>Object</code>, and the number in that function's <code>static_assert</code>.</li>
 <li><strong><code>Tracer/model_core.h</code></strong>: a struct with only what a ray needs, without <code>globalTransform</code> and <code>numRays</code>. Add it to <code>Source</code>.</li>

@@ -2494,10 +2494,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#typedef-element" class="md-nav__link">
+  <a href="#typedef-elementtypes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        typedef Element
+        typedef ElementTypes
       
     </span>
   </a>
@@ -2527,10 +2527,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#typedef-source" class="md-nav__link">
+  <a href="#typedef-sourcetypes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        typedef Source
+        typedef SourceTypes
       
     </span>
   </a>
@@ -2622,17 +2622,6 @@
         
           <li class="md-nav__item">
   <a href="#function-issurfaceelement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        function isSurfaceElement
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#function-issurfaceelement_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         function isSurfaceElement
@@ -2847,11 +2836,11 @@
 <td style="text-align: left;"><a href="#enum-electronenergyorientation"><strong>ElectronEnergyOrientation</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">typedef std::variant&lt; <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>SurfaceElement</strong></a> &gt;</td>
-<td style="text-align: left;"><a href="#typedef-element"><strong>Element</strong></a>  <br></td>
+<td style="text-align: right;">typedef std::tuple&lt; <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>SurfaceElement</strong></a> &gt;</td>
+<td style="text-align: left;"><a href="#typedef-elementtypes"><strong>ElementTypes</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">typedef variant_cat_t&lt; Element, Source &gt;</td>
+<td style="text-align: right;">typedef variant_of_t&lt; ElementTypes, SourceTypes &gt;</td>
 <td style="text-align: left;"><a href="#typedef-object"><strong>Object</strong></a>  <br></td>
 </tr>
 <tr>
@@ -2859,8 +2848,8 @@
 <td style="text-align: left;"><a href="#typedef-productdistribution"><strong>ProductDistribution</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">typedef std::variant&lt; <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>DipoleSource</strong></a> &gt;</td>
-<td style="text-align: left;"><a href="#typedef-source"><strong>Source</strong></a>  <br></td>
+<td style="text-align: right;">typedef std::tuple&lt; <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>DipoleSource</strong></a> &gt;</td>
+<td style="text-align: left;"><a href="#typedef-sourcetypes"><strong>SourceTypes</strong></a>  <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">enum</td>
@@ -2896,10 +2885,6 @@
 <tr>
 <td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-issource"><strong>isSource</strong></a> (const Object &amp; object) <br></td>
-</tr>
-<tr>
-<td style="text-align: right;">bool</td>
-<td style="text-align: left;"><a href="#function-issurfaceelement"><strong>isSurfaceElement</strong></a> (const Element &amp; element) <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">bool</td>
@@ -2947,13 +2932,13 @@
 </span></code></pre></div>
 <hr>
 
-<h3 id="typedef-element">typedef Element<a class="headerlink" href="#typedef-element" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">Element</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">variant</span><span class="o">&lt;</span><span class="n">SurfaceElement</span><span class="o">&gt;</span><span class="p">;</span>
+<h3 id="typedef-elementtypes">typedef ElementTypes<a class="headerlink" href="#typedef-elementtypes" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">ElementTypes</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">tuple</span><span class="o">&lt;</span><span class="n">SurfaceElement</span><span class="o">&gt;</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="typedef-object">typedef Object<a class="headerlink" href="#typedef-object" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">variant_cat_t</span><span class="o">&lt;</span><span class="n">Element</span><span class="p">,</span><span class="w"> </span><span class="n">Source</span><span class="o">&gt;</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">variant_of_t</span><span class="o">&lt;</span><span class="n">ElementTypes</span><span class="p">,</span><span class="w"> </span><span class="n">SourceTypes</span><span class="o">&gt;</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
@@ -2962,8 +2947,8 @@
 </span></code></pre></div>
 <hr>
 
-<h3 id="typedef-source">typedef Source<a class="headerlink" href="#typedef-source" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">Source</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">variant</span><span class="o">&lt;</span><span class="n">PointSource</span><span class="p">,</span><span class="w"> </span><span class="n">ProductSource</span><span class="p">,</span><span class="w"> </span><span class="n">SimpleUndulatorSource</span><span class="p">,</span><span class="w"> </span><span class="n">DipoleSource</span><span class="o">&gt;</span><span class="p">;</span>
+<h3 id="typedef-sourcetypes">typedef SourceTypes<a class="headerlink" href="#typedef-sourcetypes" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">SourceTypes</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">tuple</span><span class="o">&lt;</span><span class="n">PointSource</span><span class="p">,</span><span class="w"> </span><span class="n">ProductSource</span><span class="p">,</span><span class="w"> </span><span class="n">SimpleUndulatorSource</span><span class="p">,</span><span class="w"> </span><span class="n">DipoleSource</span><span class="o">&gt;</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
@@ -3011,15 +2996,8 @@
 
 <h3 id="function-issurfaceelement">function isSurfaceElement<a class="headerlink" href="#function-issurfaceelement" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">isSurfaceElement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Element</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">element</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="p">)</span><span class="w"> </span>
-</span></code></pre></div>
-<hr>
-
-<h3 id="function-issurfaceelement_1">function isSurfaceElement<a class="headerlink" href="#function-issurfaceelement_1" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_ir</span><span class="o">::</span><span class="n">isSurfaceElement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 

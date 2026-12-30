@@ -2442,8 +2442,12 @@
 <p><a href="../model__api__convert_8h_source/">Go to the source code of this file</a></p>
 <p><em>Turning a curvature into another representation of the same shape.</em> <a href="#detailed-description">More...</a></p>
 <ul>
+<li><code>#include &lt;concepts&gt;</code></li>
+<li><code>#include &lt;utility&gt;</code></li>
 <li><code>#include &lt;variant&gt;</code></li>
 <li><code>#include "rayx/detail/BuildConfig.h"</code></li>
+<li><code>#include "rayx/detail/Io/Error.h"</code></li>
+<li><code>#include "rayx/detail/Misc.h"</code></li>
 <li><code>#include "rayx/detail/Model/model_api.h"</code></li>
 </ul>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>
@@ -2537,7 +2541,8 @@
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>It takes one representation or a family, such as EllipsoidCurvature, whatever that holds. Shapes of different families do not convert, which is a compile error.</p>
+<p>Of a beamline's curvature, nobody needs to know which representation it holds. If it is another shape, that throws: </p>
+<p>From a representation itself, converting to another shape is a compile error.</p>
 <p>Some representations hold more than the shape: many arms and angles give the same radius. These need to be told what the shape leaves open, in any of several ways, each a struct of its own: </p>
 <p>What each needs besides the shape:
 * SphereRadius, CylinderRadius, ToroidRadii, ConeAngle: nothing
@@ -2547,7 +2552,7 @@
 * ToroidSeparateArms: ArmsOfToroid, or nothing if it is from ToroidArms
 * ConeArms: ArmsOfCone
 * ConeRadii: LengthOfCone</p>
-<p>Throws InvalidInputError if there is no such representation: no angle focuses the sphere at the arms asked for, for example. </p>
+<p>A curvature that is a <code>To</code> already is returned as it is. Throws InvalidInputError if there is no such representation: no angle focuses the sphere at the arms asked for, for example. </p>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Model/model_api_convert.h</code></p>
 

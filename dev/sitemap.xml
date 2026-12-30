@@ -325,7 +325,23 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1as__tuple/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1as__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/namespacerayx_1_1detail_1_1complex/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1contains__type/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1contains__type_3_01T_00_01List_3_01Ts_8_8_8_01_4_01_4/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -557,27 +573,11 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__cat/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__of__tuple/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_01_4/</loc>
-         <lastmod>2026-12-30</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_00_01std_1_1variant_3_01Us_8_8_8_01_4_01_4/</loc>
-         <lastmod>2026-12-30</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__cat_3_01std_1_1variant_3_01Ts_8_8_8_01_4_00_01std_1_1variant_3_6a5007cd9f1bdd0ff77cf3165030509b/</loc>
-         <lastmod>2026-12-30</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__contains/</loc>
-         <lastmod>2026-12-30</lastmod>
-    </url>
-    <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__contains_3_01T_00_01std_1_1variant_3_01Ts_8_8_8_01_4_01_4/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1detail_1_1variant__of__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
