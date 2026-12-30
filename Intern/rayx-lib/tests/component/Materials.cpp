@@ -13,7 +13,7 @@
 #include "rayx/detail/Material/Nff.h"
 #include "rayx/detail/Material/ScatteringFactorDatabase.h"
 
-using rayx::Material;
+using rayx::ChemicalMaterial;
 using rayx::detail::getBuiltinScatteringFactorDatabase;
 using rayx::detail::MaterialRefractiveIndices;
 
@@ -47,7 +47,7 @@ void expectStrictlyIncreasing(const MaterialRefractiveIndices& t, const std::str
 
 struct HighEnergyCase {
     const char* name;
-    Material material;
+    ChemicalMaterial material;
     double oneMinusN;  ///< 1 - n at 30000 eV
     double k;          ///< imaginary part at 30000 eV, 0 if not checked
 };
@@ -180,7 +180,7 @@ TEST(Component_Material, EnergyGridsIncreaseStrictly) {
 TEST(Component_Material, EveryShippedMaterialIsSynthesizable) {
     namespace b                                             = rayx::materials::bulk;
     namespace t                                             = rayx::materials::thin;
-    const std::vector<std::pair<const char*, Material>> all = {
+    const std::vector<std::pair<const char*, ChemicalMaterial>> all = {
         {"bulk::Be", b::Be},
         {"bulk::B", b::B},
         {"bulk::Mg", b::Mg},

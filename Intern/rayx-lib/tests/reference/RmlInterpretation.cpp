@@ -32,18 +32,18 @@
  *    absent with an empty material) over numberLayer layers alternating coating 1 and coating 2, coating 1 first.
  *  - Areas. totalWidth is the extent along local x, totalLength (mirrors) or totalHeight (foils, slits) the other one:
  *    RectArea{width = along x, height = along local z}.
- *  - Materials. A material written with a density (densitySubstrate 19.3) is Material{formula, that density}. A coating
+ *  - Materials. A material written with a density (densitySubstrate 19.3) is ChemicalMaterial{formula, that density}. A coating
  *    layer gives no density; Ray-UI's automatic density for Au is 19.3 (densitySubstrate auto="T" 19.3 in the same
- *    files), so a layer of Au is Material{"Au", 19.3}.
+ *    files), so a layer of Au is ChemicalMaterial{"Au", 19.3}.
  *  - Gratings. Ray-UI's alpha and beta are angles from the normal with sin(alpha) + sin(beta) = m N lambda
  *    (SphereGrating.rml: alpha 5.3565, beta -4.6435, N = 1000/mm, 100 eV), so the grazing angle is 90 - alpha. In the
  *    grating's frame, order m = +1 lowers the ray's z component by N lambda (derived from the world* frames of the
  *    grating and the following image plane). rayx's sign of the order is read off a traced flat grating, below.
+ *  - Ray-UI's reflectivityType "100%" is a mirror of materials::IdealConductor without a coating, its transmissionType "100%" a foil of
+ *    materials::Vacuum.
  *
  *  Not representable, and so not compared field by field: a matrix source correlates position and angle (RayUi.h),
- *  which neither PointSource nor ProductSource can express; its emitted rays are compared instead. Ray-UI's
- *  reflectivityType "100%" has no counterpart in MirrorBehavior (always a substrate), so for those only the kind of
- *  behavior is checked.
+ *  which neither PointSource nor ProductSource can express; its emitted rays are compared instead.
  */
 
 #include <gtest/gtest.h>
@@ -131,9 +131,11 @@ void expectSame(const T& actual, const T& expected, const std::string& at) {
     } else if constexpr (IsVector<T>::value || std::is_same_v<T, std::array<double, 6>> || std::is_same_v<T, LocalElectricField>) {
         ASSERT_EQ(actual.size(), expected.size()) << at;
         for (size_t i = 0; i < actual.size(); ++i) expectSame(actual[i], expected[i], at + "[" + std::to_string(i) + "]");
-    } else if constexpr (std::is_same_v<T, Material>) {
+    } else if constexpr (std::is_same_v<T, ChemicalMaterial>) {
         FIELD(formula);
         FIELD(density);
+    } else if constexpr (std::is_same_v<T, ConstantRefractiveIndex>) {
+        EXPECT_EQ(actual.refractiveIndex, expected.refractiveIndex) << at << ".refractiveIndex";
     } else if constexpr (std::is_same_v<T, CoatingLayer>) {
         FIELD(material);
         FIELD(thickness);
@@ -295,10 +297,10 @@ SurfaceElement element(const glm::dmat4& transform, Area area, Curvature curvatu
 
 SurfaceElement imagePlane(const glm::dmat4& transform) { return element(transform, UnlimitedArea{}, FlatCurvature{}, DetectorBehavior{}); }
 
-/// a mirror behavior for Ray-UI's "100%" reflectivity: only its kind is compared
-MirrorBehavior anyMirror() { return MirrorBehavior{Material{"Au", 19.3}, {}}; }
+/// Ray-UI's "100%" reflectivity
+MirrorBehavior idealMirror() { return MirrorBehavior{materials::IdealConductor, {}}; }
 
-const Material AU = {"Au", 19.3};  ///< Ray-UI's Au, see the file comment
+const ChemicalMaterial AU = {"Au", 19.3};  ///< Ray-UI's Au, see the file comment
 
 /// the text of an input file
 std::string readInput(const std::string& file) {
@@ -413,7 +415,7 @@ std::optional<Coating> mirrorCoating(const LoggedImport& import) {
     return mirror->coating;
 }
 
-const Material NI = {"Ni", 8.9};
+const ChemicalMaterial NI = {"Ni", 8.9};
 
 /// a single coating (surfaceCoating 1) of 7 nm Au, its parameters under `suffix`, with the given roughness
 std::string singleCoating(const std::string& suffix, const std::string& roughness) {
@@ -468,7 +470,7 @@ TEST(Reference_RmlImport, PlaneMirror) {
     IMPORT_OR_RETURN(beamline, "PlaneMirror.rml", 2);
     ASSERT_TRUE(isSource(beamline.objects[0]));
     expectTransform(sourceTransform(beamline.objects[0]), glm::dmat4(1.0), "source.globalTransform");
-    expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 40 * DEG), RectArea{50, 200}, FlatCurvature{}, anyMirror()), "mirror",
+    expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 40 * DEG), RectArea{50, 200}, FlatCurvature{}, idealMirror()), "mirror",
                   BehaviorCheck::KindOnly);
 }
 
@@ -477,8 +479,9 @@ TEST(Reference_RmlImport, AzimuthalAngle) {
     IMPORT_OR_RETURN(beamline, "PlaneMirrorDef.rml", 3);
     const double theta = 10 * DEG, az = 7.5 * DEG;
     const glm::dvec3 mirrorPosition(0, 0, 10000);
-    expectElement(beamline.objects[1], element(translate(mirrorPosition) * rotZ(az) * rotX(-theta), RectArea{50, 200}, FlatCurvature{}, anyMirror()),
-                  "mirror", BehaviorCheck::KindOnly);
+    expectElement(beamline.objects[1],
+                  element(translate(mirrorPosition) * rotZ(az) * rotX(-theta), RectArea{50, 200}, FlatCurvature{}, idealMirror()), "mirror",
+                  BehaviorCheck::KindOnly);
 
     const auto deflected = rotZ(az) * rotX(-2 * theta) * rotZ(-az);
     const auto position  = mirrorPosition + 1000.0 * glm::dvec3(deflected * glm::dvec4(0, 0, 1, 0));
@@ -514,7 +517,7 @@ TEST(Reference_RmlImport, Ellipsoid) {
     IMPORT_OR_RETURN(beamline, "Ellipsoid_DGIA.rml", 3);
     const double a = 5500, b = 549.12375296508355, half = std::sqrt(a * a - std::pow(b / std::sin(10.1 * DEG), 2));
     const auto curvature = EllipsoidArms{.entranceArmLength = a + half, .exitArmLength = a - half, .grazingAngle = 10.1 * DEG};
-    expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, curvature, anyMirror()), "ellipsoid",
+    expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, curvature, idealMirror()), "ellipsoid",
                   BehaviorCheck::KindOnly);
     expectElement(beamline.objects[2], imagePlane(screenAt({0, 1000 * std::sin(20 * DEG), 10000 + 1000 * std::cos(20 * DEG)}, 20 * DEG)),
                   "image plane");
@@ -524,7 +527,7 @@ TEST(Reference_RmlImport, Ellipsoid) {
 TEST(Reference_RmlImport, EllipsoidByItsArms) {
     IMPORT_OR_RETURN(beamline, "Ellipsoid.rml", 3);
     expectElement(beamline.objects[1],
-                  element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, EllipsoidArms{10000, 1000, 10 * DEG}, anyMirror()), "ellipsoid",
+                  element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, EllipsoidArms{10000, 1000, 10 * DEG}, idealMirror()), "ellipsoid",
                   BehaviorCheck::KindOnly);
 }
 
@@ -580,14 +583,14 @@ constexpr ConeRadii CONE = {.upstreamRadius = 346.85522293840654, .downstreamRad
 TEST(Reference_RmlImport, MirrorCurvatures) {
     {
         IMPORT_OR_RETURN(beamline, "SphereMirrorDefault.rml", 3);
-        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, sphere(10470.4917875), anyMirror()),
+        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, sphere(10470.4917875), idealMirror()),
                       "sphere", BehaviorCheck::KindOnly);
     }
     {
         // no toroid type in the file; Ray-UI's toroid focusses, so concave
         IMPORT_OR_RETURN(beamline, "toroid.rml", 3);
         expectElement(beamline.objects[1],
-                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, toroid(10470.4917875, 315.723959394), anyMirror()), "toroid",
+                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, toroid(10470.4917875, 315.723959394), idealMirror()), "toroid",
                       BehaviorCheck::KindOnly);
     }
     {
@@ -595,13 +598,13 @@ TEST(Reference_RmlImport, MirrorCurvatures) {
         IMPORT_OR_RETURN(beamline, "CylinderDefault.rml", 3);
         expectElement(
             beamline.objects[1],
-            element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, cylinder(CylinderDirection::Meridional, 10470.4917875), anyMirror()),
+            element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, cylinder(CylinderDirection::Meridional, 10470.4917875), idealMirror()),
             "cylinder", BehaviorCheck::KindOnly);
     }
     {
         // totalLength is the cone's length
         IMPORT_OR_RETURN(beamline, "Cone.rml", 3);
-        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, CONE, anyMirror()), "cone",
+        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, CONE, idealMirror()), "cone",
                       BehaviorCheck::KindOnly);
     }
     {
@@ -699,6 +702,28 @@ TEST(Reference_RmlImport, CoatedFoil) {
                   element(screenAt({0, 0, 10000}), RectArea{40, 60}, FlatCurvature{},
                           FoilBehavior{.substrate = AU, .substrateThickness = 50, .coating = coneCoating->coating}),
                   "foil");
+}
+
+/**
+ *  Ray-UI's "100%" loses nothing, whatever substrate and coating the file still has: Foil.rml with transmissionType 0, and
+ *  MultilayerCone.rml, which has two layers of Au, with reflectivityType 0.
+ */
+TEST(Reference_RmlImport, IdealIgnoresTheMaterial) {
+    const auto foil = importText(replaceOnce(readInput("Foil.rml"), R"(<param id="transmissionType" comment="Derived by Material" enabled="T">1<)",
+                                             R"(<param id="transmissionType" comment="100%" enabled="T">0<)"),
+                                 "rayx-reference-ideal-foil.rml");
+    ASSERT_EQ(foil.beamline.objects.size(), 2u);
+    expectElement(foil.beamline.objects[1],
+                  element(screenAt({0, 0, 10000}), RectArea{40, 60}, FlatCurvature{},
+                          FoilBehavior{.substrate = materials::Vacuum, .substrateThickness = 0, .coating = {}}),
+                  "foil");
+
+    const auto cone     = importText(replaceOnce(readInput("MultilayerCone.rml"), R"(<param id="reflectivityType" comment="Material" enabled="T">1<)",
+                                                 R"(<param id="reflectivityType" comment="100%" enabled="T">0<)"),
+                                     "rayx-reference-ideal-cone.rml");
+    const auto behavior = behaviorAt<MirrorBehavior>(cone.beamline, 1);
+    ASSERT_TRUE(behavior) << "the cone is a mirror";
+    expectSame(*behavior, idealMirror(), "cone");
 }
 
 /**

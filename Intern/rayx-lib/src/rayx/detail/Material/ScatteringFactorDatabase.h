@@ -69,7 +69,7 @@ class ScatteringFactorDatabase {
      *  throws InvalidInputError if the formula does not parse, an element is missing, the density is
      *  not positive, or the elements share no energy range.
      */
-    MaterialRefractiveIndices getRefractiveIndices(const Material& material) const;
+    MaterialRefractiveIndices getRefractiveIndices(const ChemicalMaterial& material) const;
 
   private:
     /**

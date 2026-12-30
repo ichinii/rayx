@@ -131,7 +131,7 @@ std::vector<InvalidCase> documentedCases() {
          [] { return withEnergyThrough(BELOW_ALL_BUT_MG, {mirror(materials::bulk::Mg), foil(materials::bulk::Au)}); },
          {}},
         // MgO: in Mg's range, outside O's, so outside the range the compound's elements share
-        {"CompoundOutsideSharedRange", [] { return withEnergyThrough(BELOW_ALL_BUT_MG, {mirror(Material{"MgO", 3.58})}); }, {}},
+        {"CompoundOutsideSharedRange", [] { return withEnergyThrough(BELOW_ALL_BUT_MG, {mirror(ChemicalMaterial{"MgO", 3.58})}); }, {}},
         // the rule is about the mean, for every kind of distribution
         {"GaussianMeanAboveRange", [] { return withEnergyThrough(GaussianDistribution{ABOVE_ALL, 10.0}, {mirror(materials::bulk::Au)}); }, {}},
         {"UniformCenterAboveRange", [] { return withEnergyThrough(UniformDistribution{ABOVE_ALL, 10.0}, {mirror(materials::bulk::Au)}); }, {}},

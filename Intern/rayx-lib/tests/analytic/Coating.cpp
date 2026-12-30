@@ -130,15 +130,15 @@ Expectation expectReflectivity(const Stack& stack, const double theta, const dou
 }
 
 struct Layer {
-    Material material;
+    ChemicalMaterial material;
     double thicknessNm;
 };
 
 /// the reference stack for `layers` on `substrate` at `energy`
-Stack stackAt(const std::vector<Layer>& layers, const Material& substrate, const double energy) {
+Stack stackAt(const std::vector<Layer>& layers, const ChemicalMaterial& substrate, const double energy) {
     Stack stack;
-    std::vector<Material> distinct;
-    const auto indexOf = [&](const Material& m) {
+    std::vector<ChemicalMaterial> distinct;
+    const auto indexOf = [&](const ChemicalMaterial& m) {
         for (size_t k = 0; k < distinct.size(); ++k)
             if (distinct[k].formula == m.formula && distinct[k].density == m.density) return k;
         distinct.push_back(m);
@@ -203,13 +203,13 @@ std::vector<Layer> bilayers(const int periods, const Layer& absorber, const Laye
 
 const Layer W12{materials::thin::W, 1.2};
 const Layer B4C18{materials::thin::BoronCarbide, 1.8};
-const Material SUBSTRATE = materials::bulk::Si;
+const ChemicalMaterial SUBSTRATE = materials::bulk::Si;
 
 /**
  *  traces `layers` on `substrate` at the given angles and energy, both polarizations, and compares every reflection
  *  with Parratt. Returns the number of failures; `worst` gets the largest deviation in units of its tolerance.
  */
-int compareWithParratt(const std::vector<Layer>& layers, const Material& substrate, const std::vector<double>& grazing,
+int compareWithParratt(const std::vector<Layer>& layers, const ChemicalMaterial& substrate, const std::vector<double>& grazing,
                        const std::vector<double>& energies, const DeviceType device, double& worst, std::string& worstAt, const bool report) {
     int failures = 0;
     worst        = 0;

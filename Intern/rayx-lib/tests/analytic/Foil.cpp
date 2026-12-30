@@ -23,7 +23,7 @@ namespace {
 
 struct FoilCase {
     const char* name;
-    Material material;
+    ChemicalMaterial material;
     double energy;  ///< eV, rounded to the nearest tabulated one
     friend void PrintTo(const FoilCase& c, std::ostream* os) { *os << c.name; }
 };
@@ -43,15 +43,15 @@ struct FoilStack {
 };
 
 struct LayerSpec {
-    Material material;
+    ChemicalMaterial material;
     double thicknessNm;
 };
 
 /// the reference stack of a foil of `substrate` (thickness in nm) under `layers`
-FoilStack foilStackAt(const std::vector<LayerSpec>& layers, const Material& substrate, const double thicknessNm, const double energy) {
+FoilStack foilStackAt(const std::vector<LayerSpec>& layers, const ChemicalMaterial& substrate, const double thicknessNm, const double energy) {
     FoilStack stack;
-    std::vector<Material> distinct;
-    const auto indexOf = [&](const Material& m) {
+    std::vector<ChemicalMaterial> distinct;
+    const auto indexOf = [&](const ChemicalMaterial& m) {
         for (size_t k = 0; k < distinct.size(); ++k)
             if (distinct[k].formula == m.formula && distinct[k].density == m.density) return k;
         distinct.push_back(m);
@@ -182,7 +182,7 @@ std::optional<ElectricField> transmitted(const FoilBehavior& foil, const double 
 }
 
 /// the coated foil of the tests below: 10 nm B4C (layer 0) over 3 nm W, on 100 nm silicon
-const Material FOIL_SUBSTRATE   = materials::bulk::Si;
+const ChemicalMaterial FOIL_SUBSTRATE = materials::bulk::Si;
 constexpr double FOIL_THICKNESS = 100.0;  // nm
 std::vector<LayerSpec> foilCoating() { return {{materials::thin::BoronCarbide, 10.0}, {materials::thin::W, 3.0}}; }
 
@@ -237,6 +237,24 @@ TEST_P(Analytic_Foil, TransmissionFollowsBeerLambert) {
         }
     }
 }
+
+class Analytic_VacuumFoil : public testing::TestWithParam<DeviceType> {};
+
+/// a foil of materials::Vacuum leaves the intensity as it is, thick or thin, tilted or not
+TEST_P(Analytic_VacuumFoil, TransmitsEverything) {
+    for (const double thickness : {0.0, 1000.0}) {
+        for (const double theta : FOIL_GRAZING) {
+            for (const bool sPolarized : {true, false}) {
+                const auto E = transmitted({.substrate = materials::Vacuum, .substrateThickness = thickness, .coating = {}}, theta, 100.0, sPolarized,
+                                           GetParam());
+                ASSERT_TRUE(E) << "at " << theta << " rad";
+                EXPECT_NEAR(intensity(*E), 1.0, 1e-12) << thickness << " nm at " << theta << " rad";
+            }
+        }
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(, Analytic_VacuumFoil, testing::ValuesIn(backends()), backendName);
 
 INSTANTIATE_TEST_SUITE_P(, Analytic_Foil,
                          testing::Combine(testing::ValuesIn(backends()), testing::Values(FoilCase{"Al1000eV", materials::bulk::Al, 1000.0},

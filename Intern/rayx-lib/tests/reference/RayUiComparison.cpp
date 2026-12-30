@@ -22,8 +22,8 @@
  *  - directions 1e-10 (unit vectors). The same rounding, without the path length; a position error of 1e-8 mm on a
  *    surface with radius >= 300 mm tilts its normal by < 1e-10.
  *  - energies 1e-9 eV. Nothing here changes a ray's energy; this is the printing of "100" and "640".
- *  - intensity (only where Ray-UI derived a reflectivity from the material, the multilayer cone) 1e-3 against S0, see
- *    there.
+ *  - intensity, |E|^2 against S0, 1e-9: rounding, as nearly every case is without loss (Ray-UI's "100%"). Where Ray-UI derived a
+ *    reflectivity from the material it is more, see there.
  *  Path length (PL) is not compared: its reference point is unknown (5.94 behind a mirror 10 m from the source). The
  *  other Stokes parameters are not compared either: their frame is not documented.
  */
@@ -54,6 +54,7 @@ namespace {
 constexpr double POSITION_TOLERANCE  = 1e-8;   ///< mm, see the file comment
 constexpr double DIRECTION_TOLERANCE = 1e-10;  ///< see the file comment
 constexpr double ENERGY_TOLERANCE    = 1e-9;   ///< eV, see the file comment
+constexpr double INTENSITY_TOLERANCE = 1e-9;   ///< see the file comment
 
 /**
  *  how close a rayx emission must be to a closed form one to be paired with it. Only identifies rays: neighbouring grid
@@ -96,7 +97,7 @@ struct ReferenceCase {
      *  must be in rayx, not the other way round.
      */
     bool rayUiDropsRays                      = false;
-    std::optional<double> intensityTolerance = std::nullopt;  ///< compare |E|^2 with S0
+    std::optional<double> intensityTolerance = INTENSITY_TOLERANCE;  ///< of |E|^2 against S0; nullopt: not compared
     /// an understood deviation from Ray-UI, see RAYUI_DEVIATIONS.md; replaces the position and direction tolerances
     std::optional<KnownDeviation> knownDeviation = std::nullopt;
 };
@@ -133,8 +134,8 @@ std::vector<ReferenceCase> cases() {
         // curved mirrors
         {"SphereMirrorDefault", "SphereMirrorDefault.rml", "SphereMirrorDefault.csv", matrix(STANDARD_20), F::Beam},
         // measured: 2.4e-6 mm, 3.0e-9 and 1.2e-6 mm, 1.5e-9
-        {"toroid", "toroid.rml", "toroid.csv", matrix(STANDARD_200), F::Beam, false, std::nullopt, KnownDeviation{5e-6, 6e-9, TOROID_NEWTON}},
-        {"toroid_swapped", "toroid_swapped.rml", "toroid_swapped.csv", matrix(STANDARD_200), F::Beam, false, std::nullopt,
+        {"toroid", "toroid.rml", "toroid.csv", matrix(STANDARD_200), F::Beam, false, INTENSITY_TOLERANCE, KnownDeviation{5e-6, 6e-9, TOROID_NEWTON}},
+        {"toroid_swapped", "toroid_swapped.rml", "toroid_swapped.csv", matrix(STANDARD_200), F::Beam, false, INTENSITY_TOLERANCE,
          KnownDeviation{3e-6, 3e-9, TOROID_NEWTON}},
         {"Ellipsoid_DGIA", "Ellipsoid_DGIA.rml", "Ellipsoid_DGIA.csv", matrix(POINT_200), F::Beam},
         {"Ellipsoid_MB", "Ellipsoid_MB.rml", "Ellipsoid_MB.csv",
@@ -144,7 +145,7 @@ std::vector<ReferenceCase> cases() {
         {"pm_ell_ip_200mirrormis", "pm_ell_ip_200mirrormis.rml", "pm_ell_ip_200mirrormis.csv", matrix(STANDARD_200), F::Beam},
         {"CylinderDefault", "CylinderDefault.rml", "CylinderDefault.csv", matrix(STANDARD_200), F::Beam},
         // measured: 2.74e-1 mm, 2.82e-4; at the cone 1.13e-2 mm
-        {"Cone", "Cone.rml", "Cone.csv", matrix(STANDARD_200), F::Beam, false, std::nullopt, KnownDeviation{2.8e-1, 2.9e-4, CONE_RADIUS}},
+        {"Cone", "Cone.rml", "Cone.csv", matrix(STANDARD_200), F::Beam, false, INTENSITY_TOLERANCE, KnownDeviation{2.8e-1, 2.9e-4, CONE_RADIUS}},
         // a cone with a two layer Au coating; Ray-UI derived the reflectivity from the material, so S0 is compared.
         // 1e-3: Ray-UI prints S0 with 6 digits, and both codes compute Fresnel reflectivity from tabulated optical
         // constants (assumed Henke's for Au at 19.3 g/cm^3), whose interpolation may differ in the 4th digit
@@ -161,24 +162,27 @@ std::vector<ReferenceCase> cases() {
         // SphereGrating.csv, not SphereGratingRayUI.csv: the latter predates the change of the file's source depth to 0
         {"SphereGrating", "SphereGrating.rml", "SphereGrating.csv", matrix(STANDARD_200), F::Beam},
         // measured: 1.2e-5 mm, 1.8e-8
-        {"ToroidGrating", "ToroidGrating.rml", "ToroidGrating.csv", matrix({4, 0.065, 0.04, 1, 1, 100}), F::Beam, false, std::nullopt,
+        {"ToroidGrating", "ToroidGrating.rml", "ToroidGrating.csv", matrix({4, 0.065, 0.04, 1, 1, 100}), F::Beam, false, INTENSITY_TOLERANCE,
          KnownDeviation{3e-5, 4e-8, TOROID_NEWTON}},
         // reflection zone plates
         {"ReflectionZonePlateDefault", "ReflectionZonePlateDefault.rml", "ReflectionZonePlateDefault.csv", matrix(STANDARD_20), F::Beam},
         {"ReflectionZonePlateDefault200", "ReflectionZonePlateDefault200.rml", "ReflectionZonePlateDefault200.csv", matrix(STANDARD_200), F::Beam},
         // measured: 4.1e-3 mm, 3.0e-6. A hit up to 1e-4 mm off tilts the normal, and the image plane is a metre away
         {"ReflectionZonePlateDefault200Toroid", "ReflectionZonePlateDefault200Toroid.rml", "ReflectionZonePlateDefault200Toroid.csv",
-         matrix(STANDARD_200), F::Beam, false, std::nullopt, KnownDeviation{1e-2, 6e-6, TOROID_NEWTON}},
+         matrix(STANDARD_200), F::Beam, false, INTENSITY_TOLERANCE, KnownDeviation{1e-2, 6e-6, TOROID_NEWTON}},
         {"ReflectionZonePlateAzim200", "ReflectionZonePlateAzim200.rml", "ReflectionZonePlateAzim200.csv", matrix(STANDARD_200), F::Beam},
         {"ReflectionZonePlateMis", "ReflectionZonePlateMis.rml", "ReflectionZonePlateMis.csv", matrix(STANDARD_200), F::Beam},
         {"RZP_misalignment", "RZP_misalignment.rml", "RZP_misalignment.csv", matrix({9, 0, 0, 1, 1, 640}), F::Beam},
         {"RZP_plane", "test-rzp-1-plane.rml", "test-rzp-1-plane.csv", matrix(RZP_640), F::Beam},
         {"RZP_spherical", "test-rzp-1-spherical.rml", "test-rzp-1-spherical.csv", matrix(RZP_640), F::Beam},
         // transmission and crystals
-        {"Foil", "Foil.rml", "Foil.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Beam},
-        {"Crystal", "crystal.rml", "crystal.csv", matrix({9, 0.065, 0.04, 1, 1, 10000}), F::Beam, true},
+        // the file's foil is 50 nm of Au, "Derived by Material", which transmits 0.17 at 100 eV. The export has S0 = 1, as if the
+        // setting had been "100%", so S0 is not compared
+        {"Foil", "Foil.rml", "Foil.csv", matrix({9, 0.065, 0.04, 1, 1, 100}), F::Beam, false, std::nullopt},
+        // 1e-5: measured 1.9e-6, S0 = 0.944698
+        {"Crystal", "crystal.rml", "crystal.csv", matrix({9, 0.065, 0.04, 1, 1, 10000}), F::Beam, true, 1e-5},
         // measured: 7.1e-5 mm in x only, directions equal to the last digit
-        {"Crystal_AtCrystal", "crystal.rml", "crystalRayUI.csv", matrix({9, 0.065, 0.04, 1, 1, 10000}), F::Same, true, std::nullopt,
+        {"Crystal_AtCrystal", "crystal.rml", "crystalRayUI.csv", matrix({9, 0.065, 0.04, 1, 1, 10000}), F::Same, true, 1e-5,
          KnownDeviation{1.5e-4, DIRECTION_TOLERANCE,
                         "Ray-UI's crystal-frame export contradicts its own image plane export of the same rays (RAYUI_DEVIATIONS.md, "
                         "crystal frame)"}},

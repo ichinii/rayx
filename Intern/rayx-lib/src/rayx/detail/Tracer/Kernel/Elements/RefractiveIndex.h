@@ -11,7 +11,8 @@ namespace rayx::detail {
  *  The refractive index of one baked material at one photon energy.
  *
  *  model_core::MaterialTable holds one contiguous energy range per material with n + ik already
- *  baked in, so this is a binary search and a linear interpolation.
+ *  baked in, so this is a binary search and a linear interpolation. Beyond its ends the range continues with the value
+ *  there, so a constant refractive index is a range of one entry.
  *
  *  `material` is the index used by CoatingLayer::material and the behaviour substrates. A negative
  *  index means vacuum.

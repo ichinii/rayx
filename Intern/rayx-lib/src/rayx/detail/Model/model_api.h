@@ -443,8 +443,8 @@ struct SlopeError {
 
 /// a layer of a coating
 struct CoatingLayer {
-    /// the layer's material (rayx::Material): a formula of known elements, density > 0 [g/cm^3]. Its energy range limits
-    /// the source's energies, see Beamline
+    /// the layer's material (rayx::Material): a formula of known elements with a density > 0 [g/cm^3], or a constant refractive
+    /// index. Its energy range limits the source's energies, see Beamline
     Material material;
     double thickness;  ///< [nm]; >= 0, 0 is no layer
 };
@@ -798,8 +798,9 @@ constexpr bool isSource(const Object& object) {
 
 /**
  *  A material's energy range: its refractive index is known only within the energy range of its table in Data/nff; a
- *  compound's range is the one all its elements share. "Within every material's energy range" means within the range
- *  shared by every material of the beamline: the substrate and every coating layer of every mirror and foil.
+ *  compound's range is the one all its elements share. A constant refractive index holds at any energy. "Within every material's
+ *  energy range" means within the range shared by every material of the beamline: the substrate and every coating layer
+ *  of every mirror and foil.
  */
 struct Beamline {
     /// the sources and elements. must not be empty.

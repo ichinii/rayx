@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -29,7 +30,7 @@ Rays traceBareMirror(const Material& substrate, const std::vector<double>& grazi
 
 struct MaterialCase {
     const char* name;
-    Material material;
+    ChemicalMaterial material;
     friend void PrintTo(const MaterialCase& c, std::ostream* os) { *os << c.name; }
 };
 
@@ -125,6 +126,84 @@ TEST_P(Analytic_TotalExternalReflection, SiliconBelowAndAboveTheCriticalAngle) {
         }
     }
 }
+
+class Analytic_ConstantRefractiveIndex : public testing::TestWithParam<DeviceType> {};
+
+/// grazing angles up to normal incidence, and energies below, in and far above the tables of Data/nff
+const std::vector<double> ANY_GRAZING = {0.1 * DEG, 0.5 * DEG, 3 * DEG, 20 * DEG, 60 * DEG, 90 * DEG};
+const std::vector<double> ANY_ENERGY  = {1.0, 100.0, 8000.0, 1.0e6};
+
+/**
+ *  A mirror of materials::IdealConductor loses nothing, for s, p and circular polarization. Its loss is not exactly 0: for p it is
+ *  4 Re(1 / n) / sin(theta) = 4e-20 / sin(theta), far below rounding. So the intensity must stay 1 to 1e-12.
+ */
+TEST_P(Analytic_ConstantRefractiveIndex, IdealConductorReflectsEverything) {
+    const LocalElectricField circular = {std::complex<double>(std::sqrt(0.5), 0), std::complex<double>(0, std::sqrt(0.5))};
+    for (const auto& polarization : {horizontalPolarization(), verticalPolarization(), circular}) {
+        const auto rays = traceBareMirror(materials::IdealConductor, ANY_GRAZING, ANY_ENERGY, polarization, GetParam());
+        const auto hits = eventsAt(rays, 1);
+        ASSERT_EQ(hits.size(), ANY_GRAZING.size() * ANY_ENERGY.size());
+        for (const int i : hits) EXPECT_NEAR(intensity(field(rays, i)), 1.0, 1e-12) << rays.energy[i] << " eV";
+    }
+}
+
+/// any other constant index follows Fresnel with that index at every energy, also where no table reaches
+TEST_P(Analytic_ConstantRefractiveIndex, FollowsFresnelAtAnyEnergy) {
+    const cplx n = {0.9, 0.05};
+    for (const bool sPolarized : {true, false}) {
+        const auto rays    = traceBareMirror(ConstantRefractiveIndex{n}, ANY_GRAZING, ANY_ENERGY,
+                                          sPolarized ? horizontalPolarization() : verticalPolarization(), GetParam());
+        const auto emitted = emissionEventByPath(rays);
+        const auto hits    = eventsAt(rays, 1);
+        ASSERT_EQ(hits.size(), ANY_GRAZING.size() * ANY_ENERGY.size());
+        for (const int i : hits) {
+            const double theta = psiOf(direction(rays, emitted.at(rays.pathId[i])));
+            const double want  = std::norm(sPolarized ? fresnelRs(n, theta) : fresnelRp(n, theta));
+            EXPECT_NEAR(intensity(field(rays, i)), want, 1e-9 * want) << (sPolarized ? "s" : "p") << " at " << theta / DEG << " deg";
+        }
+    }
+}
+
+/**
+ *  A layer of thickness d and index n on an ideal conductor, s polarization. The conductor reflects with r = -1, so with
+ *  phi = exp(2 i k0 d w) the stack has r = (r01 - phi) / (1 - r01 phi). 10 nm of n = 0.99 + 0.002i at 1 keV: the layer takes
+ *  its share, the conductor below returns the rest.
+ */
+TEST_P(Analytic_ConstantRefractiveIndex, LayerOnIdealConductor) {
+    const cplx n                      = {0.99, 0.002};
+    const double energy               = 1000.0;
+    const double d                    = 1e-5;  // mm
+    const std::vector<double> grazing = {2 * DEG, 5 * DEG, 10 * DEG, 40 * DEG};
+
+    const auto source = productSource({0.0}, grazing, {energy}, horizontalPolarization());
+    const auto mirror =
+        surface(horizontalAt({0, -1, 0}),
+                MirrorBehavior{.substrate = materials::IdealConductor, .coating = {{.material = ConstantRefractiveIndex{n}, .thickness = d * 1e6}}});
+    const auto rays = trace(Beamline{{source, mirror}}, GetParam());
+
+    const auto emitted = emissionEventByPath(rays);
+    const auto hits    = eventsAt(rays, 1);
+    ASSERT_EQ(hits.size(), grazing.size());
+    for (const int i : hits) {
+        const double theta = psiOf(direction(rays, emitted.at(rays.pathId[i])));
+        const cplx r01     = fresnelRs(n, theta);
+        const cplx phi     = std::exp(cplx(0, 2 * 2 * PI / wavelength(energy) * d) * normalWaveNumber(n, theta));
+        const double want  = std::norm((r01 - phi) / (1.0 - r01 * phi));
+        EXPECT_LT(want, 0.99) << "the layer absorbs something";
+        // 2 sin(theta) / |n| = 2e-5: how far the conductor's r is from -1
+        EXPECT_NEAR(intensity(field(rays, i)), want, 1e-4) << "at " << theta / DEG << " deg";
+    }
+}
+
+/// an index that means nothing, or amplifies, is refused
+TEST(Analytic_Material, RefusesInvalidIndices) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const cplx n : {cplx(0, 0), cplx(1, -0.1), cplx(nan, 0), cplx(1, nan), cplx(std::numeric_limits<double>::infinity(), 0)})
+        EXPECT_THROW(traceBareMirror(ConstantRefractiveIndex{n}, {DEG}, {100.0}, horizontalPolarization(), backends().front()), InvalidInputError)
+            << n;
+}
+
+INSTANTIATE_TEST_SUITE_P(, Analytic_ConstantRefractiveIndex, testing::ValuesIn(backends()), backendName);
 
 INSTANTIATE_TEST_SUITE_P(, Analytic_TotalExternalReflection, testing::ValuesIn(backends()), backendName);
 

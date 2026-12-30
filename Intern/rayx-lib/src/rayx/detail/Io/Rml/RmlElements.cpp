@@ -10,6 +10,7 @@
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Io/Rml/RayUiDensities.h"
 #include "rayx/detail/Io/Rml/RmlTranslate.h"
+#include "rayx/detail/Material/Materials.h"
 #include "rayx/detail/Model/conic.h"
 
 namespace rayx::detail::rml {
@@ -111,7 +112,7 @@ SlopeError readSlopeError(ObjectReader& r) {
 //////////////////////////////////////////////////////////////
 
 /// the material named by `formulaId`, at the density `densityId`; RAY-UI's density if the file has none
-Material readMaterial(ObjectReader& r, const std::string& formulaId, const std::string& densityId) {
+ChemicalMaterial readMaterial(ObjectReader& r, const std::string& formulaId, const std::string& densityId) {
     const auto formula = r.text(formulaId);
     if (formula.empty()) r.fail(formulaId, "is empty, expected a chemical formula");
 
@@ -126,11 +127,11 @@ Material readMaterial(ObjectReader& r, const std::string& formulaId, const std::
         r.fail(densityId, "is missing, and RAY-UI has no density of '" + formula + "'");
     }
     if (density <= 0) r.fail(densityId, "is not positive");
-    return Material{.formula = formula, .density = density};
+    return ChemicalMaterial{.formula = formula, .density = density};
 }
 
 /// the substrate, named by materialSubstrate or, in older files, elementSubstrate
-Material readSubstrate(ObjectReader& r) {
+ChemicalMaterial readSubstrate(ObjectReader& r) {
     const char* id = r.has("materialSubstrate") ? "materialSubstrate" : "elementSubstrate";
     if (!r.has(id)) r.fail("materialSubstrate", "is missing");
     return readMaterial(r, id, "densitySubstrate");
@@ -221,7 +222,7 @@ Coating readCoating(ObjectReader& r) {
                 if (l->first_attribute("roughness") && num("roughness") != 0.0)
                     RAYX_VERB << "RAY-UI import: " << r.describe() << ": skipped the roughness " << num("roughness")
                               << " nm of a <layer> of parameter 'Coating': " << NO_ROUGHNESS;
-                defined.push_back(CoatingLayer{.material = {formula, *density}, .thickness = num("thickness")});
+                defined.push_back(CoatingLayer{.material = ChemicalMaterial{formula, *density}, .thickness = num("thickness")});
             }
             if (defined.empty()) r.fail("Coating", "has no <layer>");
             const int n = r.optInteger("NumberOfLayer").value_or(static_cast<int>(defined.size()));
@@ -249,54 +250,12 @@ Coating readCoating(ObjectReader& r) {
     return coating;
 }
 
-/// Ray-UI's "100%": a mirror or foil that loses nothing
-void skipIdealReflectivity(ObjectReader& r, const char* id, const char* what) {
-    r.skip(id, std::string("rayx has no lossless ") + what + "; using the Fresnel " + what + " of the substrate material instead");
-}
-
 constexpr int REFLECTIVITY_IDEAL    = 0;
 constexpr int REFLECTIVITY_MATERIAL = 1;
 
-MirrorBehavior readMirrorBehavior(ObjectReader& r) {
-    // a hand-written file without any reflectivity parameters: Ray-UI's default mirror, "100%" on Au
-    if (!r.has("reflectivityType") && !r.has("materialSubstrate") && !r.has("elementSubstrate")) {
-        RAYX_VERB << "RAY-UI import: " << r.describe()
-                  << ": skipped the reflectivity: the file has no reflectivityType, Ray-UI's default is '100%', and rayx has no lossless "
-                     "reflectivity; using the Fresnel reflectivity of Ray-UI's default substrate Au at 19.3 g/cm^3 instead";
-        const auto behavior = MirrorBehavior{.substrate = Material{.formula = "Au", .density = 19.3}, .coating = readCoating(r)};
-        skipSubstrateRoughness(r);
-        return behavior;
-    }
-
-    const int type = r.has("reflectivityType") ? r.integer("reflectivityType") : REFLECTIVITY_MATERIAL;
-    if (type == REFLECTIVITY_IDEAL)
-        skipIdealReflectivity(r, "reflectivityType", "reflectivity");
-    else if (type != REFLECTIVITY_MATERIAL)
-        r.skip("reflectivityType", "only '100%' and 'Derived by Material' are supported; using the Fresnel reflectivity of the substrate instead");
-    else
-        r.ignore("reflectivityType");
-
-    // Ray-UI's display of the s and p reflectivity and phase it derives from the material at the design energy
-    r.ignore({"reflectivitySenkrecht", "reflectivityParallel", "reflectivityPhase"});
-
-    const auto behavior = MirrorBehavior{.substrate = readSubstrate(r), .coating = readCoating(r)};
-    skipSubstrateRoughness(r);
-    return behavior;
-}
-
-/// the material parameters of an element whose behavior has no material: gratings, zone plates
-void skipMaterial(ObjectReader& r, const char* what) {
-    const int type = r.has("reflectivityType") ? r.integer("reflectivityType") : REFLECTIVITY_IDEAL;
-    if (type != REFLECTIVITY_IDEAL)
-        r.skip("reflectivityType", std::string("rayx's ") + what + " has no material and reflects without loss; substrate and coating are ignored");
-    else
-        r.ignore("reflectivityType");
-
-    // reflectivitySenkrecht, reflectivityParallel, reflectivityPhase: Ray-UI's display of the reflectivity it derives
-    r.ignore({"reflectivitySenkrecht",
-              "reflectivityParallel",
-              "reflectivityPhase",
-              "materialSubstrate",
+/// passes over the substrate and the coating, where they have no effect
+void ignoreMaterial(ObjectReader& r) {
+    r.ignore({"materialSubstrate",
               "elementSubstrate",
               "densitySubstrate",
               "roughnessSubstrate",
@@ -331,6 +290,38 @@ void skipMaterial(ObjectReader& r, const char* what) {
               "gradientC1B6",
               "gradientC1B7",
               "gradientC1B8"});
+}
+
+MirrorBehavior readMirrorBehavior(ObjectReader& r) {
+    // Ray-UI's display of the s and p reflectivity and phase it derives from the material at the design energy
+    r.ignore({"reflectivitySenkrecht", "reflectivityParallel", "reflectivityPhase"});
+
+    // a hand-written file without any reflectivity parameters means Ray-UI's default mirror, which is "100%"
+    const bool isDefault = !r.has("reflectivityType") && !r.has("materialSubstrate") && !r.has("elementSubstrate");
+    const int type       = r.has("reflectivityType") ? r.integer("reflectivityType") : (isDefault ? REFLECTIVITY_IDEAL : REFLECTIVITY_MATERIAL);
+    if (type == REFLECTIVITY_IDEAL) {
+        ignoreMaterial(r);
+        return MirrorBehavior{.substrate = materials::IdealConductor, .coating = {}};
+    }
+    if (type != REFLECTIVITY_MATERIAL)
+        r.skip("reflectivityType", "only '100%' and 'Derived by Material' are supported; using the Fresnel reflectivity of the substrate instead");
+
+    const auto behavior = MirrorBehavior{.substrate = readSubstrate(r), .coating = readCoating(r)};
+    skipSubstrateRoughness(r);
+    return behavior;
+}
+
+/// the material parameters of an element whose behavior has no material: gratings, zone plates
+void skipMaterial(ObjectReader& r, const char* what) {
+    const int type = r.has("reflectivityType") ? r.integer("reflectivityType") : REFLECTIVITY_IDEAL;
+    if (type != REFLECTIVITY_IDEAL)
+        r.skip("reflectivityType", std::string("rayx's ") + what + " has no material and reflects without loss; substrate and coating are ignored");
+    else
+        r.ignore("reflectivityType");
+
+    // Ray-UI's display of the reflectivity it derives
+    r.ignore({"reflectivitySenkrecht", "reflectivityParallel", "reflectivityPhase"});
+    ignoreMaterial(r);
 }
 
 /// the efficiency model of a grating or zone plate, which rayx does not have: it diffracts every ray into the order
@@ -752,13 +743,18 @@ SurfaceElement translateFoil(ObjectReader& r, const glm::dmat4& t) {
     ignorePlacementParameters(r);
     auto area = readArea(r, "totalHeight");
 
+    const auto foil = [&](FoilBehavior behavior) {
+        return surface(t * xyDesignPlaneToXz(), std::move(area), FlatCurvature{}, readSlopeError(r), std::move(behavior));
+    };
+
     const int type = r.has("transmissionType") ? r.integer("transmissionType") : REFLECTIVITY_MATERIAL;
-    if (type == REFLECTIVITY_IDEAL)
-        skipIdealReflectivity(r, "transmissionType", "transmission");
-    else if (type != REFLECTIVITY_MATERIAL)
+    if (type == REFLECTIVITY_IDEAL) {
+        ignoreMaterial(r);
+        r.ignore("thicknessSubstrate");
+        return foil({.substrate = materials::Vacuum, .substrateThickness = 0.0, .coating = {}});
+    }
+    if (type != REFLECTIVITY_MATERIAL)
         r.skip("transmissionType", "only '100%' and 'Derived by Material' are supported; using the transmission of the substrate instead");
-    else
-        r.ignore("transmissionType");
 
     const auto behavior = FoilBehavior{
         .substrate          = readSubstrate(r),
@@ -766,7 +762,7 @@ SurfaceElement translateFoil(ObjectReader& r, const glm::dmat4& t) {
         .coating            = readCoating(r),
     };
     skipSubstrateRoughness(r);
-    return surface(t * xyDesignPlaneToXz(), std::move(area), FlatCurvature{}, readSlopeError(r), behavior);
+    return foil(behavior);
 }
 
 }  // namespace

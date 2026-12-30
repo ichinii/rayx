@@ -179,7 +179,7 @@ const ElementScatteringFactors& ScatteringFactorDatabase::getElementScatteringFa
     return m_elementCache.try_emplace(std::string(element), std::move(factors)).first->second;
 }
 
-MaterialRefractiveIndices ScatteringFactorDatabase::getRefractiveIndices(const Material& material) const {
+MaterialRefractiveIndices ScatteringFactorDatabase::getRefractiveIndices(const ChemicalMaterial& material) const {
     if (!(material.density > 0.0) || !std::isfinite(material.density))
         throw InvalidInputError() << "the density of '" << material.formula << "' must be a finite, positive number, but is " << material.density
                                   << " g/cm^3. a density is never implied -- take one from Materials.h, or measure your own";

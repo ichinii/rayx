@@ -161,7 +161,7 @@ struct Hit {
     double pathMirror, pathDetector;
 };
 
-std::vector<Hit> traceHits(const ProductSource& source, const glm::dmat4& transform, const Material& substrate, const DeviceType device) {
+std::vector<Hit> traceHits(const ProductSource& source, const glm::dmat4& transform, const ChemicalMaterial& substrate, const DeviceType device) {
     const auto mirrorRays   = trace(Beamline{{source, surface(transform, MirrorBehavior{substrate, {}})}}, device);
     const auto detectorRays = trace(Beamline{{source, detector(transform)}}, device);
 
@@ -256,7 +256,7 @@ const glm::dmat4 horizontalMirror = horizontalAt({0, -0.01, 0});
 
 const std::vector<double> GRAZING = {0.2 * DEG, 0.5 * DEG, 1 * DEG, 2 * DEG, 4 * DEG, 8 * DEG, 15 * DEG, 30 * DEG};
 
-std::vector<double> tabulated(const Material& material, const std::vector<double>& near) {
+std::vector<double> tabulated(const ChemicalMaterial& material, const std::vector<double>& near) {
     const auto table = refractiveIndices(material);
     std::vector<double> result;
     for (const double e : near) result.push_back(nearestTabulatedEnergy(table, e));
@@ -267,7 +267,7 @@ const double INV_SQRT2 = 1 / std::sqrt(2.0);
 
 struct MaterialCase {
     const char* name;
-    Material material;
+    ChemicalMaterial material;
     friend void PrintTo(const MaterialCase& c, std::ostream* os) { *os << c.name; }
 };
 

@@ -35,9 +35,7 @@ class Context {
      *  because the same formula at two densities is two different refractive index tables.
      */
     int registerMaterial(const Material& material) {
-        const auto same = [&](const Material& other) { return other.formula == material.formula && other.density == material.density; };
-
-        auto it = std::find_if(m_materials.begin(), m_materials.end(), same);
+        auto it = std::find(m_materials.begin(), m_materials.end(), material);
         if (it != m_materials.end())
             return static_cast<int>(std::distance(m_materials.begin(), it));
         else {
@@ -590,13 +588,24 @@ model_ir::Object toIr(Context& ctx, const model_api::Object& object) {
 // materials
 //////////////////////////////////////////////////////////////
 
+MaterialRefractiveIndices toIr(const ChemicalMaterial& material) { return getBuiltinScatteringFactorDatabase()->getRefractiveIndices(material); }
+
+MaterialRefractiveIndices toIr(const ConstantRefractiveIndex& material) {
+    const auto n = material.refractiveIndex;
+    if (!std::isfinite(n.real()) || !std::isfinite(n.imag()) || n == 0.0 || n.imag() < 0.0)
+        throw InvalidInputError() << "a constant refractive index n + ik must be finite and not 0, with k >= 0, but is " << n.real() << " + "
+                                  << n.imag() << "i";
+
+    // beyond the ends of its table a material keeps the index at the end, so one entry holds at every energy
+    return MaterialRefractiveIndices{.energies = {0.0}, .refractiveIndices = {n}};
+}
+
 model_ir::BakedMaterialSet toIr(Context ctx) {
-    const auto& database = *getBuiltinScatteringFactorDatabase();
     const auto materials = ctx.releaseMaterials();
 
     auto entries = std::vector<MaterialRefractiveIndices>();
     entries.reserve(materials.size());
-    for (const auto& material : materials) entries.push_back(database.getRefractiveIndices(material));
+    for (const auto& material : materials) entries.push_back(std::visit([](const auto& m) { return toIr(m); }, material));
 
     return model_ir::BakedMaterialSet{
         .entries = std::move(entries),

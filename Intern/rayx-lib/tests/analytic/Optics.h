@@ -31,7 +31,7 @@ constexpr double HC_EV_MM = 1.239841984e-3;
 inline double wavelength(const double energy) { return HC_EV_MM / energy; }
 
 /// n + ik of `material` over energy, as the builtin database tabulates it
-inline detail::MaterialRefractiveIndices refractiveIndices(const Material& material) {
+inline detail::MaterialRefractiveIndices refractiveIndices(const ChemicalMaterial& material) {
     return detail::getBuiltinScatteringFactorDatabase()->getRefractiveIndices(material);
 }
 
@@ -77,7 +77,7 @@ struct IndexAt {
     double spreadIm;
 };
 
-inline IndexAt indexAt(const Material& material, const double energy) {
+inline IndexAt indexAt(const ChemicalMaterial& material, const double energy) {
     const auto table = refractiveIndices(material);
     const auto& e    = table.energies;
     const auto& v    = table.refractiveIndices;
