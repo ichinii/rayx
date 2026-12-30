@@ -46,7 +46,7 @@ Below `Intern/rayx-lib/src/rayx/detail/`:
 
 The public header `rayx.h` is one level above. It includes the public parts of `detail/` and flattens `model_api` into `rayx`. The
 [tests](testing.md) are in `Intern/rayx-lib/tests/`. At the top, `Data/nff/` holds the scattering factors, `Extern/` the
-dependencies, `Scripts/` the release script and what draws the figures, `docs/` this documentation.
+dependencies, `Scripts/` the release script and what this documentation is made with, `docs/` its pages.
 
 Where to start reading, below `Tracer/Kernel/`:
 

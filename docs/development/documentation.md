@@ -24,6 +24,7 @@ uv run mkdocs build --strict                            # as the CI does: a dead
 | `docs/development/` | for developers |
 | `docs/res/<folder>/` | the figures of the pages in `docs/<folder>/` |
 | `Scripts/figures/` | the scripts that draw them |
+| `Scripts/mkdocs_hooks.py` | corrects the generated pages of the reference |
 
 ## How to write
 
