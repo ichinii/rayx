@@ -86,7 +86,8 @@ foils and detectors too. [Place](../guide/placement.md) them facing the beam.
 ![side views: a whole ball reflects from every direction, half a ball and a hollow half ball only from above](../res/elements/index-front-dark.svg#only-dark)
 
 Of a closed shape, the element is the half at its origin. The exception is a **convex sphere or cylinder with an `UnlimitedArea`**: it is
-the whole ball or rod, and its front is the outside, all around. A [quadric](curvatures.md#quadric) can be one, too, a toroid cannot.
+the whole ball or rod, and its front is the outside, all around. The same holds for a convex ellipsoid or paraboloid, for their cylinders, and
+for a [quadric](curvatures.md#quadric) of such a shape, but never for a toroid, cone or hyperboloid.
 
 For a hollow ball, combine two concave halves.
 

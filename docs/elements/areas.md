@@ -10,7 +10,7 @@ Seen from +y, the side the beam arrives from; it travels towards +z
 
 | Area | Field | Size along |
 |---|---|---|
-| `UnlimitedArea` | none | no outline, the surface never ends. A convex sphere or cylinder is a [whole ball or rod](index.md#front-and-back) |
+| `UnlimitedArea` | none | no outline, the surface never ends. Some convex shapes, such as a sphere, are [whole bodies](index.md#front-and-back) |
 | `RectArea` | `width` | x |
 | | `height` | z |
 | `EllipseArea` | `horizontalDiameter` | x |

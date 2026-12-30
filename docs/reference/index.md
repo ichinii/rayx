@@ -1,8 +1,7 @@
 # Reference
 
 The main types of `#include <rayx/rayx.h>`, each with its page in the C++ reference and in these docs. The C++ reference is
-generated from the comments in the headers. They state the unit, the valid range and the rules of the fields, except for the
-curvatures, which are explained in [Curvatures](../elements/curvatures.md) only.
+generated from the comments in the headers. They state the unit, the valid range and the rules of the fields.
 
 ## Beamline
 
@@ -52,7 +51,8 @@ Curvatures: [`FlatCurvature`](../rayxLib/structrayx_1_1model__api_1_1FlatCurvatu
 [`HyperboloidArms`](../rayxLib/structrayx_1_1model__api_1_1HyperboloidArms.md), [`HyperboloidAxes`](../rayxLib/structrayx_1_1model__api_1_1HyperboloidAxes.md), [`HyperbolicCylinderArms`](../rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderArms.md),
 [`HyperbolicCylinderAxes`](../rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderAxes.md), [`ConeArms`](../rayxLib/structrayx_1_1model__api_1_1ConeArms.md), [`ConeAngle`](../rayxLib/structrayx_1_1model__api_1_1ConeAngle.md),
 [`ConeRadii`](../rayxLib/structrayx_1_1model__api_1_1ConeRadii.md), [`QuadricCurvature`](../rayxLib/structrayx_1_1model__api_1_1QuadricCurvature.md), [`CubicCurvature`](../rayxLib/structrayx_1_1model__api_1_1CubicCurvature.md),
-see [Curvatures](../elements/curvatures.md).
+see [Curvatures](../elements/curvatures.md). `convert` and what it takes are in [`model_api_convert.h`](../rayxLib/model__api__convert_8h.md), see
+[Converting](../elements/curvatures.md#converting).
 
 ## Tracing and results
 

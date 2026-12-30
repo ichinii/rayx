@@ -63,6 +63,8 @@ their number, set `numSamples` to n in all four distributions of `rayOrigin` and
   nothing, and `grazingIncAngle` does not turn the element.
 - **Curvatures** come from what RAY-UI writes out: the radii, or an ellipsoid's or paraboloid's arms. If an ellipsoid's design angle does
   not belong to its arms, it gets the arms that belong to its half axes.
+- **Figure rotation** of an ellipsoid or paraboloid: "Yes" gives the shape itself, "plane" its
+  [cylinder](../elements/curvatures.md#ellipsoid-paraboloid-hyperboloid), and "a11" an ellipsoid of three half axes or a quadric.
 - **Groups** are resolved: their placement is applied to the objects in them.
 
 ## Objects
@@ -150,8 +152,16 @@ agree within about 10⁻⁸ mm and directions within 10⁻¹⁰, with these exce
 | cones | 0.3 mm on the image plane, at 10° grazing | deliberate: RAY-UI's cone focuses too far, by 0.3 % at 50 mrad and 6 % at 10° |
 | one export at a crystal | 7 × 10⁻⁵ mm in x | RAY-UI's export contradicts its own export at the image plane |
 
-Intensities are compared for one coated mirror only, they agree within 10⁻³. Random sources are not compared with RAY-UI
-exports.
+Intensities agree, too. Nearly all of these files are set to "100%", so only two say something about a material:
+
+| Compared | Agree within |
+|---|---|
+| everything without loss: mirrors, gratings, zone plates | 10⁻⁹ |
+| a mirror with two layers of gold | 10⁻³ |
+| a crystal, at one angle and energy | 10⁻⁵ |
+| a foil | not compared: RAY-UI's export shows no loss, although the file asks for one |
+
+Random sources are not compared with RAY-UI exports.
 
 !!! note "Open: the sign of circular polarization"
     It is not known which handedness RAY-UI's `circularPol` has. An imported beam with circular polarization may have the

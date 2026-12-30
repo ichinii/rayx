@@ -35,7 +35,7 @@ Below `Intern/rayx-lib/src/rayx/detail/`:
 
 | Where | What |
 |---|---|
-| `Model/` | `model_api.h`, what a user writes and its documentation; `model_ir.h`; `model_api_to_ir.cpp` between them |
+| `Model/` | `model_api.h`, what a user writes and its documentation; `model_ir.h`; `model_api_to_ir.cpp` between them; `model_api_convert.h`, one way to give a curvature into another |
 | `Rays.h` | the result, and `RAYX_RAY_ATTRS`, the list that generates everything per ray attribute |
 | `Material/` | constants like `materials::bulk::Au`; the nff tables and how they become refractive indices |
 | `Io/` | csv and hdf5 writers, errors, logging, finding `Data/` |

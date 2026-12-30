@@ -69,7 +69,7 @@ A small monochromator, traced with RAYX: the grating splits the energies, the sl
 |---|---|
 | [**Sources**](sources/index.md) | undulator, bending magnet, and artificial beams, random or on a grid |
 | [**Optics**](elements/index.md) | [mirrors](elements/mirrors.md) and [foils](elements/foils.md) with coatings of any number of layers, [gratings](elements/gratings.md), [reflection zone plates](elements/zone-plates.md), [crystals](elements/crystals.md), [slits](elements/slits-and-detectors.md#slits) |
-| [**Shapes**](elements/curvatures.md) | flat and curved surfaces with a rectangular, elliptic or trapezoid [outline](elements/areas.md), [slope errors](elements/slope-errors.md) |
+| [**Shapes**](elements/curvatures.md) | flat and [curved](elements/curvatures.md#which-one) surfaces, given by their arms, radii or half axes, with a rectangular, elliptic or trapezoid [outline](elements/areas.md), [slope errors](elements/slope-errors.md) |
 | [**Light**](guide/polarization.md) | the complex electric field of each ray: intensity, polarization and phase |
 | [**Tracing**](guide/tracing.md) | [sequential](guide/tracing.md#sequential), or [non-sequential](guide/tracing.md#non-sequential) where rays find their own way; the same seed gives the same result |
 | [**Results**](guide/results.md) | every event as a table in memory, as csv or hdf5 |

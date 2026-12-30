@@ -24,9 +24,9 @@ RAYX traces independent rays. Each carries its own electric field, and no ray kn
 | | Against theory | Against RAY-UI |
 |---|---|---|
 | **Positions, directions** | grating equation, focusing | [ray by ray](guide/ray-ui.md#how-exact-it-is), all elements but slits, paraboloids and "Experts Optics" |
-| **Intensity** of mirrors, coatings, foils | Fresnel, Parratt, thin films | one coated mirror |
+| **Intensity** of mirrors, coatings, foils | Fresnel, Parratt, thin films | one coated mirror; mirrors, gratings and zone plates without loss |
 | **Polarization** | amplitudes and phases of s and p | no, and the sign of RAY-UI's circular light is not known |
-| **Crystals** | direction, peak reflectivity | direction only |
+| **Crystals** | direction, peak reflectivity | direction, reflectivity at one angle and energy |
 | **Diffraction at slits** | angles behind rectangles and circles, also tilted | no |
 | **Sources** | point source; spectrum and vertical angles of the dipole; not the undulator | only the matrix source |
 

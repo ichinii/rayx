@@ -89,6 +89,8 @@ No bugs, but to be done before this branch is merged.
 - [ ] The docs point to `github.com/ichinii/rayx` as long as `hz-b/rayx` has the old api. After the merge, replace it by `hz-b/rayx`
   and the branches `statically_typed_api` and `statically_typed_api_doc` by `master`, later by a release: `grep -rn "ichinii\|statically_typed" docs`.
   `docs/getting-started.md` and `docs/installation.md` also mention the old api next to it
+- [ ] Until then: both pages check out `statically_typed_api`, which does not have the curvatures and materials these docs describe. They are on
+  `statically_typed_api_fix_curvatures`
 
 # Ideas
 
