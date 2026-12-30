@@ -362,4 +362,26 @@ TEST_P(Pipeline_Sequential, SlitBeamstopAbsorbsRaysInsideIt) {
     EXPECT_GT(passed, 0);
 }
 
+/**
+ *  `order` is the diffraction order at the event's own element, 0 where nothing is diffracted into orders: also for a ray
+ *  that a slit absorbs behind a grating.
+ */
+TEST_P(Pipeline_Sequential, OrderIsThatOfTheEventsElement) {
+    const auto grating = surface(mirrorAt({0, 0, 100}, 0.1), GratingBehavior{.orderOfDiffraction = -1, .lineDensity = 100, .vls = {}});
+    // the opening is entirely stopped, so every ray is absorbed
+    const auto stop = SlitBehavior{RectArea{2.0, 2.0}, DiffractiveArea{RectArea{2.0, 2.0}}};
+    for (const bool absorbed : {false, true}) {
+        SCOPED_TRACE(absorbed ? "slit" : "detector");
+        // right behind the grating, across the direction the rays leave in
+        const auto place = screenAt({0, 10 * std::sin(0.2), 100 + 10 * std::cos(0.2)}, 0.2);
+        const auto last  = absorbed ? surface(place, stop) : detector(place);
+        const auto rays  = trace(Beamline{{pointSource(10), grating, last}}, GetParam());
+        ASSERT_EQ(rays.size(), 30);
+        for (int i = 0; i < rays.size(); ++i) {
+            EXPECT_EQ(rays.order[i], rays.objectId[i] == 1 ? -1 : 0) << "object " << rays.objectId[i];
+            if (rays.objectId[i] == 2) { EXPECT_EQ(rays.eventType[i], absorbed ? EventType::Absorbed : EventType::HitElement); }
+        }
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Pipeline_Sequential, testing::ValuesIn(backends()), backendName);
