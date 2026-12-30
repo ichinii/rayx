@@ -1,6 +1,7 @@
 #pragma once
 
 #include <alpaka/alpaka.hpp>
+#include <cstdint>
 
 #include "rayx/detail/Tracer/DeviceConfig.h"
 
@@ -22,8 +23,21 @@
 #define RAYX_DETAIL_BACKEND_CUDA(X)
 #endif
 
-// X(deviceType, alpakaTag), ordered as in DeviceType
+// X(deviceType, alpakaTag), ordered as in DeviceType. The stages that launch many kernels are compiled once per backend in
+// their own .cpp, which ends with
+//
+//     #define X(TYPE, TAG) template class Stage<TagToTraceAcc<TAG>>;
+//     RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
+//     #undef X
 #define RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X) \
     RAYX_DETAIL_BACKEND_CPU_SERIAL(X)            \
     RAYX_DETAIL_BACKEND_CPU_PARALLEL(X)          \
     RAYX_DETAIL_BACKEND_CUDA(X)
+
+namespace rayx::detail {
+
+/// the accelerator the tracer runs its kernels with on the backend `AccTag`
+template <typename AccTag>
+using TagToTraceAcc = alpaka::TagToAcc<AccTag, alpaka::DimInt<1>, int32_t>;
+
+}  // namespace rayx::detail

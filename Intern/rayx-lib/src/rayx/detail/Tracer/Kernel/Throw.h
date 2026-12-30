@@ -10,7 +10,7 @@
  *  RelWithDebInfo configurations, so the `RAYX_DETAIL_KERNEL_DEBUG_*` forms vanish in a release build.
  *
  *  TODO: these report a bug in rayx, but a kernel also needs to report a broken *beamline* -- bad
- *  material index, empty energy range, see the open questions in RefractiveIndex.cpp. That needs a
+ *  material index, empty energy range, see the open questions in RefractiveIndex.h. That needs a
  *  channel back to the host rather than a printf.
  */
 

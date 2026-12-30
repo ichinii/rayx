@@ -15,6 +15,7 @@
 #include <numeric>
 
 #include "rayx/detail/Io/Logging.h"
+#include "rayx/detail/Tracer/Backends.h"
 #include "rayx/detail/Tracer/ITracerImpl.h"
 #include "rayx/detail/Tracer/Pipeline/Batch.h"
 #include "rayx/detail/Tracer/Pipeline/BatchTracer.h"
@@ -34,7 +35,7 @@ enum class TraceAlgorithm { Wavefront, Megakernel };
 template <typename AccTag>
 class TracerImpl : public ITracerImpl {
   public:
-    using Acc     = alpaka::TagToAcc<AccTag, alpaka::DimInt<1>, int32_t>;
+    using Acc     = TagToTraceAcc<AccTag>;
     using DevHost = alpaka::DevCpu;
     using DevAcc  = alpaka::Dev<Acc>;
     using Queue   = TraceQueue<Acc>;
