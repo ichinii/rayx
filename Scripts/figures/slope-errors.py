@@ -1,8 +1,8 @@
 """The figures of docs/elements/slope-errors.md: elements/slope-errors-tilt and elements/slope-errors-spot.
 
-slope-errors-spot plots traced rays from slope-errors.csv, next to this script. To trace them again, compile slope-errors.cpp
-against rayx::lib and write its output there:
-    slope-errors > Scripts/figures/slope-errors.csv
+The data is traced by slope-errors.cpp and kept in slope-errors.csv. To trace it again and draw the figures:
+
+    python Scripts/figures/all.py slope-errors
 """
 from figlib import *
 

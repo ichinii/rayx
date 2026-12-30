@@ -1,10 +1,8 @@
 """Draws the figures of docs/guide/index.md, tracing.md, results.md and recipes.md, all from traced data.
 
-guide.csv holds the data. To trace it again, from the root of the repository, with rayx built in Release:
+The data is traced by guide.cpp and kept in guide.csv. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -I Intern/rayx-lib/src -I Extern/glm Scripts/figures/guide.cpp \\
-        -L build/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/guide
-    /tmp/guide > Scripts/figures/guide.csv
+    python Scripts/figures/all.py guide
 """
 from csvdata import rows
 from figlib import *

@@ -68,15 +68,19 @@ The Python api is not released yet, so its examples begin with `# preview, not r
 
 ### Figures
 
-Each figure is drawn by a script in `Scripts/figures/`, named like its page or folder. After a change of the code that alters a plot, run it again and
-commit the figures with the change:
+Each figure is drawn by a script in `Scripts/figures/`, named like its page or folder. After a change of the code, draw them again with a
+Release [build](building.md) of RAYX. Once RAYX is built, it takes about a minute:
 
 ```bash
-python Scripts/figures/pipeline.py
+uv run --with numpy Scripts/figures/all.py                  # all figures
+uv run --with numpy Scripts/figures/all.py mirrors guide    # only those of two scripts
 ```
 
+It brings RAYX up to date, traces the data, draws, and lists the files that changed. Look at these and commit them with the change. If a
+figure changed and you do not know why, you may have found a bug.
+
 A script draws with `figlib.py`, whose first lines show how. It writes one SVG for light and one for dark mode to `docs/res/`. If it plots a
-trace, a C++ program of the same name beside it makes the data. The script's first lines say how to compile it.
+trace, a C++ program of the same name beside it makes the data, which `all.py` compiles and runs.
 
 ```python
 from figlib import *

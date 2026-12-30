@@ -1,10 +1,8 @@
 """Draws the figures of docs/elements/zone-plates.md: zone-plates-geometry (a sketch, the lines computed) and zone-plates-spots (traced).
 
-zone-plates.csv holds the traced data. To trace it again, from the root of the repository, with rayx built in Release:
+The data is traced by zone-plates.cpp and kept in zone-plates.csv. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -I Intern/rayx-lib/src -I Extern/glm Scripts/figures/zone-plates.cpp \\
-        -L build/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/zone-plates
-    /tmp/zone-plates > Scripts/figures/zone-plates.csv
+    python Scripts/figures/all.py zone-plates
 """
 from figlib import *
 from csvdata import rows

@@ -1,11 +1,8 @@
-r"""Draws elements/foils-stack and foils-transmission.
+"""Draws elements/foils-stack and foils-transmission.
 
-The transmission is traced. From the top of the repository, with rayx built in build/:
+The data is traced by foils.cpp. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -IIntern/rayx-lib/src -IExtern/glm Scripts/figures/foils.cpp \
-        -Lbuild/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/foils
-    /tmp/foils /tmp
-    python Scripts/figures/foils.py /tmp
+    python Scripts/figures/all.py foils
 """
 from figlib import F
 from plotlib import PERCENT, Plot, read, stack

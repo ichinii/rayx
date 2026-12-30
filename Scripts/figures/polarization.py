@@ -1,11 +1,8 @@
-r"""Draws guide/polarization-mirror, polarization-shifter and polarization-coherent.
+"""Draws guide/polarization-mirror, polarization-shifter and polarization-coherent.
 
-The ellipses and the fringes are traced. From the top of the repository, with rayx built in build/:
+The data is traced by polarization.cpp. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -IIntern/rayx-lib/src -IExtern/glm Scripts/figures/polarization.cpp \
-        -Lbuild/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/polarization
-    /tmp/polarization /tmp
-    python Scripts/figures/polarization.py /tmp
+    python Scripts/figures/all.py polarization
 """
 import math
 

@@ -121,6 +121,8 @@ graph LR
 - [ ] Rename `LinSpaceDistribution::from`: `from` is a keyword in Python, it can be neither an argument nor an attribute.
   The examples use `from_` for now. `start` and `stop` would work in both languages
 - [ ] A function that plots a trace, for the notebooks to show a result
+- [ ] Trace the data of the figures in Python, in the scripts that draw them, and drop the C++ programs in `Scripts/figures/`. The CI can then run
+  `all.py` and show which figures a change alters
 - [ ] Generate the notebooks from the examples, so that each is written only once
 - [ ] Test all examples in the CI: compile and run the C++ ones, run the Python ones as notebooks
 

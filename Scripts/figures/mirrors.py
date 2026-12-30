@@ -1,11 +1,8 @@
-r"""Draws elements/mirrors-stack, mirrors-gold and mirrors-multilayer.
+"""Draws elements/mirrors-stack, mirrors-gold and mirrors-multilayer.
 
-The reflectivities are traced. From the top of the repository, with rayx built in build/:
+The data is traced by mirrors.cpp. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -IIntern/rayx-lib/src -IExtern/glm Scripts/figures/mirrors.cpp \
-        -Lbuild/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/mirrors
-    /tmp/mirrors /tmp
-    python Scripts/figures/mirrors.py /tmp
+    python Scripts/figures/all.py mirrors
 """
 from figlib import F
 from plotlib import PERCENT, Plot, read, stack

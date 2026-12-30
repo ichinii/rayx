@@ -1,10 +1,8 @@
 """Draws the figures of docs/elements/slits-and-detectors.md: slits-and-detectors-front (a sketch), -rectangle (traced).
 
-slits-and-detectors.csv holds the traced data. To trace it again, from the root of the repository, with rayx built in Release:
+The data is traced by slits-and-detectors.cpp and kept in slits-and-detectors.csv. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -I Intern/rayx-lib/src -I Extern/glm Scripts/figures/slits-and-detectors.cpp \\
-        -L build/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/slits-and-detectors
-    /tmp/slits-and-detectors > Scripts/figures/slits-and-detectors.csv
+    python Scripts/figures/all.py slits-and-detectors
 """
 from figlib import *
 from csvdata import rows

@@ -1,10 +1,8 @@
 """Draws the figures of docs/elements/crystals.md: crystals-geometry (a sketch) and crystals-rocking-curve (traced).
 
-crystals.csv holds the traced data. To trace it again, from the root of the repository, with rayx built in Release:
+The data is traced by crystals.cpp and kept in crystals.csv. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -I Intern/rayx-lib/src -I Extern/glm Scripts/figures/crystals.cpp \\
-        -L build/lib/release -lrayx -Wl,-rpath,build/lib/release -o /tmp/crystals
-    /tmp/crystals > Scripts/figures/crystals.csv
+    python Scripts/figures/all.py crystals
 """
 from figlib import *
 from csvdata import rows

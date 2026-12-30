@@ -1,11 +1,8 @@
-r"""Draws the figures of the home page and of docs/getting-started.md.
+"""Draws the figures of the home page and of docs/getting-started.md.
 
-Traced data comes from home.cpp. From the top of the repository, with rayx built in build/:
+The data is traced by home.cpp. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -IIntern/rayx-lib/src -IExtern/glm Scripts/figures/home.cpp \
-        -Lbuild/lib/release -lrayx -Wl,-rpath,$PWD/build/lib/release -o /tmp/home
-    mkdir -p /tmp/data && /tmp/home /tmp/data
-    python Scripts/figures/home.py /tmp/data
+    python Scripts/figures/all.py home
 """
 import collections, csv, math, pathlib, sys
 from figlib import *

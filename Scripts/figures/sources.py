@@ -1,11 +1,8 @@
-r"""Draws the figures of docs/sources/.
+"""Draws the figures of docs/sources/.
 
-Traced data comes from sources.cpp. From the top of the repository, with rayx built in build/:
+The data is traced by sources.cpp. To trace it again and draw the figures:
 
-    g++ -std=c++20 -O2 -IIntern/rayx-lib/src -IExtern/glm Scripts/figures/sources.cpp \
-        -Lbuild/lib/release -lrayx -Wl,-rpath,$PWD/build/lib/release -o /tmp/sources
-    mkdir -p /tmp/data && /tmp/sources /tmp/data
-    python Scripts/figures/sources.py /tmp/data
+    python Scripts/figures/all.py sources
 """
 import math, pathlib, sys
 import numpy as np
