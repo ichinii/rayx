@@ -121,7 +121,7 @@ each element when it first reads the table.
 ## A constant refractive index { #constant-index }
 
 `ConstantRefractiveIndex` has one field, `refractiveIndex`: the complex number $n + ik$, not 0, with $k \ge 0$. It holds at every
-photon energy. Two are predefined:
+photon energy. For any other index, the trace throws `InvalidInputError`. Two are predefined:
 
 | `rayx.materials` | $n + ik$ | As a substrate |
 |---|---|---|

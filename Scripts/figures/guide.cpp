@@ -3,6 +3,7 @@
 //   detector: local x, local z [mm]
 //   monochromator: width of the slit [mm], energy [eV], transmission
 //   focus: grazing angle [deg], distance behind the mirror [mm], rms x, rms z [mm]
+//   kb: as index
 #include <algorithm>
 #include <vector>
 
@@ -25,7 +26,7 @@ rayx::SurfaceElement element(const glm::dmat4& transform, const rayx::Behavior& 
 }
 
 /// images a point at distance p to a point at distance q
-rayx::ToroidArms toroid(const double p, const double q, const double grazing) {
+rayx::ToroidArms toroid(const rayx::ArmLength& p, const rayx::ArmLength& q, const double grazing) {
     return {.entranceArmLength = p, .exitArmLength = q, .grazingAngle = grazing};
 }
 
@@ -97,7 +98,7 @@ void monochromator() {
     const double half  = std::asin(1e-6 * HC_EV_NM / ENERGY * LINES / (2 * std::sin(D / 2)));
     const double alpha = D / 2 - half, beta = D / 2 + half;
     const auto side     = dvec3(1, 0, 0);
-    const auto parallel = toroid(ARM, INFINITY, ANGLE);
+    const auto parallel = toroid(ARM, rayx::Parallel{}, ANGLE);
     const auto area     = rayx::RectArea{.width = 50.0, .height = 400.0};
 
     auto position = dvec3(0, 0, ARM), beam = FORWARD;
@@ -152,6 +153,42 @@ void focus() {
     }
 }
 
+/// a KB pair with angles and arms that can be seen: a cone of rays, focused by two elliptic cylinders
+void kbPair() {
+    constexpr double P = 170.0, GAP = 210.0, Q = 170.0, GRAZING = 15 * DEG;
+    constexpr int NUM_RAYS = 8;
+
+    const auto ellipse = [](const double p, const double q) {
+        return rayx::EllipticCylinderArms{.entranceArmLength = p, .exitArmLength = q, .grazingAngle = GRAZING};
+    };
+    auto phi = std::vector<double>(), psi = std::vector<double>();
+    for (int i = 0; i < NUM_RAYS; ++i) {
+        phi.push_back(0.03 * std::cos(2 * PI * (i + 0.5) / NUM_RAYS));
+        psi.push_back(0.06 * std::sin(2 * PI * (i + 0.5) / NUM_RAYS));
+    }
+    const auto source = rayx::ProductSource{
+        .globalTransform           = glm::dmat4(1.0),
+        .numRaysPerCombination     = 1,
+        .originShiftAlongDirection = 0.0,
+        .rayOrigin                 = {0.0, 0.0, 0.0},
+        .rayAngle                  = {rayx::ValuesDistribution{.couplingId = 0, .values = phi}, rayx::ValuesDistribution{.couplingId = 0, .values = psi}},
+        .rayEnergy                 = 100.0,
+        .polarization              = {1.0, 0.0},
+    };
+    const auto area = rayx::UnlimitedArea{};
+
+    auto position = dvec3(0, 0, P), beam = FORWARD;
+    const auto first = place(position, beam, UP, GRAZING);
+    beam             = outgoing(first, GRAZING);
+    position += GAP * beam;
+    const auto second   = place(position, beam, {-1, 0, 0}, GRAZING);
+    beam                = outgoing(second, GRAZING);
+    const auto detector = place(position + Q * beam, beam, UP, 90 * DEG);
+    const auto beamline = rayx::Beamline{{source, element(first, GOLD, area, ellipse(P, GAP + Q)), element(second, GOLD, area, ellipse(P + GAP, Q)),
+                                          element(detector, DETECTOR)}};
+    printPaths("kb", beamline, trace(beamline));
+}
+
 }  // unnamed namespace
 
 int main() {
@@ -160,4 +197,5 @@ int main() {
     detector();
     monochromator();
     focus();
+    kbPair();
 }

@@ -4,6 +4,11 @@
 
 The bound of an [element's](#element) surface. A ray outside it misses the element. [Areas](../elements/areas.md)
 
+### Arm
+
+The distance from the source to a mirror (entrance arm) or from the mirror to the image (exit arm). Below 0 it is virtual.
+[Curvatures](../elements/curvatures.md#arms)
+
 ### Attribute
 
 One property of an [event](#event), one column of the result: position, energy, order and so on. [Results](../guide/results.md#columns)
@@ -76,6 +81,10 @@ The angle between a ray and the surface, not the normal. 0 is parallel to the su
 
 The coordinate system of one [object](#object). On an element y is the normal, at a source z is the beam. Events are in this frame.
 [Elements](../elements/index.md#local-frame)
+
+### KB pair
+
+Two mirrors after Kirkpatrick and Baez: one focuses vertically, the other horizontally. [Focus with a KB pair](../guide/recipes.md#focus-with-a-kb-pair)
 
 ### Lowering
 

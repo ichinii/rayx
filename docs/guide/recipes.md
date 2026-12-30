@@ -6,10 +6,12 @@ the body of `main`, one recipe after the setup.
 | I want to | Recipe |
 |---|---|
 | know how much light arrives | [Transmission](#transmission) |
+| know where the light is lost | [Separate the losses](#separate-the-losses) |
 | see the beam and measure its size | [Image on a detector](#image-on-a-detector) |
 | understand what happens to a ray | [Follow one ray](#follow-one-ray) |
 | see how something depends on energy or angle | [Scan the photon energy](#scan-the-photon-energy), [Scan an angle](#scan-an-angle) |
 | know the bandwidth behind an exit slit | [Scan a monochromator](#scan-a-monochromator) |
+| make a small focus | [Focus with a KB pair](#focus-with-a-kb-pair) |
 | know where the beam is smallest | [Find the focus](#find-the-focus) |
 | trace many rays without running out of memory | [Record only what you need](#record-only-what-you-need) |
 | use all cores for many small traces | [Trace in parallel](#trace-in-parallel) |
@@ -141,7 +143,7 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
         };
 
         // images a point at distance p to a point at distance q
-        const auto toroid = [](double p, double q, double grazing) {
+        const auto toroid = [](rayx::ArmLength p, rayx::ArmLength q, double grazing) {
             return rayx::ToroidArms{
                 .entranceArmLength = p, .exitArmLength = q, .grazingAngle = grazing};
         };
@@ -261,6 +263,53 @@ The part of the emitted intensity that arrives at an object: the mean of $I / I_
 
 This prints 0.591. The source must be [recorded](tracing.md#what-is-recorded). In non-sequential tracing a ray that hits
 the object several times counts each time.
+
+## Separate the losses
+
+Light is lost beside the mirrors and in them. Trace a second time with [ideal mirrors](../elements/mirrors.md#ideal), which reflect
+everything: what is still lost missed a mirror or was stopped by a slit. Here the toroid is hit at 0.5°, where the beam is longer than the mirror.
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    import copy
+
+    def with_ideal_mirrors(beamline):
+        beamline = copy.deepcopy(beamline)
+        for item in beamline.objects:
+            if isinstance(getattr(item, "behavior", None), rayx.MirrorBehavior):
+                item.behavior = rayx.MirrorBehavior(
+                    substrate=rayx.materials.IdealConductor, coating=[])
+        return beamline
+
+    beamline = make_beamline(grazing=np.radians(0.5))
+    total = transmission(tracer.trace(beamline, params), 2)
+    geometry = transmission(tracer.trace(with_ideal_mirrors(beamline), params), 2)
+    print(f"{total:.3f} = {geometry:.3f} geometry x {total / geometry:.3f} reflectivity")
+    ```
+
+=== "C++"
+
+    ```cpp
+    const auto withIdealMirrors = [](rayx::Beamline beamline) {
+        for (auto& object : beamline.objects) {
+            auto* item = std::get_if<rayx::SurfaceElement>(&object);
+            if (item && std::holds_alternative<rayx::MirrorBehavior>(item->behavior))
+                item->behavior = rayx::MirrorBehavior{
+                    .substrate = rayx::materials::IdealConductor, .coating = {}};
+        }
+        return beamline;
+    };
+
+    const auto beamline   = makeBeamline({.grazing = 0.5 * DEG});
+    const double total    = transmission(tracer.trace(beamline, params), 2);
+    const double geometry = transmission(tracer.trace(withIdealMirrors(beamline), params), 2);
+    std::printf("%.3f = %.3f geometry x %.3f reflectivity\n",
+                total, geometry, total / geometry);
+    ```
+
+This prints 0.772 = 0.868 geometry × 0.889 reflectivity. For [foils](../elements/foils.md), use `materials.Vacuum` in the same way.
 
 ## Image on a detector
 
@@ -447,7 +496,7 @@ Traced with this recipe, set to 400 eV
             half = np.arcsin(1.23984e-3 / energy * LINES / (2 * np.sin(D / 2)))
             alpha, beta = D / 2 - half, D / 2 + half
             side, up = np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
-            parallel = toroid(ARM, np.inf, ANGLE)  # the same radii for both
+            parallel = toroid(ARM, rayx.Parallel(), ANGLE)  # the same radii for both
 
             position, beam = np.array([0.0, 0.0, ARM]), np.array([0.0, 0.0, 1.0])
             mirror1 = place(position, beam, side, ANGLE)
@@ -505,7 +554,7 @@ Traced with this recipe, set to 400 eV
             const double half  = std::asin(1.23984e-3 / energy * LINES / (2 * std::sin(D / 2)));
             const double alpha = D / 2 - half, beta = D / 2 + half;
             const auto side = glm::dvec3(1, 0, 0), up = glm::dvec3(0, 1, 0);
-            const auto parallel = toroid(ARM, INFINITY, ANGLE);  // the same radii for both
+            const auto parallel = toroid(ARM, rayx::Parallel{}, ANGLE);  // the same radii for both
 
             auto position = glm::dvec3(0, 0, ARM), beam = glm::dvec3(0, 0, 1);
             const auto mirror1 = place(position, beam, side, ANGLE);
@@ -567,6 +616,161 @@ $\Delta E = E\, w \sin\beta \,/\, (q\, \lambda N)$, until the image of the sourc
 
 - The transmission is that of the two mirrors. Gratings have [no efficiency](../elements/gratings.md#limitations) in RAYX.
 - In a beam that is not parallel, a flat grating moves the focus, by a different distance for each energy.
+
+## Focus with a KB pair
+
+Two mirrors, each bent along the beam only: the first focuses vertically, the second horizontally. This is the usual way to a small
+focus.
+
+![rays from a source, focused along y by a first mirror and along x by a second one, meet in one point](../res/guide/recipes-kb-light.svg#only-light)
+![rays from a source, focused along y by a first mirror and along x by a second one, meet in one point](../res/guide/recipes-kb-dark.svg#only-dark)
+/// caption
+Traced, with steep angles to show the principle
+///
+
+Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the source to itself, and from itself to the common focus.
+
+??? example "The whole program"
+
+    === "Python"
+
+        ```python
+        # preview, not released yet
+        # source to first mirror, to second mirror, to focus [mm]
+        ENTRANCE, GAP, EXIT = 20000.0, 300.0, 500.0
+        KB_ANGLE = 0.02
+
+        def elliptic(p, q):
+            return rayx.EllipticCylinderArms(
+                entranceArmLength=p, exitArmLength=q, grazingAngle=KB_ANGLE)
+
+        def circular(p, q):
+            return rayx.CylinderArms(
+                direction=rayx.CylinderDirection.Meridional,
+                entranceArmLength=p, exitArmLength=q, grazingAngle=KB_ANGLE)
+
+        def make_kb_pair(profile):
+            source = rayx.PointSource(
+                globalTransform=np.eye(4),
+                numRays=100000,
+                originShiftAlongDirection=0.0,
+                # 50 um x 10 um, 20 urad, standard deviations
+                rayOrigin=(
+                    rayx.GaussianDistribution(mean=0.0, standardDeviation=0.05),
+                    rayx.GaussianDistribution(mean=0.0, standardDeviation=0.01),
+                    0.0,
+                ),
+                rayAngle=(
+                    rayx.GaussianDistribution(mean=0.0, standardDeviation=2e-5),
+                    rayx.GaussianDistribution(mean=0.0, standardDeviation=2e-5),
+                ),
+                rayEnergy=1000.0,
+                polarization=(1.0, 0.0),
+            )
+
+            up, side = np.array([0.0, 1.0, 0.0]), np.array([-1.0, 0.0, 0.0])
+            position, beam = np.array([0.0, 0.0, ENTRANCE]), np.array([0.0, 0.0, 1.0])
+            first = place(position, beam, up, KB_ANGLE)
+            beam = outgoing(first, KB_ANGLE)
+            position = position + GAP * beam
+            second = place(position, beam, side, KB_ANGLE)
+            beam = outgoing(second, KB_ANGLE)
+            detector = place(position + EXIT * beam, beam, up, np.pi / 2)
+
+            area = rayx.RectArea(width=50.0, height=200.0)
+            return rayx.Beamline(objects=[
+                source,
+                element(first, area, profile(ENTRANCE, GAP + EXIT), gold),
+                element(second, area, profile(ENTRANCE + GAP, EXIT), gold),
+                element(detector, rayx.UnlimitedArea(),
+                        rayx.FlatCurvature(), rayx.DetectorBehavior()),
+            ])
+
+        for profile in (elliptic, circular):
+            rays = tracer.trace(make_kb_pair(profile), params)
+            at = arrived(rays, 3)
+            x, z = rays.position_x[at].std(), rays.position_z[at].std()
+            print(f"{x * 1e3:.2f} um x {z * 1e3:.2f} um rms")
+        ```
+
+    === "C++"
+
+        ```cpp
+        // source to first mirror, to second mirror, to focus [mm]
+        constexpr double ENTRANCE = 20000.0, GAP = 300.0, EXIT = 500.0;
+        constexpr double KB_ANGLE = 0.02;
+
+        const auto elliptic = [](double p, double q) -> rayx::Curvature {
+            return rayx::EllipticCylinderArms{
+                .entranceArmLength = p, .exitArmLength = q, .grazingAngle = KB_ANGLE};
+        };
+        const auto circular = [](double p, double q) -> rayx::Curvature {
+            return rayx::CylinderArms{.direction         = rayx::CylinderDirection::Meridional,
+                                      .entranceArmLength = p,
+                                      .exitArmLength     = q,
+                                      .grazingAngle      = KB_ANGLE};
+        };
+
+        const auto makeKbPair = [&](const auto& profile) {
+            const auto normal = [](double sigma) {
+                return rayx::GaussianDistribution{.mean = 0.0, .standardDeviation = sigma};
+            };
+            const auto source = rayx::PointSource{
+                .globalTransform           = glm::dmat4(1.0),
+                .numRays                   = 100000,
+                .originShiftAlongDirection = 0.0,
+                // 50 um x 10 um, 20 urad, standard deviations
+                .rayOrigin    = {normal(0.05), normal(0.01), 0.0},
+                .rayAngle     = {normal(2e-5), normal(2e-5)},
+                .rayEnergy    = 1000.0,
+                .polarization = {1.0, 0.0},
+            };
+
+            const auto up = glm::dvec3(0, 1, 0), side = glm::dvec3(-1, 0, 0);
+            auto position = glm::dvec3(0, 0, ENTRANCE), beam = glm::dvec3(0, 0, 1);
+            const auto first = place(position, beam, up, KB_ANGLE);
+            beam             = outgoing(first, KB_ANGLE);
+            position += GAP * beam;
+            const auto second   = place(position, beam, side, KB_ANGLE);
+            beam                = outgoing(second, KB_ANGLE);
+            const auto detector = place(position + EXIT * beam, beam, up, 90 * DEG);
+
+            const auto area = rayx::RectArea{.width = 50.0, .height = 200.0};
+            return rayx::Beamline{{
+                source,
+                element(first, area, profile(ENTRANCE, GAP + EXIT), gold),
+                element(second, area, profile(ENTRANCE + GAP, EXIT), gold),
+                element(detector, rayx::UnlimitedArea{}, rayx::FlatCurvature{},
+                        rayx::DetectorBehavior{}),
+            }};
+        };
+
+        const auto printSpot = [&](const rayx::Beamline& beamline) {
+            const auto rays = tracer.trace(beamline, params);
+            const auto rms  = [&](const std::vector<double>& position) {
+                double n = 0, sum = 0, sum2 = 0;
+                for (int i = 0; i < rays.size(); ++i) {
+                    if (!arrived(rays, i, 3)) continue;
+                    n += 1, sum += position[i], sum2 += position[i] * position[i];
+                }
+                return std::sqrt(sum2 / n - sum * sum / n / n);
+            };
+            std::printf("%.2f um x %.2f um rms\n",
+                        rms(rays.positionX) * 1e3, rms(rays.positionZ) * 1e3);
+        };
+        printSpot(makeKbPair(elliptic));
+        printSpot(makeKbPair(circular));
+        ```
+
+For a source of 50 µm × 10 µm, with elliptic mirrors and with circular ones of the same arms:
+
+| Profile | Spot, x × z, rms |
+|---|---|
+| elliptic | 1.23 µm × 0.40 µm |
+| circular | 17.9 µm × 10.6 µm |
+
+The ellipse images without aberrations: its spot is the source, 50 µm × 10 µm, divided by the ratio of the arms, 40.6 and 25. Such a
+spot is worth [comparing with the diffraction limit](#is-the-spot-real), here 0.12 µm × 0.20 µm.
 
 ## Find the focus
 

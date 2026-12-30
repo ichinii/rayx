@@ -9,6 +9,17 @@ along +y. **Concave** means bent towards +y, the side the beam arrives from: it 
 Curvature exaggerated
 ///
 
+## Which one?
+
+| The mirror should | Take |
+|---|---|
+| image a point onto a point | [`EllipsoidArms`](#ellipsoid), sharp; or [`ToroidArms`](#toroid), easier to make, with aberrations |
+| make the beam parallel, or focus a parallel one | [`ParaboloidArm`](#paraboloid), or a toroid with a `Parallel` arm |
+| focus along the beam only, as in a [KB pair](../guide/recipes.md#focus-with-a-kb-pair) | [`EllipticCylinderArms`](#ellipsoid), or [`CylinderArms`](#sphere-and-cylinder), `Meridional` |
+| focus across the beam only | [`CylinderArms`](#sphere-and-cylinder), `Sagittal`; or [`ConeArms`](#cone) for a long mirror |
+| focus differently along and across | [`ToroidSeparateArms`](#toroid) |
+| move the focus of a beam that already converges | [`HyperboloidArms`](#hyperboloid) |
+
 ## One shape, several structs
 
 A shape can be given by what it images, by its radii or by its half axes. Take the one you have the numbers for:
@@ -59,9 +70,20 @@ The beamline keeps the struct you give it. [`convert`](#converting) turns it int
 - All lengths are in mm, all angles in rad.
 - θ belongs to the shape. It does not place the element, its [transform](../guide/placement.md) does.
 - An arm below 0 is **virtual**: the beam arrives converging towards a source beyond the mirror, or leaves as if it came from an image
-  there.
+  there. Arms are never 0.
 - For a parallel beam, give a sphere, cylinder, toroid or cone `Parallel` instead of a length. The ellipsoid becomes a
   [paraboloid](#paraboloid).
+
+The signs of the arms also tell the bend:
+
+| Shape | Concave | Convex |
+|---|---|---|
+| sphere, cylinder, toroid, cone | $1/p + 1/q > 0$ | $1/p + 1/q < 0$ |
+| [ellipsoid](#ellipsoid) and its cylinders | both arms > 0 | both arms < 0 |
+| [paraboloid](#paraboloid) | arm > 0 | arm < 0 |
+| [hyperboloid](#hyperboloid) | the virtual arm is the longer one | the real arm is the longer one |
+
+If $1/p + 1/q = 0$, two `Parallel` arms included, the surface would be flat: the trace throws `InvalidInputError`.
 
 At the origin, the radii along z ([meridional](../reference/glossary.md#meridional), $R$) and along x
 ([sagittal](../reference/glossary.md#sagittal), $\rho$) that focus from $p$ to $q$ are
@@ -142,10 +164,10 @@ pair is two elliptic cylinders, one deflecting up or down, the other sideways.
 
 ### Ellipsoid
 
-Both arms real. In `EllipsoidAxes`, `entranceArmLength` tells where on the ellipsoid the mirror lies:
+Both arms real, or both virtual for its outside. In `EllipsoidAxes`, `entranceArmLength` tells where on the ellipsoid the mirror lies:
 
 $$
-a = \frac{p + q}{2} \qquad b = \sqrt{p \, q} \, \sin\theta
+a = \frac{|p + q|}{2} \qquad b = \sqrt{p \, q} \, \sin\theta
 $$
 
 `TriaxialEllipsoidArms` has the same profile along z, and any `sagittalRadius` along x.
@@ -153,11 +175,11 @@ $$
 ### Paraboloid
 
 One arm, to the focus. `focus` tells what lies there: with `Source` it collimates, with `Image` it focuses parallel light. In
-`ParaboloidVertex`, the radius at the tip replaces the angle: $2 \, r \sin^2\theta$ for the arm $r$.
+`ParaboloidVertex`, the radius at the tip replaces the angle: $2 \, |r| \sin^2\theta$ for the arm $r$.
 
 ### Hyperboloid
 
-One arm real, the other virtual. It moves the focus of a beam, and is concave if the virtual arm is the longer one.
+One arm real, the other virtual. It moves the focus of a beam.
 
 $$
 a = \frac{|p + q|}{2} \qquad b = \sqrt{-p \, q} \, \sin\theta
@@ -214,7 +236,10 @@ RAY-UI's cone [focuses a little further out](../guide/ray-ui.md#how-exact-it-is)
 | `ConeRadii` | `ConeLength`, `ConeUpstreamRadius`, `ConeDownstreamRadius` |
 | any other | nothing |
 
-The magnification is $q / p$. If the curvature is another shape, or nothing fits, `convert` throws `InvalidInputError`.
+The magnification is $q / p$. `convert` throws `InvalidInputError` if the curvature is another shape, if something is missing, or if no arms and
+angle fit. In C++, what can never work does not even compile, such as making an ellipsoid from a `SphereRadius`.
+
+Reference: [`model_api_convert.h`](../rayxLib/model__api__convert_8h.md)
 
 ## Quadric
 

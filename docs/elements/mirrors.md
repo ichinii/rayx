@@ -217,6 +217,7 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
 ## A mirror without loss { #ideal }
 
 The substrate [`materials.IdealConductor`](../guide/materials.md#constant-index) reflects everything, at any angle and photon energy.
+Use it where only the geometry matters, or to [separate the losses](../guide/recipes.md#separate-the-losses) of a beamline.
 
 ## Limitations
 

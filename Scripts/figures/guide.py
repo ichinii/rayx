@@ -134,8 +134,61 @@ def recipes_focus():
     f.save()
 
 
+def recipes_kb():
+    """a traced cone of rays, focused upwards and sideways by two elliptic cylinders"""
+    f = F('guide/recipes-kb', 480, 226, 'a cone of rays hits a mirror that is bent along the beam and deflects it upwards, then a second one that deflects it sideways, and meets in one point')
+    o, grazing = (440, 92), math.radians(15)
+    p1, gap, q2 = 170, 210, 170  # as in guide.cpp
+    at = lambda p: pr(o, p, 1.06)
+    add = lambda *v: tuple(map(sum, zip(*v)))
+    cross = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    c, s = math.cos(grazing), math.sin(grazing)
+
+    def height(z, p, q):
+        """y of the ellipse with the arms p and q, by bisection"""
+        low, high = -1.0, 60.0
+        for _ in range(50):
+            y = (low + high) / 2
+            inside = math.hypot(z + p * c, y - p * s) + math.hypot(z - q * c, y - q * s) < p + q
+            low, high = (low, y) if inside else (y, high)
+        return low
+
+    def mirror(position, beam, toward, p, q, z0, z1, width):
+        y = add(mul(toward, c), mul(beam, -s))
+        z = add(mul(beam, c), mul(toward, s))
+        x = cross(y, z)
+        point = lambda side, t: at(add(position, mul(x, side * width / 2), mul(y, height(t, p, q)), mul(z, t)))
+        steps = [z0 + (z1 - z0) * k / 20 for k in range(21)]
+        f.poly([point(-1, t) for t in steps] + [point(1, t) for t in reversed(steps)], 'ink', 1.8, close=True, fill='{grid}" fill-opacity="0.55')
+
+    first, forward = (0, 0, p1), (0, 0, 1)
+    up = (0, math.sin(2 * grazing), math.cos(2 * grazing))
+    second = add(first, mul(up, gap))
+    left = (-math.sin(2 * grazing), *mul(up[1:], math.cos(2 * grazing)))
+    focus = add(second, mul(left, q2))
+
+    mirror(first, forward, (0, 1, 0), p1, gap + q2, -44, 62, 46)
+    # the second mirror faces away from the viewer: it covers the rays, which show through
+    for events in paths('kb').values():
+        points = [at(position) for _, position, _ in events]
+        for a, b in zip(points, points[1:]): f.line(*a, *b, 'a', 1.3)
+    mirror(second, up, (-1, 0, 0), p1 + gap, q2, -56, 62, 56)
+
+    for p in (o, at(focus)): f.dot(*p, 4.5, 'b')
+    (x1, y1), (x2, y2), (x3, y3) = at(first), at(second), at(focus)
+    f.text(o[0], o[1] - 14, 'source', 'b', 'middle', b=True)
+    f.text(x3 + 4, y3 - 14, 'focus', 'b', 'middle', b=True)
+    f.text(x1, y1 + 44, 'first mirror', a='middle', b=True)
+    f.text(x1, y1 + 62, 'focuses along y', 'mut', 'middle', 14)
+    f.text(x2, y2 - 72, 'second mirror', a='middle', b=True)
+    f.text(x2, y2 - 54, 'focuses along x', 'mut', 'middle', 14)
+    axes(f, (62, 188), (36, 36, 40))
+    f.save()
+
+
 index_events()
 tracing_modes()
 results_detector()
 recipes_monochromator()
 recipes_focus()
+recipes_kb()
