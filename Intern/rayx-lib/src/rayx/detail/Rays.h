@@ -44,30 +44,31 @@ inline std::ostream& operator<<(std::ostream& os, const EventType eventType) {
 }
 
 // clang-format off
-//    snake                upper_snake          camel              pascal             type
-#define RAYX_RAY_ATTRS(X)                                                                                             \
-    X(path_id,             PATH_ID,             pathId,            PathId,            int32_t)              \
-    X(path_event_id,       PATH_EVENT_ID,       pathEventId,       PathEventId,       int32_t)              \
-    X(position_x,          POSITION_X,          positionX,         PositionX,         double)               \
-    X(position_y,          POSITION_Y,          positionY,         PositionY,         double)               \
-    X(position_z,          POSITION_Z,          positionZ,         PositionZ,         double)               \
-    X(direction_x,         DIRECTION_X,         directionX,        DirectionX,        double)               \
-    X(direction_y,         DIRECTION_Y,         directionY,        DirectionY,        double)               \
-    X(direction_z,         DIRECTION_Z,         directionZ,        DirectionZ,        double)               \
-    X(electric_field_x,    ELECTRIC_FIELD_X,    electricFieldX,    ElectricFieldX,    std::complex<double>) \
-    X(electric_field_y,    ELECTRIC_FIELD_Y,    electricFieldY,    ElectricFieldY,    std::complex<double>) \
-    X(electric_field_z,    ELECTRIC_FIELD_Z,    electricFieldZ,    ElectricFieldZ,    std::complex<double>) \
-    X(optical_path_length, OPTICAL_PATH_LENGTH, opticalPathLength, OpticalPathLength, double)               \
-    X(energy,              ENERGY,              energy,            Energy,            double)               \
-    X(order,               ORDER,               order,             Order,             int32_t)              \
-    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t)              \
-    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t)              \
-    X(event_type,          EVENT_TYPE,          eventType,         EventType,         rayx::EventType)            \
-    X(rng_ctr,             RNG_CTR,             rngCtr,            RngCtr,            rayx::RngCtr)
+// The doc describes the column: in the C++ reference, where doxygen puts it into the comment in Rays, and as rayAttrDocs.
+//    snake                upper_snake          camel              pascal             type                  doc
+#define RAYX_RAY_ATTRS(X) \
+    X(path_id,             PATH_ID,             pathId,            PathId,            int32_t,              "the ray: a running number over the rays of a trace, one source after another in beamline order, each source's rays in its own order") \
+    X(path_event_id,       PATH_EVENT_ID,       pathEventId,       PathEventId,       int32_t,              "counts the recorded events of a ray up from 0, without gaps. Events that TraceParams::objectRecordMask leaves out are not counted") \
+    X(position_x,          POSITION_X,          positionX,         PositionX,         double,               "where the event happened, in the frame of its object [mm]") \
+    X(position_y,          POSITION_Y,          positionY,         PositionY,         double,               "where the event happened, in the frame of its object [mm]") \
+    X(position_z,          POSITION_Z,          positionZ,         PositionZ,         double,               "where the event happened, in the frame of its object [mm]") \
+    X(direction_x,         DIRECTION_X,         directionX,        DirectionX,        double,               "the direction the ray leaves with, a unit vector, in the frame of the object") \
+    X(direction_y,         DIRECTION_Y,         directionY,        DirectionY,        double,               "the direction the ray leaves with, a unit vector, in the frame of the object") \
+    X(direction_z,         DIRECTION_Z,         directionZ,        DirectionZ,        double,               "the direction the ray leaves with, a unit vector, in the frame of the object") \
+    X(electric_field_x,    ELECTRIC_FIELD_X,    electricFieldX,    ElectricFieldX,    std::complex<double>, "the field the ray leaves with, transverse to its direction, in the frame of the object. ElectricField.h has its convention") \
+    X(electric_field_y,    ELECTRIC_FIELD_Y,    electricFieldY,    ElectricFieldY,    std::complex<double>, "the field the ray leaves with, transverse to its direction, in the frame of the object. ElectricField.h has its convention") \
+    X(electric_field_z,    ELECTRIC_FIELD_Z,    electricFieldZ,    ElectricFieldZ,    std::complex<double>, "the field the ray leaves with, transverse to its direction, in the frame of the object. ElectricField.h has its convention") \
+    X(optical_path_length, OPTICAL_PATH_LENGTH, opticalPathLength, OpticalPathLength, double,               "the distance travelled since the source [mm]") \
+    X(energy,              ENERGY,              energy,            Energy,            double,               "the photon energy [eV]. The same for every event of a ray") \
+    X(order,               ORDER,               order,             Order,             int32_t,              "the diffraction order at a grating or zone plate, otherwise 0") \
+    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t,              "the index in Beamline::objects of the object the event happened at; at the emission, the source") \
+    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t,              "the index in Beamline::objects of the source that emitted the ray, wherever it is among the objects") \
+    X(event_type,          EVENT_TYPE,          eventType,         EventType,         rayx::EventType,      "what happened, see EventType") \
+    X(rng_ctr,             RNG_CTR,             rngCtr,            RngCtr,            rayx::RngCtr,         "the state of the ray's random numbers, for debugging")
 // clang-format on
 
 enum class RayAttr {
-#define X(snake, upper_snake, camel, pascal, type) pascal,
+#define X(snake, upper_snake, camel, pascal, type, doc) pascal,
     RAYX_RAY_ATTRS(X)
 #undef X
         Count,
@@ -77,13 +78,20 @@ enum class RayAttr {
 // user will encoutner coherent names. the camel case and pascal case are only used in the C++ code, where they are more
 // idiomatic.
 inline constexpr std::array<std::string_view, static_cast<size_t>(RayAttr::Count)> rayAttrNames = {
-#define X(snake, upper_snake, camel, pascal, type) #upper_snake,
+#define X(snake, upper_snake, camel, pascal, type, doc) #upper_snake,
+    RAYX_RAY_ATTRS(X)
+#undef X
+};
+
+/// what each attribute is, for people to read
+inline constexpr std::array<std::string_view, static_cast<size_t>(RayAttr::Count)> rayAttrDocs = {
+#define X(snake, upper_snake, camel, pascal, type, doc) doc,
     RAYX_RAY_ATTRS(X)
 #undef X
 };
 
 enum class RayAttrMask : uint32_t {
-#define X(snake, upper_snake, camel, pascal, type) pascal = 1 << static_cast<uint32_t>(RayAttr::pascal),
+#define X(snake, upper_snake, camel, pascal, type, doc) pascal = 1 << static_cast<uint32_t>(RayAttr::pascal),
     RAYX_RAY_ATTRS(X)
 #undef X
         Position  = PositionX | PositionY | PositionZ,
@@ -141,34 +149,25 @@ inline std::ostream& operator<<(std::ostream& os, const RayAttrMask mask) {
  *  The order of the events is not specified. It depends on TraceParams::maxBatchSize: select and sort events by their
  *  columns, never by their position.
  *
- *  Per event:
- *  - path_id: a running number over the rays of a trace, the sources' rays one after another in beamline order, each
- *    source's rays in its own order. In sequential tracing there is one source, so it is the ray's index there.
- *  - path_event_id: counts the recorded events of a path up from 0, without gaps. Event 0 is the emission at the source
- *    (EventType::Emitted), then one event per element hit. Events that TraceParams::objectRecordMask leaves out are not
- *    counted: without the source, event 0 is the first recorded hit. A ray ends when it hits no more element: in sequential
- *    tracing at the first element it misses, in non-sequential tracing when no element is ahead of it. Nothing is
- *    recorded for the miss. Absorbed ends a path, and so does BeyondHorizon: at a grating, zone plate or asymmetrically cut
- *    crystal, where the diffracted wave does not exist for the ray.
- *  - object_id: the index in Beamline::objects of the object the event happened at; at the emission, the source.
- *  - source_id: the index in Beamline::objects of the source that emitted the ray, wherever it is among the objects.
- *    The same for every event of a path.
- *  - position, direction, electric_field: in the frame of the object the event happened at. The direction is a unit
- *    vector, the one the ray leaves with, and the field is transverse to it (see ElectricField.h for its convention).
- *  - optical_path_length [mm]: grows by the distance travelled between events.
- *  - energy [eV]: never changes along a path; no element changes a photon's energy.
+ *  If the source is recorded, a ray's event 0 is its emission there (EventType::Emitted). Then follows one event per element hit.
+ *  A ray ends when it hits no more element: in sequential tracing at the first element it misses, in non-sequential tracing when
+ *  no element is ahead of it. Nothing is recorded for the miss. Absorbed ends a path, and so does BeyondHorizon: at a grating, zone
+ *  plate or asymmetrically cut crystal, where the diffracted wave does not exist for the ray.
  *
  *  |E|^2 never increases along a path, since no element amplifies.
  */
 struct Rays {
-#define X(snake, upper_snake, camel, pascal, type) std::vector<type> camel;
+// a comment is gone for the compiler before it expands X. doxygen keeps it, and puts the text in
+#define X(snake, upper_snake, camel, pascal, type, doc) \
+    /** @brief doc */                                   \
+    std::vector<type> camel;
     RAYX_RAY_ATTRS(X)
 #undef X
 
     /// the attributes that hold data, i.e. whose column is not empty
     RayAttrMask attrMask() const {
         auto mask = RayAttrMask::Empty;
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (!camel.empty()) mask |= RayAttrMask::pascal;
         RAYX_RAY_ATTRS(X)
 #undef X
@@ -177,7 +176,7 @@ struct Rays {
 
     /// the number of events: the length of the first column that holds data, 0 if none does
     int size() const {
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (!camel.empty()) return static_cast<int>(camel.size());
         RAYX_RAY_ATTRS(X)
 #undef X
@@ -187,7 +186,7 @@ struct Rays {
     /// whether every column that holds data has the same length
     bool isValid() const {
         const auto n = size();
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (!camel.empty() && static_cast<int>(camel.size()) != n) return false;
         RAYX_RAY_ATTRS(X)
 #undef X

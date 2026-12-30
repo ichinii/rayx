@@ -100,7 +100,7 @@ bool same(const T a, const T b) {
 void expectSameRays(const Rays& got, const Rays& want) {
     EXPECT_EQ(got.attrMask(), want.attrMask());
     ASSERT_EQ(got.size(), want.size());
-#define X(snake, upper_snake, camel, pascal, type)                                                                                     \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                                                                     \
     ASSERT_EQ(got.camel.size(), want.camel.size()) << #snake;                                                                          \
     for (size_t i = 0; i < want.camel.size(); ++i) {                                                                                   \
         if (!same(got.camel[i], want.camel[i])) {                                                                                      \

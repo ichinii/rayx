@@ -17,7 +17,7 @@
 namespace rayx::detail {
 
 struct RaysView {
-#define X(snake, upper_snake, camel, pascal, type) type* camel;
+#define X(snake, upper_snake, camel, pascal, type, doc) type* camel;
     RAYX_RAY_ATTRS(X)
 #undef X
 };

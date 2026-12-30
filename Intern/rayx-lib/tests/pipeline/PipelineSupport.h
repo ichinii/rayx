@@ -137,7 +137,7 @@ inline std::string firstDifference(const Rays& a, const Rays& b, const double to
         }
         const int j           = it->second;
         const double phaseTol = detail::phaseTolerance(a, i, tol);
-#define X(snake, upper_snake, camel, pascal, type)                                                                                  \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                                                                  \
     if (!containsAnyOf(ignore, RayAttrMask::pascal) && !a.camel.empty() && !detail::close(a.camel[i], b.camel[j], tol, phaseTol)) { \
         os << "event (path_id " << key.first << ", path_event_id " << key.second << "): " #upper_snake " differs: ";                \
         detail::print(os, a.camel[i]);                                                                                              \

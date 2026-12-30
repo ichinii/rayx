@@ -88,7 +88,7 @@ class TracerImpl : public ITracerImpl {
     void collectEvents(const model_core::TraceParams<Acc>& core, const DenseEvents& dense, rayx::Rays& events) {
         if (dense.numEvents == 0) return;
 
-#define X(snake, upper_snake, camel, pascal, type)                                                    \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                                    \
     if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) {                                    \
         const auto offset = events.camel.size();                                                      \
         events.camel.resize(offset + dense.numEvents);                                                \

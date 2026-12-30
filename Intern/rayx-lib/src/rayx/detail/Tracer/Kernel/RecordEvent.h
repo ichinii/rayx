@@ -25,14 +25,14 @@ ALPAKA_FN_ACC inline int getRecordIndex(const int gid, const int numRecorded, co
 
 ALPAKA_FN_ACC inline Ray loadRay(const int i, const RaysView& __restrict rays) {
     Ray ray;
-#define X(snake, upper_snake, camel, pascal, type) mapRayAttr<RayAttr::pascal>(ray) = rays.camel[i];
+#define X(snake, upper_snake, camel, pascal, type, doc) mapRayAttr<RayAttr::pascal>(ray) = rays.camel[i];
     RAYX_RAY_ATTRS(X)
 #undef X
     return ray;
 }
 
 ALPAKA_FN_ACC inline void storeRay(const int i, RaysView& __restrict rays, const Ray& __restrict ray){
-#define X(snake, upper_snake, camel, pascal, type) rays.camel[i] = mapRayAttr<RayAttr::pascal>(ray);
+#define X(snake, upper_snake, camel, pascal, type, doc) rays.camel[i] = mapRayAttr<RayAttr::pascal>(ray);
     RAYX_RAY_ATTRS(X)
 #undef X
 }
@@ -51,7 +51,7 @@ ALPAKA_FN_ACC inline bool storeRay(const int i, bool* __restrict eventStoreFlags
     if (!objectRecordMask[objectIndex]) return false;
 
     // attribute record mask
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (containsAnyOf(attrRecordMask, RayAttrMask::pascal)) rays.camel[i] = mapRayAttr<RayAttr::pascal>(ray);
     RAYX_RAY_ATTRS(X)
 #undef X

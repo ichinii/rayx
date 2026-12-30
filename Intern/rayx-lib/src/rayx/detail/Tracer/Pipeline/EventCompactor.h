@@ -63,7 +63,7 @@ class EventCompactor {
                                       events.eventStoreFlags, n);
         };
 
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) execKernel(compact.camel, events.events.camel);
         RAYX_RAY_ATTRS(X)
 #undef X

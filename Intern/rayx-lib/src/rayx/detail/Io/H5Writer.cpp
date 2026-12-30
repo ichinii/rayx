@@ -34,7 +34,7 @@ RayAttrMask readH5Rays(const std::filesystem::path& filepath, Rays& rays, const 
         if (!file.exist("rayx") || !file.getGroup("rayx").exist("events")) return available;
         const auto events = file.getGroup("rayx").getGroup("events");
 
-#define X(snake, upper_snake, camel, pascal, type)                                            \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                            \
     if (containsAnyOf(attr, RayAttrMask::pascal) && events.exist(#snake)) {                   \
         events.getDataSet(#snake).read(rays.camel);                                           \
         available |= RayAttrMask::pascal;                                                     \
@@ -84,7 +84,7 @@ void writeH5(const std::filesystem::path& filepath, const std::vector<std::strin
         const auto flags = HighFive::File::ReadWrite | HighFive::File::Create | (overwrite ? HighFive::File::Truncate : HighFive::File::Excl);
         auto file        = HighFive::File(filepath.string(), flags);
 
-#define X(snake, upper_snake, camel, pascal, type)                                         \
+#define X(snake, upper_snake, camel, pascal, type, doc)                                         \
     RAYX_VERB << "write ray attribute: " #snake " (" << rays.camel.size() << " elements)"; \
     if (containsAnyOf(attr, RayAttrMask::pascal)) file.createDataSet("rayx/events/" #snake, rays.camel);
 

@@ -28,7 +28,7 @@ using OptBufHost = std::optional<alpaka::Buf<alpaka::DevCpu, T, alpaka::DimInt<1
 /// one optional device buffer per ray attribute; only the recorded attributes are allocated
 template <typename Acc>
 struct RaysBuf {
-#define X(snake, upper_snake, camel, pascal, type) OptBuf<Acc, type> camel;
+#define X(snake, upper_snake, camel, pascal, type, doc) OptBuf<Acc, type> camel;
     RAYX_RAY_ATTRS(X)
 #undef X
 };
@@ -57,7 +57,7 @@ void allocOptBufHost(alpaka::DevCpu devHost, std::optional<Buf>& buf, const int 
 
 template <typename Queue, typename Acc>
 void allocRaysBuf(Queue& q, RaysBuf<Acc>& rays, const int size, RayAttrMask attrRecordMask) {
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (containsAnyOf(attrRecordMask, RayAttrMask::pascal)) allocOptBuf(q, rays.camel, size);
     RAYX_RAY_ATTRS(X)
 #undef X
@@ -67,7 +67,7 @@ void allocRaysBuf(Queue& q, RaysBuf<Acc>& rays, const int size, RayAttrMask attr
 template <typename Acc>
 RaysView createView(RaysBuf<Acc>& raysBuf) {
     RaysView view;
-#define X(snake, upper_snake, camel, pascal, type) view.camel = raysBuf.camel ? alpaka::getPtrNative(*raysBuf.camel) : nullptr;
+#define X(snake, upper_snake, camel, pascal, type, doc) view.camel = raysBuf.camel ? alpaka::getPtrNative(*raysBuf.camel) : nullptr;
     RAYX_RAY_ATTRS(X)
 #undef X
     return view;

@@ -91,7 +91,7 @@ std::vector<int> calcCellSizes(const RayAttrMask attr) {
         }
     };
 
-#define X(snake, upper_snake, camel, pascal, type) addCellSize.operator()<type>(#snake, RayAttrMask::pascal);
+#define X(snake, upper_snake, camel, pascal, type, doc) addCellSize.operator()<type>(#snake, RayAttrMask::pascal);
     RAYX_RAY_ATTRS(X)
 #undef X
 
@@ -130,7 +130,7 @@ void writeCsvHeader(std::ostream& os, const RayAttrMask attr, const std::vector<
         }
     };
 
-#define X(snake, upper_snake, camel, pascal, type) writeCell.operator()<type>(#snake, RayAttrMask::pascal);
+#define X(snake, upper_snake, camel, pascal, type, doc) writeCell.operator()<type>(#snake, RayAttrMask::pascal);
     RAYX_RAY_ATTRS(X)
 #undef X
 }
@@ -154,7 +154,7 @@ void writeCsvBodyLine(std::ostream& os, const int i, const RayAttrMask attr, con
         }
     };
 
-#define X(snake, upper_snake, camel, pascal, type) writeCell(rays.camel, RayAttrMask::pascal);
+#define X(snake, upper_snake, camel, pascal, type, doc) writeCell(rays.camel, RayAttrMask::pascal);
     RAYX_RAY_ATTRS(X)
 #undef X
 }
@@ -237,7 +237,7 @@ std::vector<RayAttrMask> readCsvHeader(const std::string& line) {
     };
 
     while (!attrStrings.empty()) {
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     if (consumeItem(#snake, RayAttrMask::pascal)) continue;
         RAYX_RAY_ATTRS(X)
 #undef X
@@ -252,7 +252,7 @@ std::vector<RayAttrMask> readCsvHeader(const std::string& line) {
 std::vector<std::string> cellNames(const std::vector<RayAttrMask>& attrs) {
     auto names = std::vector<std::string>();
     for (const auto attr : attrs) {
-#define X(snake, upper_snake, camel, pascal, type)                  \
+#define X(snake, upper_snake, camel, pascal, type, doc)                  \
     if (attr == RayAttrMask::pascal) {                              \
         if constexpr (std::is_same_v<type, std::complex<double>>) { \
             names.push_back(#snake " (real)");                      \
@@ -298,7 +298,7 @@ void readCsvBodyLine(Rays& rays, const std::vector<RayAttrMask>& attrs, const st
 
     for (const auto attr : attrs) {
         switch (attr) {
-#define X(snake, upper_snake, camel, pascal, type) \
+#define X(snake, upper_snake, camel, pascal, type, doc) \
     case RayAttrMask::pascal:                      \
         consumeCell(rays.camel);                   \
         break;
