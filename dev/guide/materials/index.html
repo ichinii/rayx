@@ -2714,8 +2714,7 @@ within the ranges of all its materials.</p>
 and the same at 60 keV as at 30 keV.</p>
 </div>
 <p>RAYX has no function that returns the range. Its verbose log (<code>rayx.set_log_verbose_enabled(True)</code>) names the range of
-each element when it first reads the table. For Pt, Er and Mg RAYX also warns about rows it dropped from the table. These are
-duplicate energies, the warning is harmless.</p>
+each element when it first reads the table.</p>
 <h2 id="where-the-tables-are">Where the tables are<a class="headerlink" href="#where-the-tables-are" title="Permanent link">&para;</a></h2>
 <p>The tables are text files in <code>Data/nff/</code>, one per element, which RAYX <a href="../../installation/#rayxs-data">finds by itself</a> in most
 setups. To use other scattering factors, copy <code>nff/</code> into a directory of your own, edit the files, and call

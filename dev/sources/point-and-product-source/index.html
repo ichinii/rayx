@@ -2779,10 +2779,8 @@ slope errors.</p>
 </tbody>
 </table>
 <p>The energy must be fixed too. <code>isCoherent()</code> checks these rules on either source.</p>
-<div class="admonition warning">
-<p class="admonition-title">Tilt a plane wave with <code>globalTransform</code></p>
-<p>With angles other than 0, the rays are tilted but the wavefront is not. <code>isCoherent()</code> returns true nonetheless.</p>
-</div>
+<p>To tilt a plane wave, use <code>globalTransform</code>. Angles other than 0 tilt the rays but not the wavefront, so the source is not coherent
+any more.</p>
 <p>Reference: <a href="../../rayxLib/structrayx_1_1model__api_1_1PointSource/"><code>PointSource</code></a>,
 <a href="../../rayxLib/structrayx_1_1model__api_1_1ProductSource/"><code>ProductSource</code></a></p>
 

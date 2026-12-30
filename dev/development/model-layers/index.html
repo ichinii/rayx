@@ -2627,7 +2627,7 @@ one, the kernel would need <code>std::vector</code>.</p>
 <p>In the kernel, <code>behaveMirror</code> calls <code>getRefractiveIndex(energy, material, materials)</code>, a binary search in the table of that material.</p>
 <h2 id="keeping-the-models-in-step">Keeping the models in step<a class="headerlink" href="#keeping-the-models-in-step" title="Permanent link">&para;</a></h2>
 <p>Each choice, such as area or behavior, is a <code>std::variant</code> in all three models. The types of <code>model_api</code> and <code>model_ir</code> are declared
-independently. Where <code>toIr</code> converts one to one, the compiler sees a difference:</p>
+independently. Every <code>toIr</code> and <code>toCore</code> takes its input apart, so the compiler sees a difference:</p>
 <table>
 <thead>
 <tr>
@@ -2641,8 +2641,12 @@ independently. Where <code>toIr</code> converts one to one, the compiler sees a 
 <td>error: the structured binding in <code>toIr</code> has the wrong number of names</td>
 </tr>
 <tr>
-<td>a field of an ir or core struct</td>
-<td>warning <code>-Wmissing-field-initializers</code></td>
+<td>a field of an ir struct</td>
+<td>warning <code>-Wmissing-field-initializers</code> in <code>toIr</code>, and the error above in <code>toCore</code> if the core has a struct of its own</td>
+</tr>
+<tr>
+<td>a field of a core struct</td>
+<td>warning <code>-Wmissing-field-initializers</code> in <code>toCore</code></td>
 </tr>
 <tr>
 <td>an api enumerator</td>
@@ -2657,13 +2661,7 @@ independently. Where <code>toIr</code> converts one to one, the compiler sees a 
 <p>The CI treats <a href="../testing/#continuous-integration">warnings as errors</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Where the compiler is silent</p>
-<ul>
-<li>a new field or enumerator of a curvature that becomes a quadric: sphere, ellipsoid, paraboloid, cone, cylinder. Their <code>toIr</code> reads
-  single fields and compares enumerators with <code>if</code></li>
-<li>a new <code>model_ir</code> field of a type with a struct of its own in <code>model_core</code>: mirror, foil, slit, <code>SurfaceElement</code> and every source.
-  <code>toCore</code> does not notice that it drops the field</li>
-<li>a new <code>model_ir</code> enumerator</li>
-</ul>
+<p>A new <code>model_ir</code> enumerator: the kernel compares most of them with <code>if</code>.</p>
 </div>
 <p>Which places to touch when you add something is listed in <a href="../extending/">Extending RAYX</a>.</p>
 <p>Reference: <a href="../../rayxLib/model__api_8h/"><code>model_api.h</code></a>, <a href="../../rayxLib/model__ir_8h/"><code>model_ir.h</code></a>,

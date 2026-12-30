@@ -2774,7 +2774,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 <tr>
 <td><code>BeyondHorizon</code></td>
 <td>5</td>
-<td>the diffraction order does not exist for this ray at a <a href="../../elements/gratings/">grating</a> or <a href="../../elements/zone-plates/">zone plate</a></td>
+<td>the diffraction order does not exist for this ray at a <a href="../../elements/gratings/">grating</a>, <a href="../../elements/zone-plates/">zone plate</a> or <a href="../../elements/crystals/#asymmetric-cut">asymmetrically cut crystal</a></td>
 <td>yes</td>
 </tr>
 <tr>
@@ -2836,9 +2836,8 @@ a beamline up to an element compares it with the emitted intensity <span class="
 <div class="arithmatex">\[
 T = \frac{1}{N} \sum_{\text{arriving rays}} \frac{I}{I_0}
 \]</div>
-<p><a href="../recipes/#transmission">Transmission</a> has the code. The ratio per ray is right for every source. The plain sum of <span class="arithmatex">\(|E|^2\)</span>
-is wrong for a <a href="../../sources/dipole-source/#limitations">dipole</a>, it counts the radiation's intensity twice. To count a
-dipole's photons instead of its power, see its <a href="../../sources/dipole-source/#spectrum">spectrum</a>.</p>
+<p><a href="../recipes/#transmission">Transmission</a> has the code. A <a href="../../sources/dipole-source/">dipole's</a> rays all start with <span class="arithmatex">\(I_0 = 1\)</span>, other sources' with that
+of their <code>polarization</code>. To count a dipole's photons instead of its power, see its <a href="../../sources/dipole-source/#spectrum">spectrum</a>.</p>
 <h2 id="csv">csv<a class="headerlink" href="#csv" title="Permanent link">&para;</a></h2>
 <p><code>write_csv(path, rays)</code> writes one column per recorded attribute, <code>read_csv(path)</code> reads such a file. A complex attribute takes
 two columns, <code>electric_field_x (real)</code> and <code>electric_field_x (imag)</code>. The cells are padded with spaces; pandas needs

@@ -2744,13 +2744,13 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 </tr>
 <tr>
 <td><a href="#toroid"><code>ToroidCurvature</code></a></td>
-<td>verified</td>
-<td><strong>loses rays</strong> near normal incidence; <code>Convex</code> turns only the short radius</td>
+<td>verified, at any angle</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#ellipsoid"><code>EllipsoidCurvature</code></a></td>
 <td>verified</td>
-<td><strong>wrong</strong> for a design angle of 0</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#paraboloid"><code>ParaboloidCurvature</code></a></td>
@@ -2807,7 +2807,7 @@ R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 
 <tr>
 <td><code>toroidType</code></td>
 <td></td>
-<td><code>Concave</code> to focus, <code>Convex</code> see below</td>
+<td><code>Concave</code> or <code>Convex</code>, along both directions</td>
 </tr>
 </tbody>
 </table>
@@ -2841,15 +2841,12 @@ R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 
 </div>
 <p>The hits satisfy</p>
 <div class="arithmatex">\[
-x^2 + \left(\sqrt{(y - R)^2 + z^2} - (R \mp \rho)\right)^2 = \rho^2
+x^2 + \left(\sqrt{(y - R)^2 + z^2} - |R - \rho|\right)^2 = \rho^2
 \]</div>
-<p>with − for <code>Concave</code> and + for <code>Convex</code>.</p>
+<p>with both radii taken negative for <code>Convex</code>.</p>
 <ul>
-<li><code>Convex</code> is a saddle: convex along x, still concave along z. A negative <code>longRadius</code> makes it convex along z too.</li>
-<li>Keep the <a href="../areas/">area</a> narrower than <span class="arithmatex">\(2\rho\)</span>. A ray further out than <span class="arithmatex">\(\rho\)</span> is recorded on the surface at a wrong
-  place instead of missing it.</li>
-<li>Do not use it near normal incidence. From further away than <code>longRadius</code>, all rays can miss it; without any z component in the
-  direction, the hit position is NaN. Take a <a href="#sphere-and-cylinder">sphere</a>.</li>
+<li>For a saddle, make one of the radii negative: it then bends the other way than <code>toroidType</code> says.</li>
+<li>A toroid ends at <span class="arithmatex">\(x = \pm\rho\)</span>. A ray further out misses it.</li>
 </ul>
 <h2 id="sphere-and-cylinder">Sphere and cylinder<a class="headerlink" href="#sphere-and-cylinder" title="Permanent link">&para;</a></h2>
 <table>
@@ -2911,7 +2908,7 @@ angle <code>incidenceAngle</code>; none of the three may be 0 then. With any oth
 </tr>
 <tr>
 <td><code>designGrazingIncidenceAngle</code></td>
-<td>θ, never 0</td>
+<td>θ, or 0: RAYX then takes it from the fields above</td>
 </tr>
 <tr>
 <td><code>figureRotation</code></td>

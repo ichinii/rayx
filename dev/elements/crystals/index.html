@@ -2564,7 +2564,7 @@ models a perfect, thick crystal by the dynamical theory of diffraction, in the f
 <div class="arithmatex">\[
 \lambda = 2d \sin\theta_B
 \]</div>
-<p>No ray ends here: each is reflected, and its <a href="../../guide/results/#intensity">intensity</a> becomes the reflectivity at its angle and
+<p>With a symmetric cut no ray ends here: each is reflected, and its <a href="../../guide/results/#intensity">intensity</a> becomes the reflectivity at its angle and
 energy. Away from the Bragg condition that is almost 0.</p>
 <figure>
 <p><img alt="rocking curve of Si(111) at 10 keV for s and p polarization" src="../../res/elements/crystals-rocking-curve-light.svg#only-light" />
@@ -2669,7 +2669,7 @@ energy. Away from the Bragg condition that is almost 0.</p>
 <p><img alt="lattice planes that rise along the beam by the angle alpha" src="../../res/elements/crystals-geometry-light.svg#only-light" />
 <img alt="lattice planes that rise along the beam by the angle alpha" src="../../res/elements/crystals-geometry-dark.svg#only-dark" /></p>
 <p>With a positive <code>offsetAngle</code> α, the lattice planes rise along +z. The beam then meets the Bragg condition at the smaller
-grazing angle <span class="arithmatex">\(\theta = \theta_B - \alpha\)</span> to the surface. The rocking curve changes its width, by <span class="arithmatex">\(1/\sqrt{b}\)</span>:</p>
+grazing angle <span class="arithmatex">\(\theta = \theta_B - \alpha\)</span> to the surface, and leaves at <span class="arithmatex">\(\theta_B + \alpha\)</span>. The rocking curve changes its width, by <span class="arithmatex">\(1/\sqrt{b}\)</span>:</p>
 <div class="arithmatex">\[
 b = \frac{\sin(\theta_B - \alpha)}{\sin(\theta_B + \alpha)}
 \]</div>
@@ -2699,11 +2699,9 @@ b = \frac{\sin(\theta_B - \alpha)}{\sin(\theta_B + \alpha)}
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">The reflected beam has the wrong direction if α ≠ 0</p>
-<p>It should leave at <span class="arithmatex">\(\theta_B + \alpha\)</span> to the surface. RAYX mirrors it at the surface instead, so it leaves at <span class="arithmatex">\(\theta_B - \alpha\)</span>. The
-intensity is right, everything downstream is misplaced.</p>
-</div>
+<p>The height of the beam changes too, by <span class="arithmatex">\(1/b\)</span>. A ray along −z meets the planes from the other side: it arrives at
+<span class="arithmatex">\(\theta_B + \alpha\)</span> and leaves at <span class="arithmatex">\(\theta_B - \alpha\)</span>. If no reflected ray can leave the crystal, the path ends as
+<a href="../../guide/results/#event-types"><code>BeyondHorizon</code></a>.</p>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>First order only.</strong> Harmonics are not reflected: at three times the energy, a real Si(111) also reflects as Si(333), in RAYX the
