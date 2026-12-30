@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <string>
 #include <vector>
 
 #include "analytic/Optics.h"
@@ -50,6 +51,8 @@ class Analytic_Focusing : public testing::TestWithParam<DeviceType> {};
  *  Rays with +-1 mrad of divergence would make a spot of about (r1 + r2) * 1 mrad / sqrt(3) = 1.7 mm rms on a flat
  *  mirror. The ellipsoid must collapse it onto F2: the rms radius about the nominal focus must be below 1e-6 mm, which
  *  leaves a relative error of 3e-10 on the 3000 mm path for the arithmetic, far above double precision.
+ *
+ *  The design angle follows from the axes and the arms, by the equation for b, so leaving it out (0) changes nothing.
  */
 TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
     const double r1 = 2000, r2 = 1000, theta = 0.05;
@@ -57,7 +60,7 @@ TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
     auto source     = pointSource(5000);
     source.rayAngle = {UniformDistribution{0.0, 2e-3}, UniformDistribution{0.0, 2e-3}};
 
-    const EllipsoidCurvature ellipsoid{
+    EllipsoidCurvature ellipsoid{
         .entranceArmLength           = r1,
         .exitArmLength               = r2,
         .shortHalfAxisB              = std::sqrt(r1 * r2) * std::sin(theta),
@@ -67,17 +70,21 @@ TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
         .parameterA11                = 1.0,
     };
     const glm::dvec3 mirrorPos(0, 0, r1);
-    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ellipsoid, RectArea{100, 100});
-    const auto screen = detector(screenAt(mirrorPos + r2 * beamDirection(2 * theta), 2 * theta));
+    for (const double designAngle : {theta, 0.0}) {
+        SCOPED_TRACE("design angle " + std::to_string(designAngle));
+        ellipsoid.designGrazingIncidenceAngle = designAngle;
+        const auto mirror                     = goldMirror(mirrorAt(mirrorPos, theta), ellipsoid, RectArea{100, 100});
+        const auto screen                     = detector(screenAt(mirrorPos + r2 * beamDirection(2 * theta), 2 * theta));
 
-    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
-    const auto spot = spotAt(rays, 2);
-    ASSERT_GT(spot.x.size(), 4500u) << "a gold mirror at 50 mrad reflects nearly every ray at 100 eV";
+        const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+        const auto spot = spotAt(rays, 2);
+        ASSERT_GT(spot.x.size(), 4500u) << "a gold mirror at 50 mrad reflects nearly every ray at 100 eV";
 
-    double sumSq = 0;
-    for (size_t i = 0; i < spot.x.size(); ++i) sumSq += spot.x[i] * spot.x[i] + spot.z[i] * spot.z[i];
-    const double rmsRadius = std::sqrt(sumSq / static_cast<double>(spot.x.size()));
-    EXPECT_LT(rmsRadius, 1e-6) << "rms radius of the image about F2 [mm]";
+        double sumSq = 0;
+        for (size_t i = 0; i < spot.x.size(); ++i) sumSq += spot.x[i] * spot.x[i] + spot.z[i] * spot.z[i];
+        const double rmsRadius = std::sqrt(sumSq / static_cast<double>(spot.x.size()));
+        EXPECT_LT(rmsRadius, 1e-6) << "rms radius of the image about F2 [mm]";
+    }
 }
 
 /**

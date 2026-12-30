@@ -78,15 +78,12 @@ model_ir::Curvature toIr(Context&, const model_api::SphereCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
-    auto entranceArmLength  = curv.entranceArmLength;
-    auto exitArmLength      = curv.exitArmLength;
-    auto shortHalfAxisB     = curv.shortHalfAxisB;
-    auto longHalfAxisA      = curv.longHalfAxisA;
-    auto designGrazingAngle = curv.designGrazingIncidenceAngle;
-    auto figureRotation     = curv.figureRotation;
-    auto a11                = curv.parameterA11;
+    const auto& [entranceArmLength, exitArmLength, shortHalfAxisB, longHalfAxisA, designGrazingIncidenceAngle, figureRotation, parameterA11] = curv;
 
-    // if design angle not given, take incidenceAngle
+    // without a design angle, the one that follows from the ellipse and the arms: b^2 = p q sin^2(theta), the focal property
+    double designGrazingAngle = designGrazingIncidenceAngle;
+    if (designGrazingAngle == 0) designGrazingAngle = std::asin(std::min(1.0, shortHalfAxisB / std::sqrt(entranceArmLength * exitArmLength)));
+
     // calc y0
     double y0 = 0.0;
     if (longHalfAxisA > shortHalfAxisB) {
@@ -114,15 +111,17 @@ model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
     double mt = 0;  // tangent slope
     if (longHalfAxisA > 0.0 && y0 < 0.0) { mt = std::pow(shortHalfAxisB / longHalfAxisA, 2) * z0 / y0; }
 
-    // calculate a11
-    if (figureRotation == model_api::FigureRotation::Yes) {
-        a11 = 1;
-    } else if (figureRotation == model_api::FigureRotation::Plane) {
-        a11 = 0;
-    }
-
-    // a33, 34, 44
-    // a11 from rml file
+    const auto a11 = [figureRotation = figureRotation, parameterA11 = parameterA11] {
+        switch (figureRotation) {
+            case model_api::FigureRotation::Yes:
+                return 1.0;
+            case model_api::FigureRotation::Plane:
+                return 0.0;
+            case model_api::FigureRotation::A11:
+                return parameterA11;
+        }
+        throw InvalidInputError() << "invalid FigureRotation " << static_cast<int>(figureRotation);
+    }();
 
     const double tangentAngle = std::atan(mt);
     auto a22                  = std::pow(std::cos(tangentAngle), 2) + std::pow(shortHalfAxisB * std::sin(tangentAngle) / longHalfAxisA, 2);
