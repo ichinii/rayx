@@ -127,8 +127,8 @@ beamlines with one intended path. It is the faster mode, it does not search for 
 
 ### Non-sequential
 
-Each ray goes on to the nearest element ahead of it, any number of times, until nothing is ahead or it is absorbed. It
-may hit an element from behind, but [not every element works from there](../elements/index.md#front-and-back). Use it for
+Each ray goes on to the nearest element ahead of it, any number of times, until nothing is ahead or it is absorbed. Elements
+[absorb rays from behind](../elements/index.md#front-and-back). Use it for
 stray light, multiple reflections, several sources, or a beam of which parts hit different elements. RAYX never splits a
 ray.
 
@@ -262,7 +262,7 @@ that is 720 MB for everything against 28 MB for the detector alone.
 
 RAYX traces the rays in batches, by default 131072 at a time, so that the device's memory does not limit their number.
 If a GPU runs out of memory, lower `maxBatchSize` or, in non-sequential mode, `maxEvents`: a batch reserves room for that
-many events per ray. The batch size changes no event, only the [order of the rows](results.md#order-of-the-rows).
+many events per ray. A batch with room for more than 2^30 events is an `InvalidInputError`. The batch size changes no event, only the [order of the rows](results.md#order-of-the-rows).
 
 Reference: [`Tracer`](../rayxLib/classrayx_1_1Tracer.md), [`TraceParams`](../rayxLib/structrayx_1_1TraceParams.md),
 [`DeviceConfig`](../rayxLib/classrayx_1_1DeviceConfig.md)

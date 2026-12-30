@@ -97,7 +97,7 @@ it to:
 | continue after a mirror | `outgoing(transform, grazing)` |
 | continue after a [grating](../elements/gratings.md) | `outgoing(transform, beta)`, $\cos\beta = \cos\theta - m N \lambda$ |
 
-$m$ is `orderOfDiffraction`, $N$ `lineDensity` in 1/mm, λ the wavelength in mm. `toward` must not be parallel to the
+$m$ is `diffractionOrder`, $N$ `lineDensity` in 1/mm, λ the wavelength in mm. `toward` must not be parallel to the
 beam.
 
 !!! note "Sideways, local x is vertical"

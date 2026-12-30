@@ -22,18 +22,22 @@ follows the [grating equation](gratings.md#grating-equation), in x and z.
 | `designSagittalEntranceArmLength`<br>`designSagittalExitArmLength` | distances from the origin to the source and to the image, mm |
 | `designMeridionalEntranceArmLength`<br>`designMeridionalExitArmLength` | the same along the beam, mm, only for `imageType` 12 |
 | **Pattern** | |
+| `designDiffractionOrder` | the order $m_d$ that goes to the design's image, not 0 |
 | `imageType` | what is imaged onto what, see below |
 | `rzpType` | 0: curved lines. 1: straight lines along x, focuses in z only |
 | **Use** | |
-| `orderOfDiffraction` | not 0, see the note |
+| `diffractionOrder` | the order $m$ of every ray, any integer, 0 reflects |
 | `additionalOrder` | 1: a random half of the rays is reflected in order 0 instead. 0: none |
 | **Not used** | |
 | `derivationMethod` | set to 0 |
-| `designOrderOfDiffraction`<br>`fresnelZOffset` | no effect |
+| `fresnelZOffset` | no effect |
 
-!!! note "The order does not matter"
-    The lines are always designed for `orderOfDiffraction` itself, so every order, positive or negative, goes to the design's
-    image. Only order 0 leaves in another direction: `additionalOrder` = 1 sends half of the rays there.
+The lines are fixed by the design. Another order $m$ changes a ray's direction along the surface by $m / m_d$ times as much as the
+design order, so it misses the design's image: at the origin it leaves at
+
+$$
+\cos\beta_m = \cos\alpha + \frac{m}{m_d} (\cos\beta - \cos\alpha)
+$$
 
 ## Image types
 
@@ -64,8 +68,8 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
         imageType=0,
         rzpType=0,
         derivationMethod=0,
-        designOrderOfDiffraction=-1,
-        orderOfDiffraction=-1,
+        designDiffractionOrder=-1,
+        diffractionOrder=-1,
         additionalOrder=0,
         designWavelength=1239.842 / 640.0,
         fresnelZOffset=0.0,
@@ -89,8 +93,8 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
         .imageType                         = 0,
         .rzpType                           = 0,
         .derivationMethod                  = 0,
-        .designOrderOfDiffraction          = -1,
-        .orderOfDiffraction                = -1,
+        .designDiffractionOrder            = -1,
+        .diffractionOrder                  = -1,
         .additionalOrder                   = 0,
         .designWavelength                  = 1239.842 / 640.0,
         .fresnelZOffset                    = 0.0,
@@ -245,7 +249,6 @@ spot of less than 0.5 µm. Tested with spheres and toroids.
 
 - **No efficiency, no material, no phase**, as for [gratings](gratings.md#limitations). In particular, the fields of the rays that meet in the
   focus are not in phase, so do not sum them.
-- **Front side only.** See [Front and back](index.md#front-and-back).
 - The beam must arrive as designed: [place](../guide/placement.md) the plate at `designAlphaAngle` and at the entrance distance.
   RAYX does not check it.
 

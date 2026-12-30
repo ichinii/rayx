@@ -44,7 +44,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 |---|---|---|---|
 | `Emitted` | 1 | the ray leaves its source | |
 | `HitElement` | 2 | the ray hits an element and goes on | |
-| `Absorbed` | 4 | a [slit](../elements/slits-and-detectors.md#slits) stops the ray, by its blade or beamstop | yes |
+| `Absorbed` | 4 | a [slit](../elements/slits-and-detectors.md#slits) stops the ray, by its blade or beamstop, or the ray hits an element [from behind](../elements/index.md#front-and-back) | yes |
 | `BeyondHorizon` | 5 | the diffraction order does not exist for this ray at a [grating](../elements/gratings.md), [zone plate](../elements/zone-plates.md) or [asymmetrically cut crystal](../elements/crystals.md#asymmetric-cut) | yes |
 | `TooManyEvents` | 6 | the ray reached [`maxEvents`](tracing.md#non-sequential) and would hit more | yes |
 

@@ -11,7 +11,7 @@
 | `substrateThickness` | **nm** | its thickness, at least 0 |
 | `coating` | | the layers on the face towards local +y, the outermost first, as on a [mirror](mirrors.md#coatings); empty for a bare foil |
 
-The transmission is the same from [either face](index.md#front-and-back). For films on both faces, give the last film as
+The beam must hit the foil [from the front](index.md#front-and-back). For films on both faces, give the last film as
 `substrate`, and the other film and the foil itself as `coating`.
 
 ## What happens to a ray

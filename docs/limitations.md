@@ -37,10 +37,7 @@ with theory by hand. What did not agree is in the next section.
 
 | Where | Problem | Until it is fixed |
 |---|---|---|
-| [Curvatures](elements/curvatures.md#status) | the paraboloid needs a negative parameter for one type, the cone focuses slightly too far | check the status table |
-| [Curved elements](elements/index.md#front-and-back) | from behind, all but toroids and cubics are missed or hit at a wrong place | hit them from the front |
-| [Gratings, zone plates](elements/index.md#front-and-back) | rays from behind pass through | hit them from the front |
-| [Zone plates](elements/zone-plates.md) | every order goes where the design order should go | trace the design order only |
+| [Gratings](elements/gratings.md#limitations), [zone plates](elements/zone-plates.md#limitations) | the lines do not add their phase to the field | do not sum the fields of rays behind them |
 
 ## What RAYX does not check
 

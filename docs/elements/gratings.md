@@ -10,7 +10,7 @@ density can vary along z.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `orderOfDiffraction` | | the order $m$ of every ray, any integer |
+| `diffractionOrder` | | the order $m$ of every ray, any integer |
 | `lineDensity` | lines/mm | $N_0$, the line density at the local origin |
 | `vls` | mm⁻¹ to mm⁻⁶ | variable line spacing, all 0 for a constant density |
 
@@ -72,7 +72,7 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
     alpha = deflection / 2 - np.arcsin(sine)
 
     behavior = rayx.GratingBehavior(
-        orderOfDiffraction=order,
+        diffractionOrder=order,
         lineDensity=line_density,
         vls=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     )
@@ -91,7 +91,7 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
     const double alpha = deflection / 2 - std::asin(sine);
 
     const auto behavior = rayx::GratingBehavior{
-        .orderOfDiffraction = order,
+        .diffractionOrder   = order,
         .lineDensity        = lineDensity,
         .vls                = {},
     };
@@ -212,6 +212,5 @@ for $c_\text{ff}$ > 1, with a positive order. Below 1, with a negative one, the 
 - **One order per trace.** To see several orders, trace once for each.
 - **No phase.** The lines do not add their phase of one wavelength per line and order. Behind a grating, rays of a coherent
   wave no longer have the right phase to each other, so do not sum their fields. Order 0 is not affected.
-- **Front side only.** See [Front and back](index.md#front-and-back).
 
 Reference: [`GratingBehavior`](../rayxLib/structrayx_1_1model__api_1_1GratingBehavior.md)

@@ -472,7 +472,7 @@ Traced with this recipe, set to 400 eV
                 source,
                 element(mirror1, area, parallel, gold),
                 element(grating, area, rayx.FlatCurvature(), rayx.GratingBehavior(
-                    orderOfDiffraction=1, lineDensity=LINES, vls=[0.0] * 6)),
+                    diffractionOrder=1, lineDensity=LINES, vls=[0.0] * 6)),
                 element(mirror2, area, parallel, gold),
                 element(exit_slit, rayx.UnlimitedArea(), rayx.FlatCurvature(), rayx.SlitBehavior(
                     slitArea=rayx.RectArea(width=2.0, height=slit), beamstopArea=None)),
@@ -531,7 +531,7 @@ Traced with this recipe, set to 400 eV
                 element(mirror1, area, parallel, gold),
                 element(grating, area, rayx::FlatCurvature{},
                         rayx::GratingBehavior{
-                            .orderOfDiffraction = 1, .lineDensity = LINES, .vls = {}}),
+                            .diffractionOrder = 1, .lineDensity = LINES, .vls = {}}),
                 element(mirror2, area, parallel, gold),
                 element(exitSlit, rayx::UnlimitedArea{}, rayx::FlatCurvature{},
                         rayx::SlitBehavior{

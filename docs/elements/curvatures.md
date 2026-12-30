@@ -22,8 +22,8 @@ Curvature exaggerated
 | [`CylinderCurvature`](#sphere-and-cylinder) | verified, both signs | |
 | [`ToroidCurvature`](#toroid) | verified, at any angle | |
 | [`EllipsoidCurvature`](#ellipsoid) | verified | |
-| [`ParaboloidCurvature`](#paraboloid) | verified | type 1 needs a negative `parameterP` |
-| [`ConeCurvature`](#cone) | verified, approximate | focus slightly too far |
+| [`ParaboloidCurvature`](#paraboloid) | verified | |
+| [`ConeCurvature`](#cone) | verified, approximate | |
 | [`QuadricCurvature`](#quadric) | verified | hit from one side only |
 | [`CubicCurvature`](#cubic) | hits and reflection verified | |
 
@@ -167,17 +167,15 @@ A Kirkpatrick-Baez (KB) pair is two elliptical cylinders, one deflecting up or d
 | Field | Point to parallel | Parallel to point |
 |---|---|---|
 | `armLength` | $r$, from the focus to the mirror | $r$, from the mirror to the focus |
-| `parameterP` | $2 r \sin^2\theta$ | $-2 r \sin^2\theta$ |
+| `parameterP` | $2 r \sin^2\theta$ | the same; its sign does not matter |
 | `parameterPType` | 0 | 1 |
 | `grazingIncAngle` | θ | θ |
 | `parameterA11` | 1; 0 bends along z only | the same |
 
-With the wrong sign of `parameterP` the rays miss the mirror.
-
 ## Cone
 
 Focuses sagittally only, like `ShortRadiusRho`. Its radius shrinks downstream, so a long mirror keeps its focus: traced
-from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.004 mm wide (rms) instead of 0.2 mm with a cylinder.
+from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.0005 mm wide (rms) instead of 0.2 mm with a cylinder.
 
 | Field | Value |
 |---|---|
@@ -185,7 +183,7 @@ from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.004 mm wide (rms) instead
 | `entranceArmLength`, `exitArmLength` | $p$, $q$ |
 | `totalLength` | the mirror's length along z, as in its area |
 
-The focus lies a little further out than $q$: by 0.3 % at 50 mrad and 1.3 % at 100 mrad, for the example above.
+RAY-UI's cone [focuses a little further out](../guide/ray-ui.md#how-exact-it-is).
 
 ## Quadric
 
@@ -201,17 +199,16 @@ $$
 
 For the origin on the surface and the normal along y, set $a_{14} = a_{34} = a_{44} = 0$.
 
-A ray can meet such a surface twice. `icurv` picks the hit: 1 where the ray goes from $F < 0$ to $F > 0$, −1 where it
-goes from $F > 0$ to $F < 0$; no other value. For a beam from +y, that is
-1 if $a_{24} < 0$ and −1 if $a_{24} > 0$. Two examples, all other coefficients 0:
+The element is only the side of a closed shape whose front faces +y. `icurv` tells which one: 1 where $F$ falls towards +y, −1 where it
+rises; no other value. At the origin, that is
+1 if $a_{24} < 0$ and −1 if $a_{24} > 0$. A ray can meet this side twice, RAYX takes the hit nearer to the origin. Two examples, all other coefficients 0:
 
 | Surface | `icurv` | Coefficients |
 |---|---|---|
 | concave sphere | 1 | $a_{11} = a_{22} = a_{33} = 1$, $a_{24} = -R$ |
 | convex sphere | −1 | $a_{11} = a_{22} = a_{33} = 1$, $a_{24} = +R$ |
 
-The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics. This is why they
-cannot be hit [from behind](index.md#front-and-back).
+The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics.
 
 ## Cubic
 
@@ -228,6 +225,6 @@ $$
 y' = y \cos\psi - z \sin\psi \qquad z' = z \cos\psi + y \sin\psi
 $$
 
-A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, from either side, so there is no `icurv`.
+A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, so there is no `icurv`.
 
 Reference: [all curvatures](../reference/index.md#elements)

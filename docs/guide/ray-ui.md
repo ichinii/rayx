@@ -99,7 +99,7 @@ With "100%" the rays go the same way, but their intensities are lower than in RA
 
 ## What is not imported { #what-is-skipped }
 
-Each of these is a line in the verbose log, with one exception.
+Each of these is a line in the verbose log.
 
 | In the file | RAYX does this instead |
 |---|---|
@@ -127,7 +127,6 @@ Each of these is a line in the verbose log, with one exception.
 | zone plate: design by Fresnel center offset | design by the angle beta |
 | zone plate: coefficients file, "two gratings" method | formulas, 2D method |
 | zone plate: offset of the pattern | the pattern is centered |
-| zone plate: a design order other than the order | designed for the order; **not in the log** |
 | **Others** | |
 | crystal: gradient of the lattice spacing | constant spacing |
 | slit: an opening or stop that is neither rectangle nor ellipse | the whole slit is skipped |
@@ -147,6 +146,7 @@ agree within about 10⁻⁸ mm and directions within 10⁻¹⁰, with these exce
 | Case | Deviation | Reason |
 |---|---|---|
 | toroids | 10⁻⁶ to 10⁻⁵ mm on the image plane, 4 × 10⁻³ mm behind a toroidal zone plate | deliberate: RAYX finds the hit on the surface to 10⁻⁹ mm, RAY-UI stops earlier |
+| cones | 0.3 mm on the image plane, at 10° grazing | deliberate: RAY-UI's cone focuses too far, by 0.3 % at 50 mrad and 6 % at 10° |
 | one export at a crystal | 7 × 10⁻⁵ mm in x | RAY-UI's export contradicts its own export at the image plane |
 
 Intensities are compared for one coated mirror only, they agree within 10⁻³. Random sources are not compared with RAY-UI

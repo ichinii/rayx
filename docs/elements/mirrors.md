@@ -12,8 +12,7 @@ coating, the ray's energy and its grazing angle θ.
 | `coating` | the layers, from the one facing vacuum down to the substrate; empty for a bare mirror |
 
 The mirror's [curvature](curvatures.md), [slope error](slope-errors.md) and [area](areas.md) belong to the
-[element](index.md), not to the behavior. A flat mirror also reflects [from behind](index.md#front-and-back), with the same
-coating.
+[element](index.md), not to the behavior. From behind, it [absorbs](index.md#front-and-back).
 
 ## Coatings
 
@@ -222,7 +221,7 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
 - A layer has the same thickness everywhere on the mirror.
 - The ray turns at the surface. Its path through the coating shows in the phase of the field, not in its position or
   `optical_path_length`.
-- There is no lossless mirror. A [grating](gratings.md) of `orderOfDiffraction` 0 reflects like one.
+- There is no lossless mirror. A [grating](gratings.md) of `diffractionOrder` 0 reflects like one.
 - An energy outside the [materials' tables](../guide/materials.md#energy-range) gives a wrong reflectivity without a warning.
 
 Reference: [`MirrorBehavior`](../rayxLib/structrayx_1_1model__api_1_1MirrorBehavior.md),

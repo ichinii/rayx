@@ -120,10 +120,8 @@ The result adds the recorded bytes per event, over all batches. Measured on the 
 through 10 detectors, 1.44 million events, peak at 660 MB. Recording fewer
 [attributes](../guide/tracing.md#what-is-recorded) helps most, a smaller `maxBatchSize` helps next.
 
-!!! warning "Very large `maxEvents`"
-    The slots are allocated for `maxEvents`, even if no ray gets that far. More than 2^30 of them do not fit into the 32 bit numbers
-    used, and the trace fails with `std::bad_alloc` or crashes. A full batch of the default size reaches that with a `maxEvents` above
-    8192. Lower `maxBatchSize` along with it.
+The slots are allocated for `maxEvents`, even if no ray gets that far. More than 2^30 of them are an `InvalidInputError`: a full batch of
+the default size reaches that with a `maxEvents` above 8192. Lower `maxBatchSize` along with it.
 
 ## Backends
 

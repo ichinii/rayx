@@ -78,17 +78,8 @@ A flat gold mirror, 1 m downstream, that deflects the beam upwards. `place` is t
 
 ## Front and back
 
-Elements are made to be hit from the front, the +y side. From behind, the result depends on the curvature
-and on the behavior, in both tracing modes:
-
-| Curvature | From −y |
-|---|---|
-| flat, [toroid](curvatures.md#toroid), [cubic](curvatures.md#cubic) | hit |
-| sphere, cylinder, ellipsoid, paraboloid, cone, [quadric](curvatures.md#quadric) | missed, or hit at a wrong place: a sphere near normal incidence at y = 2R |
-
-| Behavior | If hit from −y |
-|---|---|
-| mirror, crystal, foil, slit, detector | acts as from the front |
-| grating, zone plate | wrong: the ray passes through instead of being reflected |
+The front of an element is its +y side. A ray that hits it from behind ends there as
+[`Absorbed`](../guide/results.md#event-types), in both tracing modes: at every element, whatever its curvature and its behavior, slits,
+foils and detectors too. [Place](../guide/placement.md) them facing the beam.
 
 Reference: [`SurfaceElement`](../rayxLib/structrayx_1_1model__api_1_1SurfaceElement.md)

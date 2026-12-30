@@ -5,64 +5,7 @@ After fixing a bug here, check that the documentation in `docs/` still tells the
 Found while writing the documentation. The numbers stay when a bug is [fixed](#fixed). Paths are relative to `Intern/rayx-lib/src/rayx/detail/`, line
 numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
-## Comments in the headers
-
-### 5. Random draws also depend on the total number of rays
-
-- **Expected:** they depend only on the seed and the ray's index (`Model/model_api.h:375`).
-- **Actual:** they depend on the number of rays of all sources too, so a run with more rays does not continue a smaller one.
-- **Where:** the constructor of `Rng` in `Tracer/Kernel/Rng.h` divides the counter's range by the total number of rays.
-- **Docs:** `docs/guide/tracing.md`, "Seed", describes the actual behavior
-
-### 6. `path_event_id` 0 is not always the emission
-
-- **Expected:** event 0 is the emission at the source (`Rays.h:144`).
-- **Actual:** if `objectRecordMask` leaves out the source, event 0 is the first recorded hit.
-- **Where:** `Tracer/Kernel/Elements/Trace.cpp:27`
-- **Docs:** `docs/guide/tracing.md`, "What is recorded"
-
-### 7. The order of the events depends on `maxBatchSize`
-
-- **Expected:** "the result is bit identical for any batch size" (`Tracer/Tracer.h`, `TraceParams::maxBatchSize`).
-- **Actual:** the events are identical, their order is not: batch by batch, within a batch by event number, then by ray. The
-  tests compare sets of events, so they do not see it.
-- **Where:** `Tracer/TracerImpl.h`, `collectEvents`. Either sort, or correct the comment and document the order in `Rays.h`.
-- **Docs:** `docs/guide/results.md`, "Order of the rows"; `docs/guide/tracing.md`, "Batches"
-
-## Curvatures
-
-### 14. `ParaboloidCurvature` type 1 needs a negative `parameterP`
-
-- **Expected:** documented in the api, or the sign derived from the type.
-- **Actual:** with a positive one every ray misses. RAY-UI writes it negative, so imports are fine. The type is a `double`, too.
-- **Where:** `toIr(ParaboloidCurvature)`; `Model/model_api.h`
-- **Docs:** `docs/elements/curvatures.md`, "Paraboloid"; `docs/limitations.md`
-
-### 19. `ConeCurvature` focuses slightly too far
-
-- **Actual:** measured, p = 2000, q = 1000: 1003.3 mm at 50 mrad, 1013.4 at 100, 1054 at 200.
-- **Suspicion:** the formula takes the radius across the axis for the one across the surface.
-- **Where:** `toIr(ConeCurvature)`
-- **Docs:** `docs/elements/curvatures.md`, "Cone"
-
-## Hits
-
-### 20. Quadrics can be hit from one side only
-
-- **Expected:** "from either face" (`Tracer/Tracer.h`, `TraceModeNonSequential`).
-- **Actual:** `icurv` fixes the intersection. From −y a sphere, cylinder, ellipsoid, paraboloid or cone is missed at grazing
-  angles; at normal incidence the hit is on the opposite side of the closed shape: y = 10000 mm for R = 5000 mm.
-- **Where:** `Collision.cpp`, `getQuadricCollision`
-- **Docs:** `docs/elements/index.md`, "Front and back"; `docs/guide/tracing.md`, "Non-sequential"; `docs/limitations.md`
-
 ## Gratings and zone plates
-
-### 22. Rays from behind pass through
-
-- **Expected:** diffracted or reflected back, as mirrors do from either face.
-- **Actual:** the ray leaves on the other side. Measured, order 0: in (0, +0.050, 0.999), out the same.
-- **Where:** `Tracer/Kernel/Elements/Refrac.cpp:38`: `refrac2D` always takes the positive root
-- **Docs:** `docs/elements/gratings.md`, `docs/elements/zone-plates.md`, "Limitations"; `docs/limitations.md`
 
 ### 23. The phase of the lines is missing
 
@@ -70,24 +13,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Actual:** the field is only rotated. Measured on 1000 lines/mm: one wavelength of difference per line lit. The fields in the
   focus of a zone plate are not in phase either.
 - **Where:** `Tracer/Kernel/Elements/Behave.cpp`, `behaveGrating`, `behaveRZP`
-- **Docs:** as 22; `docs/guide/polarization.md`, "Interference"
-
-### 25. The order of a zone plate has no effect on the direction
-
-- **Expected:** a plate designed for order −1 sends order −2 elsewhere.
-- **Actual:** the pattern is derived for `orderOfDiffraction` itself: −2, −1, 1 and 2 give the same spot. `model_api.h:241` says so,
-  but it surprises, and `importRml` does not report a file in which the two orders differ.
-- **Where:** `Tracer/Kernel/Elements/LineDensity.cpp:57`, `Io/Rml/RmlElements.cpp:635`
-- **Docs:** `docs/elements/zone-plates.md`, table "Fields"; `docs/limitations.md`
-
-## Others
-
-### 30. `maxBatchSize` × `maxEvents` overflows 32 bits
-
-- **Expected:** a trace, or an `InvalidInputError`.
-- **Actual:** with the default batch size, `maxEvents` above 8192 throws `std::bad_alloc`, 32770 is a segmentation fault.
-- **Where:** `Tracer/Pipeline/Batch.h`, `eventsCapacity`; `Tracer/Pipeline/Device.h`, `nextPowerOfTwo` returns `int`
-- **Docs:** `docs/development/pipeline.md`, "Memory"
+- **Docs:** `docs/elements/gratings.md`, `docs/elements/zone-plates.md`, "Limitations"; `docs/guide/polarization.md`, "Interference"
 
 ## Small things
 
@@ -117,22 +43,31 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 | 2 | The intensity counts twice |
 | 3 | The spectrum drops by about 37 % below 1e-4 critical energies |
 | 4 | `isCoherent()` is true for tilted plane waves |
+| 5 | Random draws also depend on the total number of rays (the comment is corrected) |
+| 6 | `path_event_id` 0 is not always the emission (the comment is corrected) |
+| 7 | The order of the events depends on `maxBatchSize` (the comment is corrected) |
 | 8 | `CubicCurvature`: every ray is treated as if it were at x = 0 |
 | 9 | `CubicCurvature`: the normal ignores the terms of third order |
 | 10 | `CubicCurvature`: wrong hits when a ray travels mainly along local y |
 | 11 | `CubicCurvature`: hits behind the ray count in sequential tracing |
 | 12 | `SphereCurvature` with a negative radius is hit on the far side |
 | 13 | `CylinderCurvature` with radius 0: every ray misses |
+| 14 | `ParaboloidCurvature` type 1 needs a negative `parameterP` |
 | 15 | `EllipsoidCurvature` with `designGrazingIncidenceAngle` 0 is a wrong ellipsoid |
 | 16 | `ToroidType::Convex` is a saddle |
 | 17 | Toroid: rays with |x| above `shortRadius` hit instead of missing |
 | 18 | Toroid: rays miss it near normal incidence, or hit at NaN |
+| 19 | `ConeCurvature` focuses slightly too far |
+| 20 | Quadrics can be hit from one side only |
 | 21 | A ray in or parallel to a flat element's plane hits at NaN or infinity |
+| 22 | Rays from behind pass through (absorbed now, as at every element) |
 | 24 | The recorded direction of `BeyondHorizon` is wrong on curved surfaces |
+| 25 | The order of a zone plate has no effect on the direction |
 | 26 | An asymmetrically cut crystal reflects into the wrong direction |
 | 27 | Circular openings diffract too little by a factor of √2 |
 | 28 | `order` of an `Absorbed` event is that of the previous element |
 | 29 | The phase behind a foil counts the foil's thickness twice |
+| 30 | `maxBatchSize` × `maxEvents` overflows 32 bits |
 | 31 | Every trace with Pt, Er or Mg warns about something the user cannot change (no test) |
 | 32 | A new field of `model_ir` can get lost on the way to the device (no test) |
 | 33 | A release does not update the version in `flake.nix` (no test) |

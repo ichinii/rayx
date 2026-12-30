@@ -98,8 +98,7 @@ There are two ways. The example is a parabolic cylinder, $z^2 = 2 R y$.
     }
     ```
 
-A ray can meet a quadric twice. `icurv` picks the hit, see [Quadric](../elements/curvatures.md#quadric): with the normal towards +y and
-$a_{24} < 0$ it is 1. Such a surface can be hit [from one side only](../elements/index.md#front-and-back).
+`icurv` tells which side of the shape is the element, see [Quadric](../elements/curvatures.md#quadric): for $a_{24} < 0$ it is 1.
 
 **With its own intersection**, for any other surface:
 
