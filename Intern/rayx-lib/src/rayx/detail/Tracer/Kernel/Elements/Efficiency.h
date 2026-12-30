@@ -16,38 +16,34 @@
 
 namespace rayx::detail::kernel {
 
-struct FresnelCoeffs {
-    double s;
-    double p;
-};
-
 struct ComplexFresnelCoeffs {
     complex::Complex s;
     complex::Complex p;
 };
 
-/// calculates the angle in rad, between two unit vectors
-ALPAKA_FN_ACC inline double angleBetweenUnitVectors(glm::dvec3 a, glm::dvec3 b) { return glm::acos(glm::dot(a, b)); }
-
+/**
+ *  Snell's law for the cosines of the angles to the normal: what `cosI` in the medium `iorI` becomes in the medium `iorT`.
+ *
+ *  Directions are handled as cosines throughout, since the Fresnel equations need nothing else: the angle in an absorbing
+ *  medium is complex, and computing it only to take its cosine costs a complex asin, sin and cos.
+ *
+ *  From n_t^2 cos_t^2 = n_t^2 - n_i^2 (1 - cos_i^2), with n_t^2 - n_i^2 factored: for x-rays, all indices are close to 1
+ *  and at grazing incidence cos_i is close to 0, so that both n_t^2 - n_i^2 and cos_t^2 are small differences of numbers
+ *  close to 1. The square root is the wave number along the normal, over that in vacuum. Its imaginary part is not
+ *  negative, so the transmitted wave decays with depth, also in total reflection without absorption.
+ */
 ALPAKA_FN_ACC
-inline complex::Complex calcRefractAngle(const complex::Complex incidentAngle, const complex::Complex iorI, const complex::Complex iorT) {
-    return complex::asin((iorI / iorT) * complex::sin(incidentAngle));
+inline complex::Complex calcRefractCosine(const complex::Complex cosI, const complex::Complex iorI, const complex::Complex iorT) {
+    const auto k_i = iorI * cosI;
+    return complex::sqrt((iorT - iorI) * (iorT + iorI) + k_i * k_i) / iorT;
 }
 
+/// the reflection amplitudes of the interface between two media, for the cosines of the angles to its normal
 ALPAKA_FN_ACC
-inline complex::Complex calcBrewstersAngle(const complex::Complex iorI, const complex::Complex iorT) { return complex::atan(iorT / iorI); }
-
-ALPAKA_FN_ACC
-inline complex::Complex calcCriticalAngle(const complex::Complex iorI, const complex::Complex iorT) { return complex::asin(iorT / iorI); }
-
-ALPAKA_FN_ACC
-inline ComplexFresnelCoeffs calcReflectAmplitude(const complex::Complex incidentAngle, const complex::Complex refractAngle,
-                                                 const complex::Complex iorI, const complex::Complex iorT) {
-    const auto cos_i = complex::cos(incidentAngle);
-    const auto cos_t = complex::cos(refractAngle);
-
-    const auto s = (iorI * cos_i - iorT * cos_t) / (iorI * cos_i + iorT * cos_t);
-    const auto p = (iorT * cos_i - iorI * cos_t) / (iorT * cos_i + iorI * cos_t);
+inline ComplexFresnelCoeffs calcReflectAmplitude(const complex::Complex cosI, const complex::Complex cosT, const complex::Complex iorI,
+                                                 const complex::Complex iorT) {
+    const auto s = (iorI * cosI - iorT * cosT) / (iorI * cosI + iorT * cosT);
+    const auto p = (iorT * cosI - iorI * cosT) / (iorT * cosI + iorI * cosT);
 
     return {
         .s = s,
@@ -55,39 +51,12 @@ inline ComplexFresnelCoeffs calcReflectAmplitude(const complex::Complex incident
     };
 }
 
+/// the transmission amplitudes, as `calcReflectAmplitude`
 ALPAKA_FN_ACC
-inline ComplexFresnelCoeffs calcRefractAmplitude(const complex::Complex incidentAngle, const complex::Complex refractAngle,
-                                                 const complex::Complex iorI, const complex::Complex iorT) {
-    const auto cos_i = complex::cos(incidentAngle);
-    const auto cos_t = complex::cos(refractAngle);
-
-    const auto s = (2.0 * iorI * cos_i) / (iorI * cos_i + iorT * cos_t);
-    const auto p = (2.0 * iorI * cos_i) / (iorT * cos_i + iorI * cos_t);
-
-    return {
-        .s = s,
-        .p = p,
-    };
-}
-
-ALPAKA_FN_ACC
-inline FresnelCoeffs calcReflectIntensity(const ComplexFresnelCoeffs reflectAmplitude) {
-    const auto s = (reflectAmplitude.s * complex::conj(reflectAmplitude.s)).real();
-    const auto p = (reflectAmplitude.p * complex::conj(reflectAmplitude.p)).real();
-
-    return {
-        .s = s,
-        .p = p,
-    };
-}
-
-ALPAKA_FN_ACC
-inline FresnelCoeffs calcRefractIntensity(const ComplexFresnelCoeffs refract_amplitude, const complex::Complex incidentAngle,
-                                          const complex::Complex refractAngle, const complex::Complex iorI, const complex::Complex iorT) {
-    const auto r = ((iorT * complex::cos(refractAngle)) / (iorI * complex::cos(incidentAngle))).real();
-
-    const auto s = r * (refract_amplitude.s * complex::conj(refract_amplitude.s)).real();
-    const auto p = r * (refract_amplitude.p * complex::conj(refract_amplitude.p)).real();
+inline ComplexFresnelCoeffs calcRefractAmplitude(const complex::Complex cosI, const complex::Complex cosT, const complex::Complex iorI,
+                                                 const complex::Complex iorT) {
+    const auto s = (2.0 * iorI * cosI) / (iorI * cosI + iorT * cosT);
+    const auto p = (2.0 * iorI * cosI) / (iorT * cosI + iorI * cosT);
 
     return {
         .s = s,
@@ -164,12 +133,12 @@ inline cmat3 calcReflectPolarizationMatrixAtNormalIncidence(const ComplexFresnel
 
 /**
  *  The component of the wave vector along the surface normal, in a medium of index `ior` where the wave makes the
- *  angle `theta` with the normal: k_z = (2 pi / wavelength) n cos theta. Complex in an absorbing medium. In 1/nm, as
+ *  angle theta with the normal: k_z = (2 pi / wavelength) n cos theta. Complex in an absorbing medium. In 1/nm, as
  *  `wavelength` is in nm.
  */
 ALPAKA_FN_ACC
-inline complex::Complex normalWaveNumber(const complex::Complex theta, const complex::Complex ior, const double wavelength) {
-    return (2.0 * PI / wavelength) * ior * complex::cos(theta);
+inline complex::Complex normalWaveNumber(const complex::Complex cosTheta, const complex::Complex ior, const double wavelength) {
+    return (2.0 * PI / wavelength) * ior * cosTheta;
 }
 
 /**
@@ -177,16 +146,16 @@ inline complex::Complex normalWaveNumber(const complex::Complex theta, const com
  *  d in nm, as `wavelength`.
  */
 ALPAKA_FN_ACC
-inline complex::Complex layerPhase(const complex::Complex thetaLayer, const complex::Complex iorLayer, const double thickness,
+inline complex::Complex layerPhase(const complex::Complex cosLayer, const complex::Complex iorLayer, const double thickness,
                                    const double wavelength) {
-    return complex::exp(complex::Complex(0.0, 1.0) * (normalWaveNumber(thetaLayer, iorLayer, wavelength) * thickness));
+    return complex::exp(complex::Complex(0.0, 1.0) * (normalWaveNumber(cosLayer, iorLayer, wavelength) * thickness));
 }
 
 /// the phase of the way down through a layer and back up, exp(2 i k_z d); one exp, where squaring `layerPhase` takes two steps
 ALPAKA_FN_ACC
-inline complex::Complex layerRoundTrip(const complex::Complex thetaLayer, const complex::Complex iorLayer, const double thickness,
+inline complex::Complex layerRoundTrip(const complex::Complex cosLayer, const complex::Complex iorLayer, const double thickness,
                                        const double wavelength) {
-    return complex::exp(complex::Complex(0.0, 2.0) * (normalWaveNumber(thetaLayer, iorLayer, wavelength) * thickness));
+    return complex::exp(complex::Complex(0.0, 2.0) * (normalWaveNumber(cosLayer, iorLayer, wavelength) * thickness));
 }
 
 /**
