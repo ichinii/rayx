@@ -63,7 +63,7 @@ model_ir::Curvature toIr(Context&, const model_api::SphereCurvature& curv) {
     auto radius = curv.radius;
 
     return model_ir::QuadricCurvature{
-        .icurv = 1,
+        .icurv = radius < 0 ? -1 : 1,  // convex: the near side of a sphere behind the mirror
         .a11   = 1,
         .a12   = 0,
         .a13   = 0,
@@ -266,6 +266,19 @@ model_ir::Curvature toIr(Context&, const model_api::CylinderCurvature& curv) {
     auto entranceArmLength = curv.entranceArmLength;
     auto exitArmLength     = curv.exitArmLength;
 
+    // no radius given: the one that images the entrance arm onto the exit arm
+    if (radius == 0) {
+        if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {
+            radius = 2.0 / std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
+        } else {
+            if (entranceArmLength == 0.0 || exitArmLength == 0.0 || incidence == 0.0) {
+                radius = 0.0;
+            } else {
+                radius = 2.0 * std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
+            }
+        }
+    }
+
     double a11 = 0, a33 = 0, a24 = 0;
     if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {  // X-DIR
         a11 = 0;
@@ -278,19 +291,6 @@ model_ir::Curvature toIr(Context&, const model_api::CylinderCurvature& curv) {
     }
     int icurv = 1;
     if (a24 > 0) icurv = -1;  // Translated from RAY.FOR
-
-    // TODO: this is definitely wrong
-    if (radius == 0) {
-        if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {
-            radius = 2.0 / std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
-        } else {
-            if (entranceArmLength == 0.0 || exitArmLength == 0.0 || incidence == 0.0) {
-                radius = 0.0;
-            } else {
-                radius = 2.0 * std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
-            }
-        }
-    }
 
     return model_ir::QuadricCurvature{
         .icurv = icurv,

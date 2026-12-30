@@ -119,29 +119,35 @@ CurvedRun traceCurved(const Curvature& curvature, const DeviceType device) {
 
 /**
  *  Hits on a sphere lie on the sphere, and reflect by the law of reflection about the local normal.
- *  Assumption: a sphere of radius R > 0 touches the local xz plane at the origin with normal +y and is concave, i.e.
- *  its centre is at (0, R, 0) on the side the beam arrives from (the usual convention for a focusing mirror). Then
- *  |p - c| = R at every hit, and the normal there is (c - p) / R.
+ *  Assumption: a sphere of radius R touches the local xz plane at the origin with normal +y. Its centre is at (0, R, 0):
+ *  for R > 0 on the side the beam arrives from, so it is concave (the usual convention for a focusing mirror), for R < 0
+ *  on the other side, so it is convex. Then |p - c| = |R| at every hit, and the normal there is (c - p) / R.
+ *  A line meets a sphere twice. The mirror is the side that touches the plane, where the beam is aimed at; the chief ray
+ *  meets the other side a chord of 2 |R| sin(0.05) away. The beam is narrow enough for every hit to be closer than half
+ *  the chord: at most 3 mm high, it covers about 3 mm / sin(0.05) = 60 mm to either side.
  */
 TEST_P(Invariant_Mirror, SphereHitsLieOnSurfaceAndReflect) {
-    const double R   = 5000.0;
-    const auto run   = traceCurved(SphereCurvature{R}, GetParam());
-    const auto& rays = run.rays;
-    const glm::dvec3 centre(0, R, 0);
-    int hits = 0;
-    for (const auto& [id, events] : groupPaths(rays)) {
-        const int e = eventAt(rays, events, 1);
-        if (e < 0 || rays.eventType[e] != EventType::HitElement) continue;
-        ++hits;
-        const auto p = position(rays, e);
-        ASSERT_NEAR(glm::length(p - centre), R, CURVED_POS_TOL) << "path " << id << " hit at " << p.x << " " << p.y << " " << p.z;
-        const auto n        = (centre - p) / R;
-        const auto in       = toLocalDir(run.transforms[1], emitted(rays, run.transforms, events).direction);
-        const auto expected = reflect(in, n);
-        const auto out      = direction(rays, e);
-        ASSERT_NEAR(glm::length(out - expected), 0.0, 1e-9) << "path " << id;
+    for (const double R : {5000.0, -5000.0}) {
+        SCOPED_TRACE("radius " + std::to_string(R));
+        const auto run   = traceCurved(SphereCurvature{R}, GetParam());
+        const auto& rays = run.rays;
+        const glm::dvec3 centre(0, R, 0);
+        int hits = 0;
+        for (const auto& [id, events] : groupPaths(rays)) {
+            const int e = eventAt(rays, events, 1);
+            if (e < 0 || rays.eventType[e] != EventType::HitElement) continue;
+            ++hits;
+            const auto p = position(rays, e);
+            ASSERT_NEAR(glm::length(p - centre), std::abs(R), CURVED_POS_TOL) << "path " << id << " hit at " << p.x << " " << p.y << " " << p.z;
+            ASSERT_LT(glm::length(p), std::abs(R) * std::sin(0.05)) << "path " << id << " hit the far side at " << p.x << " " << p.y << " " << p.z;
+            const auto n        = (centre - p) / R;
+            const auto in       = toLocalDir(run.transforms[1], emitted(rays, run.transforms, events).direction);
+            const auto expected = reflect(in, n);
+            const auto out      = direction(rays, e);
+            ASSERT_NEAR(glm::length(out - expected), 0.0, 1e-9) << "path " << id;
+        }
+        EXPECT_GT(hits, NUM_RAYS / 2);
     }
-    EXPECT_GT(hits, NUM_RAYS / 2);
 }
 
 /**

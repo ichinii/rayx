@@ -231,4 +231,38 @@ TEST_P(Analytic_Focusing, ToroidImagesPointToPoint) {
     EXPECT_LT(rms(spot.z), 1e-4) << "meridional spot [mm]";
 }
 
+/**
+ *  A cylinder given without a radius, `radius` 0, gets the one that images entranceArmLength p onto exitArmLength q at the
+ *  grazing angle theta (Coddington): R = 2 / (sin(theta) (1/p + 1/q)) if bent along the beam, rho = 2 sin(theta) / (1/p + 1/q)
+ *  if bent across it. So it gives the same rays as the cylinder with that radius.
+ */
+TEST_P(Analytic_Focusing, CylinderWithoutRadiusFocusesItsArms) {
+    const double p = 2000, q = 1000, theta = 0.05;
+
+    auto source     = pointSource(1000);
+    source.rayAngle = {UniformDistribution{0.0, 2e-3}, UniformDistribution{0.0, 2e-3}};
+    const glm::dvec3 mirrorPos(0, 0, p);
+    const auto screen = detector(screenAt(mirrorPos + q * beamDirection(2 * theta), 2 * theta));
+
+    for (const auto axis : {CylinderDirection::LongRadiusR, CylinderDirection::ShortRadiusRho}) {
+        SCOPED_TRACE(axis == CylinderDirection::LongRadiusR ? "long radius" : "short radius");
+        const double sinTheta = axis == CylinderDirection::LongRadiusR ? 1 / std::sin(theta) : std::sin(theta);
+        const double radius   = 2 * sinTheta / (1 / p + 1 / q);
+
+        const auto spotOf = [&](const double r) {
+            const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), CylinderCurvature{axis, r, theta, p, q}, RectArea{100, 100});
+            return spotAt(trace(Beamline{{source, mirror, screen}}, GetParam()), 2);
+        };
+        const auto derived = spotOf(0), given = spotOf(radius);
+        ASSERT_EQ(derived.x.size(), 1000u);
+        ASSERT_EQ(given.x.size(), 1000u);
+        for (size_t i = 0; i < given.x.size(); ++i) {
+            ASSERT_NEAR(derived.x[i], given.x[i], 1e-9);
+            ASSERT_NEAR(derived.z[i], given.z[i], 1e-9);
+        }
+        // and that radius does focus: without it, the spot is (p + q) * 2 mrad / sqrt(12) = 1.7 mm rms
+        EXPECT_LT(rms(axis == CylinderDirection::LongRadiusR ? derived.z : derived.x), 0.1);
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Analytic_Focusing, testing::ValuesIn(backends()), backendName);
