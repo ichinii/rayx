@@ -12,10 +12,12 @@
 #include <alpaka/alpaka.hpp>
 #include <cstdint>
 #include <exception>
+#include <memory>
 #include <numeric>
 #include <vector>
 
 #include "rayx/detail/Io/Logging.h"
+#include "rayx/detail/Tracer/Backends.h"
 #include "rayx/detail/Tracer/ITracerImpl.h"
 #include "rayx/detail/Tracer/Pipeline/Batch.h"
 #include "rayx/detail/Tracer/Pipeline/BatchTracer.h"
@@ -30,7 +32,7 @@ namespace rayx::detail {
 template <typename AccTag>
 class TracerImpl : public ITracerImpl {
   public:
-    using Acc     = alpaka::TagToAcc<AccTag, alpaka::DimInt<1>, int32_t>;
+    using Acc     = TagToTraceAcc<AccTag>;
     using DevHost = alpaka::DevCpu;
     using DevAcc  = alpaka::Dev<Acc>;
     using Queue   = TraceQueue<Acc>;
@@ -39,9 +41,9 @@ class TracerImpl : public ITracerImpl {
         : devHost(alpaka::getDevByIdx(alpaka::PlatformCpu{}, 0)),
           devAcc(alpaka::getDevByIdx(alpaka::Platform<Acc>{}, deviceIndex)),
           q(devAcc),
-          rayGenerator(q, devAcc),
-          batchTracer(q, devAcc),
-          eventCompactor(q, devHost, devAcc) {}
+          rayGenerator(makeRayGenerator<Acc>(q, devAcc)),
+          batchTracer(makeBatchTracer<Acc>(q, devAcc)),
+          eventCompactor(makeEventCompactor<Acc>(q, devHost, devAcc)) {}
 
     rayx::Rays trace(const model_ir::Beamline& beamline, const rayx::TraceParams& traceParams, const std::vector<bool>& objectRecordMask) override {
         auto core = toCore<Acc>(q, devHost, devAcc, beamline, traceParams, objectRecordMask);
@@ -73,13 +75,13 @@ class TracerImpl : public ITracerImpl {
                       << batchIn.eventsCapacity << " event(s)";
 
             // generate rays from source
-            const auto rays = rayGenerator.generate(core, batchIn, numRaysTotal);
+            const auto rays = rayGenerator->generate(core, batchIn, numRaysTotal);
 
             // trace rays through elements
-            const auto sparseEvents = batchTracer.trace(core, batchIn, rays);
+            const auto sparseEvents = batchTracer->trace(core, batchIn, rays);
 
             // make events dense
-            const auto denseEvents = eventCompactor.compact(core, batchIn, sparseEvents);
+            const auto denseEvents = eventCompactor->compact(core, batchIn, sparseEvents);
 
             // collect events
             collectEvents(core, denseEvents, events);
@@ -142,9 +144,9 @@ class TracerImpl : public ITracerImpl {
     Queue q;
 
     // the stages share the queue; each one keeps its own buffers
-    RayGenerator<Acc> rayGenerator;
-    BatchTracer<Acc> batchTracer;
-    EventCompactor<Acc> eventCompactor;
+    std::unique_ptr<RayGenerator<Acc>> rayGenerator;
+    std::unique_ptr<BatchTracer<Acc>> batchTracer;
+    std::unique_ptr<EventCompactor<Acc>> eventCompactor;
 };
 
 }  // namespace rayx::detail
