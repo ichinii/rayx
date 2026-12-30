@@ -168,38 +168,75 @@ TEST_P(Invariant_Mirror, SphereHitsLieOnSurfaceAndReflect) {
 }
 
 /**
- *  Hits on a concave toroid lie on the torus, and reflect about its normal.
+ *  Hits on a toroid lie on the torus, on the side of it that touches the element's plane, and reflect about its normal.
  *  Assumption: the toroid touches the local xz plane at the origin with normal +y; the long radius R is the radius of
  *  the meridional section (the yz plane, along the beam), the short radius rho that of the sagittal section (the xy
- *  plane), both centres on +y for Concave. That is the torus (r - (R - rho))^2 + x^2 = rho^2 with
- *  r = sqrt((y - R)^2 + z^2); sqrt((r - (R - rho))^2 + x^2) - rho is the signed distance to it.
+ *  plane), both centres on +y for Concave, both on -y for Convex; a radius below 0 puts its centre on the other side.
+ *  With both signed so, that is the torus (r - |R - rho|)^2 + x^2 = rho^2 with r = sqrt((y - R)^2 + z^2);
+ *  sqrt((r - |R - rho|)^2 + x^2) - |rho| is the signed distance to it.
+ *  From grazing to normal incidence every ray hits: the beam is narrow against both radii, and at most 2 mm high, less than the
+ *  R theta^2 / 2 = 6 mm above the chief ray at which it would pass over the convex ones at 0.05 rad.
  */
 TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
-    const double R = 20000.0, rho = 50.0, a = R - rho;
-    const auto run   = traceCurved(ToroidCurvature{R, rho, ToroidType::Concave}, GetParam());
-    const auto& rays = run.rays;
-    int hits         = 0;
-    // the worst miss over all hits, so that a failure shows how far off the surface the hits are, not just the first
-    double worstDistance = 0;
-    glm::dvec3 worstHit(0);
-    for (const auto& [id, events] : groupPaths(rays)) {
-        const int e = eventAt(rays, events, 1);
-        if (e < 0 || rays.eventType[e] != EventType::HitElement) continue;
-        ++hits;
-        const auto p          = position(rays, e);
-        const double r        = std::sqrt((p.y - R) * (p.y - R) + p.z * p.z);
-        const double distance = std::sqrt((r - a) * (r - a) + p.x * p.x) - rho;
-        if (std::abs(distance) > std::abs(worstDistance)) worstDistance = distance, worstHit = p;
+    struct Case {
+        double longRadius, shortRadius;
+        ToroidType type;
+    };
+    for (const auto& c : {Case{20000, 50, ToroidType::Concave}, Case{20000, 50, ToroidType::Convex}, Case{-20000, 50, ToroidType::Concave},
+                          Case{-20000, 50, ToroidType::Convex}, Case{1000, 1000, ToroidType::Concave}, Case{5000, 5000, ToroidType::Convex}}) {
+        const double sign = c.type == ToroidType::Concave ? 1 : -1;
+        const double R = sign * c.longRadius, rho = sign * c.shortRadius, a = std::abs(R - rho);
+        for (const double grazing : {0.05, 0.3, 0.8, 1.3, PI / 2}) {
+            SCOPED_TRACE("R " + std::to_string(R) + ", rho " + std::to_string(rho) + ", grazing " + std::to_string(grazing));
+            Beamline b;
+            b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.002));
+            b.objects.push_back(surface(mirrorAt({0, 0, 2000}, grazing), goldMirror(), ToroidCurvature{c.longRadius, c.shortRadius, c.type}));
+            const auto transforms = transformsOf(b);
+            const auto rays       = trace(b, GetParam());
 
-        // the gradient of (r - a)^2 + x^2 - rho^2, up to a factor 2
-        const glm::dvec3 grad(p.x, (r - a) * (p.y - R) / r, (r - a) * p.z / r);
-        const auto n        = glm::normalize(grad);
-        const auto in       = toLocalDir(run.transforms[1], emitted(rays, run.transforms, events).direction);
-        const auto expected = reflect(in, n);
-        ASSERT_NEAR(glm::length(direction(rays, e) - expected), 0.0, 1e-9) << "path " << id;
+            int hits = 0;
+            // the worst miss over all hits, so that a failure shows how far off the surface the hits are, not just the first
+            double worstDistance = 0;
+            glm::dvec3 worstHit(0);
+            for (const auto& [id, events] : groupPaths(rays)) {
+                const int e = eventAt(rays, events, 1);
+                if (e < 0) continue;
+                ++hits;
+                const auto p          = position(rays, e);
+                const double r        = std::hypot(p.y - R, p.z);
+                const double distance = std::hypot(r - a, p.x) - std::abs(rho);
+                if (std::abs(distance) > std::abs(worstDistance)) worstDistance = distance, worstHit = p;
+                ASSERT_LT(glm::length(p), 5 / std::sin(grazing)) << "path " << id << " hit another part of the torus";
+
+                // the gradient of (r - a)^2 + x^2 - rho^2, up to a factor 2
+                const glm::dvec3 grad(p.x, (r - a) * (p.y - R) / r, (r - a) * p.z / r);
+                const auto in       = toLocalDir(transforms[1], emitted(rays, transforms, events).direction);
+                const auto expected = reflect(in, glm::normalize(grad));
+                ASSERT_NEAR(glm::length(direction(rays, e) - expected), 0.0, 1e-9) << "path " << id;
+            }
+            EXPECT_NEAR(worstDistance, 0.0, CURVED_POS_TOL) << "worst hit at " << worstHit.x << " " << worstHit.y << " " << worstHit.z;
+            EXPECT_EQ(hits, NUM_RAYS);
+        }
     }
-    EXPECT_NEAR(worstDistance, 0.0, CURVED_POS_TOL) << "worst hit at " << worstHit.x << " " << worstHit.y << " " << worstHit.z;
-    EXPECT_GT(hits, NUM_RAYS / 2);
+}
+
+/// a toroid ends at x = +-shortRadius: a ray beyond passes it
+TEST_P(Invariant_Mirror, RaysBesideAToroidMiss) {
+    const double rho = 50;
+    for (const auto type : {ToroidType::Concave, ToroidType::Convex}) {
+        for (const double x : {0.0, 45.0, -49.0, 51.0, 60.0, -200.0}) {
+            for (const double grazing : {0.3, PI / 2}) {
+                SCOPED_TRACE((type == ToroidType::Concave ? "concave, x = " : "convex, x = ") + std::to_string(x) + ", grazing " +
+                             std::to_string(grazing));
+                Beamline b;
+                auto source      = pointSource(1);
+                source.rayOrigin = {x, 0.0, 0.0};
+                b.objects.push_back(source);
+                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing), goldMirror(), ToroidCurvature{5000, rho, type}));
+                EXPECT_EQ(trace(b, GetParam()).size(), std::abs(x) < rho ? 2 : 1);
+            }
+        }
+    }
 }
 
 /**

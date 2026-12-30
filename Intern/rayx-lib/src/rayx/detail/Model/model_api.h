@@ -105,14 +105,15 @@ struct QuadricCurvature {
     double a44;
 };
 
+/// which way both radii of a toroid bend the surface. A radius below 0 bends it the other way, which gives a saddle
 enum class ToroidType {
-    Convex,
-    Concave,
+    Convex,   ///< away from +y, the side the beam arrives from
+    Concave,  ///< towards +y: it focuses
 };
 
 struct ToroidCurvature {
-    double longRadius;
-    double shortRadius;
+    double longRadius;   ///< along local z [mm]; != 0
+    double shortRadius;  ///< along local x [mm]; != 0. The surface ends at x = +-`shortRadius`
     ToroidType toroidType;
 };
 

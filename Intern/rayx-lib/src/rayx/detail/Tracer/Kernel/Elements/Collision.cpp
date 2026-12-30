@@ -129,6 +129,22 @@ OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, 
     return col;
 }
 
+namespace {
+
+/**
+ *  Where a ray passes the element's origin, to start searching for its hit there: a curved surface can be met several times,
+ *  and the element is the part of it at the origin. It is a point in the plane y = 0, near which the surface lies, unless the
+ *  ray is so flat that it crosses this plane far away; then it is one in the plane x = 0 or z = 0.
+ */
+ALPAKA_FN_ACC glm::dvec3 passingOrigin(const glm::dvec3& __restrict position, const glm::dvec3& __restrict direction) {
+    const auto d         = glm::abs(direction);
+    const int horizontal = d.z >= d.x ? 2 : 0;
+    const int axis       = d.y > 0.3 * d[horizontal] ? 1 : horizontal;
+    return position - direction * (position[axis] / direction[axis]);
+}
+
+}  // namespace
+
 /**************************************************************
  *                    Cubic collision
  **************************************************************/
@@ -170,10 +186,7 @@ OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, co
         return p.x * (qx + 2 * cu.a14 + p.x * sx) + p.y * (qy + 2 * cu.a24 + p.y * sy) + p.z * (qz + 2 * cu.a34 + p.z * sz) + cu.a44;
     };
 
-    // where the ray crosses the plane through the origin that it is steepest to
-    const auto steepness = glm::abs(direction);
-    const int axis       = steepness.y >= steepness.x && steepness.y >= steepness.z ? 1 : steepness.z >= steepness.x ? 2 : 0;
-    auto hitpoint        = position - direction * (position[axis] / direction[axis]);
+    auto hitpoint = passingOrigin(position, direction);
 
     // it converges quadratically, so the last step taken leaves an error far below the tolerance
     double step = 0;
@@ -200,76 +213,64 @@ OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, co
 /**************************************************************
  *                    Toroid Collision
  **************************************************************/
-// this uses newton to approximate a solution.
+/**
+ *  With h(y, z) the height above the circle of the long radius R about (y, z) = (R, 0), the toroid is the circle of the short
+ *  radius rho through the origin of the (x, h) plane:
+ *      F = x^2 + h^2 - 2 rho h = 0,   h = sign(R) (|R| - r),   r = sqrt((y - R)^2 + z^2).
+ *  Both radii are positive for a surface bent towards +y, negative for one bent away. F is defined everywhere, so the search
+ *  may leave the surface on its way, and is written without a difference of large numbers: their rounding would keep the steps
+ *  above the tolerance on a large toroid.
+ *
+ *  Of up to four intersections it finds the one near the element's origin, by Newton's method along the ray.
+ */
 ALPAKA_FN_ACC
 OptCollisionPoint getToroidCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
                                      const model_core::ToroidCurvature& __restrict toroid, bool isTriangul) {
-    // Constants
-    const double NEW_TOLERANCE   = 1e-9;  // mm
-    const int NEW_MAX_ITERATIONS = 50;
+    const double TOLERANCE   = 1e-9;  // mm
+    const int MAX_ITERATIONS = 50;
 
-    double longRad  = toroid.longRadius;
-    double shortRad = (toroid.toroidType == model_core::ToroidType::Convex) ? -toroid.shortRadius : toroid.shortRadius;
+    const double bend     = toroid.toroidType == model_core::ToroidType::Convex ? -1.0 : 1.0;
+    const double longRad  = bend * toroid.longRadius;
+    const double shortRad = bend * toroid.shortRadius;
+    const double signLong = longRad < 0 ? -1.0 : 1.0;
 
-    // sign radius: +1 = concave, -1 = convex
-    double isigro = glm::sign(shortRad);
+    glm::dvec3 gradient;
+    double height       = 0;
+    const auto evaluate = [&](const glm::dvec3& p) {
+        const double y  = p.y - longRad;
+        const double r  = glm::sqrt(y * y + p.z * p.z);
+        height          = signLong * (2 * longRad * p.y - p.y * p.y - p.z * p.z) / (glm::abs(longRad) + r);
+        const double dh = -2 * signLong * (height - shortRad) / r;
 
-    // double aln = rayDirection.x / rayDirection.z;
-    // double amn = rayDirection.y / rayDirection.z;
-
-    glm::dvec4 normal         = glm::dvec4(0, 0, 0, 0);
-    double xx                 = 0.0;
-    double zz                 = 0.0;
-    double yy                 = 0.0;
-    double dz                 = 0.0;
-    glm::dvec3 normalized_dir = glm::dvec3(rayDirection) / rayDirection.z;
-
-    // the point on the ray at depth z, the toroid's (unnormalized) normal there, and the toroid's equation, which is
-    // zero on the surface
-    const auto evaluate = [&](const double z) {
-        zz = z;
-        xx = rayPosition.x + normalized_dir.x * (zz - rayPosition.z);
-        if (xx * xx > shortRad * shortRad) { xx = xx / glm::abs(xx) * 0.95 * shortRad; }
-        yy        = rayPosition.y + normalized_dir.y * (zz - rayPosition.z);
-        double sq = sqrt(shortRad * shortRad - xx * xx);
-        double rx = (longRad - shortRad + isigro * sq);
-
-        normal.x = (-2 * xx * isigro / sq) * rx;
-        normal.y = -2 * (yy - longRad);
-        normal.z = -2 * zz;
-
-        // zz^2 + (yy - longRad)^2 - rx^2, with the difference of squares factored. Both squares are about longRad^2, and
-        // for a large toroid the rounding of their difference alone would keep the steps above the tolerance.
-        // `sag` is longRad - rx, the depth of the short arc at xx, written without a difference of large numbers, too
-        const double sag = isigro * xx * xx / (glm::abs(shortRad) + sq);
-        return (sag - yy) * (2 * longRad - sag - yy) + zz * zz;
+        gradient = glm::dvec3(2 * p.x, dh * y, dh * p.z);
+        return p.x * p.x + height * (height - 2 * shortRad);
     };
 
-    // Newton's method along the ray. It converges quadratically, so the point after the last step is far closer to the
-    // surface than the one before it: take that step too
-    int n = 0;
-    do {
-        const double func = evaluate(zz + dz);
-        const double df   = normalized_dir.x * normal.x + normalized_dir.y * normal.y + normal.z;  // dot(normalized_dir, glm::dvec3(normal));
-        dz                = func / df;
-        n += 1;
-        if (n >= NEW_MAX_ITERATIONS) { return std::nullopt; }
-    } while (glm::abs(dz) > NEW_TOLERANCE);
-    evaluate(zz + dz);
+    auto hitpoint = passingOrigin(rayPosition, rayDirection);
 
-    CollisionPoint col;
-    col.normal   = normalize(glm::dvec3(normal));
-    col.hitpoint = glm::dvec3(xx, yy, zz);
+    // it converges quadratically, so the last step taken leaves an error far below the tolerance
+    double step = 0;
+    int n       = 0;
+    do {
+        const double value = evaluate(hitpoint);  // sets the gradient, so it must come first
+        step               = value / glm::dot(gradient, rayDirection);
+        hitpoint -= step * rayDirection;
+        ++n;
+        // written so that NaN is a miss
+        if (n >= MAX_ITERATIONS || !(glm::abs(step) < std::numeric_limits<double>::max())) return std::nullopt;
+    } while (glm::abs(step) > TOLERANCE);
+    evaluate(hitpoint);
+
+    // the element is the half of both circles that holds the origin, the other half faces away
+    if (height / shortRad > 1 || hitpoint.y / longRad > 1) return std::nullopt;
+
+    const auto col = CollisionPoint{.hitpoint = hitpoint, .normal = glm::normalize(gradient)};
 
     if (isTriangul)  // TODO: Hack, Triangulation sensetive to direction apparently. Actual fix or func rework is needed!
         return col;
 
-    glm::dvec3 rayToHitpoint = col.hitpoint - rayPosition;
-    // edit: if ray points away from the hitpoint, no collision can be found.
-    // Note that multiplying the rays direction with -1 SHOULD totally have an effect on the collision detection - in most cases this 180° rotation
-    // will make the ray point away from the toroid, and hence preventing a Collision completely. The above code however, is unaffected when
-    // multiplying the ray direction with -1. Due to it having no effect on `glm::dvec3 normalized_dir = glm::dvec3(rayDirection) / rayDirection.z;`
-    if (dot(rayToHitpoint, rayDirection) <= 0.0) return std::nullopt;
+    // behind the ray
+    if (glm::dot(hitpoint - rayPosition, rayDirection) <= 0.0) return std::nullopt;
 
     return col;
 }
