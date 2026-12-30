@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <complex>
@@ -176,6 +177,29 @@ TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
     }
     EXPECT_NEAR(worstDistance, 0.0, CURVED_POS_TOL) << "worst hit at " << worstHit.x << " " << worstHit.y << " " << worstHit.z;
     EXPECT_GT(hits, NUM_RAYS / 2);
+}
+
+/**
+ *  No ray misses an unlimited toroid it is aimed at, however large the toroid is. Rounding in the equation of the surface
+ *  grows with the long radius; if the search for the hit gives up over it, flux is lost without a message.
+ *  The beam is narrow against the short radius, so all of it reaches the surface.
+ */
+TEST_P(Invariant_Mirror, LargeToroidsLoseNoRay) {
+    // collimating toroids at 1 degree grazing: R = 2 p / sin(theta), rho = 2 p sin(theta)
+    const double theta = glm::radians(1.0);
+    for (const double p : {1000.0, 3000.0, 10000.0, 20000.0}) {
+        for (const auto type : {ToroidType::Concave, ToroidType::Convex}) {
+            SCOPED_TRACE("distance " + std::to_string(p) + (type == ToroidType::Concave ? ", concave" : ", convex"));
+            const ToroidCurvature toroid{2 * p / std::sin(theta), 2 * p * std::sin(theta), type};
+            Beamline b;
+            b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 1e-4));
+            b.objects.push_back(surface(mirrorAt({0, 0, p}, theta), goldMirror(), toroid));
+            const auto rays = trace(b, GetParam());
+
+            const auto hits = std::count(rays.eventType.begin(), rays.eventType.end(), EventType::HitElement);
+            EXPECT_EQ(hits, NUM_RAYS);
+        }
+    }
 }
 
 INSTANTIATE_TEST_SUITE_P(, Invariant_Mirror, testing::ValuesIn(backends()), backendName);
