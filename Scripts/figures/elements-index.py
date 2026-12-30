@@ -1,6 +1,6 @@
-"""The figure of docs/elements/index.md: elements/index-frame.
+"""The figures of docs/elements/index.md: elements/index-frame and elements/index-front.
 
-A sketch, no traced data.
+Sketches, no traced data.
 """
 from figlib import *
 
@@ -24,4 +24,40 @@ def frame():
     f.save()
 
 
+def front():
+    """side views in the yz plane, z to the right and y up. Angles of the circles in degrees, from +z towards +y"""
+    f=F('elements/index-front',480,262,'side views: a whole ball reflects rays from every direction and absorbs one from inside; the upper half of a ball and a hollow half ball reflect from above and absorb from below')
+    R,cy=46,132
+    def at(cx,r,a): return cx+r*math.cos(math.radians(a)),cy-r*math.sin(math.radians(a))
+    def reflect(cx,a,i,L=40,inside=False):
+        """a ray that is reflected at the angle a of the circle, at i degrees to its normal"""
+        x,y=at(cx,R,a); n=a+180 if inside else a
+        p,q=[(x+L*math.cos(math.radians(n+k)),y-L*math.sin(math.radians(n+k))) for k in (i,-i)]
+        f.line(*p,x,y,'a',2.2); f.line(x,y,*q,'a',2.2,arrow=True)
+    def absorb(x1,y1,x2,y2):
+        f.line(x1,y1,x2,y2,'b',2.2); f.line(x2-5,y2-5,x2+5,y2+5,'b',2.4); f.line(x2-5,y2+5,x2+5,y2-5,'b',2.4)
+    def origin(x,y): f.dot(x,y,3.5,'ink')
+    def title(cx,t,u): f.text(cx,18,t,'ink','middle',15,b=True); f.text(cx,36,u,'mut','middle',13)
+
+    cx=84; title(cx,'convex','UnlimitedArea')
+    f.poly(arc(cx,cy,R,0,360),'ink',2.4,close=True,fill='{grid}')
+    for a in (68,158,248,338): reflect(cx,a,28,36)
+    absorb(cx-14,cy+10,*at(cx,R,25)); origin(cx,cy-R)
+
+    cx=242; title(cx,'convex','with an area')
+    f.poly(arc(cx,cy,R,180,360),'mut',1.3,dash='4 4'); f.poly(arc(cx,cy,R,0,180),'ink',2.4)
+    reflect(cx,60,28); absorb(cx-14,cy+R+38,*at(cx,R,108)); origin(cx,cy-R)
+
+    cx=400; title(cx,'concave','with or without an area')
+    f.poly(arc(cx,cy,R,0,180),'mut',1.3,dash='4 4'); f.poly(arc(cx,cy,R,180,360),'ink',2.4)
+    reflect(cx,-62,24,112,inside=True); absorb(cx-34,cy+R+38,*at(cx,R,250)); origin(cx,cy+R)
+
+    y=250
+    f.line(20,y-5,44,y-5,'a',2.2,arrow=True); f.text(50,y,'from the front: reflected','ink',sz=13)
+    f.line(212,y-5,230,y-5,'b',2.2); f.line(228,y-10,238,y,'b',2.4); f.line(228,y,238,y-10,'b',2.4); f.text(246,y,'from behind: absorbed','ink',sz=13)
+    f.dot(400,y-5,3.5,'ink'); f.text(410,y,'origin','ink',sz=13)
+    f.save()
+
+
 frame()
+front()

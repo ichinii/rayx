@@ -24,7 +24,7 @@ Curvature exaggerated
 | [`EllipsoidCurvature`](#ellipsoid) | verified | |
 | [`ParaboloidCurvature`](#paraboloid) | verified | |
 | [`ConeCurvature`](#cone) | verified, approximate | |
-| [`QuadricCurvature`](#quadric) | verified | hit from one side only |
+| [`QuadricCurvature`](#quadric) | verified | |
 | [`CubicCurvature`](#cubic) | hits and reflection verified | |
 
 Verified means: traced, and the rays hit the surface, reflect about its normal and focus where theory says.
@@ -199,9 +199,16 @@ $$
 
 For the origin on the surface and the normal along y, set $a_{14} = a_{34} = a_{44} = 0$.
 
-The element is only the side of a closed shape whose front faces +y. `icurv` tells which one: 1 where $F$ falls towards +y, −1 where it
-rises; no other value. At the origin, that is
-1 if $a_{24} < 0$ and −1 if $a_{24} > 0$. A ray can meet this side twice, RAYX takes the hit nearer to the origin. Two examples, all other coefficients 0:
+`icurv` tells which side of the surface is its [front](index.md#front-and-back): 1 the one where $F$ falls, −1 the one where it rises; no
+other value. For the front to face +y at the origin, that is 1 if $a_{24} < 0$ and −1 if $a_{24} > 0$.
+
+| Shape | The element | Of two hits, RAYX takes |
+|---|---|---|
+| front on the outside of a convex body, `UnlimitedArea` | the whole body | the first |
+| any, with another area | the half whose front faces +y | the first within the area |
+| any other, `UnlimitedArea` | the half whose front faces +y | the one nearer to the origin |
+
+Cones and hyperboloids are never whole bodies: they have a second half beyond their tip. Two examples, all other coefficients 0:
 
 | Surface | `icurv` | Coefficients |
 |---|---|---|

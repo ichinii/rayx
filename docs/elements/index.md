@@ -82,4 +82,12 @@ The front of an element is its +y side. A ray that hits it from behind ends ther
 [`Absorbed`](../guide/results.md#event-types), in both tracing modes: at every element, whatever its curvature and its behavior, slits,
 foils and detectors too. [Place](../guide/placement.md) them facing the beam.
 
+![side views: a whole ball reflects from every direction, half a ball and a hollow half ball only from above](../res/elements/index-front-light.svg#only-light)
+![side views: a whole ball reflects from every direction, half a ball and a hollow half ball only from above](../res/elements/index-front-dark.svg#only-dark)
+
+Of a closed shape, the element is the half at its origin. The exception is a **convex sphere or cylinder with an `UnlimitedArea`**: it is
+the whole ball or rod, and its front is the outside, all around. A [quadric](curvatures.md#quadric) can be one, too, a toroid cannot.
+
+For a hollow ball, combine two concave halves.
+
 Reference: [`SurfaceElement`](../rayxLib/structrayx_1_1model__api_1_1SurfaceElement.md)

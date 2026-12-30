@@ -10,7 +10,7 @@ Seen from +y, the side the beam arrives from; it travels towards +z
 
 | Area | Field | Size along |
 |---|---|---|
-| `UnlimitedArea` | none | no outline, the surface never ends |
+| `UnlimitedArea` | none | no outline, the surface never ends. A convex sphere or cylinder is a [whole ball or rod](index.md#front-and-back) |
 | `RectArea` | `width` | x |
 | | `height` | z |
 | `EllipseArea` | `horizontalDiameter` | x |
@@ -46,7 +46,8 @@ All are full sizes in mm and must be above 0. For a mirror, `height` is its leng
 ## Curved surfaces
 
 Only x and z of the hit are compared, not y. On a [curved surface](curvatures.md) the area is thus the outline seen
-from +y, and lengths are measured along the tangent plane, not along the surface.
+from +y, and lengths are measured along the tangent plane, not along the surface. Of a closed shape, only the
+[half at the origin](index.md#front-and-back) is there.
 
 At grazing incidence the beam's footprint is long: a beam of height $h$ covers $h / \sin\theta$ along z.
 

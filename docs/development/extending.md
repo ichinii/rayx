@@ -98,7 +98,7 @@ There are two ways. The example is a parabolic cylinder, $z^2 = 2 R y$.
     }
     ```
 
-`icurv` tells which side of the shape is the element, see [Quadric](../elements/curvatures.md#quadric): for $a_{24} < 0$ it is 1.
+`icurv` tells which side of the surface is its front, see [Quadric](../elements/curvatures.md#quadric): for $a_{24} < 0$ it is 1.
 
 **With its own intersection**, for any other surface:
 

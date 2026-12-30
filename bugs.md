@@ -30,7 +30,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - `clang-format` 18 formats 8 files differently than they are in the repository; the version is fixed nowhere.
 - `UndulatorSigmaType::Accurate` has no source for its numbers, and its divergence is a quarter smaller than the fit that is common in the
   literature (0.53 instead of 0.69 √(λ/L)).
-- No test covers: the undulator, crystal intensities other than the peak, the convex cylinder, `FigureRotation::Plane` and `A11`, the effect of slope errors, hits on a
+- No test covers: the undulator, crystal intensities other than the peak, `FigureRotation::Plane` and `A11`, the effect of slope errors, hits on a
   `TrapezoidArea`.
 
 # Fixed
@@ -74,6 +74,7 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 | 34 | Dipole: in a wide energy band the vertical angles of low energies are cut |
 | 35 | Rays miss large toroids at random |
 | 36 | A tilted slit deflects too little |
+| 37 | Gratings and zone plates send rays into the surface where it faces downwards, as on the lower half of a ball |
 
 # Cleanup
 
