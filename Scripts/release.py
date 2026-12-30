@@ -5,7 +5,7 @@ GitHub release, its notes taken from the version's section of CHANGELOG.md, and 
 
 The script checks before it changes anything: the branch, a clean working tree that equals the remote's, a version
 above the last one, entries under "## Unreleased". It then turns "## Unreleased" into the version's section, sets the
-version in CMakeLists.txt, commits, tags, and pushes commit and tag together, each step after a question.
+version in CMakeLists.txt and flake.nix, commits, tags, and pushes commit and tag together, each step after a question.
 """
 
 import argparse
@@ -19,8 +19,11 @@ from pathlib import Path
 
 CHANGELOG = Path("CHANGELOG.md")
 CMAKELISTS = Path("CMakeLists.txt")
+FLAKE = Path("flake.nix")
+RELEASE_FILES = [str(path) for path in (CHANGELOG, CMAKELISTS, FLAKE)]
 UNRELEASED = "## Unreleased"
 CMAKE_VERSION = re.compile(r"^project\(RAYX VERSION (\d+\.\d+\.\d+)\)$", re.MULTILINE)
+FLAKE_VERSION = re.compile(r'^( *)version = "\d+\.\d+\.\d+";$', re.MULTILINE)
 VERSION = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
 
@@ -146,8 +149,13 @@ def update_files(version):
         raise Abort(f"{CMAKELISTS} has not exactly one line 'project(RAYX VERSION X.Y.Z)'")
     CMAKELISTS.write_text(CMAKE_VERSION.sub(f"project(RAYX VERSION {version[1:]})", cmake))
 
+    flake = FLAKE.read_text()
+    if len(FLAKE_VERSION.findall(flake)) != 1:
+        raise Abort(f"{FLAKE} has not exactly one line 'version = \"X.Y.Z\";'")
+    FLAKE.write_text(FLAKE_VERSION.sub(rf'\g<1>version = "{version[1:]}";', flake))
+
     print(git("--no-pager", "diff", "--stat"))
-    print(git("--no-pager", "diff", "--", str(CMAKELISTS)))
+    print(git("--no-pager", "diff", "--", str(CMAKELISTS), str(FLAKE)))
 
 
 def main():
@@ -175,13 +183,13 @@ def main():
         update_files(version)
         if not ask(f"commit these changes and tag them as {version}?"):
             raise Abort("nothing committed")
-        git("commit", "--quiet", "-m", f"release {version}", "--", str(CHANGELOG), str(CMAKELISTS))
+        git("commit", "--quiet", "-m", f"release {version}", "--", *RELEASE_FILES)
         git("tag", "-a", version, "-m", f"rayx {version}")
         changed = False
     except BaseException:
         if changed:
-            git("checkout", "--", str(CHANGELOG), str(CMAKELISTS))
-            print(f"restored {CHANGELOG} and {CMAKELISTS}")
+            git("checkout", "--", *RELEASE_FILES)
+            print(f"restored {', '.join(RELEASE_FILES)}")
         raise
 
     step("push")
