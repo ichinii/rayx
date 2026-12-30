@@ -40,7 +40,7 @@ void importObject(ImportState& state, const rapidxml::xml_node<>* node, const gl
 
     bool skipped = false;
     if (auto source = detail::rml::translateSource(reader, parentTransform, skipped)) {
-        std::visit([&](auto&& s) { state.sources.emplace_back(std::move(s)); }, std::move(*source));
+        state.sources.push_back(std::move(*source));
         reader.reportUnused();
         return;
     }
@@ -50,7 +50,7 @@ void importObject(ImportState& state, const rapidxml::xml_node<>* node, const gl
     }
 
     if (auto element = detail::rml::translateElement(reader, parentTransform, skipped)) {
-        std::visit([&](auto&& e) { state.elements.emplace_back(std::move(e)); }, std::move(*element));
+        state.elements.push_back(std::move(*element));
         reader.reportUnused();
         return;
     }

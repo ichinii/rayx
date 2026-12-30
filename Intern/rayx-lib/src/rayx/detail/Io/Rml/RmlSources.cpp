@@ -365,7 +365,7 @@ DipoleSource translateDipole(ObjectReader& r, const glm::dmat4& parentTransform)
 
 }  // namespace
 
-std::optional<model_api::Source> translateSource(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
+std::optional<model_api::Object> translateSource(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
     skipped          = false;
     const auto& type = r.type();
 

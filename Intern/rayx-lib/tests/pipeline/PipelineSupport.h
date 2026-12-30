@@ -47,9 +47,7 @@ inline SurfaceElement detectorBehindMirror() {
 }
 
 /// source, mirror, detector
-inline Beamline randomBeamline(const Source& source) {
-    return Beamline{{std::visit([](const auto& s) -> Object { return s; }, source), goldMirror(), detectorBehindMirror()}};
-}
+inline Beamline randomBeamline(const Object& source) { return Beamline{{source, goldMirror(), detectorBehindMirror()}}; }
 
 /// a product source with several values in origin x, angle psi and energy, and random-free otherwise
 inline ProductSource productSource(const int numRaysPerCombination) {

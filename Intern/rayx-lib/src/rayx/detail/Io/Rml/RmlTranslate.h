@@ -20,10 +20,10 @@ namespace rayx::detail::rml {
  *  A source rayx cannot represent at all is skipped as a whole, reported with RAYX_VERB, and comes back as nullopt too,
  *  with `skipped` set.
  */
-std::optional<model_api::Source> translateSource(ObjectReader& reader, const glm::dmat4& parentTransform, bool& skipped);
+std::optional<model_api::Object> translateSource(ObjectReader& reader, const glm::dmat4& parentTransform, bool& skipped);
 
 /// as translateSource, for elements
-std::optional<model_api::Element> translateElement(ObjectReader& reader, const glm::dmat4& parentTransform, bool& skipped);
+std::optional<model_api::Object> translateElement(ObjectReader& reader, const glm::dmat4& parentTransform, bool& skipped);
 
 /**
  *  the transform from the frame that the object's worldPosition and world*direction parameters describe to the frame

@@ -39,10 +39,6 @@ constexpr double MODE_TOLERANCE = 1e-9;
 /// positions computed through a few intersections, within this [mm]
 constexpr double POSITION_TOLERANCE = 1e-9;
 
-Object asObject(const Source& source) {
-    return std::visit([](const auto& s) -> Object { return s; }, source);
-}
-
 /// a point source with origin x uniform in [-5, 5], everything else fixed: a flat fan of parallel rays along local z
 PointSource lineSource(const int numRays) {
     auto source      = pointSource(numRays);
@@ -98,7 +94,7 @@ struct Chain {
     glm::dvec3 at{0.0};
     double elevation = 0.0;
 
-    explicit Chain(const Source& source) { beamline.objects.push_back(asObject(source)); }
+    explicit Chain(const Object& source) { beamline.objects.push_back(source); }
 
     /// a reflecting element at grazing angle `grazing`; the beam goes on 2 `grazing` higher
     Chain& reflect(const double distance, const double grazing, Behavior behavior, Curvature curvature, Area area,
@@ -362,8 +358,7 @@ TEST_P(Pipeline_NonSequential, ElementsAreHitInOrderOfDistance) {
 TEST_P(Pipeline_NonSequential, ObjectOrderDoesNotMatter) {
     const auto source  = randomPointSource(300);
     const auto forward = traceNonSequential(randomBeamline(source), GetParam(), {.seed = 31});
-    const auto reversed =
-        traceNonSequential(Beamline{{detectorBehindMirror(), goldMirror(), asObject(source)}}, GetParam(), {.seed = 31});
+    const auto reversed = traceNonSequential(Beamline{{detectorBehindMirror(), goldMirror(), source}}, GetParam(), {.seed = 31});
     expectSourceId(forward, 0, "forward");
     expectSourceId(reversed, 2, "reversed");
     auto renumbered = reversed;

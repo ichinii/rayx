@@ -762,25 +762,33 @@ struct DipoleSource {
 // beamline
 //////////////////////////////////////////////////////////////
 
-using Element = std::variant<SurfaceElement>;
-using Source  = std::variant<PointSource, ProductSource, SimpleUndulatorSource, DipoleSource>;
-using Object  = rayx::detail::variant_cat_t<Element, Source>;
+}  // namespace rayx::model_api
+
+namespace rayx::detail {
+
+// which objects are elements, and which sources. Lists of types only, as those of the curvatures
+using ElementTypes = std::tuple<model_api::SurfaceElement>;
+using SourceTypes  = std::tuple<model_api::PointSource, model_api::ProductSource, model_api::SimpleUndulatorSource, model_api::DipoleSource>;
+
+}  // namespace rayx::detail
+
+namespace rayx::model_api {
+
+using Object = rayx::detail::variant_of_t<rayx::detail::ElementTypes, rayx::detail::SourceTypes>;
 
 template <typename T>
 constexpr bool isElement() {
-    return rayx::detail::variant_contains_v<T, Element>;
+    return rayx::detail::contains_type_v<T, rayx::detail::ElementTypes>;
 }
 
 template <typename T>
 constexpr bool isSource() {
-    return rayx::detail::variant_contains_v<T, Source>;
+    return rayx::detail::contains_type_v<T, rayx::detail::SourceTypes>;
 }
 
 constexpr bool isElement(const Object& object) {
     return std::visit([]<typename T>(const T&) { return isElement<std::decay_t<T>>(); }, object);
 }
-
-constexpr bool isSurfaceElement(const Element& element) { return std::holds_alternative<SurfaceElement>(element); }
 
 constexpr bool isSurfaceElement(const Object& object) { return std::holds_alternative<SurfaceElement>(object); }
 

@@ -52,31 +52,6 @@ template <typename... Ts>
 using variant_of_t = typename variant_of_tuple<decltype(std::tuple_cat(std::declval<typename as_tuple<Ts>::type>()...))>::type;
 
 //////////////////////////////////////////////////////////////
-// variant_cat
-//////////////////////////////////////////////////////////////
-
-template <typename... Ts>
-struct variant_cat;
-
-template <typename... Ts>
-struct variant_cat<std::variant<Ts...>> {
-    using type = std::variant<Ts...>;
-};
-
-template <typename... Ts, typename... Us>
-struct variant_cat<std::variant<Ts...>, std::variant<Us...>> {
-    using type = std::variant<Ts..., Us...>;
-};
-
-template <typename... Ts, typename... Us, typename... Vars>
-struct variant_cat<std::variant<Ts...>, std::variant<Us...>, Vars...> {
-    using type = typename variant_cat<std::variant<Ts..., Us...>, Vars...>::type;
-};
-
-template <typename... Vars>
-using variant_cat_t = typename variant_cat<Vars...>::type;
-
-//////////////////////////////////////////////////////////////
 // contains_type
 //////////////////////////////////////////////////////////////
 
@@ -89,18 +64,5 @@ struct contains_type<T, List<Ts...>> : std::disjunction<std::is_same<T, Ts>...> 
 /// whether `T` is one of the types of `List`, a std::tuple or a std::variant
 template <typename T, typename List>
 inline constexpr bool contains_type_v = contains_type<T, List>::value;
-
-//////////////////////////////////////////////////////////////
-// variant_contains
-//////////////////////////////////////////////////////////////
-
-template <typename T, typename Variant>
-struct variant_contains;
-
-template <typename T, typename... Ts>
-struct variant_contains<T, std::variant<Ts...>> : std::disjunction<std::is_same<T, Ts>...> {};
-
-template <typename T, typename Variant>
-inline constexpr bool variant_contains_v = variant_contains<T, Variant>::value;
 
 }  // namespace rayx::detail

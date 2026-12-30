@@ -161,7 +161,7 @@ template <typename Ctx>
 inline model_core::Behavior toCore(Ctx& ctx, const model_ir::Behavior& behavior) {
     return std::visit(
         [&]<typename T>(const T& b) -> model_core::Behavior {
-            if constexpr (variant_contains_v<T, model_core::Behavior>)
+            if constexpr (contains_type_v<T, model_core::Behavior>)
                 return b;
             else
                 return toCore(ctx, b);
@@ -238,7 +238,7 @@ template <typename Ctx>
 inline model_core::Distribution toCore(Ctx& ctx, const model_ir::Distribution& dist) {
     return std::visit(
         [&]<typename T>(const T& d) -> model_core::Distribution {
-            if constexpr (variant_contains_v<T, model_core::Distribution>)
+            if constexpr (contains_type_v<T, model_core::Distribution>)
                 return d;
             else
                 return toCore(ctx, d);
@@ -363,7 +363,7 @@ inline void collect(Ctx& ctx, int objectId, const model_ir::SurfaceElement& elem
 }
 
 template <typename Ctx, typename T>
-    requires variant_contains_v<T, model_ir::Source>
+    requires(model_ir::isSource<T>())
 inline void collect(Ctx& ctx, int objectId, const T& source) {
     ctx.h_sources.push_back(toCore(ctx, source));
     ctx.h_sourceNumRays.push_back(source.numRays);  // every ir source states its total number of rays

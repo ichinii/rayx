@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <optional>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -314,25 +315,25 @@ struct BakedMaterialSet {
 // beamline
 //////////////////////////////////////////////////////////////
 
-using Element = std::variant<SurfaceElement>;
-using Source  = std::variant<PointSource, ProductSource, SimpleUndulatorSource, DipoleSource>;
-using Object  = variant_cat_t<Element, Source>;
+// which objects are elements, and which sources. Lists of types only
+using ElementTypes = std::tuple<SurfaceElement>;
+using SourceTypes  = std::tuple<PointSource, ProductSource, SimpleUndulatorSource, DipoleSource>;
+
+using Object = variant_of_t<ElementTypes, SourceTypes>;
 
 template <typename T>
 constexpr bool isElement() {
-    return variant_contains_v<T, Element>;
+    return contains_type_v<T, ElementTypes>;
 }
 
 template <typename T>
 constexpr bool isSource() {
-    return variant_contains_v<T, Source>;
+    return contains_type_v<T, SourceTypes>;
 }
 
 constexpr bool isElement(const Object& object) {
     return std::visit([]<typename T>(const T&) { return isElement<std::decay_t<T>>(); }, object);
 }
-
-constexpr bool isSurfaceElement(const Element& element) { return std::holds_alternative<SurfaceElement>(element); }
 
 constexpr bool isSurfaceElement(const Object& object) { return std::holds_alternative<SurfaceElement>(object); }
 

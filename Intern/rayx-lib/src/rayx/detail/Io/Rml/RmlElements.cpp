@@ -771,7 +771,7 @@ SurfaceElement translateFoil(ObjectReader& r, const glm::dmat4& t) {
 
 }  // namespace
 
-std::optional<model_api::Element> translateElement(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
+std::optional<model_api::Object> translateElement(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
     skipped           = false;
     const auto& type  = r.type();
     const auto placed = [&]() { return parentTransform * readPlacement(r); };
