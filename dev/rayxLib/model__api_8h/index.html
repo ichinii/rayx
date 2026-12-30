@@ -2607,7 +2607,7 @@
 </tr>
 <tr>
 <td style="text-align: right;">struct</td>
-<td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1UnlimitedArea/"><strong>UnlimitedArea</strong></a> <br><em>no bound: the surface extends without end</em></td>
+<td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1UnlimitedArea/"><strong>UnlimitedArea</strong></a> <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">struct</td>
@@ -2630,7 +2630,7 @@
 * <code>globalTransform</code> maps an object's local frame to the global one. It must be a rigid motion: a rotation followed by a translation, with the last row (0, 0, 0, 1); a scale or shear distorts directions and normals. Moving every object of a beamline by the same rigid motion changes no result recorded in the objects' own frames.
 * A source emits along its local +z. A ray's direction is built from a horizontal angle phi and a vertical angle psi: (cos psi sin phi, -sin psi, cos psi cos phi).
 * An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle theta travels along local (0, -sin theta, cos theta); a mirror reflects it to (0, sin theta, cos theta).
-* The front of an element is its +y side. A ray that hits it from behind is absorbed, whatever the element's behavior.
+* The front of an element is its +y side, and that of a whole body, see UnlimitedArea, its outside. A ray that hits an element from behind is absorbed, whatever the element's behavior.
 * Fields are complex amplitudes of e^{i(k.r - omega t)}: in free space a ray's phase grows by +k times its optical path. Refractive indices are n = 1 - delta + i beta, beta &gt;= 0 absorbing.
 * Every number must be finite: no NaN, no infinity.</p>
 <p>Field documentation reads: what it is [unit]; its valid range and rules. Every range and rule stated there, and every "must" elsewhere, is part of the input's contract. Input breaking one is invalid.</p>

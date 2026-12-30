@@ -3916,7 +3916,7 @@
 </tr>
 <tr>
 <td style="text-align: right;">ALPAKA_FN_ACC <a href="./#typedef-optcollisionpoint"><strong>OptCollisionPoint</strong></a></td>
-<td style="text-align: left;"><a href="#function-getquadriccollision"><strong>getQuadricCollision</strong></a> (const glm::dvec3 &amp;__restrict rayPosition, const glm::dvec3 &amp;__restrict rayDirection, const model_core::QuadricCurvature &amp;__restrict q) <br></td>
+<td style="text-align: left;"><a href="#function-getquadriccollision"><strong>getQuadricCollision</strong></a> (const glm::dvec3 &amp;__restrict rayPosition, const glm::dvec3 &amp;__restrict rayDirection, const model_core::QuadricCurvature &amp;__restrict q, const model_core::Area &amp;__restrict area) <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">ALPAKA_FN_ACC int</td>
@@ -4715,8 +4715,9 @@
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a><span class="n">ALPAKA_FN_ACC</span><span class="w"> </span><span class="n">OptCollisionPoint</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">kernel</span><span class="o">::</span><span class="n">getQuadricCollision</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="w"> </span><span class="o">&amp;</span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayPosition</span><span class="p">,</span>
 </span><span id="__span-60-3"><a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="w"> </span><span class="o">&amp;</span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayDirection</span><span class="p">,</span>
-</span><span id="__span-60-4"><a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="w"> </span><span class="o">&amp;</span><span class="k">__restrict</span><span class="w"> </span><span class="n">q</span>
-</span><span id="__span-60-5"><a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a><span class="p">)</span><span class="w"> </span>
+</span><span id="__span-60-4"><a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="w"> </span><span class="o">&amp;</span><span class="k">__restrict</span><span class="w"> </span><span class="n">q</span><span class="p">,</span>
+</span><span id="__span-60-5"><a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">Area</span><span class="w"> </span><span class="o">&amp;</span><span class="k">__restrict</span><span class="w"> </span><span class="n">area</span>
+</span><span id="__span-60-6"><a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 

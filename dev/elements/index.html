@@ -2603,6 +2603,11 @@ Every element can have any area, curvature and behavior: a spherical grating is 
 <p>The front of an element is its +y side. A ray that hits it from behind ends there as
 <a href="../guide/results/#event-types"><code>Absorbed</code></a>, in both tracing modes: at every element, whatever its curvature and its behavior, slits,
 foils and detectors too. <a href="../guide/placement/">Place</a> them facing the beam.</p>
+<p><img alt="side views: a whole ball reflects from every direction, half a ball and a hollow half ball only from above" src="../res/elements/index-front-light.svg#only-light" />
+<img alt="side views: a whole ball reflects from every direction, half a ball and a hollow half ball only from above" src="../res/elements/index-front-dark.svg#only-dark" /></p>
+<p>Of a closed shape, the element is the half at its origin. The exception is a <strong>convex sphere or cylinder with an <code>UnlimitedArea</code></strong>: it is
+the whole ball or rod, and its front is the outside, all around. A <a href="curvatures/#quadric">quadric</a> can be one, too, a toroid cannot.</p>
+<p>For a hollow ball, combine two concave halves.</p>
 <p>Reference: <a href="../rayxLib/structrayx_1_1model__api_1_1SurfaceElement/"><code>SurfaceElement</code></a></p>
 
 

@@ -2417,12 +2417,12 @@
 
 <h1 id="struct-rayxmodel_apiunlimitedarea">Struct rayx::model_api::UnlimitedArea<a class="headerlink" href="#struct-rayxmodel_apiunlimitedarea" title="Permanent link">&para;</a></h1>
 <p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="../namespacerayx_1_1model__api/"><strong>model_api</strong></a> <strong>&gt;</strong> <a href="./"><strong>UnlimitedArea</strong></a></p>
-<p><em>no bound: the surface extends without end</em> <a href="#detailed-description">More...</a></p>
+<p><a href="#detailed-description">More...</a></p>
 <ul>
 <li><code>#include &lt;model_api.h&gt;</code></li>
 </ul>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>An area bounds an element's surface. It lies in the element's local xz plane, centred on its origin, and is tested against the x and z of a ray's hit point: a ray hitting the surface outside the area misses the element. </p>
+<p>An area bounds an element's surface. It lies in the element's local xz plane, centred on its origin, and is tested against the x and z of a ray's hit point: a ray hitting the surface outside the area misses the element. No bound: the surface extends without end. A convex sphere or cylinder is the whole body then, a ball or a rod, which rays hit on its outside from every direction. So is any quadric with its front on the outside of a convex body. Of all other closed shapes, and with any other area, only the half at the element's origin is there </p>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Model/model_api.h</code></p>
 

@@ -2765,7 +2765,7 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 <tr>
 <td><a href="#quadric"><code>QuadricCurvature</code></a></td>
 <td>verified</td>
-<td>hit from one side only</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#cubic"><code>CubicCurvature</code></a></td>
@@ -3028,9 +3028,35 @@ F = {} &amp; a_{11} x^2 + a_{22} y^2 + a_{33} z^2 \\
 \end{aligned}
 \]</div>
 <p>For the origin on the surface and the normal along y, set <span class="arithmatex">\(a_{14} = a_{34} = a_{44} = 0\)</span>.</p>
-<p>The element is only the side of a closed shape whose front faces +y. <code>icurv</code> tells which one: 1 where <span class="arithmatex">\(F\)</span> falls towards +y, −1 where it
-rises; no other value. At the origin, that is
-1 if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and −1 if <span class="arithmatex">\(a_{24} &gt; 0\)</span>. A ray can meet this side twice, RAYX takes the hit nearer to the origin. Two examples, all other coefficients 0:</p>
+<p><code>icurv</code> tells which side of the surface is its <a href="../#front-and-back">front</a>: 1 the one where <span class="arithmatex">\(F\)</span> falls, −1 the one where it rises; no
+other value. For the front to face +y at the origin, that is 1 if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and −1 if <span class="arithmatex">\(a_{24} &gt; 0\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>The element</th>
+<th>Of two hits, RAYX takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>front on the outside of a convex body, <code>UnlimitedArea</code></td>
+<td>the whole body</td>
+<td>the first</td>
+</tr>
+<tr>
+<td>any, with another area</td>
+<td>the half whose front faces +y</td>
+<td>the first within the area</td>
+</tr>
+<tr>
+<td>any other, <code>UnlimitedArea</code></td>
+<td>the half whose front faces +y</td>
+<td>the one nearer to the origin</td>
+</tr>
+</tbody>
+</table>
+<p>Cones and hyperboloids are never whole bodies: they have a second half beyond their tip. Two examples, all other coefficients 0:</p>
 <table>
 <thead>
 <tr>

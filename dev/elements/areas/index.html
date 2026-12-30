@@ -2535,7 +2535,7 @@
 <tr>
 <td><code>UnlimitedArea</code></td>
 <td>none</td>
-<td>no outline, the surface never ends</td>
+<td>no outline, the surface never ends. A convex sphere or cylinder is a <a href="../#front-and-back">whole ball or rod</a></td>
 </tr>
 <tr>
 <td><code>RectArea</code></td>
@@ -2601,7 +2601,8 @@
 </ul>
 <h2 id="curved-surfaces">Curved surfaces<a class="headerlink" href="#curved-surfaces" title="Permanent link">&para;</a></h2>
 <p>Only x and z of the hit are compared, not y. On a <a href="../curvatures/">curved surface</a> the area is thus the outline seen
-from +y, and lengths are measured along the tangent plane, not along the surface.</p>
+from +y, and lengths are measured along the tangent plane, not along the surface. Of a closed shape, only the
+<a href="../#front-and-back">half at the origin</a> is there.</p>
 <p>At grazing incidence the beam's footprint is long: a beam of height <span class="arithmatex">\(h\)</span> covers <span class="arithmatex">\(h / \sin\theta\)</span> along z.</p>
 <p>Reference: <a href="../../rayxLib/structrayx_1_1model__api_1_1RectArea/"><code>RectArea</code></a>,
 <a href="../../rayxLib/structrayx_1_1model__api_1_1EllipseArea/"><code>EllipseArea</code></a>,
