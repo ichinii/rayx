@@ -39,13 +39,18 @@ ALPAKA_FN_ACC glm::dvec3 passingOrigin(const glm::dvec3& __restrict position, co
  *  The surface F = 0 with
  *      F = a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44.
  *
- *  A ray meets it up to twice. The element is only the side of the surface that faces +y with its front, where F falls towards +y
- *  for `icurv` 1 and rises for -1. Of the hits on this side and ahead of the ray it takes the one nearer to the element's origin,
- *  whichever face the ray meets there.
+ *  Its front is where F falls for `icurv` 1, and where it rises for -1. The normal returned points there.
+ *
+ *  A ray meets the surface up to twice. If the element is the whole shape, a ball for example, the first hit counts. Otherwise the
+ *  element is only the half of the shape whose front faces +y, within its area, and again the first hit on it counts. Without an
+ *  area, that half reaches so far that a flat ray to a concave mirror passes its rim first, from behind. There the hit nearer to
+ *  the element's origin counts.
  */
 ALPAKA_FN_ACC
 OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                      const model_core::QuadricCurvature& __restrict q) {
+                                      const model_core::QuadricCurvature& __restrict q, const model_core::Area& __restrict area) {
+    const bool nearestToOrigin = !q.isWholeShape && std::holds_alternative<model_core::UnlimitedArea>(area);
+
     const auto linear   = glm::dvec3(q.a14, q.a24, q.a34);
     const auto multiply = [&](const glm::dvec3& v) {
         return glm::dvec3(q.a11 * v.x + q.a12 * v.y + q.a13 * v.z,  //
@@ -67,21 +72,24 @@ OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, 
     const double sum      = -(b + (b < 0 ? -1.0 : 1.0) * glm::sqrt(discriminant));
     const double roots[2] = {c / sum, sum / a};
 
-    OptCollisionPoint nearest = std::nullopt;
-    double nearestDistance    = std::numeric_limits<double>::max();
+    OptCollisionPoint best = std::nullopt;
+    double bestDistance    = std::numeric_limits<double>::max();
     for (int i = 0; i < 2; ++i) {
-        const double distance = glm::abs(roots[i]);
-        if (!(distance < nearestDistance)) continue;  // NaN and infinity, too
+        if (!(glm::abs(roots[i]) < std::numeric_limits<double>::max())) continue;  // NaN and infinity
 
         const auto hitpoint = start + roots[i] * rayDirection;
-        const auto gradient = multiply(hitpoint) + linear;
-        if (!(gradient.y * q.icurv < 0)) continue;                         // the other side of the shape
-        if (glm::dot(hitpoint - rayPosition, rayDirection) < 0) continue;  // behind the ray
+        const auto front    = -static_cast<double>(q.icurv) * (multiply(hitpoint) + linear);
+        const double path   = glm::dot(hitpoint - rayPosition, rayDirection);
+        if (path < 0) continue;                           // behind the ray
+        if (!q.isWholeShape && !(front.y > 0)) continue;  // the other half of the shape
+        if (!inArea(area, hitpoint.x, hitpoint.z)) continue;
 
-        nearestDistance = distance;
-        nearest         = CollisionPoint{.hitpoint = hitpoint, .normal = glm::normalize(gradient)};
+        const double distance = nearestToOrigin ? glm::abs(roots[i]) : path;
+        if (!(distance < bestDistance)) continue;
+        bestDistance = distance;
+        best         = CollisionPoint{.hitpoint = hitpoint, .normal = glm::normalize(front)};
     }
-    return nearest;
+    return best;
 }
 
 /**************************************************************
@@ -253,7 +261,7 @@ OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3
     if (std::holds_alternative<model_core::FlatCurvature>(curvature)) {
         col = getPlaneCollision(rayPosition, rayDirection);
     } else if (const auto* quadric = std::get_if<model_core::QuadricCurvature>(&curvature)) {
-        col = getQuadricCollision(rayPosition, rayDirection, *quadric);
+        col = getQuadricCollision(rayPosition, rayDirection, *quadric, area);
     } else if (const auto* cubic = std::get_if<model_core::CubicCurvature>(&curvature)) {
         col = getCubicCollision(rayPosition, rayDirection, *cubic);
     } else if (const auto* toroid = std::get_if<model_core::ToroidCurvature>(&curvature)) {
@@ -268,9 +276,9 @@ OptCollisionPoint findCollisionInElementCoordsWithoutSlopeError(const glm::dvec3
     // the area is applied in the XZ plane.
     if (!inArea(area, col->hitpoint.x, col->hitpoint.z)) { return std::nullopt; }
 
-    // The front of every element is its +y side. The curvatures give a normal to either side: turn it to the front, to see which
-    // face the ray hits, and then against the ray.
-    if (col->normal.y < 0.0) col->normal *= -1.0;
+    // Turn the normal to the element's front, to see which face the ray hits, and then against the ray. A quadric gives it there
+    // already, as its front may face any way. The front of the others is their +y side, and their normal points to either side.
+    if (!std::holds_alternative<model_core::QuadricCurvature>(curvature) && col->normal.y < 0.0) col->normal *= -1.0;
     col->fromBehind = glm::dot(rayDirection, col->normal) > 0.0;
     if (col->fromBehind) col->normal *= -1.0;
     return col;

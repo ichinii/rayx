@@ -524,12 +524,39 @@ model_ir::Behavior toIr(Context& ctx, const model_api::Behavior& behavior) {
 // elements
 //////////////////////////////////////////////////////////////
 
+/**
+ *  Whether a quadric's front is the outside of a convex body, such as a ball or a rod: then the body can be hit from everywhere.
+ *  With F < 0 inside, the matrix of its terms of second order has no negative eigenvalue. That leaves out the cone and the
+ *  hyperboloid, which have a second half beyond their tip.
+ */
+bool isConvexBody(const model_ir::QuadricCurvature& q) {
+    if (q.icurv == 0) return false;
+
+    // the front is where F rises for icurv -1
+    const double s  = q.icurv < 0 ? 1 : -1;
+    const double xx = s * q.a11, xy = s * q.a12, xz = s * q.a13, yy = s * q.a22, yz = s * q.a23, zz = s * q.a33;
+
+    // no principal minor is negative, but for round-off
+    const double scale = std::max({std::abs(xx), std::abs(xy), std::abs(xz), std::abs(yy), std::abs(yz), std::abs(zz)});
+    const double e1 = -1e-12 * scale, e2 = e1 * scale, e3 = e2 * scale;
+    const double det = xx * (yy * zz - yz * yz) - xy * (xy * zz - yz * xz) + xz * (xy * yz - yy * xz);
+    return xx >= e1 && yy >= e1 && zz >= e1 && xx * yy - xy * xy >= e2 && xx * zz - xz * xz >= e2 && yy * zz - yz * yz >= e2 && det >= e3;
+}
+
+/// An area bounds x and z only, so it cannot tell the upper half of a shape from the lower: with one, the element is no whole body
+model_ir::Curvature toIr(Context& ctx, const model_api::Curvature& curvature, const model_api::Area& area) {
+    auto result = toIr(ctx, curvature);
+    if (auto* quadric = std::get_if<model_ir::QuadricCurvature>(&result))
+        quadric->isWholeShape = std::holds_alternative<model_api::UnlimitedArea>(area) && isConvexBody(*quadric);
+    return result;
+}
+
 model_ir::SurfaceElement toIr(Context& ctx, const model_api::SurfaceElement& element) {
     const auto& [globalTransform, area, curvature, slopeError, behavior] = element;
     return model_ir::SurfaceElement{
         .globalTransform = globalTransform,
         .area            = toIr(ctx, area),
-        .curvature       = toIr(ctx, curvature),
+        .curvature       = toIr(ctx, curvature, area),
         .slopeError      = toIr(ctx, slopeError),
         .behavior        = toIr(ctx, behavior),
     };

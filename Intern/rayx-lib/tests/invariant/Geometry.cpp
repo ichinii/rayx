@@ -431,6 +431,178 @@ class Invariant_Area : public testing::TestWithParam<DeviceType> {};
 
 namespace {
 
+/// a source of a single ray that starts at `origin` towards `target`
+PointSource singleRay(const glm::dvec3 origin, const glm::dvec3 target) {
+    const auto z        = glm::normalize(target - origin);
+    const auto x        = glm::normalize(glm::cross(std::abs(z.x) < 0.9 ? glm::dvec3(1, 0, 0) : glm::dvec3(0, 1, 0), z));
+    auto ray            = pointSource(1);
+    ray.globalTransform = glm::dmat4(glm::dvec4(x, 0), glm::dvec4(glm::cross(z, x), 0), glm::dvec4(z, 0), glm::dvec4(origin, 1));
+    return ray;
+}
+
+/// traces a single ray to `element`: its event there, or nullopt if it misses
+struct SingleHit {
+    glm::dvec3 position;
+    EventType eventType;
+};
+std::optional<SingleHit> hitOf(const glm::dvec3 origin, const glm::dvec3 target, const SurfaceElement& element, const DeviceType device) {
+    Beamline b;
+    b.objects.push_back(singleRay(origin, target));
+    b.objects.push_back(element);
+    const auto rays = trace(b, device);
+    const auto hits = eventsAt(rays, 1);
+    if (hits.empty()) return std::nullopt;
+    return SingleHit{position(rays, hits[0]), rays.eventType[hits[0]]};
+}
+
+}  // namespace
+
+/**
+ *  A convex shape without an area is a whole body: from outside, a ray from any direction is reflected where it first meets the
+ *  body, below and at its sides as well as on top. From inside, any ray is absorbed. Each body is x^T M x < 1 about its centre,
+ *  its topmost point at the element's origin.
+ */
+TEST_P(Invariant_Mirror, ConvexBodiesReflectFromEveryDirection) {
+    constexpr double R = 10;
+
+    // the ellipsoid of half axes 10, 20, 30, once with each sign: its front is where the left hand side rises, or falls
+    QuadricCurvature ellipsoid{};
+    ellipsoid.icurv = -1;
+    ellipsoid.a11   = 1.0 / 100;
+    ellipsoid.a22   = 1.0 / 400;
+    ellipsoid.a24   = 20.0 / 400;
+    ellipsoid.a33   = 1.0 / 900;
+    auto negated    = ellipsoid;
+    negated.icurv   = 1;
+    for (double* a : {&negated.a11, &negated.a22, &negated.a24, &negated.a33}) *a *= -1;
+
+    struct Body {
+        const char* name;
+        Curvature curvature;
+        double height;  ///< its centre is at y = -height
+        glm::dvec3 m;   ///< the diagonal of M
+    };
+    const Body bodies[] = {
+        {"ball", SphereCurvature{-R}, R, glm::dvec3(1 / (R * R))},
+        {"rod along x", CylinderCurvature{CylinderDirection::LongRadiusR, -R, 0, 0, 0}, R, glm::dvec3(0, 1 / (R * R), 1 / (R * R))},
+        {"rod along z", CylinderCurvature{CylinderDirection::ShortRadiusRho, -R, 0, 0, 0}, R, glm::dvec3(1 / (R * R), 1 / (R * R), 0)},
+        {"ellipsoid", ellipsoid, 20, glm::dvec3(1.0 / 100, 1.0 / 400, 1.0 / 900)},
+        {"ellipsoid, negated", negated, 20, glm::dvec3(1.0 / 100, 1.0 / 400, 1.0 / 900)},
+    };
+    const std::pair<const char*, Behavior> behaviors[] = {
+        {"mirror", goldMirror()},
+        {"grating, order 0", GratingBehavior{.diffractionOrder = 0, .lineDensity = 100, .vls = {}}},
+    };
+
+    // directions spread evenly over the sphere
+    constexpr int numRays = 300;
+    const auto spread     = [](const int i) {
+        const double y = 1 - (2 * i + 1.0) / numRays, phi = i * PI * (3 - std::sqrt(5.0));
+        return glm::dvec3(std::sqrt(1 - y * y) * std::cos(phi), y, std::sqrt(1 - y * y) * std::sin(phi));
+    };
+
+    for (const auto& body : bodies) {
+        for (const auto& [behaviorName, behavior] : behaviors) {
+            for (const bool outside : {true, false}) {
+                SCOPED_TRACE(std::string(body.name) + ", " + behaviorName + (outside ? ", from outside" : ", from inside"));
+                const auto centre = glm::dvec3(0, -body.height, 0);
+
+                // the element is not at the world's origin. Its rays head for points well inside the body
+                const auto transform = mirrorAt({3, -5, 100}, 0.7);
+                Beamline b;
+                std::vector<GlobalRay> local;
+                for (int i = 0; i < numRays; ++i) {
+                    const auto target = centre + 6.0 * spread((i * 37 + 11) % numRays);
+                    const auto start  = (outside ? 200.0 : 2.0) * spread(i);
+                    const auto origin = centre + start;
+                    if (outside && glm::dot(start, body.m * start) < 1) continue;  // within the rod, which has no ends
+                    local.push_back({origin, glm::normalize(target - origin)});
+                    b.objects.push_back(singleRay(glm::dvec3(transform * glm::dvec4(origin, 1)), glm::dvec3(transform * glm::dvec4(target, 1))));
+                }
+                const int numSources = static_cast<int>(local.size());
+                ASSERT_GT(numSources, 0.9 * numRays);
+                b.objects.push_back(surface(transform, behavior, body.curvature));
+                const auto rays = trace(b, GetParam(), {.sequential = false});
+
+                ASSERT_EQ(eventsAt(rays, numSources).size(), numSources) << "every ray hits once";
+                for (const auto& [id, events] : groupPaths(rays)) {
+                    const int e              = events.at(1);
+                    const auto [origin, dir] = local[rays.objectId[events[0]]];
+
+                    // the crossing into the body from outside, out of it from inside
+                    const auto o      = origin - centre;
+                    const double qa   = glm::dot(dir, body.m * dir);
+                    const double qb   = glm::dot(o, body.m * dir);
+                    const double qc   = glm::dot(o, body.m * o) - 1;
+                    const double root = std::sqrt(qb * qb - qa * qc);
+                    const auto hit    = origin + dir * ((-qb + (outside ? -root : root)) / qa);
+                    ASSERT_NEAR(glm::length(position(rays, e) - hit), 0.0, CURVED_POS_TOL) << "path " << id;
+
+                    const auto normal = glm::normalize(body.m * (hit - centre));
+                    ASSERT_EQ(rays.eventType[e], outside ? EventType::HitElement : EventType::Absorbed) << "normal " << normal.y;
+                    ASSERT_NEAR(glm::length(direction(rays, e) - (outside ? reflect(dir, normal) : dir)), 0.0, 1e-9) << "path " << id;
+                }
+            }
+        }
+    }
+}
+
+/**
+ *  An area bounds x and z only. A shape with one is the half at its origin, as is every shape that is not a convex body: the
+ *  other half is not there, and of the half the ray takes the first hit.
+ */
+TEST_P(Invariant_Mirror, ShapesWithAnAreaAreTheirHalfAtTheOrigin) {
+    const auto element = [](const Curvature& curvature, const Area& area) { return surface(glm::dmat4(1.0), goldMirror(), curvature, area); };
+    const auto expect  = [&](const std::optional<SingleHit>& hit, const EventType type, const double y) {
+        ASSERT_TRUE(hit);
+        EXPECT_EQ(hit->eventType, type);
+        EXPECT_NEAR(hit->position.y, y, CURVED_POS_TOL);
+    };
+    const auto device = GetParam();
+
+    {
+        SCOPED_TRACE("the upper half of a ball R = 10");
+        const auto cap = element(SphereCurvature{-10}, RectArea{100, 100});
+        expect(hitOf({0, 50, 0}, {0, 0, 0}, cap, device), EventType::HitElement, 0);
+        expect(hitOf({0, -6, -50}, {0, -6, 0}, cap, device), EventType::HitElement, -6);  // enters at the side, and leaves as far away
+        // slightly upwards, along y = z / 10 - 4
+        expect(hitOf({0, -9, -50}, {0, -4, 0}, cap, device), EventType::HitElement, -4 - 0.1 * (0.6 + std::sqrt(0.36 + 1.01 * 64)) / 1.01);
+        expect(hitOf({0, -70, 0}, {0, 0, 0}, cap, device), EventType::Absorbed, 0);
+        EXPECT_FALSE(hitOf({0, -14, -50}, {0, -14, 0}, cap, device)) << "the lower half";
+    }
+    {
+        SCOPED_TRACE("a hollow half ball R = 10");
+        for (const auto& area : {Area{UnlimitedArea{}}, Area{RectArea{100, 100}}}) {
+            const auto bowl = element(SphereCurvature{10}, area);
+            expect(hitOf({0, 50, 0}, {0, 0, 0}, bowl, device), EventType::HitElement, 0);
+            expect(hitOf({0, -50, 0}, {0, 0, 0}, bowl, device), EventType::Absorbed, 0);
+        }
+    }
+    {
+        // the ray to the origin passes the bowl's rim, at z = -2 R sin(0.1) cos(0.1), from behind
+        SCOPED_TRACE("a flat ray to a hollow half ball R = 5000");
+        const auto origin = glm::dvec3(0, 3000 * std::sin(0.1), -3000 * std::cos(0.1));
+        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, UnlimitedArea{}), device), EventType::HitElement, 0);
+        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, RectArea{100, 1000}), device), EventType::HitElement, 0);
+        const double rim = 2 * 5000 * std::sin(0.1) * std::sin(0.1);
+        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, RectArea{100, 3000}), device), EventType::Absorbed, rim);
+    }
+    {
+        // x^2 + z^2 - (y - 10)^2 + 100 = 0: one half bulges up to the origin, the other hangs at y = 20 above it
+        SCOPED_TRACE("a hyperboloid");
+        QuadricCurvature hyperboloid{};
+        hyperboloid.icurv = -1;
+        hyperboloid.a11 = hyperboloid.a33 = 1;
+        hyperboloid.a22                   = -1;
+        hyperboloid.a24                   = 10;
+        expect(hitOf({0, 50, 0}, {0, 0, 0}, element(hyperboloid, UnlimitedArea{}), device), EventType::HitElement, 0);
+        expect(hitOf({0, 10, 0}, {0, 0, 0}, element(hyperboloid, UnlimitedArea{}), device), EventType::HitElement, 0);
+        EXPECT_FALSE(hitOf({0, 10, 0}, {0, 20, 0}, element(hyperboloid, UnlimitedArea{}), device)) << "the other half";
+    }
+}
+
+namespace {
+
 /**
  *  traces a wide beam onto a flat mirror of limited `area` (0.05 rad grazing, 1 m away) and a detector behind it, and
  *  checks every ray against straight-line geometry: if its line meets the mirror plane inside the area (`inside`),

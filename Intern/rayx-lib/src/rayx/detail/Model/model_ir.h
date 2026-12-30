@@ -66,6 +66,9 @@ struct QuadricCurvature {
     double a33;
     double a34;
     double a44;
+
+    /// whether the element is the whole shape, a ball for example, rather than its half at the origin whose front faces +y
+    bool isWholeShape = false;
 };
 
 enum class ToroidType {

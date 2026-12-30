@@ -15,7 +15,8 @@
  *    psi: (cos psi sin phi, -sin psi, cos psi cos phi).
  *  - An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle
  *    theta travels along local (0, -sin theta, cos theta); a mirror reflects it to (0, sin theta, cos theta).
- *  - The front of an element is its +y side. A ray that hits it from behind is absorbed, whatever the element's behavior.
+ *  - The front of an element is its +y side, and that of a whole body, see UnlimitedArea, its outside. A ray that hits an
+ *    element from behind is absorbed, whatever the element's behavior.
  *  - Fields are complex amplitudes of e^{i(k.r - omega t)}: in free space a ray's phase grows by +k times its optical
  *    path. Refractive indices are n = 1 - delta + i beta, beta >= 0 absorbing.
  *  - Every number must be finite: no NaN, no infinity.
@@ -59,7 +60,9 @@ namespace rayx::model_api {
 /// An area bounds an element's surface. It lies in the element's local xz plane, centred on its origin, and is tested
 /// against the x and z of a ray's hit point: a ray hitting the surface outside the area misses the element.
 
-/// no bound: the surface extends without end
+/// No bound: the surface extends without end. A convex sphere or cylinder is the whole body then, a ball or a rod, which rays
+/// hit on its outside from every direction. So is any quadric with its front on the outside of a convex body. Of all other
+/// closed shapes, and with any other area, only the half at the element's origin is there
 struct UnlimitedArea {};
 
 /// a rectangle
@@ -94,8 +97,8 @@ struct FlatCurvature {};
 
 /// the surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0
 struct QuadricCurvature {
-    /// which side of a closed shape is the element: 1 the one where the left hand side falls towards +y, as at the origin of a
-    /// concave mirror, whose a24 < 0; -1 where it rises, as for a convex one; no other value
+    /// which side of the surface is its front: 1 the one where the left hand side falls, as inside a concave mirror, whose
+    /// a24 < 0; -1 the one where it rises, as outside a convex one, whose a24 > 0; no other value
     int icurv;
     double a11;
     double a12;

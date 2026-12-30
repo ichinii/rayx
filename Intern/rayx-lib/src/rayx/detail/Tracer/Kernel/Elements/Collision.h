@@ -20,7 +20,7 @@ namespace rayx::detail::kernel {
 struct CollisionPoint {
     glm::dvec3 hitpoint;
     glm::dvec3 normal;        ///< on the side the ray comes from
-    bool fromBehind = false;  ///< whether that is the back of the element, its -y side
+    bool fromBehind = false;  ///< whether that is the back of the element
 };
 static_assert(std::is_trivially_copyable_v<CollisionPoint>);
 
@@ -39,7 +39,7 @@ static_assert(std::is_trivially_copyable_v<CollisionWithElement>);
 using OptCollisionWithElement = std::optional<CollisionWithElement>;
 
 ALPAKA_FN_ACC OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
-                                                    const model_core::QuadricCurvature& __restrict q);
+                                                    const model_core::QuadricCurvature& __restrict q, const model_core::Area& __restrict area);
 
 ALPAKA_FN_ACC OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
                                                   const model_core::CubicCurvature& __restrict cu);
