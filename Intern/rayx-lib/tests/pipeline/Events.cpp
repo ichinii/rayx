@@ -367,7 +367,7 @@ TEST_P(Pipeline_Sequential, SlitBeamstopAbsorbsRaysInsideIt) {
  *  that a slit absorbs behind a grating.
  */
 TEST_P(Pipeline_Sequential, OrderIsThatOfTheEventsElement) {
-    const auto grating = surface(mirrorAt({0, 0, 100}, 0.1), GratingBehavior{.orderOfDiffraction = -1, .lineDensity = 100, .vls = {}});
+    const auto grating = surface(mirrorAt({0, 0, 100}, 0.1), GratingBehavior{.diffractionOrder = -1, .lineDensity = 100, .vls = {}});
     // the opening is entirely stopped, so every ray is absorbed
     const auto stop = SlitBehavior{RectArea{2.0, 2.0}, DiffractiveArea{RectArea{2.0, 2.0}}};
     for (const bool absorbed : {false, true}) {

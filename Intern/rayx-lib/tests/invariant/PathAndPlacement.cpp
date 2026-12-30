@@ -207,7 +207,7 @@ TEST_P(Invariant_Grating, BeyondHorizonKeepsTheArrivingDirection) {
         b.objects.push_back(spreadSource(500, glm::dmat4(1.0), 0.01));
         // 12 nm on 1000 lines/mm change the cosine by 0.012 per order: order -100 would need one of more than 2
         b.objects.push_back(
-            surface(mirrorAt({0, 0, 1000}, 0.1), GratingBehavior{.orderOfDiffraction = -100, .lineDensity = 1000, .vls = {}}, curvature));
+            surface(mirrorAt({0, 0, 1000}, 0.1), GratingBehavior{.diffractionOrder = -100, .lineDensity = 1000, .vls = {}}, curvature));
         const auto transforms = transformsOf(b);
         const auto rays       = trace(b, GetParam());
 

@@ -118,7 +118,7 @@ void behaveSlit(Ray& __restrict ray, const model_core::SlitBehavior& __restrict 
 ALPAKA_FN_ACC
 void behaveRZP(Ray& __restrict ray, const model_core::RzpBehavior& __restrict rzp, const CollisionPoint& __restrict col) {
     double WL            = energyToWaveLength(ray.energy);
-    double Ord           = rzp.orderOfDiffraction;
+    double Ord           = rzp.diffractionOrder;
     int additional_order = int(rzp.additionalOrder);
 
     // calculate the RZP line density for the position of the intersection on the RZP
@@ -143,11 +143,11 @@ ALPAKA_FN_ACC
 void behaveGrating(Ray& __restrict ray, const model_core::GratingBehavior& __restrict grating, const CollisionPoint& __restrict col) {
     double WL                 = energyToWaveLength(ray.energy);
     double lineDensity        = grating.lineDensity;
-    double orderOfDiffraction = grating.orderOfDiffraction;
+    double diffractionOrder   = grating.diffractionOrder;
 
     // adjusted linedensity = WL * default_linedensity * order * 1e-06
-    double adjustedLinedensity = vlsGrating(lineDensity, col.normal, ray.position.z, grating.vls.data()) * WL * orderOfDiffraction * 1e-06;
-    ray.order                  = static_cast<int>(orderOfDiffraction);
+    double adjustedLinedensity = vlsGrating(lineDensity, col.normal, ray.position.z, grating.vls.data()) * WL * diffractionOrder * 1e-06;
+    ray.order                  = static_cast<int>(diffractionOrder);
     // no additional zero order here?
 
     // refraction

@@ -370,9 +370,9 @@ GratingBehavior readGratingBehavior(ObjectReader& r) {
               "exitArmLengthMer"});
 
     return GratingBehavior{
-        .orderOfDiffraction = r.integer("orderDiffraction"),
-        .lineDensity        = r.number("lineDensity"),  // lines per mm
-        .vls                = vls,
+        .diffractionOrder = r.integer("orderDiffraction"),
+        .lineDensity      = r.number("lineDensity"),  // lines per mm
+        .vls              = vls,
     };
 }
 
@@ -633,8 +633,8 @@ SurfaceElement translateRzp(ObjectReader& r, const glm::dmat4& t) {
               .imageType                         = r.integer("imageType"),
               .rzpType                           = r.integer("rzpType"),
               .derivationMethod                  = r.integer("derivationMethod"),
-              .designOrderOfDiffraction          = r.integer("designOrderDiffraction"),
-              .orderOfDiffraction                = r.integer("orderDiffraction"),
+              .designDiffractionOrder            = r.integer("designOrderDiffraction"),
+              .diffractionOrder                  = r.integer("orderDiffraction"),
               .additionalOrder                   = r.integer("additionalOrder"),
               .designWavelength                  = designEnergy == 0 ? 0.0 : HC_EV_NM / designEnergy,  // nm
               .fresnelZOffset                    = r.number("FresnelZOffset"),

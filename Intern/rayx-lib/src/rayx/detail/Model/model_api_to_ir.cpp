@@ -473,20 +473,20 @@ model_ir::MirrorBehavior toIr(Context& ctx, const model_api::MirrorBehavior& beh
 }
 
 model_ir::GratingBehavior toIr(Context&, const model_api::GratingBehavior& behavior) {
-    const auto& [orderOfDiffraction, lineDensity, vls] = behavior;
-    return model_ir::GratingBehavior{.orderOfDiffraction = orderOfDiffraction, .lineDensity = lineDensity, .vls = vls};
+    const auto& [diffractionOrder, lineDensity, vls] = behavior;
+    return model_ir::GratingBehavior{.diffractionOrder = diffractionOrder, .lineDensity = lineDensity, .vls = vls};
 }
 
 model_ir::RzpBehavior toIr(Context&, const model_api::RzpBehavior& behavior) {
-    const auto& [imageType, rzpType, derivationMethod, designOrderOfDiffraction, orderOfDiffraction, additionalOrder, designWavelength,
-                 fresnelZOffset, designSagittalEntranceArmLength, designSagittalExitArmLength, designMeridionalEntranceArmLength,
-                 designMeridionalExitArmLength, designAlphaAngle, designBetaAngle] = behavior;
+    const auto& [imageType, rzpType, derivationMethod, designDiffractionOrder, diffractionOrder, additionalOrder, designWavelength, fresnelZOffset,
+                 designSagittalEntranceArmLength, designSagittalExitArmLength, designMeridionalEntranceArmLength, designMeridionalExitArmLength,
+                 designAlphaAngle, designBetaAngle] = behavior;
     return model_ir::RzpBehavior{
         .imageType                         = imageType,
         .rzpType                           = rzpType,
         .derivationMethod                  = derivationMethod,
-        .designOrderOfDiffraction          = designOrderOfDiffraction,
-        .orderOfDiffraction                = orderOfDiffraction,
+        .designDiffractionOrder            = designDiffractionOrder,
+        .diffractionOrder                  = diffractionOrder,
         .additionalOrder                   = additionalOrder,
         .designWavelength                  = designWavelength,
         .fresnelZOffset                    = fresnelZOffset,

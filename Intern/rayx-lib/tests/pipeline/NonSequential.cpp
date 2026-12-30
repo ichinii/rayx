@@ -51,7 +51,7 @@ PointSource lineSource(const int numRays) {
 }
 
 /// a lossless reflector: a grating of order 0 reflects specularly, and a grating diffracts without loss (model_api.h)
-Behavior losslessMirror() { return GratingBehavior{.orderOfDiffraction = 0, .lineDensity = 0.0, .vls = {}}; }
+Behavior losslessMirror() { return GratingBehavior{.diffractionOrder = 0, .lineDensity = 0.0, .vls = {}}; }
 
 Rays traceNonSequential(const Beamline& beamline, const DeviceType device, TraceOptions options = {}) {
     options.sequential = false;
@@ -240,7 +240,7 @@ TEST_P(Pipeline_NonSequentialEquivalence, Slit) {
  */
 TEST_P(Pipeline_NonSequentialEquivalence, Grating) {
     Chain chain(randomPointSource(500));
-    chain.reflect(1000, 0.1, GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 100.0, .vls = {}}, FlatCurvature{}, RectArea{50.0, 300.0})
+    chain.reflect(1000, 0.1, GratingBehavior{.diffractionOrder = 1, .lineDensity = 100.0, .vls = {}}, FlatCurvature{}, RectArea{50.0, 300.0})
         .detect(1000);
     const auto rays = expectModesAgree(chain.beamline, GetParam(), 24);
     EXPECT_EQ(eventsAt(rays, 2).size(), 500u) << "a grating diffracts every ray without loss";
@@ -309,7 +309,7 @@ TEST_P(Pipeline_NonSequentialEquivalence, Chain) {
     chain.pass(500, PI / 2, SlitBehavior{RectArea{1.0, 1.0}, std::nullopt}, RectArea{50.0, 50.0})
         .reflect(500, 0.05, MirrorBehavior{materials::bulk::Au, {}}, SphereCurvature{100000.0}, RectArea{50.0, 200.0})
         .reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, FlatCurvature{}, RectArea{50.0, 300.0}, SlopeError{1.0, 2.0})
-        .reflect(1000, 0.1, GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 100.0, .vls = {}}, FlatCurvature{}, RectArea{50.0, 300.0})
+        .reflect(1000, 0.1, GratingBehavior{.diffractionOrder = 1, .lineDensity = 100.0, .vls = {}}, FlatCurvature{}, RectArea{50.0, 300.0})
         .pass(500, PI / 4, FoilBehavior{.substrate = materials::bulk::Al, .substrateThickness = 50.0, .coating = {}}, RectArea{100.0, 100.0})
         .detect(500);
     const auto rays = expectModesAgree(chain.beamline, GetParam(), 29);

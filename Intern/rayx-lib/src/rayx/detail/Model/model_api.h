@@ -228,7 +228,7 @@ struct SlitBehavior {
 
 /// a reflection grating, diffracting every ray without loss. It has no material
 struct GratingBehavior {
-    int orderOfDiffraction;  ///< the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side
+    int diffractionOrder;    ///< the order every ray is diffracted into; any integer, 0 reflects, the sign picks the side
     double lineDensity;      ///< line density at the local origin [lines/mm]; >= 0
     /// the line density's variation along local z [mm]: `lineDensity * (1 + 2 vls[0] z + 3 vls[1] z^2 + ... + 7 vls[5] z^6)`.
     /// `vls[k]` in [mm^-(k+1)]; all 0 for constant line spacing
@@ -243,8 +243,8 @@ struct RzpBehavior {
     int imageType;
     int rzpType;                   ///< 0 elliptical, 1 meridional (lines vary along z only, as a VLS grating's); no other value
     int derivationMethod;          ///< 0, derived by formulas; no other value. Not used by the tracer
-    int designOrderOfDiffraction;  ///< the order the pattern images the design's source point onto its image point in; != 0
-    int orderOfDiffraction;        ///< the order every ray is diffracted into; any integer, 0 reflects
+    int designDiffractionOrder;    ///< the order the pattern images the design's source point onto its image point in; != 0
+    int diffractionOrder;          ///< the order every ray is diffracted into; any integer, 0 reflects
     int additionalOrder;           ///< 0 none, 1 each ray is reflected in order 0 instead with probability 1/2; no other value
     double designWavelength;       ///< [nm]; > 0
     double fresnelZOffset;         ///< [mm]. Not used by the tracer, which designs by `designBetaAngle`

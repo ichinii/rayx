@@ -134,7 +134,7 @@ struct MirrorBehavior {
 };
 
 struct GratingBehavior {
-    int orderOfDiffraction;
+    int diffractionOrder;
     double lineDensity;
     std::array<double, 6> vls;
 };
@@ -143,8 +143,8 @@ struct RzpBehavior {
     int imageType;
     int rzpType;
     int derivationMethod;
-    int designOrderOfDiffraction;
-    int orderOfDiffraction;
+    int designDiffractionOrder;
+    int diffractionOrder;
     int additionalOrder;
     double designWavelength;
     double fresnelZOffset;

@@ -192,7 +192,7 @@ void expectSame(const T& actual, const T& expected, const std::string& at) {
         FIELD(substrate);
         FIELD(coating);
     } else if constexpr (std::is_same_v<T, GratingBehavior>) {
-        FIELD(orderOfDiffraction);
+        FIELD(diffractionOrder);
         FIELD(lineDensity);
         FIELD(vls);
     } else if constexpr (std::is_same_v<T, UniformDistribution>) {
@@ -378,7 +378,7 @@ std::string distinctLayers(const std::string& roughness0, const std::string& rou
  */
 int rayxOrderSign() {
     constexpr double alpha = 0.2;
-    const auto grating     = surface(mirrorAt({0, 0, 100}, alpha), GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 1000, .vls = {}});
+    const auto grating     = surface(mirrorAt({0, 0, 100}, alpha), GratingBehavior{.diffractionOrder = 1, .lineDensity = 1000, .vls = {}});
     const auto rays        = trace(Beamline{{pointSource(1, 100.0), grating}}, backends().front());
     const auto hits        = eventsAt(rays, 1);
     if (hits.size() != 1) throw std::runtime_error("the grating probe ray did not hit the grating");
@@ -592,7 +592,7 @@ TEST(Reference_RmlImport, SphericalGrating) {
     const double alpha = 5.356547628646595 * DEG;
     expectElement(beamline.objects[1],
                   element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200}, SphereCurvature{1825.126977351541},
-                          GratingBehavior{.orderOfDiffraction = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
+                          GratingBehavior{.diffractionOrder = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
                   "grating");
     expectElement(beamline.objects[2], imagePlane(screenAt({0, 1000 * std::sin(170 * DEG), 10000 + 1000 * std::cos(170 * DEG)}, 170 * DEG)),
                   "image plane");
@@ -605,7 +605,7 @@ TEST(Reference_RmlImport, ToroidalGrating) {
     expectElement(beamline.objects[1],
                   element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200},
                           ToroidCurvature{1823.537175159428, 1811.228017099299, ToroidType::Concave},
-                          GratingBehavior{.orderOfDiffraction = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
+                          GratingBehavior{.diffractionOrder = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
                   "grating");
 }
 
@@ -618,7 +618,7 @@ TEST(Reference_RmlImport, VlsGrating) {
             rayUiFrame({0.5772134967352602, 3.2769754135006730, 9998.2887850168663135}, {0.9916617741925442, 0.1288287774507256, -0.0031735950980916},
                        {-0.0152872870418442, 0.0931499491750595, -0.9955347235649715}, {-0.1279579011245318, 0.9872822458999427, 0.0943426863650240}),
             RectArea{50, 200}, FlatCurvature{},
-            GratingBehavior{.orderOfDiffraction = rayxOrder(1), .lineDensity = 1000, .vls = {0.45, 0.3, 0.5, 0.2, 0.4, 0.35}}),
+            GratingBehavior{.diffractionOrder = rayxOrder(1), .lineDensity = 1000, .vls = {0.45, 0.3, 0.5, 0.2, 0.4, 0.35}}),
         "grating");
     expectElement(
         beamline.objects[2],

@@ -361,7 +361,7 @@ TEST_P(Invariant_Mirror, HitsFromBehindAreAbsorbed) {
         {"slit", SlitBehavior{RectArea{1000, 1000}, std::nullopt}},
         {"foil", FoilBehavior{materials::bulk::Be, 1.0, {}}},
         {"mirror", goldMirror()},
-        {"grating", GratingBehavior{.orderOfDiffraction = 1, .lineDensity = 100, .vls = {}}},
+        {"grating", GratingBehavior{.diffractionOrder = 1, .lineDensity = 100, .vls = {}}},
         {"zone plate", RzpBehavior{0, 0, 0, -1, -1, 0, 12.4, 0, 1000, 1000, 1000, 1000, 0.1, 0.12}},
         {"crystal", CrystalBehavior{0.62712, 0.16019, 0.05, 113.681, 1.730, 43.850, -42.119, 42.119, 43.850}},
     };

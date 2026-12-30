@@ -23,7 +23,7 @@ const std::vector<double> ENERGIES = {100.0, 200.0, 400.0, 800.0};
 Rays traceGrating(const int m, const DeviceType device) {
     // the rays leave the origin downwards at psi = ALPHA and meet a horizontal grating below, at grazing angle ALPHA
     const auto source  = productSource({0.0}, {ALPHA}, ENERGIES, horizontalPolarization());
-    const auto grating = surface(horizontalAt({0, -10, 0}), GratingBehavior{.orderOfDiffraction = m, .lineDensity = LINE_DENSITY, .vls = {}});
+    const auto grating = surface(horizontalAt({0, -10, 0}), GratingBehavior{.diffractionOrder = m, .lineDensity = LINE_DENSITY, .vls = {}});
     return trace(Beamline{{source, grating}}, device);
 }
 
@@ -89,8 +89,8 @@ TEST_P(Analytic_Grating, ZonePlateLinesAreThoseOfTheDesignOrder) {
         const RzpBehavior plate{.imageType                         = 0,
                                  .rzpType                           = 0,
                                  .derivationMethod                  = 0,
-                                 .designOrderOfDiffraction          = designOrder,
-                                 .orderOfDiffraction                = m,
+                                 .designDiffractionOrder            = designOrder,
+                                 .diffractionOrder                  = m,
                                  .additionalOrder                   = 0,
                                  .designWavelength                  = wavelength(energy) * 1e6,
                                  .fresnelZOffset                    = 0,
