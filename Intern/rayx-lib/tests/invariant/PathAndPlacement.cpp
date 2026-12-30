@@ -196,4 +196,31 @@ TEST_P(Invariant_Grating, VectorGratingEquation) {
     EXPECT_EQ(shiftSign[1], shiftSign[2]) << "orders of one sign lie on the same side";
 }
 
+/**
+ *  Where the order does not exist, the ray ends at the grating as BeyondHorizon, recorded with the direction it arrived
+ *  with (docs/guide/results.md): on a curved grating as on a flat one.
+ */
+TEST_P(Invariant_Grating, BeyondHorizonKeepsTheArrivingDirection) {
+    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{SphereCurvature{2000.0}}, Curvature{SphereCurvature{-2000.0}}}) {
+        SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
+        Beamline b;
+        b.objects.push_back(spreadSource(500, glm::dmat4(1.0), 0.01));
+        // 12 nm on 1000 lines/mm change the cosine by 0.012 per order: order -100 would need one of more than 2
+        b.objects.push_back(
+            surface(mirrorAt({0, 0, 1000}, 0.1), GratingBehavior{.orderOfDiffraction = -100, .lineDensity = 1000, .vls = {}}, curvature));
+        const auto transforms = transformsOf(b);
+        const auto rays       = trace(b, GetParam());
+
+        int ended = 0;
+        for (const auto& [id, events] : groupPaths(rays)) {
+            ASSERT_EQ(events.size(), 2u) << "path " << id;
+            ASSERT_EQ(rays.eventType[events[1]], EventType::BeyondHorizon) << "path " << id;
+            ++ended;
+            const auto change = globalDirection(rays, transforms, events[1]) - globalDirection(rays, transforms, events[0]);
+            ASSERT_NEAR(glm::length(change), 0.0, 1e-12) << "path " << id;
+        }
+        EXPECT_EQ(ended, 500);
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Invariant_Grating, testing::ValuesIn(backends()), backendName);
