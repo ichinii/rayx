@@ -502,7 +502,11 @@ ALPAKA_FN_ACC inline OptCollisionPoint getToroidCollision(const glm::dvec3& __re
         normal.y = -2 * (yy - longRad);
         normal.z = -2 * zz;
 
-        return -rx * rx + (yy - longRad) * (yy - longRad) + zz * zz;
+        // zz^2 + (yy - longRad)^2 - rx^2, with the difference of squares factored. Both squares are about longRad^2, and
+        // for a large toroid the rounding of their difference alone would keep the steps above the tolerance.
+        // `sag` is longRad - rx, the depth of the short arc at xx, written without a difference of large numbers, too
+        const double sag = isigro * xx * xx / (glm::abs(shortRad) + sq);
+        return (sag - yy) * (2 * longRad - sag - yy) + zz * zz;
     };
 
     // Newton's method along the ray. It converges quadratically, so the point after the last step is far closer to the
