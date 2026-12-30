@@ -2705,15 +2705,17 @@
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>Conventions of the whole model:
-* Units: lengths in mm, angles in rad, photon energies in eV. Exceptions are marked where they occur: thicknesses of coating layers and foils and the crystal's lattice in nm, slope errors in arcsec, and the electron beams of the undulator and the dipole in the units of RAY-UI.
-* Coordinates are right-handed. The beam travels along +z, y is up, so x = cross(y, z) points to the left, looking downstream.
-* <code>globalTransform</code> maps an object's local frame to the global one. It must be a rigid motion: a rotation followed by a translation, with the last row (0, 0, 0, 1); a scale or shear distorts directions and normals. Moving every object of a beamline by the same rigid motion changes no result recorded in the objects' own frames.
-* A source emits along its local +z. A ray's direction is built from a horizontal angle phi and a vertical angle psi: (cos psi sin phi, -sin psi, cos psi cos phi).
-* An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle theta travels along local (0, -sin theta, cos theta); a mirror reflects it to (0, sin theta, cos theta).
-* The front of an element is its +y side, and that of a whole body, see UnlimitedArea, its outside. A ray that hits an element from behind is absorbed, whatever the element's behavior.
-* Fields are complex amplitudes of e^{i(k.r - omega t)}: in free space a ray's phase grows by +k times its optical path. Refractive indices are n = 1 - delta + i beta, beta &gt;= 0 absorbing.
-* Every number must be finite: no NaN, no infinity.</p>
+<p>Conventions of the whole model:</p>
+<ul>
+<li>Units: lengths in mm, angles in rad, photon energies in eV. Exceptions are marked where they occur: thicknesses of coating layers and foils and the crystal's lattice in nm, slope errors in arcsec, and the electron beams of the undulator and the dipole in the units of RAY-UI.</li>
+<li>Coordinates are right-handed. The beam travels along +z, y is up, so x = cross(y, z) points to the left, looking downstream.</li>
+<li><code>globalTransform</code> maps an object's local frame to the global one. It must be a rigid motion: a rotation followed by a translation, with the last row (0, 0, 0, 1); a scale or shear distorts directions and normals. Moving every object of a beamline by the same rigid motion changes no result recorded in the objects' own frames.</li>
+<li>A source emits along its local +z. A ray's direction is built from a horizontal angle phi and a vertical angle psi: (cos psi sin phi, -sin psi, cos psi cos phi).</li>
+<li>An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle theta travels along local (0, -sin theta, cos theta); a mirror reflects it to (0, sin theta, cos theta).</li>
+<li>The front of an element is its +y side, and that of a whole body, see UnlimitedArea, its outside. A ray that hits an element from behind is absorbed, whatever the element's behavior.</li>
+<li>Fields are complex amplitudes of e^{i(k.r - omega t)}: in free space a ray's phase grows by +k times its optical path. Refractive indices are n = 1 - delta + i beta, beta &gt;= 0 absorbing.</li>
+<li>Every number must be finite: no NaN, no infinity.</li>
+</ul>
 <p>Field documentation reads: what it is [unit]; its valid range and rules. Every range and rule stated there, and every "must" elsewhere, is part of the input's contract. Input breaking one is invalid.</p>
 <p>Keeping to the contract is the user's responsibility: rayx does not validate its input yet, and invalid input gives undefined results, possibly a crash or a silently wrong result. A validation layer that rejects invalid input with <a href="../structrayx_1_1InvalidInputError/"><strong>rayx::InvalidInputError</strong></a> (Io/Error.h) is planned; tests/validation/InvalidInput.cpp specifies it.</p>
 <p>Every type here is declared in this header, independently of the internal model (<a href="../model__ir_8h/"><strong>model_ir.h</strong></a>), so that this is the one place documenting what a user writes. model_api_to_ir.cpp converts it to the internal model, written so that the two cannot drift apart unnoticed: a field added to or removed from either side fails to compile there, or warns. </p>

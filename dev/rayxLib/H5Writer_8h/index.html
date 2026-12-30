@@ -2420,10 +2420,12 @@
 <p><a href="../H5Writer_8h_source/">Go to the source code of this file</a></p>
 <p><em>Rays to and from hdf5.</em> <a href="#detailed-description">More...</a></p>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>File layout, kept stable so that files stay readable across versions:
-* <code>rayx/events/&lt;attribute&gt;</code>: one dataset per written attribute, named in snake case (<code>position_x</code>). Complex attributes are compounds <code>{r, i}</code>, event types an enum of their names.
-* <code>rayx/num_events</code>: the number of events.
-* <code>rayx/object_names</code>: the names of the beamline's objects, indexed by object id.</p>
+<p>File layout, kept stable so that files stay readable across versions:</p>
+<ul>
+<li><code>rayx/events/&lt;attribute&gt;</code>: one dataset per written attribute, named in snake case (<code>position_x</code>). Complex attributes are compounds <code>{r, i}</code>, event types an enum of their names.</li>
+<li><code>rayx/num_events</code>: the number of events.</li>
+<li><code>rayx/object_names</code>: the names of the beamline's objects, indexed by object id.</li>
+</ul>
 <p>Only available when rayx is built with HDF5, i.e. when <code>RAYX_H5_ENABLED</code> is defined. </p>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Io/H5Writer.h</code></p>

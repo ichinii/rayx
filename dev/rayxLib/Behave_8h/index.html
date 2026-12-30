@@ -2461,10 +2461,12 @@
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
 <p>Each <code>behave*</code> function gets a <code>Ray ray</code> (in element-coords), the element's behavior and the <code>CollisionPoint col</code>. <code>col.hitpoint</code> expresses where the given ray will hit the element (in element-coords). <code>col.normal</code> expresses the normal of the surface, at <code>col.hitpoint</code> (in element-coords). The ray has already been moved to the hitpoint, and its object_id has been set accordingly.</p>
-<p>The <code>behave*</code> functions will
-* change the rays direction, typically by reflecting using the normal
-* change the rays electric field
-* potentially absorb the ray (by calling <code>terminateRay(_, EventType::Absorbed)</code>) </p>
+<p>The <code>behave*</code> functions will</p>
+<ul>
+<li>change the rays direction, typically by reflecting using the normal</li>
+<li>change the rays electric field</li>
+<li>potentially absorb the ray (by calling <code>terminateRay(_, EventType::Absorbed)</code>) </li>
+</ul>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Tracer/Kernel/Elements/Behave.h</code></p>
 

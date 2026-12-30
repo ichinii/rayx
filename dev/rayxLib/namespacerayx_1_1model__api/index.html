@@ -3250,10 +3250,12 @@
 </span></code></pre></div></p>
 <p>The curvature is the shape of an element's surface. It goes through the local origin, with its normal along +y there. Only coefficients can say otherwise.</p>
 <p>A shape can be given in several ways: by its radii, by its half axes, or by what it images. Each way is a struct of its own, and <a href="./#typedef-curvature"><strong>Curvature</strong></a> is the variant of all of them. A beamline keeps the struct it was given. <code>convert</code> turns one into another of the same shape, see <a href="../model__api__convert_8h/"><strong>model_api_convert.h</strong></a>.</p>
-<p>Words used throughout:
-* meridional: along the beam, local z; sagittal: across it, local x.
-* arms: the entrance arm is the distance from the source to the origin, the exit arm the one from the origin to the image, both along the chief ray. An arm is &gt; 0 if real and &lt; 0 if virtual: the beam arrives converging towards a point beyond the mirror, or leaves as if it came from a point before it. Never 0.
-* grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2]. It does not place the element, its <code>globalTransform</code> does. </p>
+<p>Words used throughout:</p>
+<ul>
+<li>meridional: along the beam, local z; sagittal: across it, local x.</li>
+<li>arms: the entrance arm is the distance from the source to the origin, the exit arm the one from the origin to the image, both along the chief ray. An arm is &gt; 0 if real and &lt; 0 if virtual: the beam arrives converging towards a point beyond the mirror, or leaves as if it came from a point before it. Never 0.</li>
+<li>grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2]. It does not place the element, its <code>globalTransform</code> does. </li>
+</ul>
 <hr>
 
 <h3 id="typedef-coating">typedef Coating<a class="headerlink" href="#typedef-coating" title="Permanent link">&para;</a></h3>

@@ -2544,14 +2544,16 @@
 <p>Of a beamline's curvature, nobody needs to know which representation it holds. If it is another shape, that throws: </p>
 <p>From a representation itself, converting to another shape is a compile error.</p>
 <p>Some representations hold more than the shape: many arms and angles give the same radius. These need to be told what the shape leaves open, in any of several ways, each a struct of its own: </p>
-<p>What each needs besides the shape:
-* SphereRadius, CylinderRadius, ToroidRadii, ConeAngle: nothing
-* every representation of an ellipse, parabola or hyperbola: nothing
-* SphereArms, CylinderArms: ArmsOfRadius
-* ToroidArms: OneArm
-* ToroidSeparateArms: ArmsOfToroid, or nothing if it is from ToroidArms
-* ConeArms: ArmsOfCone
-* ConeRadii: LengthOfCone</p>
+<p>What each needs besides the shape:</p>
+<ul>
+<li>SphereRadius, CylinderRadius, ToroidRadii, ConeAngle: nothing</li>
+<li>every representation of an ellipse, parabola or hyperbola: nothing</li>
+<li>SphereArms, CylinderArms: ArmsOfRadius</li>
+<li>ToroidArms: OneArm</li>
+<li>ToroidSeparateArms: ArmsOfToroid, or nothing if it is from ToroidArms</li>
+<li>ConeArms: ArmsOfCone</li>
+<li>ConeRadii: LengthOfCone</li>
+</ul>
 <p>A curvature that is a <code>To</code> already is returned as it is. Throws InvalidInputError if there is no such representation: no angle focuses the sphere at the arms asked for, for example. </p>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Model/model_api_convert.h</code></p>

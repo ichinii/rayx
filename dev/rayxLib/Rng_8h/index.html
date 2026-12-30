@@ -2485,10 +2485,12 @@
 <p>An Rng is nothing but a 64 bit counter. Every draw computes its number from the current counter value alone and then advances the counter, so the numbers a ray gets depend only on where its counter starts. That is what makes rays independent of each other, of the batch they are traced in, and of the order threads run in. The engine behind it lives in Rng.cpp and is not reachable otherwise.</p>
 <p>Usage, in a kernel: </p>
 <p>A ray keeps its Rng for its whole life: it is stored with the ray (the rng_ctr attribute) and restored when the ray is loaded again, so the ray continues its stream where it left off. Never create a second Rng for the same ray, and never copy one; both would hand out the same numbers twice. That is why Rng is move only.</p>
-<p>Ranges:
-* integers are inclusive, [min, max], so that the whole range of a type can be asked for
-* floating point is half-open, [min, max). It is a draw from [0, 1) scaled onto the range, and that scaling rounds: very rarely, when the drawn fraction is within a rounding step of 1, the result is exactly max. min == max always gives min. The bounds must be finite.
-* normals take a mean and a standard deviation, and optionally a window [min, max] to truncate to</p>
+<p>Ranges:</p>
+<ul>
+<li>integers are inclusive, [min, max], so that the whole range of a type can be asked for</li>
+<li>floating point is half-open, [min, max). It is a draw from [0, 1) scaled onto the range, and that scaling rounds: very rarely, when the drawn fraction is within a rounding step of 1, the result is exactly max. min == max always gives min. The bounds must be finite.</li>
+<li>normals take a mean and a standard deviation, and optionally a window [min, max] to truncate to</li>
+</ul>
 <p>Nothing has a bias: integer ranges reject the draws that would make them uneven, and truncated normals reject the draws outside their window instead of clamping them. A rejecting function therefore consumes a varying amount of counter. Every function is exact for arguments that meet its preconditions. The order of range bounds, and the mean lying in a truncated normal's window, are checked by a debug assertion; any other violated precondition, and every one in release builds, gives a meaningless result.</p>
 <p>How much counter a call consumes, for orientation: one step per integer or uniform draw, plus one per rejected try of a ranged integer (rare); two per normal draw, and two per try of a truncated normal (about two tries at most on average). A ray's stretch of counter is 2^64 / numRaysTotal steps long, far more than any ray uses, so the streams of different rays never overlap in practice.</p>
 <p>Backends need not agree on the numbers drawn for a seed. Integers and uniform floats come out bit identical, but normals go through exp, log and cos, which differ between backends in the last bits, so a normal draw agrees only to about machine precision. Rarely, when a value lies within a rounding step of a rejection boundary, one backend accepts a try that another rejects; that ray then consumes a different amount of counter, and its later numbers differ from those of the other backend.</p>

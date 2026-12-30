@@ -3095,7 +3095,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: right;">RAYX_API void</td>
+<td style="text-align: right;">void</td>
 <td style="text-align: left;"><a href="#function-adddatadirectory"><strong>addDataDirectory</strong></a> (const std::filesystem::path &amp; directory) <br></td>
 </tr>
 <tr>
@@ -3115,15 +3115,15 @@
 <td style="text-align: left;"><a href="#function-containsanyof"><strong>containsAnyOf</strong></a> (DeviceType haystack, DeviceType needles) <br><em>whether</em> <code>haystack</code> <em>holds at least one of the backends in</em><code>needles</code> __</td>
 </tr>
 <tr>
-<td style="text-align: right;">RAYX_API <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>model_api::Beamline</strong></a></td>
+<td style="text-align: right;"><a href="../structrayx_1_1model__api_1_1Beamline/"><strong>model_api::Beamline</strong></a></td>
 <td style="text-align: left;"><a href="#function-importrml"><strong>importRml</strong></a> (const std::filesystem::path &amp; file) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">bool RAYX_API</td>
+<td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-logverboseenabled"><strong>logVerboseEnabled</strong></a> () <br><em>whether verbose messages are currently written</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">bool RAYX_API</td>
+<td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-logwarningsenabled"><strong>logWarningsEnabled</strong></a> () <br><em>whether warnings are currently written</em></td>
 </tr>
 <tr>
@@ -3155,7 +3155,7 @@
 <td style="text-align: left;"><a href="#function-operator_6"><strong>operator&lt;&lt;</strong></a> (std::ostream &amp; os, const RayAttrMask mask) <br><em>the attributes in</em> <code>mask</code> <em>by name, e.g. "POSITION_X | ENERGY"</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">RAYX_API std::ostream &amp;</td>
+<td style="text-align: right;">std::ostream &amp;</td>
 <td style="text-align: left;"><a href="#function-operator_7"><strong>operator&lt;&lt;</strong></a> (std::ostream &amp; os, DeviceType mask) <br><em>the backends in</em> <code>mask</code> <em>, e.g. "CpuParallel | Cuda"</em></td>
 </tr>
 <tr>
@@ -3187,19 +3187,19 @@
 <td style="text-align: left;"><a href="#function-operator_14"><strong>operator~</strong></a> (DeviceType a) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">RAYX_API <a href="../structrayx_1_1Rays/"><strong>Rays</strong></a></td>
+<td style="text-align: right;"><a href="../structrayx_1_1Rays/"><strong>Rays</strong></a></td>
 <td style="text-align: left;"><a href="#function-readcsv"><strong>readCsv</strong></a> (const std::filesystem::path &amp; filepath) <br><em>reads the attributes named in the header</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">void RAYX_API</td>
+<td style="text-align: right;">void</td>
 <td style="text-align: left;"><a href="#function-setlogstream"><strong>setLogStream</strong></a> (std::ostream * stream) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">void RAYX_API</td>
+<td style="text-align: right;">void</td>
 <td style="text-align: left;"><a href="#function-setlogverboseenabled"><strong>setLogVerboseEnabled</strong></a> (bool enabled) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">void RAYX_API</td>
+<td style="text-align: right;">void</td>
 <td style="text-align: left;"><a href="#function-setlogwarningsenabled"><strong>setLogWarningsEnabled</strong></a> (bool enabled) <br></td>
 </tr>
 <tr>
@@ -3207,7 +3207,7 @@
 <td style="text-align: left;"><a href="#function-tomask"><strong>toMask</strong></a> (const RayAttr attr) <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">RAYX_API void</td>
+<td style="text-align: right;">void</td>
 <td style="text-align: left;"><a href="#function-writecsv"><strong>writeCsv</strong></a> (const std::filesystem::path &amp; filepath, const <a href="../structrayx_1_1Rays/"><strong>Rays</strong></a> &amp; rays) <br><em>writes every attribute that holds data</em></td>
 </tr>
 </tbody>
@@ -3233,7 +3233,15 @@
 <hr>
 
 <h3 id="enum-eventtype">enum EventType<a class="headerlink" href="#enum-eventtype" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">enum</span><span class="w"> </span><span class="nc">rayx</span><span class="o">::</span><span class="n">EventType</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">enum</span><span class="w"> </span><span class="nc">rayx</span><span class="o">::</span><span class="n">EventType</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">Uninitialized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="n">Emitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="n">HitElement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="n">FatalError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">Absorbed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="n">BeyondHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="n">TooManyEvents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">};</span>
 </span></code></pre></div>
 <hr>
 
@@ -3252,19 +3260,55 @@
 
 <h3 id="enum-rayattr">enum RayAttr<a class="headerlink" href="#enum-rayattr" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">enum</span><span class="w"> </span><span class="nc">rayx</span><span class="o">::</span><span class="n">RayAttr</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">Count</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">};</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">PathId</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="n">PathEventId</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="n">PositionX</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="n">PositionY</span><span class="p">,</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="n">PositionZ</span><span class="p">,</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="n">DirectionX</span><span class="p">,</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="n">DirectionY</span><span class="p">,</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="n">DirectionZ</span><span class="p">,</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="n">ElectricFieldX</span><span class="p">,</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="n">ElectricFieldY</span><span class="p">,</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="n">ElectricFieldZ</span><span class="p">,</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">    </span><span class="n">OpticalPathLength</span><span class="p">,</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">    </span><span class="n">Energy</span><span class="p">,</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="n">Order</span><span class="p">,</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="n">ObjectId</span><span class="p">,</span>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="n">SourceId</span><span class="p">,</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="n">EventType</span><span class="p">,</span>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">    </span><span class="n">RngCtr</span><span class="p">,</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">    </span><span class="n">Count</span>
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="p">};</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="enum-rayattrmask">enum RayAttrMask<a class="headerlink" href="#enum-rayattrmask" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">enum</span><span class="w"> </span><span class="nc">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">Position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PositionX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PositionY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PositionZ</span><span class="p">,</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="n">Direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DirectionX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DirectionY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DirectionZ</span><span class="p">,</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="n">ElectricField</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ElectricFieldX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ElectricFieldY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ElectricFieldZ</span><span class="p">,</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="n">Empty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="n">All</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">Count</span><span class="p">))</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">};</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">PathId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">PathId</span><span class="p">),</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="n">PathEventId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">PathEventId</span><span class="p">),</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="n">PositionX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">PositionX</span><span class="p">),</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="n">PositionY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">PositionY</span><span class="p">),</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="n">PositionZ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">PositionZ</span><span class="p">),</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="n">DirectionX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">DirectionX</span><span class="p">),</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="n">DirectionY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">DirectionY</span><span class="p">),</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="n">DirectionZ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">DirectionZ</span><span class="p">),</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="n">ElectricFieldX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">ElectricFieldX</span><span class="p">),</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="n">ElectricFieldY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">ElectricFieldY</span><span class="p">),</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="n">ElectricFieldZ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">ElectricFieldZ</span><span class="p">),</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="n">OpticalPathLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">OpticalPathLength</span><span class="p">),</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span><span class="n">Energy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">Energy</span><span class="p">),</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">    </span><span class="n">Order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">Order</span><span class="p">),</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">    </span><span class="n">ObjectId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">ObjectId</span><span class="p">),</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">    </span><span class="n">SourceId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">SourceId</span><span class="p">),</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="n">EventType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">EventType</span><span class="p">),</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">    </span><span class="n">RngCtr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">RngCtr</span><span class="p">),</span>
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="n">Position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PositionX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PositionY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PositionZ</span><span class="p">,</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">    </span><span class="n">Direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DirectionX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DirectionY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DirectionZ</span><span class="p">,</span>
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">    </span><span class="n">ElectricField</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ElectricFieldX</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ElectricFieldY</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ElectricFieldZ</span><span class="p">,</span>
+</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">    </span><span class="n">Empty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">    </span><span class="n">All</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">Count</span><span class="p">))</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="p">};</span>
 </span></code></pre></div>
 <hr>
 
@@ -3284,15 +3328,17 @@
 <hr>
 <h2 id="public-functions-documentation">Public Functions Documentation<a class="headerlink" href="#public-functions-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="function-adddatadirectory">function addDataDirectory<a class="headerlink" href="#function-adddatadirectory" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">RAYX_API</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">addDataDirectory</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">addDataDirectory</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">filesystem</span><span class="o">::</span><span class="n">path</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">directory</span>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <p>Adds a directory to search for rayx's data, a directory holding nff/ with the material tables.</p>
-<p>Optional. rayx takes the first directory that holds nff/, searching those added here in the order they were added, then
-* Data/ next to librayx, where building rayx puts it
-* the Data/ of an installed rayx, relative to librayx: &lt;prefix&gt;/share/RAYX/Data for &lt;prefix&gt;/lib/librayx.so on Linux, for any &lt;prefix&gt; rayx was installed to
-* Data/ next to the running executable</p>
+<p>Optional. rayx takes the first directory that holds nff/, searching those added here in the order they were added, then</p>
+<ul>
+<li>Data/ next to librayx, where building rayx puts it</li>
+<li>the Data/ of an installed rayx, relative to librayx: &lt;prefix&gt;/share/RAYX/Data for &lt;prefix&gt;/lib/librayx.so on Linux, for any &lt;prefix&gt; rayx was installed to</li>
+<li>Data/ next to the running executable</li>
+</ul>
 <p>Building rayx puts Data/ next to librayx, and installing it puts it at &lt;prefix&gt;/share/RAYX/Data. A project including rayx with cmake puts it next to its own targets with rayx_copy_data(&lt;target&gt;): needed for an executable linking librayx statically, and for anything moved or packaged with its data.</p>
 <p>Add directories before the first trace: the data is read once, after which the directory is fixed and adding one throws <a href="../structrayx_1_1InvalidInputError/"><strong>InvalidInputError</strong></a>. If no directory holds nff/, the first trace throws <a href="../structrayx_1_1InvalidInputError/"><strong>InvalidInputError</strong></a> naming every directory searched. </p>
 <hr>
@@ -3334,7 +3380,7 @@
 <hr>
 
 <h3 id="function-importrml">function importRml<a class="headerlink" href="#function-importrml" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">RAYX_API</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Beamline</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">importRml</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">model_api</span><span class="o">::</span><span class="n">Beamline</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">importRml</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">filesystem</span><span class="o">::</span><span class="n">path</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">file</span>
 </span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
@@ -3345,13 +3391,13 @@
 
 <h3 id="function-logverboseenabled">function logVerboseEnabled<a class="headerlink" href="#function-logverboseenabled" title="Permanent link">&para;</a></h3>
 <p><em>whether verbose messages are currently written</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">RAYX_API</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">logVerboseEnabled</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">logVerboseEnabled</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="function-logwarningsenabled">function logWarningsEnabled<a class="headerlink" href="#function-logwarningsenabled" title="Permanent link">&para;</a></h3>
 <p><em>whether warnings are currently written</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">RAYX_API</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">logWarningsEnabled</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">logWarningsEnabled</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
@@ -3417,7 +3463,7 @@
 
 <h3 id="function-operator_7">function operator&lt;&lt;<a class="headerlink" href="#function-operator_7" title="Permanent link">&para;</a></h3>
 <p><em>the backends in</em> <code>mask</code> <em>, e.g. "CpuParallel | Cuda"</em>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">RAYX_API</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ostream</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="k">operator</span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">std</span><span class="o">::</span><span class="n">ostream</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="k">operator</span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ostream</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">os</span><span class="p">,</span>
 </span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span><span class="n">DeviceType</span><span class="w"> </span><span class="n">mask</span>
 </span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="p">)</span><span class="w"> </span>
@@ -3480,14 +3526,14 @@
 
 <h3 id="function-readcsv">function readCsv<a class="headerlink" href="#function-readcsv" title="Permanent link">&para;</a></h3>
 <p><em>reads the attributes named in the header</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="n">RAYX_API</span><span class="w"> </span><span class="n">Rays</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">readCsv</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="n">Rays</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">readCsv</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">filesystem</span><span class="o">::</span><span class="n">path</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">filepath</span>
 </span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="function-setlogstream">function setLogStream<a class="headerlink" href="#function-setlogstream" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">RAYX_API</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogStream</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogStream</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ostream</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stream</span>
 </span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
@@ -3498,7 +3544,7 @@
 <hr>
 
 <h3 id="function-setlogverboseenabled">function setLogVerboseEnabled<a class="headerlink" href="#function-setlogverboseenabled" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">RAYX_API</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogVerboseEnabled</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogVerboseEnabled</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">enabled</span>
 </span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
@@ -3507,7 +3553,7 @@
 <hr>
 
 <h3 id="function-setlogwarningsenabled">function setLogWarningsEnabled<a class="headerlink" href="#function-setlogwarningsenabled" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">RAYX_API</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogWarningsEnabled</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">setLogWarningsEnabled</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">enabled</span>
 </span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
@@ -3524,7 +3570,7 @@
 
 <h3 id="function-writecsv">function writeCsv<a class="headerlink" href="#function-writecsv" title="Permanent link">&para;</a></h3>
 <p><em>writes every attribute that holds data</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="n">RAYX_API</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">writeCsv</span><span class="w"> </span><span class="p">(</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="kt">void</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">writeCsv</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">filesystem</span><span class="o">::</span><span class="n">path</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">filepath</span><span class="p">,</span>
 </span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Rays</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">rays</span>
 </span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="p">)</span><span class="w"> </span>

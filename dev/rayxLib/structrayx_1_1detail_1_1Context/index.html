@@ -2816,9 +2816,11 @@
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>everything the conversion needs while it walks the ir:
-* the host side of the core model, one buffer per field of <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>model_core::TraceParams</strong></a>. filled by the <a href="../namespacerayx_1_1detail/#function-collect"><strong>collect()</strong></a> overloads.
-* the device buffers that the core model points into. they are handed over to the returned <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>model_core::TraceParams</strong></a>.</p>
+<p>everything the conversion needs while it walks the ir:</p>
+<ul>
+<li>the host side of the core model, one buffer per field of <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>model_core::TraceParams</strong></a>. filled by the <a href="../namespacerayx_1_1detail/#function-collect"><strong>collect()</strong></a> overloads.</li>
+<li>the device buffers that the core model points into. they are handed over to the returned <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>model_core::TraceParams</strong></a>.</li>
+</ul>
 <p>all copies to the device are async, so every host buffer they read from lives here and dies only after alpaka::wait(q). </p>
 <h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="variable-d_coatings">variable d_coatings<a class="headerlink" href="#variable-d_coatings" title="Permanent link">&para;</a></h3>
