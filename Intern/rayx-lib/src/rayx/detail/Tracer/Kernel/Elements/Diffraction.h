@@ -23,18 +23,18 @@ ALPAKA_FN_ACC double bessel1(double v);
  *  calculates the Bessel diffraction effects on circular slits and on circular zoneplates
  *  @param diameter diameter of the opening (mm)
  *  @param wl wavelength (nm)
- *  @param dphi, dpsi angles of diffracted ray
- *  @return results stored in dphi, dpsi (inout)
+ *  @param dx, dz changes of the direction's components in the plane of the opening
+ *  @return results stored in dx, dz (inout)
  */
-ALPAKA_FN_ACC void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng);
+ALPAKA_FN_ACC void bessel_diff(double diameter, double wl, double& __restrict dx, double& __restrict dz, Rng& __restrict rng);
 
 /**
  *  calculates fraunhofer diffraction effects on rectangular slits
  *  @param dim dimension (x or y) (mm)
  *  @param wl wavelength (nm)
- *  @param dAngle diffraction angle (inout)
- *  @return result stored in dAngle
+ *  @param shift change of the direction's component along this dimension (inout)
+ *  @return result stored in shift
  */
-ALPAKA_FN_ACC void fraun_diff(double dim, double wl, double& __restrict dAngle, Rng& __restrict rng);
+ALPAKA_FN_ACC void fraun_diff(double dim, double wl, double& __restrict shift, Rng& __restrict rng);
 
 }  // namespace rayx::detail::kernel

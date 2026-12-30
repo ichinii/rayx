@@ -41,12 +41,12 @@ calculates the Bessel diffraction effects on circular slits and on circular
 zoneplates
 @params:	diameter	diameter of the opening (mm)
             wl			wavelength (nm)
-            dphi, dpsi  angles of diffracted ray
+            dx, dz      changes of the direction's components in the plane of the opening
 @returns
-    results stored in dphi, dpsi (inout)
+    results stored in dx, dz (inout)
 */
 ALPAKA_FN_ACC
-void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng) {
+void bessel_diff(double diameter, double wl, double& __restrict dx, double& __restrict dz, Rng& __restrict rng) {
     double b     = glm::abs(diameter) * 1e06;
     double ximax = 5.0 * wl / b;
 
@@ -55,9 +55,9 @@ void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __
     while (c < 0) {  // while c = wd - rn1[2] < 0 continue
         for (int i = 0; i < 3; i++) { rn1[i] = rng.nextDouble(); }
 
-        dphi      = rn1[0] * ximax;
-        dpsi      = rn1[1] * ximax;
-        double xi = sqrt(dphi * dphi + dpsi * dpsi);
+        dx        = rn1[0] * ximax;
+        dz        = rn1[1] * ximax;
+        double xi = sqrt(dx * dx + dz * dz);
         double u  = PI * b * xi / wl;
         double wd = 1;
         if (u != 0) {
@@ -68,19 +68,19 @@ void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __
     }
 
     // 50% neg/pos sign
-    dphi = glm::sign(rng.nextDouble() - 0.5) * dphi;
-    dpsi = glm::sign(rng.nextDouble() - 0.5) * dpsi;
+    dx = glm::sign(rng.nextDouble() - 0.5) * dx;
+    dz = glm::sign(rng.nextDouble() - 0.5) * dz;
 }
 
 /**
  * calculates fraunhofer diffraction effects on rectangular slits
  * @param dim		dimension (x or y) (mm)
  * @param wl			wavelength (nm)
- * @param dAngle 	diffraction angle (inout)
- * @return result stored in dAngle
+ * @param shift		change of the direction's component along this dimension (inout)
+ * @return result stored in shift
  */
 ALPAKA_FN_ACC
-void fraun_diff(double dim, double wl, double& __restrict dAngle, Rng& __restrict rng) {
+void fraun_diff(double dim, double wl, double& __restrict shift, Rng& __restrict rng) {
     if (dim == 0) return;        // no diffraction in this direction
     double b   = dim * 1e06;     // slit opening
     double div = 10.0 * wl / b;  // up to 2nd maximum
@@ -89,8 +89,8 @@ void fraun_diff(double dim, double wl, double& __restrict dAngle, Rng& __restric
     double c = -1;
     while (c < 0) {  // while c = wd - uni[1] < 0 continue
         for (int i = 0; i < 2; i++) { rna[i] = rng.nextDouble(); }
-        dAngle    = (rna[0] - 0.5) * div;
-        double u  = PI * b * glm::sin(dAngle) / wl;
+        shift     = (rna[0] - 0.5) * div;
+        double u  = PI * b * shift / wl;
         double wd = 1;
         if (u != 0) {
             wd = glm::sin(u) / u;

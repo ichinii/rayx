@@ -11,7 +11,6 @@
 #include "rayx/detail/Tracer/Kernel/Elements/LineDensity.h"
 #include "rayx/detail/Tracer/Kernel/Elements/Refrac.h"
 #include "rayx/detail/Tracer/Kernel/Elements/RefractiveIndex.h"
-#include "rayx/detail/Tracer/Kernel/Elements/SphericalCoords.h"
 #include "rayx/detail/Tracer/Kernel/EventType.h"
 #include "rayx/detail/Tracer/Kernel/Rng.h"
 #include "rayx/detail/Tracer/Kernel/Throw.h"
@@ -90,29 +89,29 @@ void behaveSlit(Ray& __restrict ray, const model_core::SlitBehavior& __restrict 
         return;
     }
 
-    double phi;
-    double psi;
-    directionToSphericalCoords(ray.direction, phi, psi);
+    // An opening in the xz plane spreads the components of the wave vector in this plane, each by the pattern of the opening's
+    // full extent, also if it is tilted against the ray. The component along y follows from the wavelength. In units of the
+    // wave number, these are the components of the direction.
+    const auto incident     = ray.direction;
+    const double wavelength = energyToWaveLength(ray.energy);
+    if (!(wavelength > 0)) return;
 
-    double dPhi       = 0;
-    double dPsi       = 0;
-    double wavelength = energyToWaveLength(ray.energy);
-
-    // this was previously called "diffraction"
-    if (wavelength > 0) {
+    double x, z, y2;
+    do {
+        double dx = 0;
+        double dz = 0;
         if (const auto* rect = std::get_if<model_core::RectArea>(&openingArea)) {
-            fraun_diff(rect->width, wavelength, dPhi, ray.rng);
-            fraun_diff(rect->height, wavelength, dPsi, ray.rng);
+            fraun_diff(rect->width, wavelength, dx, ray.rng);
+            fraun_diff(rect->height, wavelength, dz, ray.rng);
         } else if (const auto* ellipse = std::get_if<model_core::EllipseArea>(&openingArea)) {
-            bessel_diff(ellipse->verticalDiameter, wavelength, dPhi, dPsi, ray.rng);
+            bessel_diff(ellipse->verticalDiameter, wavelength, dx, dz, ray.rng);
         }
-    }
+        x  = incident.x + dx;
+        z  = incident.z + dz;
+        y2 = 1 - x * x - z * z;
+    } while (!(y2 > 0));  // such a wave does not leave the slit
 
-    phi += dPhi;
-    psi += dPsi;
-
-    const auto incident = ray.direction;
-    sphericalCoordsToDirection(phi, psi, ray.direction);
+    ray.direction      = glm::dvec3(x, incident.y < 0 ? -glm::sqrt(y2) : glm::sqrt(y2), z);
     ray.electric_field = rotateFieldWithDirection(ray.electric_field, incident, ray.direction);
 }
 
