@@ -89,7 +89,8 @@ ElementScatteringFactors loadNffTable(std::string_view elementSymbol) {
             continue;
         }
         // er, mg and pt repeat an energy at an absorption edge, and er steps back once. a trace
-        // binary searches these, so a zero-width interval would interpolate to NaN.
+        // binary searches these, so a zero-width interval would interpolate to NaN. not worth a warning: nobody
+        // using rayx can change its tables.
         if (!table.energies.empty() && energy <= table.energies.back()) {
             ++outOfOrder;
             continue;
@@ -101,12 +102,9 @@ ElementScatteringFactors loadNffTable(std::string_view elementSymbol) {
 
     if (table.energies.empty()) throw InvalidInputError() << "the nff table '" << path.string() << "' holds no usable row";
 
-    if (outOfOrder > 0)
-        RAYX_WARN << "dropped " << outOfOrder << " row(s) of the nff table of '" << elementSymbol
-                  << "' whose energy did not increase; the file has duplicate energies";
     RAYX_VERB << "read " << table.energies.size() << " scattering factors of '" << elementSymbol << "' from " << path.filename().string()
               << ", covering " << table.energies.front() << " - " << table.energies.back() << " eV (" << noValue
-              << " row(s) without an f1 value skipped)";
+              << " row(s) without an f1 value skipped, " << outOfOrder << " whose energy did not increase)";
 
     return table;
 }
