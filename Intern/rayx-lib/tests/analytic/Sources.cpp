@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <vector>
@@ -366,6 +367,66 @@ TEST_P(Analytic_DipoleSource, ElectronBeamDivergenceAddsInQuadrature) {
     for (const double divergence : {50.0, 300.0, 1000.0}) {
         const auto [total, totalError] = variance(angles(divergence));
         EXPECT_NEAR(total, radiation + divergence * divergence, K_SIGMA * std::hypot(radiationError, totalError)) << divergence << " urad";
+    }
+}
+
+/**
+ *  Within the band, the energies follow the power per bandwidth of the Schwinger spectrum,
+ *      G1(y) = y int_y^inf K_5/3(x) dx = y int_0^inf exp(-y cosh t) cosh(5 t / 3) / cosh(t) dt,   y = E / E_c
+ *  (the inner integral over x done), here at both ends of it, far below and above the critical energy. A tolerance of 1 % for the source's
+ *  table and series is added to the statistical one. Every ray has the intensity 1: the density of the rays holds the spectrum
+ *  and the angles.
+ */
+TEST_P(Analytic_DipoleSource, EnergiesFollowTheSpectrumAndIntensitiesAreOne) {
+    constexpr double criticalEnergy = 2.505;  // [keV]
+    const auto g1                   = [](const double y) {
+        constexpr double h = 0.02;
+        double sum         = 0.5 * std::exp(-y);
+        for (int i = 1; y * std::cosh(h * i) < 60.0; ++i) sum += std::exp(-y * std::cosh(h * i)) * std::cosh(5.0 / 3.0 * h * i) / std::cosh(h * i);
+        return y * h * sum;
+    };
+
+    struct Band {
+        double from, to;  ///< in critical energies
+    };
+    for (const auto& band : {Band{2e-5, 3e-4}, Band{5e-4, 2e-3}, Band{0.1, 2}, Band{9, 12}}) {
+        SCOPED_TRACE(testing::Message() << "from " << band.from << " to " << band.to << " critical energies");
+        const double unit = criticalEnergy * 1000;
+        const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
+                                         .numRays                        = 50000,
+                                         .bendingRadius                  = 4.35,
+                                         .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
+                                         .width                          = 0.0,
+                                         .height                         = 0.0,
+                                         .electronEnergy                 = 1.7,
+                                         .criticalEnergy                 = criticalEnergy,
+                                         .photonEnergy                   = (band.from + band.to) / 2 * unit,
+                                         .verticalElectronBeamDivergence = 0.0,
+                                         .energySpread                   = (band.to - band.from) * unit,
+                                         .horizontalDivergence           = 1e-3};
+        const auto rays   = trace(Beamline{{source}}, GetParam());
+        const auto events = emissions(rays);
+        ASSERT_EQ(events.size(), 50000u);
+
+        constexpr int bins = 8, steps = 50;
+        std::vector<double> expected(bins, 0.0);
+        double total = 0;
+        for (int k = 0; k < bins; ++k) {
+            for (int j = 0; j < steps; ++j) expected[k] += g1(band.from + (band.to - band.from) * (k + (j + 0.5) / steps) / bins);
+            total += expected[k];
+        }
+        std::vector<int> observed(bins, 0);
+        for (const int i : events) {
+            const double position = (rays.energy[i] / unit - band.from) / (band.to - band.from);
+            ++observed[std::clamp(static_cast<int>(position * bins), 0, bins - 1)];
+            ASSERT_NEAR(intensity(field(rays, i)), 1.0, 1e-12);
+        }
+        for (int k = 0; k < bins; ++k) {
+            const double p = expected[k] / total;
+            EXPECT_NEAR(static_cast<double>(observed[k]) / static_cast<double>(events.size()), p,
+                        0.01 * p + K_SIGMA * standardErrorOfFraction(p, events.size()))
+                << "bin " << k;
+        }
     }
 }
 

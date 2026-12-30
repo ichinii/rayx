@@ -91,10 +91,12 @@ ALPAKA_FN_ACC double schwinger(const double energy, const double gamma, const do
     const double y0 = energy / criticalEnergy / 1000;  // critical energy in keV
     double g0       = 0.0;
     if (y0 > 0) {
-        // TODO: this asymptote is overwritten below, and would read exp(-y0) rather than a power of the elementary charge
-        if (y0 > 10) g0 = 0.777 * glm::sqrt(y0) * glm::pow(ELEMENTARY_CHARGE, -y0);
-        if (y0 < 1.e-4)
-            g0 = 1.333 * glm::pow(y0, 1.0 / 3.0);
+        // beyond the table the first terms of G0's series at 0 and at infinity, within 0.2 % of it. The first series starts
+        // at the table's second entry already: the entry at 1e-4 is 2 % too small
+        if (y0 < 1.e-3)
+            g0 = 2.1495282 * glm::pow(y0, 1.0 / 3.0) - PI / glm::sqrt(3.0) * y0;
+        else if (y0 > 10)
+            g0 = glm::sqrt(PI / 2 * y0) * glm::exp(-y0) * (1 + 55.0 / 72.0 / y0 - 10151.0 / 10368.0 / (y0 * y0));
         else
             g0 = glm::exp(schwingerInterpolation(glm::log(y0)));
     }
@@ -239,7 +241,7 @@ ALPAKA_FN_ACC double sampleEnergy(const model_core::DipoleSource& __restrict sou
 }
 
 /**
- *  a vertical angle [rad] and its Stokes vector: the angle of the radiation to the electron that emits it, after the
+ *  a vertical angle [rad] and its Stokes vector, of intensity 1: the angle of the radiation to the electron that emits it, after the
  *  radiation's angular distribution at `energy` by rejection against maxIntensity, plus the electron's own angle
  */
 ALPAKA_FN_ACC PsiAndStokes samplePsiAndStokes(const model_core::DipoleSource& __restrict source, const double energy, Rng& __restrict rng) {
@@ -256,32 +258,37 @@ ALPAKA_FN_ACC PsiAndStokes samplePsiAndStokes(const model_core::DipoleSource& __
     const double electronPsi = rng.nextDoubleNormal(0.0, sigma, -4.5 * sigma, 4.5 * sigma);
 
     result.psi = result.psi * 1e-3 + electronPsi * 1e-6;  // mrad, urad -> rad
+    // the density of the rays follows the radiation's intensity, so every ray carries the same one
+    result.stokes /= result.stokes[0];
     return result;
 }
 
 }  // namespace
 
 model_core::DipoleSource toCoreDipoleSource(const model_ir::DipoleSource& source) {
+    // a field added to the ir does not compile until it is looked at here, see model_ir_to_core.h
+    const auto& [globalTransform, numRays, bendingRadius, electronEnergyOrientation, width, height, electronEnergy, criticalEnergy, photonEnergy,
+                 verticalElectronBeamDivergence, energySpread, horizontalDivergence] = source;
+
     const double factorElectronEnergy = ELECTRON_VOLT * 1.0e9 / (ELECTRON_MASS * std::pow(SPEED_OF_LIGHT, 2));
 
     auto core = model_core::DipoleSource{
-        .bendingRadius                  = source.bendingRadius,
-        .electronEnergyOrientation      = source.electronEnergyOrientation,
-        .width                          = source.width,
-        .height                         = source.height,
-        .electronEnergy                 = source.electronEnergy,
-        .criticalEnergy                 = source.criticalEnergy,
-        .photonEnergy                   = source.photonEnergy,
-        .verticalElectronBeamDivergence = source.verticalElectronBeamDivergence,
-        .energySpread                   = source.energySpread,
-        .horizontalDivergence           = source.horizontalDivergence,
-        .gamma                          = std::fabs(source.electronEnergy) * factorElectronEnergy,
+        .bendingRadius                  = bendingRadius,
+        .electronEnergyOrientation      = electronEnergyOrientation,
+        .width                          = width,
+        .height                         = height,
+        .electronEnergy                 = electronEnergy,
+        .criticalEnergy                 = criticalEnergy,
+        .photonEnergy                   = photonEnergy,
+        .verticalElectronBeamDivergence = verticalElectronBeamDivergence,
+        .energySpread                   = energySpread,
+        .horizontalDivergence           = horizontalDivergence,
+        .gamma                          = std::fabs(electronEnergy) * factorElectronEnergy,
         .maxFlux                        = 0.0,
         .maxIntensity                   = 0.0,
     };
-    core.maxIntensity = maxIntensity(source.photonEnergy, source.energySpread, core.gamma, source.electronEnergy, source.criticalEnergy,
-                                     source.electronEnergyOrientation);
-    core.maxFlux      = maxFlux(source.photonEnergy, source.energySpread, source.criticalEnergy, core.gamma);
+    core.maxIntensity = maxIntensity(photonEnergy, energySpread, core.gamma, electronEnergy, criticalEnergy, electronEnergyOrientation);
+    core.maxFlux      = maxFlux(photonEnergy, energySpread, criticalEnergy, core.gamma);
     return core;
 }
 

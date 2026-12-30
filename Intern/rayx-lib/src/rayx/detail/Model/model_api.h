@@ -471,7 +471,7 @@ enum class ElectronEnergyOrientation { Clockwise, Counterclockwise };
 
 /// a bending magnet: synchrotron radiation from electrons on a circular arc. The energies are drawn after the Schwinger
 /// spectrum, the vertical angle and polarization after the radiation's angular distribution, folded with the electron
-/// beam's vertical divergence
+/// beam's vertical divergence. The density of the rays follows the radiated power, and every ray has the intensity 1
 struct DipoleSource {
     glm::dmat4 globalTransform;  ///< as `PointSource::globalTransform`
 
