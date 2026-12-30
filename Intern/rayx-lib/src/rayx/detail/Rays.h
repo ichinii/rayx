@@ -138,11 +138,15 @@ inline std::ostream& operator<<(std::ostream& os, const RayAttrMask mask) {
 /**
  *  The events of a trace, one column per attribute; an attribute that was not recorded has an empty column.
  *
+ *  The order of the events is not specified. It depends on TraceParams::maxBatchSize: select and sort events by their
+ *  columns, never by their position.
+ *
  *  Per event:
  *  - path_id: a running number over the rays of a trace, the sources' rays one after another in beamline order, each
  *    source's rays in its own order. In sequential tracing there is one source, so it is the ray's index there.
- *  - path_event_id: counts the events of a path up from 0, without gaps. Event 0 is the emission at the source
- *    (EventType::Emitted), then one event per element hit. A ray ends when it hits no more element: in sequential
+ *  - path_event_id: counts the recorded events of a path up from 0, without gaps. Event 0 is the emission at the source
+ *    (EventType::Emitted), then one event per element hit. Events that TraceParams::objectRecordMask leaves out are not
+ *    counted: without the source, event 0 is the first recorded hit. A ray ends when it hits no more element: in sequential
  *    tracing at the first element it misses, in non-sequential tracing when no element is ahead of it. Nothing is
  *    recorded for the miss. Absorbed ends a path, and so does BeyondHorizon: at a grating, zone plate or asymmetrically cut
  *    crystal, where the diffracted wave does not exist for the ray.

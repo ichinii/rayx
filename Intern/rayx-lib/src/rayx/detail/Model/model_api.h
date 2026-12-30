@@ -373,8 +373,8 @@ using ProductDistribution = std::variant<double, ValuesDistribution, LinSpaceDis
 
 /**
  *  randomly sampled source: every ray's attributes are drawn independently from the distributions. Can create coherent
- *  plane or spherical waves. The draws depend only on the trace's seed and the ray's index, so the same seed gives the
- *  same rays.
+ *  plane or spherical waves. The draws depend only on the trace's seed, the ray's index and the total number of
+ *  rays of all sources, so the same trace gives the same rays. A trace with more rays does not continue one with fewer.
  */
 struct PointSource {
     /// maps the local frame to the global one, the source emitting along local +z; a rigid motion, as `SurfaceElement::globalTransform`
