@@ -22,7 +22,8 @@ bool inArea(const model_core::Area& __restrict area, const double x, const doubl
         const double z_min = -rect->height / 2.0;
         const double z_max = rect->height / 2.0;
 
-        return !(x <= x_min || x >= x_max || z <= z_min || z >= z_max);
+        // false for NaN, as for the other areas
+        return x > x_min && x < x_max && z > z_min && z < z_max;
     }
 
     if (const auto* trapezoid = std::get_if<model_core::TrapezoidArea>(&area)) {

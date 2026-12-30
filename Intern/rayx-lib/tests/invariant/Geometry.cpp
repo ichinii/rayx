@@ -100,6 +100,23 @@ TEST_P(Invariant_Mirror, LawOfReflectionOnFlatMirror) {
     }
 }
 
+/**
+ *  A ray parallel to a flat surface never crosses it, so it misses: beside the surface, and also when it runs exactly in
+ *  the surface, where no single point is the hit. It must not be recorded at infinity or NaN.
+ */
+TEST_P(Invariant_Mirror, RaysParallelToAFlatSurfaceMiss) {
+    for (const double height : {0.0, 1.0, -1.0}) {
+        for (const auto& area : {Area{UnlimitedArea{}}, Area{RectArea{10, 10}}, Area{EllipseArea{10, 10}}, Area{TrapezoidArea{10, 10, 10}}}) {
+            SCOPED_TRACE("height " + std::to_string(height) + ", area " + std::to_string(area.index()));
+            Beamline b;
+            b.objects.push_back(pointSource(1));
+            b.objects.push_back(surface(placeRotatedAboutX({0, height, 1000}, 0.0), goldMirror(), FlatCurvature{}, area));
+            const auto rays = trace(b, GetParam());
+            EXPECT_EQ(rays.size(), 1) << "only the emission";
+        }
+    }
+}
+
 namespace {
 
 /// traces a single curved gold mirror at 0.05 rad grazing, 1 m from the source
