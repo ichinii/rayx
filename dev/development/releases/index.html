@@ -2556,10 +2556,9 @@ rest.</p>
 <li>It shows the section <code>## Unreleased</code> and the commits since the last release. Look for a change that is missing. An empty section
    stops the release.</li>
 <li>It checks the CI of the commit, if <a href="https://cli.github.com/"><code>gh</code></a> is installed.</li>
-<li>It turns <code>## Unreleased</code> into the section of the version, sets the version in <code>CMakeLists.txt</code>, commits and tags.</li>
+<li>It turns <code>## Unreleased</code> into the section of the version, sets the version in <code>CMakeLists.txt</code> and <code>flake.nix</code>, commits and tags.</li>
 <li>After your yes, it pushes commit and tag together.</li>
 </ol>
-<p><code>version</code> in <code>flake.nix</code> is not changed by the script. Update it in a pull request before.</p>
 <p>If you say no to the push, the script prints the command to push later, and the one to undo the release.</p>
 <h2 id="version-numbers">Version numbers<a class="headerlink" href="#version-numbers" title="Permanent link">&para;</a></h2>
 <p><code>major.minor.patch</code>. The documentation keeps one version per major number: <code>v1.2.3</code> replaces the pages of <code>v1.2.2</code> and shows as

@@ -2734,18 +2734,18 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 </tr>
 <tr>
 <td><a href="#sphere-and-cylinder"><code>SphereCurvature</code></a></td>
-<td>verified, concave</td>
-<td><strong>wrong</strong> for a radius &lt; 0</td>
+<td>verified, both signs</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#sphere-and-cylinder"><code>CylinderCurvature</code></a></td>
 <td>verified, both signs</td>
-<td><strong>wrong</strong> for a radius of 0</td>
+<td></td>
 </tr>
 <tr>
 <td><a href="#toroid"><code>ToroidCurvature</code></a></td>
-<td>verified for small radii</td>
-<td><strong>loses rays</strong> if <code>longRadius</code> / sin θ is above 10⁷ mm, and near normal incidence; <code>Convex</code> turns only the short radius</td>
+<td>verified</td>
+<td><strong>loses rays</strong> near normal incidence; <code>Convex</code> turns only the short radius</td>
 </tr>
 <tr>
 <td><a href="#ellipsoid"><code>EllipsoidCurvature</code></a></td>
@@ -2769,7 +2769,7 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 </tr>
 <tr>
 <td><a href="#cubic"><code>CubicCurvature</code></a></td>
-<td><strong>wrong</strong>, do not use</td>
+<td>hits and reflection verified</td>
 <td></td>
 </tr>
 </tbody>
@@ -2839,13 +2839,6 @@ R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 
 </div>
 </div>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Large toroids lose rays</p>
-<p>If <code>longRadius</code> / sin θ, θ the grazing angle, is above about 10⁷ mm, RAYX misses the toroid with a part of the rays, at random
-and without a message. A collimating toroid at 1.5° loses none at 3 m from the source, 21 % at 5 m and 55 % at 10 m. Check
-that every ray that must hit it has an event there. An <a href="#ellipsoid">ellipsoid</a> or <a href="#paraboloid">paraboloid</a> of the same size does not
-lose any.</p>
-</div>
 <p>The hits satisfy</p>
 <div class="arithmatex">\[
 x^2 + \left(\sqrt{(y - R)^2 + z^2} - (R \mp \rho)\right)^2 = \rho^2
@@ -2886,9 +2879,9 @@ x^2 + \left(\sqrt{(y - R)^2 + z^2} - (R \mp \rho)\right)^2 = \rho^2
 </tbody>
 </table>
 <p>The cylinder's field <code>direction</code> takes <code>CylinderDirection.LongRadiusR</code> or <code>CylinderDirection.ShortRadiusRho</code>.</p>
-<p>A positive radius is concave. The cylinder is convex for a negative one; for a convex sphere use a
-<a href="#quadric">quadric</a>. The other fields, <code>incidenceAngle</code>, <code>entranceArmLength</code> and <code>exitArmLength</code>, have no effect, but must be given: RAYX does not compute the
-radius for you.</p>
+<p>A positive radius is concave, a negative one convex.</p>
+<p>For a cylinder with <code>radius</code> 0, RAYX <a href="#choosing-the-radii">chooses the radius</a> that images <code>entranceArmLength</code> onto <code>exitArmLength</code> at the grazing
+angle <code>incidenceAngle</code>; none of the three may be 0 then. With any other radius they have no effect, but must be given.</p>
 <h2 id="ellipsoid-and-paraboloid">Ellipsoid and paraboloid<a class="headerlink" href="#ellipsoid-and-paraboloid" title="Permanent link">&para;</a></h2>
 <p><img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel" src="../../res/elements/curvatures-conics-light.svg#only-light" />
 <img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel" src="../../res/elements/curvatures-conics-dark.svg#only-dark" /></p>
@@ -3066,12 +3059,16 @@ goes from <span class="arithmatex">\(F &gt; 0\)</span> to <span class="arithmate
 <p>The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics. This is why they
 cannot be hit <a href="../#front-and-back">from behind</a>.</p>
 <h2 id="cubic">Cubic<a class="headerlink" href="#cubic" title="Permanent link">&para;</a></h2>
-<p>A quadric with six more terms of third order.</p>
-<div class="admonition warning">
-<p class="admonition-title">Do not use <code>CubicCurvature</code></p>
-<p>Every hit is recorded at x = 0, and the normal ignores the terms of third order, so rays are reflected in wrong
-directions.</p>
-</div>
+<p>A <a href="#quadric">quadric</a> with six more terms of third order. The surface is</p>
+<div class="arithmatex">\[
+F + b_{12} x^2 y + b_{13} x^2 z + b_{21} x y^2 + b_{23} y^2 z + b_{31} x z^2 + b_{32} y z^2 = 0
+\]</div>
+<p>with <span class="arithmatex">\(F\)</span> and its coefficients <span class="arithmatex">\(a_{ij}\)</span> as above. <code>psi</code> turns the surface about x: the coefficients belong to coordinates that are
+rotated against the element's by this angle,</p>
+<div class="arithmatex">\[
+y' = y \cos\psi - z \sin\psi \qquad z' = z \cos\psi + y \sin\psi
+\]</div>
+<p>A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, from either side, so there is no <code>icurv</code>.</p>
 <p>Reference: <a href="../../reference/#elements">all curvatures</a></p>
 
 

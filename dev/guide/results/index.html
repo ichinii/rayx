@@ -2702,7 +2702,7 @@ event.</p>
 <td><code>order</code></td>
 <td></td>
 <td>4</td>
-<td>diffraction order at a grating or zone plate, otherwise 0; at <code>Absorbed</code> still that of the element before</td>
+<td>diffraction order at a grating or zone plate, otherwise 0</td>
 </tr>
 <tr>
 <td><code>object_id</code></td>
@@ -2830,10 +2830,6 @@ files hold the names.</p>
 <code>Absorbed</code> and <code>BeyondHorizon</code> are those of the arriving ray, its intensity is not 0. Leave these events out when you sum
 the light behind an element. For the size of the beam in front of a slit, include <code>Absorbed</code>: a stopped ray is recorded
 where it hit the blade.</p>
-<div class="admonition warning">
-<p class="admonition-title">Direction at <code>BeyondHorizon</code> on curved gratings</p>
-<p>On a curved surface the recorded direction is currently wrong. Position and event type are right.</p>
-</div>
 <h2 id="intensity">Intensity<a class="headerlink" href="#intensity" title="Permanent link">&para;</a></h2>
 <p>The intensity of a ray is <span class="arithmatex">\(I = |E_x|^2 + |E_y|^2 + |E_z|^2\)</span>, a weight without a unit: only ratios mean something. The transmission of
 a beamline up to an element compares it with the emitted intensity <span class="arithmatex">\(I_0\)</span> of the same ray, averaged over all <span class="arithmatex">\(N\)</span> emitted rays:</p>
