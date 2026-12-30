@@ -909,6 +909,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#constant-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A constant refractive index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-the-tables-are" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2507,6 +2518,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#constant-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A constant refractive index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-the-tables-are" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2551,8 +2573,28 @@
 
 
 <h1 id="materials">Materials<a class="headerlink" href="#materials" title="Permanent link">&para;</a></h1>
-<p>A <code>Material</code> is a chemical formula and a density. <a href="../../elements/mirrors/">Mirrors</a>, their coatings and
-<a href="../../elements/foils/">foils</a> have one. RAYX computes the refractive index from it.</p>
+<p><a href="../../elements/mirrors/">Mirrors</a>, their coatings and <a href="../../elements/foils/">foils</a> are made of a <code>Material</code>. There are two ways to give one:</p>
+<table>
+<thead>
+<tr>
+<th><code>Material</code></th>
+<th>You give</th>
+<th>Refractive index</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChemicalMaterial</code></td>
+<td>a formula and a density</td>
+<td>computed for each photon energy</td>
+</tr>
+<tr>
+<td><a href="#constant-index"><code>ConstantRefractiveIndex</code></a></td>
+<td>the index</td>
+<td>the same at every photon energy</td>
+</tr>
+</tbody>
+</table>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">C++</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2564,8 +2606,11 @@
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">gold_film</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">thin</span><span class="o">.</span><span class="n">Au</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># your own</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">measured_film</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">Material</span><span class="p">(</span><span class="n">formula</span><span class="o">=</span><span class="s2">"Au"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">18.7</span><span class="p">)</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">nickel_vanadium</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">Material</span><span class="p">(</span><span class="n">formula</span><span class="o">=</span><span class="s2">"Ni12V"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">8.6</span><span class="p">)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">measured_film</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">ChemicalMaterial</span><span class="p">(</span><span class="n">formula</span><span class="o">=</span><span class="s2">"Au"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">18.7</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">nickel_vanadium</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">ChemicalMaterial</span><span class="p">(</span><span class="n">formula</span><span class="o">=</span><span class="s2">"Ni12V"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">8.6</span><span class="p">)</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># reflects everything</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">no_loss</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">IdealConductor</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2574,12 +2619,16 @@
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">goldFilm</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">materials</span><span class="o">::</span><span class="n">thin</span><span class="o">::</span><span class="n">Au</span><span class="p">;</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">// your own</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">measuredFilm</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="p">{.</span><span class="n">formula</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Au"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">density</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">18.7</span><span class="p">};</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">nickelVanadium</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="p">{.</span><span class="n">formula</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ni12V"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">density</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">8.6</span><span class="p">};</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">measuredFilm</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ChemicalMaterial</span><span class="p">{.</span><span class="n">formula</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Au"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">density</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">18.7</span><span class="p">};</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">nickelVanadium</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ChemicalMaterial</span><span class="p">{.</span><span class="n">formula</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ni12V"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">density</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">8.6</span><span class="p">};</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">// reflects everything</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">noLoss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">materials</span><span class="o">::</span><span class="n">IdealConductor</span><span class="p">;</span>
 </span></code></pre></div>
 </div>
 </div>
 </div>
+<p>A <code>ChemicalMaterial</code> has two fields:</p>
 <table>
 <thead>
 <tr>
@@ -2715,11 +2764,42 @@ and the same at 60 keV as at 30 keV.</p>
 </div>
 <p>RAYX has no function that returns the range. Its verbose log (<code>rayx.set_log_verbose_enabled(True)</code>) names the range of
 each element when it first reads the table.</p>
+<h2 id="constant-index">A constant refractive index<a class="headerlink" href="#constant-index" title="Permanent link">&para;</a></h2>
+<p><code>ConstantRefractiveIndex</code> has one field, <code>refractiveIndex</code>: the complex number <span class="arithmatex">\(n + ik\)</span>, not 0, with <span class="arithmatex">\(k \ge 0\)</span>. It holds at every
+photon energy. Two are predefined:</p>
+<table>
+<thead>
+<tr>
+<th><code>rayx.materials</code></th>
+<th><span class="arithmatex">\(n + ik\)</span></th>
+<th>As a substrate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IdealConductor</code></td>
+<td>10⁻¹⁰ + 99999i, as RAY-UI's "100%"</td>
+<td>a mirror without loss</td>
+</tr>
+<tr>
+<td><code>Vacuum</code></td>
+<td>1</td>
+<td>a foil without loss</td>
+</tr>
+</tbody>
+</table>
+<p>Both also work under a <a href="../../elements/mirrors/">coating</a>: then only the layers absorb.</p>
+<div class="admonition warning">
+<p class="admonition-title">Circular light</p>
+<p>An ideal conductor reverses the handedness of circular light at every angle: V changes its <a href="../polarization/">sign</a>. A real mirror
+at a grazing angle keeps it, gold at 500 eV and 2 mrad for example.</p>
+</div>
 <h2 id="where-the-tables-are">Where the tables are<a class="headerlink" href="#where-the-tables-are" title="Permanent link">&para;</a></h2>
 <p>The tables are text files in <code>Data/nff/</code>, one per element, which RAYX <a href="../../installation/#rayxs-data">finds by itself</a> in most
 setups. To use other scattering factors, copy <code>nff/</code> into a directory of your own, edit the files, and call
 <code>rayx.add_data_directory</code> with your directory, the one that holds <code>nff/</code>, before the first trace.</p>
-<p>Reference: <a href="../../rayxLib/structrayx_1_1Material/"><code>Material</code></a></p>
+<p>Reference: <a href="../../rayxLib/structrayx_1_1ChemicalMaterial/"><code>ChemicalMaterial</code></a>,
+<a href="../../rayxLib/structrayx_1_1ConstantRefractiveIndex/"><code>ConstantRefractiveIndex</code></a></p>
 
 
 

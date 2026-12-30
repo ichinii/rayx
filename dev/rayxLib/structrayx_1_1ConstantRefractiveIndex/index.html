@@ -12,7 +12,7 @@
         <meta name="author" content="Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)">
       
       
-        <link rel="canonical" href="https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1Material/">
+        <link rel="canonical" href="https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1ConstantRefractiveIndex/">
       
       
       
@@ -25,7 +25,7 @@
     
     
       
-        <title>Struct rayx::Material - RAYX</title>
+        <title>Struct rayx::ConstantRefractiveIndex - RAYX</title>
       
     
     
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#struct-rayxmaterial" class="md-skip">
+        <a href="#struct-rayxconstantrefractiveindex" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Struct rayx::Material
+              Struct rayx::ConstantRefractiveIndex
             
           </span>
         </div>
@@ -2372,17 +2372,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#public-types" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Public Types
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#public-attributes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2394,41 +2383,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#public-types-documentation" class="md-nav__link">
+  <a href="#public-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Public Types Documentation
+        Public Functions
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Public Types Documentation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#typedef-density" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        typedef Density
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#typedef-formula" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        typedef Formula
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2445,21 +2406,38 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#variable-density" class="md-nav__link">
+  <a href="#variable-refractiveindex" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable density
+        variable refractiveIndex
       
     </span>
   </a>
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#variable-formula" class="md-nav__link">
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#public-functions-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable formula
+        Public Functions Documentation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Public Functions Documentation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#function-operator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function operator==
       
     </span>
   </a>
@@ -2488,7 +2466,7 @@
 
 
   
-    <a href="https://github.com/hz-b/rayx/edit/master/docs/rayxLib/structrayx_1_1Material.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/hz-b/rayx/edit/master/docs/rayxLib/structrayx_1_1ConstantRefractiveIndex.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -2497,34 +2475,19 @@
     
       
     
-    <a href="https://github.com/hz-b/rayx/raw/master/docs/rayxLib/structrayx_1_1Material.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/hz-b/rayx/raw/master/docs/rayxLib/structrayx_1_1ConstantRefractiveIndex.md" title="View source of this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
-<h1 id="struct-rayxmaterial">Struct rayx::Material<a class="headerlink" href="#struct-rayxmaterial" title="Permanent link">&para;</a></h1>
-<p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="./"><strong>Material</strong></a></p>
-<h2 id="public-types">Public Types<a class="headerlink" href="#public-types" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: right;">Type</th>
-<th style="text-align: left;">Name</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">typedef double</td>
-<td style="text-align: left;"><a href="#typedef-density"><strong>Density</strong></a>  <br><em>a density in g/cm^3</em></td>
-</tr>
-<tr>
-<td style="text-align: right;">typedef std::string</td>
-<td style="text-align: left;"><a href="#typedef-formula"><strong>Formula</strong></a>  <br><em>a chemical formula</em></td>
-</tr>
-</tbody>
-</table>
+<h1 id="struct-rayxconstantrefractiveindex">Struct rayx::ConstantRefractiveIndex<a class="headerlink" href="#struct-rayxconstantrefractiveindex" title="Permanent link">&para;</a></h1>
+<p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="./"><strong>ConstantRefractiveIndex</strong></a></p>
+<p><em>a material by its refractive index, the same at every photon energy</em> </p>
+<ul>
+<li><code>#include &lt;Material.h&gt;</code></li>
+</ul>
 <h2 id="public-attributes">Public Attributes<a class="headerlink" href="#public-attributes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2535,38 +2498,38 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: right;"><a href="./#typedef-density"><strong>Density</strong></a></td>
-<td style="text-align: left;"><a href="#variable-density"><strong>density</strong></a>  <br><em>g/cm^3 of the material, must be positive</em></td>
-</tr>
-<tr>
-<td style="text-align: right;"><a href="./#typedef-formula"><strong>Formula</strong></a></td>
-<td style="text-align: left;"><a href="#variable-formula"><strong>formula</strong></a>  <br><em>e.g. "Au" or "Al2O3". element symbols as in the periodic table: "Au", not "AU"</em></td>
+<td style="text-align: right;">std::complex&lt; double &gt;</td>
+<td style="text-align: left;"><a href="#variable-refractiveindex"><strong>refractiveIndex</strong></a>  <br><em>n + ik; not 0, k &gt;= 0 absorbs</em></td>
 </tr>
 </tbody>
 </table>
-<h2 id="public-types-documentation">Public Types Documentation<a class="headerlink" href="#public-types-documentation" title="Permanent link">&para;</a></h2>
-<h3 id="typedef-density">typedef Density<a class="headerlink" href="#typedef-density" title="Permanent link">&para;</a></h3>
-<p><em>a density in g/cm^3</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="o">::</span><span class="n">Density</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="kt">double</span><span class="p">;</span>
-</span></code></pre></div></p>
-<hr>
-
-<h3 id="typedef-formula">typedef Formula<a class="headerlink" href="#typedef-formula" title="Permanent link">&para;</a></h3>
-<p><em>a chemical formula</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="o">::</span><span class="n">Formula</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">;</span>
-</span></code></pre></div></p>
-<hr>
+<h2 id="public-functions">Public Functions<a class="headerlink" href="#public-functions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Type</th>
+<th style="text-align: left;">Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">bool</td>
+<td style="text-align: left;"><a href="#function-operator"><strong>operator==</strong></a> (const <a href="./"><strong>ConstantRefractiveIndex</strong></a> &amp;) const<br></td>
+</tr>
+</tbody>
+</table>
 <h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
-<h3 id="variable-density">variable density<a class="headerlink" href="#variable-density" title="Permanent link">&para;</a></h3>
-<p><em>g/cm^3 of the material, must be positive</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">Density</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="o">::</span><span class="n">density</span><span class="p">;</span>
+<h3 id="variable-refractiveindex">variable refractiveIndex<a class="headerlink" href="#variable-refractiveindex" title="Permanent link">&para;</a></h3>
+<p><em>n + ik; not 0, k &gt;= 0 absorbs</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">std</span><span class="o">::</span><span class="n">complex</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ConstantRefractiveIndex</span><span class="o">::</span><span class="n">refractiveIndex</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
-
-<h3 id="variable-formula">variable formula<a class="headerlink" href="#variable-formula" title="Permanent link">&para;</a></h3>
-<p><em>e.g. "Au" or "Al2O3". element symbols as in the periodic table: "Au", not "AU"</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">Formula</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Material</span><span class="o">::</span><span class="n">formula</span><span class="p">;</span>
-</span></code></pre></div></p>
+<h2 id="public-functions-documentation">Public Functions Documentation<a class="headerlink" href="#public-functions-documentation" title="Permanent link">&para;</a></h2>
+<h3 id="function-operator">function operator==<a class="headerlink" href="#function-operator" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ConstantRefractiveIndex</span><span class="o">::</span><span class="k">operator</span><span class="o">==</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ConstantRefractiveIndex</span><span class="w"> </span><span class="o">&amp;</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+</span></code></pre></div>
 <hr>
 
 <hr />

@@ -2383,6 +2383,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#public-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public Attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#detailed-description" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2390,6 +2401,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#public-attributes-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public Attributes Documentation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Public Attributes Documentation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#variable-idealconductor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable IdealConductor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-vacuum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable Vacuum
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2448,6 +2498,25 @@
 </tr>
 </tbody>
 </table>
+<h2 id="public-attributes">Public Attributes<a class="headerlink" href="#public-attributes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Type</th>
+<th style="text-align: left;">Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">const <a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>ConstantRefractiveIndex</strong></a></td>
+<td style="text-align: left;"><a href="#variable-idealconductor"><strong>IdealConductor</strong></a>   = <code>{{1e-10, 99999.0}}</code><br></td>
+</tr>
+<tr>
+<td style="text-align: right;">const <a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>ConstantRefractiveIndex</strong></a></td>
+<td style="text-align: left;"><a href="#variable-vacuum"><strong>Vacuum</strong></a>   = <code>{{1.0, 0.0}}</code><br><em>neither reflects nor absorbs: a foil without loss</em></td>
+</tr>
+</tbody>
+</table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
 <p>The materials a beamline is actually built from: a chemical formula, and the density to synthesize it at. This is the one place in rayx where a density becomes a concrete number, so that a call site can say <code>materials::bulk::Sapphire</code> instead of repeating 3.98 and hoping it is right.</p>
 <p>Every entry names a formula <em>and the route it was made by</em>, because that is the pair that fixes a density. Hence two flavours of the same formula, which are not the same material to a photon:</p>
@@ -2456,12 +2525,25 @@
 <li><code>thin</code>: the same stuff deposited as a film, which always comes out less dense than the solid.</li>
 </ul>
 <p>And hence several formulas appearing more than once under different names, where the phase moves the density far enough to move the critical angle with it: Diamond / Graphite / GlassyCarbon are all "C", FusedSilica / Quartz are both "SiO2".</p>
-<p>Gases are deliberately absent. Their density follows from pressure and temperature, not from the material, so no constant here could stand in for it  write <code>Material {"Ar", yourDensity}</code> out. Likewise, only solids that actually get used in an x-ray beamline are listed; anything else is a <a href="../structrayx_1_1Material/"><strong>Material</strong></a> you write yourself, which is all these constants are.</p>
+<p>Gases are deliberately absent. Their density follows from pressure and temperature, not from the material, so no constant here could stand in for it  write <code>ChemicalMaterial {"Ar", yourDensity}</code> out. Likewise, only solids that actually get used in an x-ray beamline are listed; anything else is a <a href="../structrayx_1_1ChemicalMaterial/"><strong>ChemicalMaterial</strong></a> you write yourself, which is all these constants are.</p>
 <p>Sources:
 * bulk elements: CRC Handbook of Chemistry and Physics, 97th ed., "Physical Constants of
   Inorganic Compounds"/"The Elements"; same values the CXRO element tables use, <a href="https://henke.lbl.gov/optical_constants/pert_form.html">https://henke.lbl.gov/optical_constants/pert_form.html</a>
 * compounds: CRC Handbook, and the LBNL X-Ray Data Booklet, <a href="https://xdb.lbl.gov/">https://xdb.lbl.gov/</a>
 * thin films: see the comment on namespace thin. </p>
+<h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
+<h3 id="variable-idealconductor">variable IdealConductor<a class="headerlink" href="#variable-idealconductor" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">const</span><span class="w"> </span><span class="n">ConstantRefractiveIndex</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">materials</span><span class="o">::</span><span class="n">IdealConductor</span><span class="p">;</span>
+</span></code></pre></div>
+<p>A mirror without loss: |r| is 1 for s and p, at any angle and energy. It is a metal that conducts all but perfectly, with the refractive index RAY-UI uses for its "100%". The phases are those of a perfect conductor, that of p up to 2 / (|n| sin(theta)): 0.01 rad at a grazing angle of 2 mrad. </p>
+<hr>
+
+<h3 id="variable-vacuum">variable Vacuum<a class="headerlink" href="#variable-vacuum" title="Permanent link">&para;</a></h3>
+<p><em>neither reflects nor absorbs: a foil without loss</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">const</span><span class="w"> </span><span class="n">ConstantRefractiveIndex</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">materials</span><span class="o">::</span><span class="n">Vacuum</span><span class="p">;</span>
+</span></code></pre></div></p>
+<hr>
+
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Material/Materials.h</code></p>
 

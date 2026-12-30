@@ -2722,11 +2722,6 @@ the elements after it.</p>
 <td>the same axes</td>
 </tr>
 <tr>
-<td>Mirror or foil set to "100%"</td>
-<td>no loss</td>
-<td>loses what the substrate and coating absorb</td>
-</tr>
-<tr>
 <td>Grating, zone plate</td>
 <td>efficiency, material</td>
 <td>no loss, every ray goes into the order</td>
@@ -2743,8 +2738,8 @@ the elements after it.</p>
 </tr>
 </tbody>
 </table>
-<p>With "100%" the rays go the same way, but their intensities are lower than in RAY-UI: RAYX has
-<a href="../../elements/mirrors/#limitations">no lossless mirror</a>.</p>
+<p>A mirror or foil set to "100%" loses nothing in RAYX either. It becomes an <a href="../materials/#constant-index"><code>IdealConductor</code> or <code>Vacuum</code></a>
+without a coating.</p>
 <h2 id="what-is-skipped">What is not imported<a class="headerlink" href="#what-is-skipped" title="Permanent link">&para;</a></h2>
 <p>Each of these is a line in the verbose log.</p>
 <table>
@@ -2796,7 +2791,7 @@ the elements after it.</p>
 <td></td>
 </tr>
 <tr>
-<td>"100%", or a reflectivity from elsewhere than the material</td>
+<td>a reflectivity from elsewhere than the material</td>
 <td>the reflectivity or transmission of the material</td>
 </tr>
 <tr>

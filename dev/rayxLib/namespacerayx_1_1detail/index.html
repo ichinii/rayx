@@ -4999,7 +4999,7 @@
 </span><span id="__span-68-5"><a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <p>The refractive index of one baked material at one photon energy.</p>
-<p><a href="../structrayx_1_1detail_1_1model__core_1_1MaterialTable/"><strong>model_core::MaterialTable</strong></a> holds one contiguous energy range per material with n + ik already baked in, so this is a binary search and a linear interpolation.</p>
+<p><a href="../structrayx_1_1detail_1_1model__core_1_1MaterialTable/"><strong>model_core::MaterialTable</strong></a> holds one contiguous energy range per material with n + ik already baked in, so this is a binary search and a linear interpolation. Beyond its ends the range continues with the value there, so a constant refractive index is a range of one entry.</p>
 <p><code>material</code> is the index used by <a href="../structrayx_1_1model__api_1_1CoatingLayer/#variable-material"><strong>CoatingLayer::material</strong></a> and the behaviour substrates. A negative index means vacuum. </p>
 <hr>
 
