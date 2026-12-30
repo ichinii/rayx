@@ -39,9 +39,12 @@ while lowering, and are marked with **L**.
 
 - [ ] **Decided:** every energy the sources can emit lies in the range of every material, else it is an error. Outside, the index at the end of the
   table is used without a word: gold is known from 29.3 eV, and at 1.96 eV it reflects 8 % head on. The disabled tests still ask only for the mean
-- [ ] **Decided:** a constant refractive index is used as it is. Its table has one entry, so the range cannot be taken from the table's ends
-- [ ] To decide: a gaussian has no end. How many standard deviations have to fit?
-- [ ] To decide: with several sources, does a source count at a material that its rays never reach?
+- [ ] **Decided:** every source counts at every material, also at one that its rays never reach. In non-sequential tracing this refuses beamlines that
+  would work, a laser beside a gold mirror for example. Checking at each hit instead needs a way for the tracer to report such a ray. Later, if at all
+- [ ] **Decided:** a constant refractive index is used as it is, at every energy. Its table has one entry, so a material needs a range of its own,
+  apart from its table's ends. With that, a measured index can be given an optional range, too: `ConstantRefractiveIndex{n, valid = 395 to 405 eV}`
+- [ ] **Most likely:** a gaussian is cut at 4.5 standard deviations, as the dipole's distributions are, in the tracer as well. It leaves out 7 rays in a
+  million, and the range can be checked exactly
 
 ## Tracing
 
