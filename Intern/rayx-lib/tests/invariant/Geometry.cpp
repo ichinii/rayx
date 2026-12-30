@@ -146,7 +146,7 @@ CurvedRun traceCurved(const Curvature& curvature, const DeviceType device) {
 TEST_P(Invariant_Mirror, SphereHitsLieOnSurfaceAndReflect) {
     for (const double R : {5000.0, -5000.0}) {
         SCOPED_TRACE("radius " + std::to_string(R));
-        const auto run   = traceCurved(SphereCurvature{R}, GetParam());
+        const auto run   = traceCurved(sphere(R), GetParam());
         const auto& rays = run.rays;
         const glm::dvec3 centre(0, R, 0);
         int hits = 0;
@@ -178,19 +178,15 @@ TEST_P(Invariant_Mirror, SphereHitsLieOnSurfaceAndReflect) {
  *  R theta^2 / 2 = 6 mm above the chief ray at which it would pass over the convex ones at 0.05 rad.
  */
 TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
-    struct Case {
-        double longRadius, shortRadius;
-        ToroidType type;
-    };
-    for (const auto& c : {Case{20000, 50, ToroidType::Concave}, Case{20000, 50, ToroidType::Convex}, Case{-20000, 50, ToroidType::Concave},
-                          Case{-20000, 50, ToroidType::Convex}, Case{1000, 1000, ToroidType::Concave}, Case{5000, 5000, ToroidType::Convex}}) {
-        const double sign = c.type == ToroidType::Concave ? 1 : -1;
-        const double R = sign * c.longRadius, rho = sign * c.shortRadius, a = std::abs(R - rho);
+    // signed radii, > 0 is concave
+    for (const auto& [R, rho] :
+         {std::pair{20000.0, 50.0}, {-20000.0, -50.0}, {-20000.0, 50.0}, {20000.0, -50.0}, {1000.0, 1000.0}, {-5000.0, -5000.0}}) {
+        const double a = std::abs(R - rho);
         for (const double grazing : {0.05, 0.3, 0.8, 1.3, PI / 2}) {
             SCOPED_TRACE("R " + std::to_string(R) + ", rho " + std::to_string(rho) + ", grazing " + std::to_string(grazing));
             Beamline b;
             b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.002));
-            b.objects.push_back(surface(mirrorAt({0, 0, 2000}, grazing), goldMirror(), ToroidCurvature{c.longRadius, c.shortRadius, c.type}));
+            b.objects.push_back(surface(mirrorAt({0, 0, 2000}, grazing), goldMirror(), toroid(R, rho)));
             const auto transforms = transformsOf(b);
             const auto rays       = trace(b, GetParam());
 
@@ -220,19 +216,18 @@ TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
     }
 }
 
-/// a toroid ends at x = +-shortRadius: a ray beyond passes it
+/// a toroid ends at x = +-sagittalRadius: a ray beyond passes it
 TEST_P(Invariant_Mirror, RaysBesideAToroidMiss) {
     const double rho = 50;
-    for (const auto type : {ToroidType::Concave, ToroidType::Convex}) {
+    for (const double sign : {1.0, -1.0}) {
         for (const double x : {0.0, 45.0, -49.0, 51.0, 60.0, -200.0}) {
             for (const double grazing : {0.3, PI / 2}) {
-                SCOPED_TRACE((type == ToroidType::Concave ? "concave, x = " : "convex, x = ") + std::to_string(x) + ", grazing " +
-                             std::to_string(grazing));
+                SCOPED_TRACE((sign > 0 ? "concave, x = " : "convex, x = ") + std::to_string(x) + ", grazing " + std::to_string(grazing));
                 Beamline b;
                 auto source      = pointSource(1);
                 source.rayOrigin = {x, 0.0, 0.0};
                 b.objects.push_back(source);
-                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing), goldMirror(), ToroidCurvature{5000, rho, type}));
+                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing), goldMirror(), toroid(sign * 5000, sign * rho)));
                 EXPECT_EQ(trace(b, GetParam()).size(), std::abs(x) < rho ? 2 : 1);
             }
         }
@@ -248,12 +243,12 @@ TEST_P(Invariant_Mirror, LargeToroidsLoseNoRay) {
     // collimating toroids at 1 degree grazing: R = 2 p / sin(theta), rho = 2 p sin(theta)
     const double theta = glm::radians(1.0);
     for (const double p : {1000.0, 3000.0, 10000.0, 20000.0}) {
-        for (const auto type : {ToroidType::Concave, ToroidType::Convex}) {
-            SCOPED_TRACE("distance " + std::to_string(p) + (type == ToroidType::Concave ? ", concave" : ", convex"));
-            const ToroidCurvature toroid{2 * p / std::sin(theta), 2 * p * std::sin(theta), type};
+        for (const double sign : {1.0, -1.0}) {
+            SCOPED_TRACE("distance " + std::to_string(p) + (sign > 0 ? ", concave" : ", convex"));
+            const auto curvature = toroid(sign * 2 * p / std::sin(theta), sign * 2 * p * std::sin(theta));
             Beamline b;
             b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 1e-4));
-            b.objects.push_back(surface(mirrorAt({0, 0, p}, theta), goldMirror(), toroid));
+            b.objects.push_back(surface(mirrorAt({0, 0, p}, theta), goldMirror(), curvature));
             const auto rays = trace(b, GetParam());
 
             const auto hits = std::count(rays.eventType.begin(), rays.eventType.end(), EventType::HitElement);
@@ -340,8 +335,7 @@ TEST_P(Invariant_Mirror, SurfacesBehindTheRayAreMissed) {
     cubic.a11 = cubic.a22 = cubic.a33 = 1;
     cubic.a24                         = -5000;
     cubic.b32                         = 0.01;
-    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{SphereCurvature{5000}},
-                                  Curvature{ToroidCurvature{5000, 50, ToroidType::Concave}}, Curvature{cubic}}) {
+    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{sphere(5000)}, Curvature{toroid(5000, 50)}, Curvature{cubic}}) {
         SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
         Beamline b;
         b.objects.push_back(spreadSource(100, placeRotatedAboutX({0, 0, 2000}, 0.0)));
@@ -371,15 +365,16 @@ TEST_P(Invariant_Mirror, HitsFromBehindAreAbsorbed) {
     cubic.b32                                            = 0.01;
     const std::pair<const char*, Curvature> curvatures[] = {
         {"flat", FlatCurvature{}},
-        {"concave sphere", SphereCurvature{5000}},
-        {"convex sphere", SphereCurvature{-5000}},
-        {"cylinder along z", CylinderCurvature{CylinderDirection::LongRadiusR, 5000, 0, 0, 0}},
-        {"cylinder along x", CylinderCurvature{CylinderDirection::ShortRadiusRho, 500, 0, 0, 0}},
-        {"ellipsoid", EllipsoidCurvature{2000, 1000, std::sqrt(2000.0 * 1000) * std::sin(0.3), 1500, 0.3, FigureRotation::Yes, 1}},
-        {"paraboloid", ParaboloidCurvature{1000, 2000 * std::sin(0.3) * std::sin(0.3), 0, 0.3, 1}},
-        {"cone", ConeCurvature{0.3, 2000, 1000, 100}},
-        {"concave toroid", ToroidCurvature{5000, 500, ToroidType::Concave}},
-        {"convex toroid", ToroidCurvature{5000, 500, ToroidType::Convex}},
+        {"concave sphere", sphere(5000)},
+        {"convex sphere", sphere(-5000)},
+        {"cylinder along z", cylinder(CylinderDirection::Meridional, 5000)},
+        {"cylinder along x", cylinder(CylinderDirection::Sagittal, 500)},
+        {"ellipsoid", EllipsoidArms{2000, 1000, 0.3}},
+        {"paraboloid", ParaboloidArm{1000, 0.3, ParabolaFocus::Source}},
+        {"hyperboloid", HyperboloidArms{2000, -3000, 0.3}},
+        {"cone", ConeArms{2000.0, 1000.0, 0.3}},
+        {"concave toroid", toroid(5000, 500)},
+        {"convex toroid", toroid(-5000, -500)},
         {"cubic", cubic},
     };
 
@@ -467,13 +462,13 @@ TEST_P(Invariant_Mirror, ConvexBodiesReflectFromEveryDirection) {
 
     // the ellipsoid of half axes 10, 20, 30, once with each sign: its front is where the left hand side rises, or falls
     QuadricCurvature ellipsoid{};
-    ellipsoid.icurv = -1;
+    ellipsoid.front = QuadricFront::Positive;
     ellipsoid.a11   = 1.0 / 100;
     ellipsoid.a22   = 1.0 / 400;
     ellipsoid.a24   = 20.0 / 400;
     ellipsoid.a33   = 1.0 / 900;
     auto negated    = ellipsoid;
-    negated.icurv   = 1;
+    negated.front   = QuadricFront::Negative;
     for (double* a : {&negated.a11, &negated.a22, &negated.a24, &negated.a33}) *a *= -1;
 
     struct Body {
@@ -483,9 +478,9 @@ TEST_P(Invariant_Mirror, ConvexBodiesReflectFromEveryDirection) {
         glm::dvec3 m;   ///< the diagonal of M
     };
     const Body bodies[] = {
-        {"ball", SphereCurvature{-R}, R, glm::dvec3(1 / (R * R))},
-        {"rod along x", CylinderCurvature{CylinderDirection::LongRadiusR, -R, 0, 0, 0}, R, glm::dvec3(0, 1 / (R * R), 1 / (R * R))},
-        {"rod along z", CylinderCurvature{CylinderDirection::ShortRadiusRho, -R, 0, 0, 0}, R, glm::dvec3(1 / (R * R), 1 / (R * R), 0)},
+        {"ball", sphere(-R), R, glm::dvec3(1 / (R * R))},
+        {"rod along x", cylinder(CylinderDirection::Meridional, -R), R, glm::dvec3(0, 1 / (R * R), 1 / (R * R))},
+        {"rod along z", cylinder(CylinderDirection::Sagittal, -R), R, glm::dvec3(1 / (R * R), 1 / (R * R), 0)},
         {"ellipsoid", ellipsoid, 20, glm::dvec3(1.0 / 100, 1.0 / 400, 1.0 / 900)},
         {"ellipsoid, negated", negated, 20, glm::dvec3(1.0 / 100, 1.0 / 400, 1.0 / 900)},
     };
@@ -562,7 +557,7 @@ TEST_P(Invariant_Mirror, ShapesWithAnAreaAreTheirHalfAtTheOrigin) {
 
     {
         SCOPED_TRACE("the upper half of a ball R = 10");
-        const auto cap = element(SphereCurvature{-10}, RectArea{100, 100});
+        const auto cap = element(sphere(-10), RectArea{100, 100});
         expect(hitOf({0, 50, 0}, {0, 0, 0}, cap, device), EventType::HitElement, 0);
         expect(hitOf({0, -6, -50}, {0, -6, 0}, cap, device), EventType::HitElement, -6);  // enters at the side, and leaves as far away
         // slightly upwards, along y = z / 10 - 4
@@ -573,7 +568,7 @@ TEST_P(Invariant_Mirror, ShapesWithAnAreaAreTheirHalfAtTheOrigin) {
     {
         SCOPED_TRACE("a hollow half ball R = 10");
         for (const auto& area : {Area{UnlimitedArea{}}, Area{RectArea{100, 100}}}) {
-            const auto bowl = element(SphereCurvature{10}, area);
+            const auto bowl = element(sphere(10), area);
             expect(hitOf({0, 50, 0}, {0, 0, 0}, bowl, device), EventType::HitElement, 0);
             expect(hitOf({0, -50, 0}, {0, 0, 0}, bowl, device), EventType::Absorbed, 0);
         }
@@ -582,16 +577,16 @@ TEST_P(Invariant_Mirror, ShapesWithAnAreaAreTheirHalfAtTheOrigin) {
         // the ray to the origin passes the bowl's rim, at z = -2 R sin(0.1) cos(0.1), from behind
         SCOPED_TRACE("a flat ray to a hollow half ball R = 5000");
         const auto origin = glm::dvec3(0, 3000 * std::sin(0.1), -3000 * std::cos(0.1));
-        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, UnlimitedArea{}), device), EventType::HitElement, 0);
-        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, RectArea{100, 1000}), device), EventType::HitElement, 0);
+        expect(hitOf(origin, {0, 0, 0}, element(sphere(5000), UnlimitedArea{}), device), EventType::HitElement, 0);
+        expect(hitOf(origin, {0, 0, 0}, element(sphere(5000), RectArea{100, 1000}), device), EventType::HitElement, 0);
         const double rim = 2 * 5000 * std::sin(0.1) * std::sin(0.1);
-        expect(hitOf(origin, {0, 0, 0}, element(SphereCurvature{5000}, RectArea{100, 3000}), device), EventType::Absorbed, rim);
+        expect(hitOf(origin, {0, 0, 0}, element(sphere(5000), RectArea{100, 3000}), device), EventType::Absorbed, rim);
     }
     {
         // x^2 + z^2 - (y - 10)^2 + 100 = 0: one half bulges up to the origin, the other hangs at y = 20 above it
         SCOPED_TRACE("a hyperboloid");
         QuadricCurvature hyperboloid{};
-        hyperboloid.icurv = -1;
+        hyperboloid.front = QuadricFront::Positive;
         hyperboloid.a11 = hyperboloid.a33 = 1;
         hyperboloid.a22                   = -1;
         hyperboloid.a24                   = 10;

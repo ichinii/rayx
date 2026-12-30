@@ -64,6 +64,17 @@ inline PointSource pointSource(const int numRays, const double energy = 100.0) {
     return source;
 }
 
+/// a radius with its bend as a sign: > 0 is concave
+inline Bend bendOf(const double signedRadius) { return signedRadius > 0 ? Bend::Concave : Bend::Convex; }
+
+inline SphereRadius sphere(const double signedRadius) { return {std::abs(signedRadius), bendOf(signedRadius)}; }
+inline CylinderRadius cylinder(const CylinderDirection direction, const double signedRadius) {
+    return {direction, std::abs(signedRadius), bendOf(signedRadius)};
+}
+inline ToroidRadii toroid(const double meridional, const double sagittal) {
+    return {std::abs(meridional), std::abs(sagittal), bendOf(meridional), bendOf(sagittal)};
+}
+
 inline SurfaceElement surface(const glm::dmat4& transform, Behavior behavior, Curvature curvature = FlatCurvature{}, Area area = UnlimitedArea{}) {
     SurfaceElement element{};
     element.globalTransform = transform;

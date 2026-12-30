@@ -23,6 +23,9 @@ rayx is used from source, in three officially supported ways: as a git submodule
   a behavior, the sources are `PointSource`, `ProductSource`, `SimpleUndulatorSource` and `DipoleSource`, and each
   choice is a `std::variant`, so the compiler checks what fits together. Every field documents its unit, its valid
   range and its rules
+* Every curvature can be given in the ways it is used: by its radii, its half axes, or the arms and the grazing angle it
+  images at. A beamline keeps the one it was given, and `rayx::convert` turns one into another. New are the hyperboloid,
+  the cylinders with an elliptic, parabolic or hyperbolic section, and the ellipsoid of three half axes
 * `rayx::Tracer` traces a beamline on a device chosen with `rayx::DeviceConfig`, with `TraceParams`: the seed,
   sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one
   column per attribute, which `writeCsv` and `writeH5` write to files

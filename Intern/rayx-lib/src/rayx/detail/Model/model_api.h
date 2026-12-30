@@ -89,17 +89,283 @@ using Area = std::variant<UnlimitedArea, RectArea, EllipseArea, TrapezoidArea>;
 /// the areas a slit's opening and beamstop can take
 using DiffractiveArea = std::variant<RectArea, EllipseArea>;
 
-// TODO: the curvatures will be reworked, and documented then. Their structs are not intuitive, and the lowering of
-// Sphere, Ellipsoid, Paraboloid, Cone and Cylinder to a quadric is untested and in parts known to be wrong, so what
-// their fields mean cannot be read off the code yet.
+/**
+ *  The curvature is the shape of an element's surface. It goes through the local origin, with its normal along +y there. Only
+ *  coefficients can say otherwise.
+ *
+ *  A shape can be given in several ways: by its radii, by its half axes, or by what it images. Each way is a struct of its own, and
+ *  those of one shape form a variant, its family, for example EllipsoidCurvature. A beamline keeps the struct it was given.
+ *  `convert` turns one into another of the same family, see model_api_convert.h.
+ *
+ *  Words used throughout:
+ *  - meridional: along the beam, local z; sagittal: across it, local x.
+ *  - arms: the entrance arm is the distance from the source to the origin, the exit arm the one from the origin to the image, both
+ *    along the chief ray. An arm is > 0 if real and < 0 if virtual: the beam arrives converging towards a point beyond the mirror,
+ *    or leaves as if it came from a point before it. Never 0.
+ *  - grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2].
+ *    It does not place the element, its `globalTransform` does.
+ */
+
+/// which way a surface bends at the origin
+enum class Bend {
+    Concave,  ///< towards +y, the side the beam arrives from: it focuses
+    Convex,   ///< away from it
+};
+
+/// in place of an arm: parallel light, whose source or image is infinitely far away
+struct Parallel {};
+
+/// the length of an arm [mm], see above, or parallel light. Not both arms of an element can be parallel
+using ArmLength = std::variant<double, Parallel>;
 
 struct FlatCurvature {};
 
-/// the surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0
+//////////////////////////////////////////////////////////////
+// sphere
+//////////////////////////////////////////////////////////////
+
+struct SphereRadius {
+    double radius;  ///< [mm]; > 0
+    Bend bend;
+};
+
+/// the sphere that focuses meridionally: its radius is 2 / (sin(theta) (1 / p + 1 / q))
+struct SphereArms {
+    ArmLength entranceArmLength;  ///< p [mm]
+    ArmLength exitArmLength;      ///< q [mm]
+    double grazingAngle;          ///< theta [rad]
+};
+
+using SphereCurvature = std::variant<SphereRadius, SphereArms>;
+
+//////////////////////////////////////////////////////////////
+// circular cylinder
+//////////////////////////////////////////////////////////////
+
+/// the direction a cylinder is bent along, and focuses in. It is straight along the other one
+enum class CylinderDirection {
+    Meridional,
+    Sagittal,
+};
+
+struct CylinderRadius {
+    CylinderDirection direction;
+    double radius;  ///< [mm]; > 0
+    Bend bend;
+};
+
+/// the cylinder that focuses in its direction: its radius is 2 / (sin(theta) (1 / p + 1 / q)) if meridional and
+/// 2 sin(theta) / (1 / p + 1 / q) if sagittal
+struct CylinderArms {
+    CylinderDirection direction;
+    ArmLength entranceArmLength;  ///< p [mm]
+    ArmLength exitArmLength;      ///< q [mm]
+    double grazingAngle;          ///< theta [rad]
+};
+
+using CylinderCurvature = std::variant<CylinderRadius, CylinderArms>;
+
+//////////////////////////////////////////////////////////////
+// toroid
+//////////////////////////////////////////////////////////////
+
+/// Radii of curvature at the origin. Bent opposite ways, they give a saddle
+struct ToroidRadii {
+    double meridionalRadius;  ///< [mm]; > 0
+    double sagittalRadius;    ///< [mm]; > 0. The surface ends at x = +-`sagittalRadius`
+    Bend meridionalBend;
+    Bend sagittalBend;
+};
+
+/// the toroid that focuses both ways onto the same point: its radii are those of the two CylinderArms
+struct ToroidArms {
+    ArmLength entranceArmLength;  ///< [mm]
+    ArmLength exitArmLength;      ///< [mm]
+    double grazingAngle;          ///< [rad]
+};
+
+/// the toroid that focuses each way from a source and onto an image of its own
+struct ToroidSeparateArms {
+    ArmLength meridionalEntranceArmLength;  ///< [mm]
+    ArmLength meridionalExitArmLength;      ///< [mm]
+    ArmLength sagittalEntranceArmLength;    ///< [mm]
+    ArmLength sagittalExitArmLength;        ///< [mm]
+    double grazingAngle;                    ///< [rad]
+};
+
+using ToroidCurvature = std::variant<ToroidRadii, ToroidArms, ToroidSeparateArms>;
+
+//////////////////////////////////////////////////////////////
+// ellipse. It images one focus onto the other without aberrations
+//////////////////////////////////////////////////////////////
+
+/// an ellipsoid of revolution about the line through its foci, the source and the image
+struct EllipsoidArms {
+    double entranceArmLength;  ///< [mm]. Both arms are > 0, or both < 0 for the outside of the ellipsoid
+    double exitArmLength;      ///< [mm]
+    double grazingAngle;       ///< [rad]
+};
+
+struct EllipsoidAxes {
+    double longHalfAxis;       ///< along the line through the foci [mm]; >= `shortHalfAxis`
+    double shortHalfAxis;      ///< [mm]; > 0
+    double entranceArmLength;  ///< tells where on the ellipsoid the origin lies [mm]; between -2 and 2 `longHalfAxis`, as in EllipsoidArms
+};
+
+using EllipsoidCurvature = std::variant<EllipsoidArms, EllipsoidAxes>;
+
+/// an ellipse along the beam, straight across it: focuses meridionally only, as one of a pair of Kirkpatrick-Baez mirrors
+struct EllipticCylinderArms {
+    double entranceArmLength;  ///< as in EllipsoidArms
+    double exitArmLength;      ///< as in EllipsoidArms
+    double grazingAngle;       ///< [rad]
+};
+
+struct EllipticCylinderAxes {
+    double longHalfAxis;       ///< as in EllipsoidAxes
+    double shortHalfAxis;      ///< as in EllipsoidAxes
+    double entranceArmLength;  ///< as in EllipsoidAxes
+};
+
+using EllipticCylinderCurvature = std::variant<EllipticCylinderArms, EllipticCylinderAxes>;
+
+/// the ellipse along the beam, with any radius across it: an ellipsoid of three half axes
+struct TriaxialEllipsoidArms {
+    double entranceArmLength;  ///< as in EllipsoidArms
+    double exitArmLength;      ///< as in EllipsoidArms
+    double grazingAngle;       ///< [rad]
+    double sagittalRadius;     ///< the radius of curvature across the beam at the origin [mm]; > 0. It bends the same way as the ellipse
+};
+
+struct TriaxialEllipsoidAxes {
+    double longHalfAxis;       ///< as in EllipsoidAxes
+    double shortHalfAxis;      ///< the one perpendicular to it in the plane of the beam, as in EllipsoidAxes
+    double sagittalHalfAxis;   ///< along local x [mm]; > 0
+    double entranceArmLength;  ///< as in EllipsoidAxes
+};
+
+using TriaxialEllipsoidCurvature = std::variant<TriaxialEllipsoidArms, TriaxialEllipsoidAxes>;
+
+//////////////////////////////////////////////////////////////
+// parabola. It images its focus onto infinity, or parallel light onto its focus, without aberrations
+//////////////////////////////////////////////////////////////
+
+/// what lies in the focus of a parabola. The light is parallel on the other side
+enum class ParabolaFocus {
+    Source,  ///< it collimates
+    Image,   ///< it focuses
+};
+
+/// a paraboloid of revolution about the direction of the parallel light
+struct ParaboloidArm {
+    double focusArmLength;  ///< the arm between the focus and the origin [mm]; < 0 for the outside of the paraboloid
+    double grazingAngle;    ///< [rad]
+    ParabolaFocus focus;
+};
+
+struct ParaboloidVertex {
+    double vertexRadius;    ///< radius of curvature at the paraboloid's tip, twice the distance from there to the focus [mm]; > 0
+    double focusArmLength;  ///< tells where on the paraboloid the origin lies, as in ParaboloidArm [mm]; at least half of `vertexRadius`
+    ParabolaFocus focus;
+};
+
+using ParaboloidCurvature = std::variant<ParaboloidArm, ParaboloidVertex>;
+
+/// a parabola along the beam, straight across it: acts meridionally only
+struct ParabolicCylinderArm {
+    double focusArmLength;  ///< as in ParaboloidArm
+    double grazingAngle;    ///< [rad]
+    ParabolaFocus focus;
+};
+
+struct ParabolicCylinderVertex {
+    double vertexRadius;    ///< as in ParaboloidVertex
+    double focusArmLength;  ///< as in ParaboloidVertex
+    ParabolaFocus focus;
+};
+
+using ParabolicCylinderCurvature = std::variant<ParabolicCylinderArm, ParabolicCylinderVertex>;
+
+//////////////////////////////////////////////////////////////
+// hyperbola. It images one focus onto the other without aberrations, one of them virtual: it moves the focus of a beam
+//////////////////////////////////////////////////////////////
+
+/// one half of a hyperboloid of revolution about the line through its foci, the source and the image
+struct HyperboloidArms {
+    /// [mm]. One arm is > 0 and the other < 0, of different lengths. It is concave if the virtual arm is the longer one, else convex
+    double entranceArmLength;
+    double exitArmLength;  ///< [mm]
+    double grazingAngle;   ///< [rad]
+};
+
+struct HyperboloidAxes {
+    double transverseHalfAxis;  ///< half the distance between the tips of the two halves [mm]; > 0
+    double conjugateHalfAxis;   ///< [mm]; > 0. With the other one it gives the slope of the asymptotes, conjugate / transverse
+    double entranceArmLength;   ///< tells where on the hyperboloid the origin lies, as in HyperboloidArms [mm]
+    Bend bend;                  ///< whether the reflecting side is the inside of its half, or the outside
+};
+
+using HyperboloidCurvature = std::variant<HyperboloidArms, HyperboloidAxes>;
+
+/// a hyperbola along the beam, straight across it: acts meridionally only
+struct HyperbolicCylinderArms {
+    double entranceArmLength;  ///< as in HyperboloidArms
+    double exitArmLength;      ///< as in HyperboloidArms
+    double grazingAngle;       ///< [rad]
+};
+
+struct HyperbolicCylinderAxes {
+    double transverseHalfAxis;  ///< as in HyperboloidAxes
+    double conjugateHalfAxis;   ///< as in HyperboloidAxes
+    double entranceArmLength;   ///< as in HyperboloidAxes
+    Bend bend;                  ///< as in HyperboloidAxes
+};
+
+using HyperbolicCylinderCurvature = std::variant<HyperbolicCylinderArms, HyperbolicCylinderAxes>;
+
+//////////////////////////////////////////////////////////////
+// cone
+//////////////////////////////////////////////////////////////
+
+/// A circular cone, its axis in the plane of the beam. Along the beam it is straight, across it its radius changes linearly
+struct ConeAngle {
+    double sagittalRadius;    ///< radius of curvature across the beam at the origin [mm]; > 0
+    double halfOpeningAngle;  ///< between the surface and the cone's axis [rad]; > 0 if it narrows downstream, < 0 upstream, 0 is a cylinder
+    Bend bend;
+};
+
+/// the cone that focuses sagittally, along its whole length to first order: its radius is that of the sagittal CylinderArms, and
+/// the tangent of its half opening angle sin(2 theta) p / (p + q)
+struct ConeArms {
+    ArmLength entranceArmLength;  ///< p [mm]
+    ArmLength exitArmLength;      ///< q [mm]
+    double grazingAngle;          ///< theta [rad]
+};
+
+/// by its radii of curvature across the beam at the ends of a length centred on the origin
+struct ConeRadii {
+    double upstreamRadius;    ///< at z = -`length` / 2 [mm]; > 0
+    double downstreamRadius;  ///< at z = +`length` / 2 [mm]; > 0
+    double length;            ///< [mm]; > 0. It does not bound the surface, the element's area does
+    Bend bend;
+};
+
+using ConeCurvature = std::variant<ConeAngle, ConeArms, ConeRadii>;
+
+//////////////////////////////////////////////////////////////
+// by coefficients
+//////////////////////////////////////////////////////////////
+
+/// the side of a quadric that is its front, by the sign of its equation's left hand side there
+enum class QuadricFront {
+    Negative,  ///< as inside a concave mirror, with a24 < 0
+    Positive,  ///< as outside a convex one, with a24 > 0
+};
+
+/// The surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0 [mm]. For the front to
+/// face +y at the origin, a24 < 0 needs QuadricFront::Negative, and a24 > 0 Positive
 struct QuadricCurvature {
-    /// which side of the surface is its front: 1 the one where the left hand side falls, as inside a concave mirror, whose
-    /// a24 < 0; -1 the one where it rises, as outside a convex one, whose a24 > 0; no other value
-    int icurv;
+    QuadricFront front;
     double a11;
     double a12;
     double a13;
@@ -112,18 +378,8 @@ struct QuadricCurvature {
     double a44;
 };
 
-/// which way both radii of a toroid bend the surface. A radius below 0 bends it the other way, which gives a saddle
-enum class ToroidType {
-    Convex,   ///< away from +y, the side the beam arrives from
-    Concave,  ///< towards +y: it focuses
-};
-
-struct ToroidCurvature {
-    double longRadius;   ///< along local z [mm]; != 0
-    double shortRadius;  ///< along local x [mm]; != 0. The surface ends at x = +-`shortRadius`
-    ToroidType toroidType;
-};
-
+/// The quadric with b12 x^2 y + b13 x^2 z + b21 x y^2 + b23 y^2 z + b31 x z^2 + b32 y z^2 added to its left hand side [mm]. Of its
+/// surfaces, the element is the one at the origin
 struct CubicCurvature {
     double a11;
     double a12;
@@ -143,55 +399,13 @@ struct CubicCurvature {
     double b31;
     double b32;
 
+    /// turns the surface about x: the equation is one of y' = y cos(psi) - z sin(psi) and z' = z cos(psi) + y sin(psi) [rad]
     double psi;
 };
 
-struct SphereCurvature {
-    double radius;
-};
-
-enum class FigureRotation { Yes, Plane, A11 };
-
-struct EllipsoidCurvature {
-    double entranceArmLength;
-    double exitArmLength;
-    double shortHalfAxisB;
-    double longHalfAxisA;
-    double designGrazingIncidenceAngle;
-    FigureRotation figureRotation;
-    double parameterA11;
-};
-
-struct ParaboloidCurvature {
-    double armLength;
-    double parameterP;      ///< 2 `armLength` sin^2(`grazingIncAngle`) [mm]; != 0. Its sign does not matter
-    double parameterPType;  ///< 0 collimates light from the focus, 1 focuses parallel light
-    double grazingIncAngle;
-    double parameterA11;
-};
-
-struct ConeCurvature {
-    double incidenceAngle;
-    double entranceArmLength;
-    double exitArmLength;
-    double totalLength;
-};
-
-enum class CylinderDirection {
-    LongRadiusR,
-    ShortRadiusRho,
-};
-
-struct CylinderCurvature {
-    CylinderDirection direction;
-    double radius;
-    double incidenceAngle;
-    double entranceArmLength;
-    double exitArmLength;
-};
-
-using Curvature = std::variant<FlatCurvature, SphereCurvature, EllipsoidCurvature, ParaboloidCurvature, ConeCurvature, CylinderCurvature,
-                               QuadricCurvature, ToroidCurvature, CubicCurvature>;
+using Curvature = std::variant<FlatCurvature, SphereCurvature, CylinderCurvature, ToroidCurvature, EllipsoidCurvature, EllipticCylinderCurvature,
+                               TriaxialEllipsoidCurvature, ParaboloidCurvature, ParabolicCylinderCurvature, HyperboloidCurvature,
+                               HyperbolicCylinderCurvature, ConeCurvature, QuadricCurvature, CubicCurvature>;
 
 /// random tilts of the surface normal, drawn per hit
 struct SlopeError {

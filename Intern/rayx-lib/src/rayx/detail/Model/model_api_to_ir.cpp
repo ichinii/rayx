@@ -12,6 +12,8 @@
 #include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Material/Nff.h"
+#include "rayx/detail/Model/conic.h"
+#include "rayx/detail/Model/model_api_convert.h"
 
 namespace rayx::detail {
 
@@ -57,88 +59,19 @@ void toIr(Context&, const T&) = delete;
 // element building blocks
 //////////////////////////////////////////////////////////////
 
-// TODO: rework curvature lowering. all of these functions may be wrong and need testing
-
-model_ir::Curvature toIr(Context&, const model_api::SphereCurvature& curv) {
-    const auto& [radius] = curv;
-
-    return model_ir::QuadricCurvature{
-        .icurv = radius < 0 ? -1 : 1,  // convex: the near side of a sphere behind the mirror
-        .a11   = 1,
-        .a12   = 0,
-        .a13   = 0,
-        .a14   = 0,
-        .a22   = 1,
-        .a23   = 0,
-        .a24   = -radius,
-        .a33   = 1,
-        .a34   = 0,
-        .a44   = 0,
-    };
+model_ir::Curvature toIr(Context&, const model_api::FlatCurvature&) {
+    static_assert(std::is_empty_v<model_api::FlatCurvature> && std::is_empty_v<model_ir::FlatCurvature>);
+    return model_ir::FlatCurvature{};
 }
 
-model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
-    const auto& [entranceArmLength, exitArmLength, shortHalfAxisB, longHalfAxisA, designGrazingIncidenceAngle, figureRotation, parameterA11] = curv;
-
-    // without a design angle, the one that follows from the ellipse and the arms: b^2 = p q sin^2(theta), the focal property
-    double designGrazingAngle = designGrazingIncidenceAngle;
-    if (designGrazingAngle == 0) designGrazingAngle = std::asin(std::min(1.0, shortHalfAxisB / std::sqrt(entranceArmLength * exitArmLength)));
-
-    // calc y0
-    double y0 = 0.0;
-    if (longHalfAxisA > shortHalfAxisB) {
-        if (designGrazingAngle > 0) {
-            y0 =
-                -std::pow(shortHalfAxisB, 2) * 1 / std::tan(designGrazingAngle) / std::sqrt(std::pow(longHalfAxisA, 2) - std::pow(shortHalfAxisB, 2));
-        } else {
-            y0 = -shortHalfAxisB;
-        }
-    } else {
-        y0 = 0.0;
-    }
-
-    // calc z0
-    double z0 = 0.0;
-    if (entranceArmLength > exitArmLength && -shortHalfAxisB < y0) {
-        z0 = longHalfAxisA * std::sqrt(std::pow(shortHalfAxisB, 2) - std::pow(y0, 2)) / shortHalfAxisB;
-    } else if (entranceArmLength < exitArmLength && -shortHalfAxisB < y0) {
-        z0 = -longHalfAxisA * std::sqrt(std::pow(shortHalfAxisB, 2) - std::pow(y0, 2)) / shortHalfAxisB;
-    } else {
-        z0 = 0.0;
-    }
-
-    // calc mt
-    double mt = 0;  // tangent slope
-    if (longHalfAxisA > 0.0 && y0 < 0.0) { mt = std::pow(shortHalfAxisB / longHalfAxisA, 2) * z0 / y0; }
-
-    const auto a11 = [figureRotation = figureRotation, parameterA11 = parameterA11] {
-        switch (figureRotation) {
-            case model_api::FigureRotation::Yes:
-                return 1.0;
-            case model_api::FigureRotation::Plane:
-                return 0.0;
-            case model_api::FigureRotation::A11:
-                return parameterA11;
-        }
-        throw InvalidInputError() << "invalid FigureRotation " << static_cast<int>(figureRotation);
-    }();
-
-    const double tangentAngle = std::atan(mt);
-    auto a22                  = std::pow(std::cos(tangentAngle), 2) + std::pow(shortHalfAxisB * std::sin(tangentAngle) / longHalfAxisA, 2);
-    auto a23 =
-        (std::pow(shortHalfAxisB, 2) - std::pow(longHalfAxisA, 2)) * std::cos(tangentAngle) * std::sin(tangentAngle) / std::pow(longHalfAxisA, 2);
-
-    auto a24 = std::pow(shortHalfAxisB / longHalfAxisA, 2) * z0 * std::sin(tangentAngle) + y0 * std::cos(tangentAngle);
-    auto a33 = std::pow(std::sin(tangentAngle), 2) + std::pow(shortHalfAxisB * std::cos(tangentAngle) / longHalfAxisA, 2);
-    auto a34 = std::pow(shortHalfAxisB / longHalfAxisA, 2) * z0 * std::cos(tangentAngle) - y0 * std::sin(tangentAngle);
-    auto a44 = -std::pow(shortHalfAxisB, 2) + std::pow(y0, 2) + std::pow(z0 * shortHalfAxisB / longHalfAxisA, 2);
-
+model_ir::Curvature toIr(Context&, const model_api::QuadricCurvature& curv) {
+    const auto& [front, a11, a12, a13, a14, a22, a23, a24, a33, a34, a44] = curv;
     return model_ir::QuadricCurvature{
-        .icurv = 1,
+        .icurv = front == model_api::QuadricFront::Negative ? 1 : -1,
         .a11   = a11,
-        .a12   = 0,
-        .a13   = 0,
-        .a14   = 0,
+        .a12   = a12,
+        .a13   = a13,
+        .a14   = a14,
         .a22   = a22,
         .a23   = a23,
         .a24   = a24,
@@ -148,159 +81,141 @@ model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
     };
 }
 
-model_ir::Curvature toIr(Context&, const model_api::ParaboloidCurvature& curv) {
-    const auto& [ArmLength, givenParameterP, parameterPType, grazingIncAngle, a11] = curv;
-
-    double a24, a34, a44, y0, z0;
-    //---------- Calculation will be outsourced ----------------
-    const int sign = parameterPType == 0 ? 1 : -1;  // 0:collimate, 1:focussing
-
-    // the paraboloid opens downstream if it collimates, upstream if it focuses. RAY-UI writes that as the sign of P
-    const double parameterP = sign * std::abs(givenParameterP);
-
-    double sin1 = std::sin(2 * grazingIncAngle);
-    double cos1 = std::cos(2 * grazingIncAngle);  // Schaefers RAY-Book may have a different calculation
-
-    y0 = ArmLength * sin1;
-    z0 = ArmLength * cos1 * sign;
-
-    a24 = -y0;
-    a34 = -parameterP;
-    a44 = std::pow(y0, 2) - 2 * parameterP * z0 - std::pow(parameterP, 2);
-
-    // So far the quadric is in the paraboloid's axis frame: x^2 + (y - y0)^2 = 2 P (z + z0) + P^2, through the origin,
-    // where its normal points along (0, y0, P), towards the focus. Every other surface is given in the mirror's
-    // tangent frame, with the normal at the origin along +y, so rotate about x by the angle that turns (0, y0, P) onto
-    // +y. In that frame the chief ray arrives along (0, -sin theta, cos theta), like on any other mirror.
-    const double normalLength = std::hypot(y0, parameterP);
-    const double cosAlpha     = y0 / normalLength;
-    const double sinAlpha     = parameterP / normalLength;
-
-    // the quadric as the symmetric matrix of X^T M X = 0 with X = (x, y, z, 1), and the rotation as X_axis = T X_tangent
-    const glm::dmat4 m(a11, 0, 0, 0,    //
-                       0, 1.0, 0, a24,  //
-                       0, 0, 0, a34,    //
-                       0, a24, a34, a44);
-    const glm::dmat4 t(1, 0, 0, 0,                 //
-                       0, cosAlpha, sinAlpha, 0,   // the tangent frame's y, the normal, in axis coordinates
-                       0, -sinAlpha, cosAlpha, 0,  // its z
-                       0, 0, 0, 1);
-    const glm::dmat4 r = glm::transpose(t) * m * t;
-
-    //---------------------------- Serialization -------------------------------
-    return model_ir::QuadricCurvature{
-        .icurv = 1,
-        .a11   = r[0][0],
-        .a12   = r[1][0],
-        .a13   = r[2][0],
-        .a14   = r[3][0],
-        .a22   = r[1][1],
-        .a23   = r[2][1],
-        .a24   = r[3][1],
-        .a33   = r[2][2],
-        .a34   = r[3][2],
-        .a44   = r[3][3],
+model_ir::Curvature toIr(Context&, const model_api::CubicCurvature& curv) {
+    const auto& [a11, a12, a13, a14, a22, a23, a24, a33, a34, a44, b12, b13, b21, b23, b31, b32, psi] = curv;
+    return model_ir::CubicCurvature{
+        .a11 = a11,
+        .a12 = a12,
+        .a13 = a13,
+        .a14 = a14,
+        .a22 = a22,
+        .a23 = a23,
+        .a24 = a24,
+        .a33 = a33,
+        .a34 = a34,
+        .a44 = a44,
+        .b12 = b12,
+        .b13 = b13,
+        .b21 = b21,
+        .b23 = b23,
+        .b31 = b31,
+        .b32 = b32,
+        .psi = psi,
     };
 }
 
-model_ir::Curvature toIr(Context&, const model_api::ConeCurvature& curv) {
-    const auto& [incidence, entranceArmLength, exitArmLength, zl] = curv;
+// Each family is lowered from one of its representations, which `convert` gives: the shape's equation is written once.
+// All but the toroid are quadrics.
 
-    double ra = entranceArmLength;
-    double rb = exitArmLength;
-
-    double zl2    = std::pow(zl / 2, 2);
-    double sth    = std::sin(incidence);
-    double cth    = std::cos(incidence);
-    double rmax1  = std::sqrt(zl2 + std::pow(ra, 2) - zl * ra * cth);
-    double rmax2  = std::sqrt(zl2 + std::pow(rb, 2) + zl * rb * cth);
-    double rmin1  = std::sqrt(zl2 + std::pow(ra, 2) + zl * ra * cth);
-    double rmin2  = std::sqrt(zl2 + std::pow(rb, 2) - zl * rb * cth);
-    double thmax  = std::asin(ra * sth / rmax1);
-    double thmin  = std::asin(ra * sth / rmin1);
-    double sthmax = std::sin(thmax);
-    double sthmin = std::sin(thmin);
-
-    double upstreamRadius_R     = 2 * sthmax / (1 / rmax1 + 1 / rmax2);
-    double downstreamRadius_rho = 2 * sthmin / (1 / rmin1 + 1 / rmin2);
-
-    // Both are radii of curvature of the surface, across the beam. Along a line of the cone at the angle delta to its axis, that
-    // radius shrinks by tan(delta) per length: it is the distance to the axis divided by cos(delta)
-    const double tanDelta = (upstreamRadius_R - downstreamRadius_rho) / zl;
-    const double cm       = tanDelta * tanDelta / (1 + tanDelta * tanDelta);  // sin^2(delta)
-
-    int icurv  = 0;
-    double a11 = 1 - cm;
-    double a22 = 1 - 2 * cm;
-    double a23 = std::sqrt(cm - cm * cm);
-    double a24 = 0;  //  TODO correct default?
-
-    if (a22 > 0) icurv = 1;
-    if (a23 != 0) {
-        a24 = -a23 * (upstreamRadius_R / tanDelta - zl / 2);
-    } else if (a23 == 0) {
-        a24 = -upstreamRadius_R;
-    }
-
-    return model_ir::QuadricCurvature{
-        .icurv = icurv,
-        .a11   = a11,
-        .a12   = 0,
-        .a13   = 0,
-        .a14   = 0,
-        .a22   = a22,
-        .a23   = a23,
-        .a24   = a24,
-        .a33   = 0,
-        .a34   = 0,
-        .a44   = 0,
-    };
-}
-
-model_ir::Curvature toIr(Context&, const model_api::CylinderCurvature& curv) {
-    const auto& [cyl_direction, givenRadius, incidence, entranceArmLength, exitArmLength] = curv;
-
-    // no radius given: the one that images the entrance arm onto the exit arm
-    double radius = givenRadius;
-    if (radius == 0) {
-        if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {
-            radius = 2.0 / std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
-        } else {
-            if (entranceArmLength == 0.0 || exitArmLength == 0.0 || incidence == 0.0) {
-                radius = 0.0;
-            } else {
-                radius = 2.0 * std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
-            }
-        }
-    }
-
-    double a11 = 0, a33 = 0;
-    switch (cyl_direction) {
-        case model_api::CylinderDirection::LongRadiusR:  // X-DIR
-            a33 = 1;
-            break;
-        case model_api::CylinderDirection::ShortRadiusRho:  // Z_DIR
-            a11 = 1;
-            break;
-    }
-    const double a24 = -radius;
-
-    int icurv = 1;
-    if (a24 > 0) icurv = -1;  // Translated from RAY.FOR
-
-    return model_ir::QuadricCurvature{
-        .icurv = icurv,
-        .a11   = a11,
+/// `acrossX` x^2 + y^2 + `alongZ` z^2 = +-2 `radius` y, with + for concave
+model_api::QuadricCurvature circularQuadric(const double acrossX, const double alongZ, const double radius, const model_api::Bend bend) {
+    const bool concave = bend == model_api::Bend::Concave;
+    return model_api::QuadricCurvature{
+        .front = concave ? model_api::QuadricFront::Negative : model_api::QuadricFront::Positive,
+        .a11   = acrossX,
         .a12   = 0,
         .a13   = 0,
         .a14   = 0,
         .a22   = 1,
         .a23   = 0,
-        .a24   = a24,
-        .a33   = a33,
+        .a24   = concave ? -radius : radius,
+        .a33   = alongZ,
         .a34   = 0,
         .a44   = 0,
     };
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::SphereCurvature& curv) {
+    const auto& [radius, bend] = model_api::convert<model_api::SphereRadius>(curv);
+    return toIr(ctx, circularQuadric(1, 1, radius, bend));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::CylinderCurvature& curv) {
+    const auto& [direction, radius, bend] = model_api::convert<model_api::CylinderRadius>(curv);
+    const bool meridional                 = direction == model_api::CylinderDirection::Meridional;
+    return toIr(ctx, circularQuadric(meridional ? 0 : 1, meridional ? 1 : 0, radius, bend));
+}
+
+model_ir::Curvature toIr(Context&, const model_api::ToroidCurvature& curv) {
+    const auto& [meridionalRadius, sagittalRadius, meridionalBend, sagittalBend] = model_api::convert<model_api::ToroidRadii>(curv);
+    // the type is the way both radii bend; the sagittal one bends the other way if it is negative
+    return model_ir::ToroidCurvature{
+        .longRadius  = meridionalRadius,
+        .shortRadius = sagittalBend == meridionalBend ? sagittalRadius : -sagittalRadius,
+        .toroidType  = meridionalBend == model_api::Bend::Concave ? model_ir::ToroidType::Concave : model_ir::ToroidType::Convex,
+    };
+}
+
+/// the ellipse or hyperbola with these arms, see conicQuadric
+model_api::QuadricCurvature twoArmQuadric(const double entranceArm, const double exitArm, const double grazingAngle, const double a11) {
+    const double sum = entranceArm + exitArm;
+    if (sum == 0)
+        throw InvalidInputError() << "a curvature with arms of " << entranceArm << " mm and " << exitArm << " mm focuses nowhere, it is flat";
+    return conicQuadric(entranceArm * exitArm / sum, (exitArm - entranceArm) / sum, grazingAngle, a11);
+}
+
+/// the parabola with this arm to its focus, see conicQuadric
+model_api::QuadricCurvature oneArmQuadric(const double focusArm, const double grazingAngle, const model_api::ParabolaFocus focus, const double a11) {
+    return conicQuadric(focusArm, focus == model_api::ParabolaFocus::Source ? 1 : -1, grazingAngle, a11);
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::EllipsoidCurvature& curv) {
+    const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::EllipsoidArms>(curv);
+    return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 1));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::EllipticCylinderCurvature& curv) {
+    const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::EllipticCylinderArms>(curv);
+    return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 0));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::TriaxialEllipsoidCurvature& curv) {
+    const auto& [entranceArm, exitArm, grazingAngle, sagittalRadius] = model_api::convert<model_api::TriaxialEllipsoidArms>(curv);
+    auto quadric                                                     = twoArmQuadric(entranceArm, exitArm, grazingAngle, 1);
+    quadric.a11 = std::abs(quadric.a24) / sagittalRadius;  // near the origin, a11 x^2 = 2 |a24| y = 2 a11 rho y
+    return toIr(ctx, quadric);
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::ParaboloidCurvature& curv) {
+    const auto& [focusArm, grazingAngle, focus] = model_api::convert<model_api::ParaboloidArm>(curv);
+    return toIr(ctx, oneArmQuadric(focusArm, grazingAngle, focus, 1));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::ParabolicCylinderCurvature& curv) {
+    const auto& [focusArm, grazingAngle, focus] = model_api::convert<model_api::ParabolicCylinderArm>(curv);
+    return toIr(ctx, oneArmQuadric(focusArm, grazingAngle, focus, 0));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::HyperboloidCurvature& curv) {
+    const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::HyperboloidArms>(curv);
+    return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 1));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::HyperbolicCylinderCurvature& curv) {
+    const auto& [entranceArm, exitArm, grazingAngle] = model_api::convert<model_api::HyperbolicCylinderArms>(curv);
+    return toIr(ctx, twoArmQuadric(entranceArm, exitArm, grazingAngle, 0));
+}
+
+model_ir::Curvature toIr(Context& ctx, const model_api::ConeCurvature& curv) {
+    const auto& [sagittalRadius, halfOpeningAngle, bend] = model_api::convert<model_api::ConeAngle>(curv);
+
+    // With the axis u = (0, sin(delta), -cos(delta)) through the tip A = (0, 0, rho / tan(delta)), the points P at the angle delta to it:
+    // cos^2(delta) |P - A|^2 = ((P - A) . u)^2. The z axis is a line of the cone, so no terms of z alone remain
+    const double s = std::sin(halfOpeningAngle), c = std::cos(halfOpeningAngle);
+    const bool concave = bend == model_api::Bend::Concave;
+    return toIr(ctx, model_api::QuadricCurvature{
+                         .front = concave ? model_api::QuadricFront::Negative : model_api::QuadricFront::Positive,
+                         .a11   = c * c,
+                         .a12   = 0,
+                         .a13   = 0,
+                         .a14   = 0,
+                         .a22   = c * c - s * s,
+                         .a23   = concave ? s * c : -s * c,
+                         .a24   = concave ? -c * c * sagittalRadius : c * c * sagittalRadius,
+                         .a33   = 0,
+                         .a34   = 0,
+                         .a44   = 0,
+                     });
 }
 
 //////////////////////////////////////////////////////////////
@@ -351,70 +266,9 @@ model_ir::DiffractiveArea toIr(Context& ctx, const model_api::DiffractiveArea& a
     return std::visit([&](const auto& a) -> model_ir::DiffractiveArea { return toIr(ctx, a); }, area);
 }
 
-model_ir::FlatCurvature toIr(Context&, const model_api::FlatCurvature&) {
-    static_assert(std::is_empty_v<model_api::FlatCurvature> && std::is_empty_v<model_ir::FlatCurvature>);
-    return {};
-}
-
-model_ir::QuadricCurvature toIr(Context&, const model_api::QuadricCurvature& curv) {
-    const auto& [icurv, a11, a12, a13, a14, a22, a23, a24, a33, a34, a44] = curv;
-    return model_ir::QuadricCurvature{
-        .icurv = icurv,
-        .a11   = a11,
-        .a12   = a12,
-        .a13   = a13,
-        .a14   = a14,
-        .a22   = a22,
-        .a23   = a23,
-        .a24   = a24,
-        .a33   = a33,
-        .a34   = a34,
-        .a44   = a44,
-    };
-}
-
-model_ir::ToroidType toIr(const model_api::ToroidType type) {
-    switch (type) {
-        case model_api::ToroidType::Convex:
-            return model_ir::ToroidType::Convex;
-        case model_api::ToroidType::Concave:
-            return model_ir::ToroidType::Concave;
-    }
-    throw InvalidInputError() << "invalid ToroidType " << static_cast<int>(type);
-}
-
-model_ir::ToroidCurvature toIr(Context&, const model_api::ToroidCurvature& curv) {
-    const auto& [longRadius, shortRadius, toroidType] = curv;
-    return model_ir::ToroidCurvature{.longRadius = longRadius, .shortRadius = shortRadius, .toroidType = toIr(toroidType)};
-}
-
-model_ir::CubicCurvature toIr(Context&, const model_api::CubicCurvature& curv) {
-    const auto& [a11, a12, a13, a14, a22, a23, a24, a33, a34, a44, b12, b13, b21, b23, b31, b32, psi] = curv;
-    return model_ir::CubicCurvature{
-        .a11 = a11,
-        .a12 = a12,
-        .a13 = a13,
-        .a14 = a14,
-        .a22 = a22,
-        .a23 = a23,
-        .a24 = a24,
-        .a33 = a33,
-        .a34 = a34,
-        .a44 = a44,
-        .b12 = b12,
-        .b13 = b13,
-        .b21 = b21,
-        .b23 = b23,
-        .b31 = b31,
-        .b32 = b32,
-        .psi = psi,
-    };
-}
-
 model_ir::Curvature toIr(Context& ctx, const model_api::Curvature& curv) {
-    // the api has more curvatures than the ir: the rest are lowered to quadrics above, taken apart and switched over by
-    // the same rules
-    static_assert(std::variant_size_v<model_api::Curvature> == 9 && std::variant_size_v<model_ir::Curvature> == 4);
+    // the api has more curvatures than the ir: they are lowered above
+    static_assert(std::variant_size_v<model_api::Curvature> == 14 && std::variant_size_v<model_ir::Curvature> == 4);
     return std::visit([&](const auto& c) -> model_ir::Curvature { return toIr(ctx, c); }, curv);
 }
 

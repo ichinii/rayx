@@ -10,6 +10,7 @@
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Io/Rml/RayUiDensities.h"
 #include "rayx/detail/Io/Rml/RmlTranslate.h"
+#include "rayx/detail/Model/conic.h"
 
 namespace rayx::detail::rml {
 
@@ -380,24 +381,73 @@ GratingBehavior readGratingBehavior(ObjectReader& r) {
 // curvatures
 //////////////////////////////////////////////////////////////
 
-/// RAY-UI's figure rotation 0 ("Yes"), 1 ("plane") or 2 ("a11")
-FigureRotation readFigureRotation(ObjectReader& r) {
-    const int v = r.integer("figureRotation");
+/// a radius as RAY-UI writes it, < 0 for convex
+SphereCurvature sphere(const double signedRadius) {
+    return SphereRadius{.radius = std::abs(signedRadius), .bend = signedRadius < 0 ? Bend::Convex : Bend::Concave};
+}
+
+ToroidCurvature readToroid(ObjectReader& r) {
+    // RAY-UI's toroids are concave, but for a radius < 0
+    const double meridional = r.number("longRadius"), sagittal = r.number("shortRadius");
+    return ToroidRadii{
+        .meridionalRadius = std::abs(meridional),
+        .sagittalRadius   = std::abs(sagittal),
+        .meridionalBend   = meridional < 0 ? Bend::Convex : Bend::Concave,
+        .sagittalBend     = sagittal < 0 ? Bend::Convex : Bend::Concave,
+    };
+}
+
+/// the factor RAY-UI scales the curvature across the beam by, see conicQuadric: its figure rotation is 0 ("Yes"), 1 ("plane") or 2 ("a11")
+double readA11(ObjectReader& r) {
+    const double a11 = r.number("parameter_a11");
+    const int v      = r.integer("figureRotation");
     switch (v) {
         case 0:
-            return FigureRotation::Yes;
+            return 1;
         case 1:
-            return FigureRotation::Plane;
+            return 0;
         case 2:
-            return FigureRotation::A11;
+            return a11;
         default:
             r.fail("figureRotation", "is " + std::to_string(v) + ", expected 0 (yes), 1 (plane) or 2 (a11)");
     }
 }
 
-ToroidCurvature readToroid(ObjectReader& r) {
-    // RAY-UI's toroids are concave
-    return ToroidCurvature{.longRadius = r.number("longRadius"), .shortRadius = r.number("shortRadius"), .toroidType = ToroidType::Concave};
+bool roughlyEqual(const double a, const double b) { return std::abs(a - b) <= 1e-6 * std::max(std::abs(a), std::abs(b)); }
+
+/**
+ *  RAY-UI writes the arms, the half axes and the design angle of an ellipsoid. Three of the five make the shape, and usually they agree. If
+ *  they do not, RAY-UI takes the half axes, and puts the mirror where the design angle is the grazing angle for light from one focus to
+ *  the other. A design angle of 0 stands for the one that follows from the arms.
+ */
+EllipsoidArms readEllipse(ObjectReader& r) {
+    const double entranceArm = r.number("entranceArmLength"), exitArm = r.number("exitArmLength");
+    const double a = r.number("longHalfAxisA"), b = r.number("shortHalfAxisB");
+    const double designAngle = degToRad(r.number("designGrazingIncAngle"));
+
+    const double angle = designAngle != 0 ? designAngle : std::asin(std::min(1.0, b / std::sqrt(entranceArm * exitArm)));
+    const double sine  = std::sin(angle);
+    if (roughlyEqual(2 * a, entranceArm + exitArm) && roughlyEqual(b, std::sqrt(entranceArm * exitArm) * sine))
+        return EllipsoidArms{.entranceArmLength = entranceArm, .exitArmLength = exitArm, .grazingAngle = angle};
+
+    // p + q = 2 a and p q = b^2 / sin^2(theta), on the side of the longer arm
+    const double square = a * a - b * b / (sine * sine);
+    if (!(square >= 0)) r.fail("designGrazingIncAngle", "is smaller than any grazing angle on the ellipsoid of longHalfAxisA and shortHalfAxisB");
+    const double difference = std::copysign(std::sqrt(square), entranceArm - exitArm);
+    return EllipsoidArms{.entranceArmLength = a + difference, .exitArmLength = a - difference, .grazingAngle = angle};
+}
+
+Curvature readEllipsoid(ObjectReader& r) {
+    const auto ellipse = readEllipse(r);
+    const double a11   = readA11(r);
+    const double p = ellipse.entranceArmLength, q = ellipse.exitArmLength, angle = ellipse.grazingAngle;
+
+    if (a11 == 1) return ellipse;
+    if (a11 == 0) return EllipticCylinderArms{.entranceArmLength = p, .exitArmLength = q, .grazingAngle = angle};
+    const double focalLength = p * q / (p + q);
+    if (a11 < 0) return conicQuadric(focalLength, (q - p) / (q + p), angle, a11);  // a saddle
+    return TriaxialEllipsoidArms{
+        .entranceArmLength = p, .exitArmLength = q, .grazingAngle = angle, .sagittalRadius = 2 * focalLength * std::sin(angle) / a11};
 }
 
 //////////////////////////////////////////////////////////////
@@ -427,7 +477,7 @@ SurfaceElement translatePlaneMirror(ObjectReader& r, const glm::dmat4& t) { retu
 SurfaceElement translateSphere(ObjectReader& r, const glm::dmat4& t) {
     // the radius follows from grazingIncAngle and the arm lengths, and Ray-UI writes it out
     r.ignore({"entranceArmLength", "exitArmLength"});
-    return mirror(r, t, SphereCurvature{.radius = r.number("radius")});
+    return mirror(r, t, sphere(r.number("radius")));
 }
 
 SurfaceElement translateToroid(ObjectReader& r, const glm::dmat4& t) {
@@ -436,102 +486,86 @@ SurfaceElement translateToroid(ObjectReader& r, const glm::dmat4& t) {
 }
 
 SurfaceElement translateCylinder(ObjectReader& r, const glm::dmat4& t) {
-    const int direction = r.integer("bendingRadius");
-    if (direction != 0 && direction != 1)
-        r.fail("bendingRadius", "is " + std::to_string(direction) + ", expected 0 (long radius R) or 1 (short radius rho)");
-    return mirror(r, t,
-                  CylinderCurvature{
-                      .direction         = direction == 0 ? CylinderDirection::LongRadiusR : CylinderDirection::ShortRadiusRho,
-                      .radius            = r.number("radius"),
-                      .incidenceAngle    = degToRad(r.number("grazingIncAngle")),
-                      .entranceArmLength = r.number("entranceArmLength"),
-                      .exitArmLength     = r.number("exitArmLength"),
-                  });
+    const int v = r.integer("bendingRadius");
+    if (v != 0 && v != 1) r.fail("bendingRadius", "is " + std::to_string(v) + ", expected 0 (long radius R) or 1 (short radius rho)");
+    const auto direction = v == 0 ? CylinderDirection::Meridional : CylinderDirection::Sagittal;
+
+    const double radius = r.number("radius");
+    if (radius == 0) {
+        return mirror(r, t,
+                      CylinderArms{
+                          .direction         = direction,
+                          .entranceArmLength = r.number("entranceArmLength"),
+                          .exitArmLength     = r.number("exitArmLength"),
+                          .grazingAngle      = degToRad(r.number("grazingIncAngle")),
+                      });
+    }
+    r.ignore({"entranceArmLength", "exitArmLength"});
+    return mirror(r, t, CylinderRadius{.direction = direction, .radius = std::abs(radius), .bend = radius < 0 ? Bend::Convex : Bend::Concave});
 }
 
 SurfaceElement translateCone(ObjectReader& r, const glm::dmat4& t) {
-    // Ray-UI writes the radii it derived from the angle and arms; rayx derives them again
-    r.ignore({"upstreamRadius", "downstreamRadius"});
+    // the radii follow from grazingIncAngle, the arm lengths and totalLength, and Ray-UI writes them out
+    if (!r.has("upstreamRadius") || !r.has("downstreamRadius")) {
+        r.ignore({"upstreamRadius", "downstreamRadius"});
+        return mirror(r, t,
+                      ConeArms{
+                          .entranceArmLength = r.number("entranceArmLength"),
+                          .exitArmLength     = r.number("exitArmLength"),
+                          .grazingAngle      = degToRad(r.number("grazingIncAngle")),
+                      });
+    }
+    r.ignore({"entranceArmLength", "exitArmLength"});
     return mirror(r, t,
-                  ConeCurvature{
-                      .incidenceAngle    = degToRad(r.number("grazingIncAngle")),
-                      .entranceArmLength = r.number("entranceArmLength"),
-                      .exitArmLength     = r.number("exitArmLength"),
-                      .totalLength       = r.number("totalLength"),
+                  ConeRadii{
+                      .upstreamRadius   = r.number("upstreamRadius"),
+                      .downstreamRadius = r.number("downstreamRadius"),
+                      .length           = r.number("totalLength"),
+                      .bend             = Bend::Concave,
                   });
 }
 
-SurfaceElement translateEllipsoid(ObjectReader& r, const glm::dmat4& t) {
-    const auto figureRotation = readFigureRotation(r);
-    const double a11          = r.number("parameter_a11");
-    return mirror(r, t,
-                  EllipsoidCurvature{
-                      .entranceArmLength           = r.number("entranceArmLength"),
-                      .exitArmLength               = r.number("exitArmLength"),
-                      .shortHalfAxisB              = r.number("shortHalfAxisB"),
-                      .longHalfAxisA               = r.number("longHalfAxisA"),
-                      .designGrazingIncidenceAngle = degToRad(r.number("designGrazingIncAngle")),
-                      .figureRotation              = figureRotation,
-                      .parameterA11                = a11,
-                  });
-}
+SurfaceElement translateEllipsoid(ObjectReader& r, const glm::dmat4& t) { return mirror(r, t, readEllipsoid(r)); }
 
 /**
- *  Ray-UI places a paraboloid by its axis frame: the origin on the mirror, z along the paraboloid's axis. rayx wants
- *  the tangent frame there, so the placement is turned about x by the angle the lowering turns the surface by, onto
- *  the normal at the origin, which is (0, y0, P) in the axis frame.
+ *  Ray-UI places a paraboloid by its axis frame: the origin on the mirror, z along the paraboloid's axis. rayx wants the tangent
+ *  frame there, which is turned about x by the grazing angle: the axis is the direction of the parallel light.
  */
 SurfaceElement translateParaboloid(ObjectReader& r, const glm::dmat4& axisTransform) {
     const double armLength = r.number("armLength");
-    const int type         = r.integer("parameter_P_type");
-    const double p         = (type == 0 ? 1 : -1) * std::abs(r.number("parameter_P"));  // as the lowering takes it
-    const double grazing   = degToRad(r.number("grazingIncAngle"));
+    const double angle     = degToRad(r.number("grazingIncAngle"));
+    const auto focus       = r.integer("parameter_P_type") == 0 ? ParabolaFocus::Source : ParabolaFocus::Image;
+    const double a11       = readA11(r);
 
-    double a11 = 1;
-    switch (readFigureRotation(r)) {
-        case FigureRotation::Yes:
-            a11 = 1;
-            break;
-        case FigureRotation::Plane:
-            a11 = 0;
-            break;
-        case FigureRotation::A11:
-            a11 = r.number("parameter_a11");
-            break;
-    }
-    r.ignore("parameter_a11");
+    // Ray-UI derives it. Its sign tells which way the paraboloid opens, which the type does, too
+    const double sine = std::sin(angle);
+    if (!roughlyEqual(std::abs(r.number("parameter_P")), 2 * armLength * sine * sine))
+        r.fail("parameter_P", "is not 2 armLength sin^2(grazingIncAngle), so the paraboloid does not go through its origin");
 
-    const double y0     = armLength * std::sin(2 * grazing);
-    const double length = std::hypot(y0, p);
-    if (length == 0) r.fail("parameter_P", "and armLength give the paraboloid no normal at its origin");
-    const double cosAlpha = y0 / length;
-    const double sinAlpha = p / length;
+    // what Ray-UI's secondSurface switches is not documented
+    r.skipUnless("secondSurface", 0.0, "its meaning is unknown to rayx, which takes the concave side of the paraboloid");
+
+    const auto curvature = [&]() -> Curvature {
+        if (a11 == 1) return ParaboloidArm{.focusArmLength = armLength, .grazingAngle = angle, .focus = focus};
+        if (a11 == 0) return ParabolicCylinderArm{.focusArmLength = armLength, .grazingAngle = angle, .focus = focus};
+        return conicQuadric(armLength, focus == ParabolaFocus::Source ? 1 : -1, angle, a11);
+    };
+
+    const double c = std::cos(angle), s = focus == ParabolaFocus::Source ? sine : -sine;
     glm::dmat4 tangentInAxis(1.0);
-    tangentInAxis[1] = glm::dvec4(0, cosAlpha, sinAlpha, 0);
-    tangentInAxis[2] = glm::dvec4(0, -sinAlpha, cosAlpha, 0);
-
-    // what Ray-UI's secondSurface switches is not documented; rayx intersects the quadric as any other, with icurv 1
-    r.skipUnless("secondSurface", 0.0, "its meaning is unknown to rayx, which intersects the paraboloid as a quadric with icurv 1");
-
-    return mirror(r, axisTransform * tangentInAxis,
-                  ParaboloidCurvature{
-                      .armLength       = armLength,
-                      .parameterP      = p,
-                      .parameterPType  = static_cast<double>(type),
-                      .grazingIncAngle = grazing,
-                      .parameterA11    = a11,
-                  });
+    tangentInAxis[1] = glm::dvec4(0, c, s, 0);
+    tangentInAxis[2] = glm::dvec4(0, -s, c, 0);
+    return mirror(r, axisTransform * tangentInAxis, curvature());
 }
 
-SurfaceElement translateExpertsOptics(ObjectReader& r, const glm::dmat4& t) {
+Curvature readExpertsOptics(ObjectReader& r) {
     const double b[6] = {r.number("B12"), r.number("B13"), r.number("B21"), r.number("B23"), r.number("B31"), r.number("B32")};
     const bool cubic  = std::any_of(std::begin(b), std::end(b), [](double v) { return v != 0; });
 
-    Curvature curvature;
     if (cubic) {
         r.ignore("surfaceBending");
         r.skip("tangentAngleBeta", "rayx's cubic surface takes one tangent angle, tangentAngleAlpha");
-        curvature = CubicCurvature{
+        return CubicCurvature{
             .a11 = r.number("A11"),
             .a12 = r.number("A12"),
             .a13 = r.number("A13"),
@@ -553,8 +587,10 @@ SurfaceElement translateExpertsOptics(ObjectReader& r, const glm::dmat4& t) {
     } else {
         // a quadric has no tangent angles; they place the element, as grazingIncAngle does for the others
         r.ignore({"tangentAngleAlpha", "tangentAngleBeta"});
-        curvature = QuadricCurvature{
-            .icurv = r.integer("surfaceBending"),
+        const int bending = r.integer("surfaceBending");
+        if (bending != 1 && bending != -1) r.fail("surfaceBending", "is " + std::to_string(bending) + ", expected 1 (concave) or -1 (convex)");
+        return QuadricCurvature{
+            .front = bending == 1 ? QuadricFront::Negative : QuadricFront::Positive,
             .a11   = r.number("A11"),
             .a12   = r.number("A12"),
             .a13   = r.number("A13"),
@@ -567,8 +603,9 @@ SurfaceElement translateExpertsOptics(ObjectReader& r, const glm::dmat4& t) {
             .a44   = r.number("A44"),
         };
     }
-    return mirror(r, t, std::move(curvature));
 }
+
+SurfaceElement translateExpertsOptics(ObjectReader& r, const glm::dmat4& t) { return mirror(r, t, readExpertsOptics(r)); }
 
 SurfaceElement grating(ObjectReader& r, const glm::dmat4& t, Curvature curvature) {
     ignorePlacementParameters(r);
@@ -579,11 +616,23 @@ SurfaceElement grating(ObjectReader& r, const glm::dmat4& t, Curvature curvature
 
 SurfaceElement translatePlaneGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, FlatCurvature{}); }
 
-SurfaceElement translateSphericalGrating(ObjectReader& r, const glm::dmat4& t) {
-    return grating(r, t, SphereCurvature{.radius = r.number("radius")});
-}
+SurfaceElement translateSphericalGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, sphere(r.number("radius"))); }
 
 SurfaceElement translateToroidalGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, readToroid(r)); }
+
+Curvature readRzpCurvature(ObjectReader& r) {
+    const int v = r.integer("curvatureType");
+    switch (v) {
+        case 0:
+            return FlatCurvature{};
+        case 1:
+            return readToroid(r);
+        case 2:
+            return sphere(r.number("longRadius"));
+        default:
+            r.fail("curvatureType", "is " + std::to_string(v) + ", expected 0 (planar), 1 (toroidal) or 2 (spherical)");
+    }
+}
 
 SurfaceElement translateRzp(ObjectReader& r, const glm::dmat4& t) {
     ignorePlacementParameters(r);
@@ -592,21 +641,7 @@ SurfaceElement translateRzp(ObjectReader& r, const glm::dmat4& t) {
     skipMaterial(r, "reflection zone plate");
     skipEfficiency(r);
 
-    Curvature curvature;
-    const int curvatureType = r.integer("curvatureType");
-    switch (curvatureType) {
-        case 0:
-            curvature = FlatCurvature{};
-            break;
-        case 1:
-            curvature = readToroid(r);
-            break;
-        case 2:
-            curvature = SphereCurvature{.radius = r.number("longRadius")};
-            break;
-        default:
-            r.fail("curvatureType", "is " + std::to_string(curvatureType) + ", expected 0 (planar), 1 (toroidal) or 2 (spherical)");
-    }
+    auto curvature = readRzpCurvature(r);
     r.ignore({"longRadius", "shortRadius"});
 
     constexpr int DESIGN_FRESNEL_OFFSET = 0;

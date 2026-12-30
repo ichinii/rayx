@@ -71,7 +71,7 @@ Beamline placementBeamline() {
     Beamline b;
     b.objects.push_back(spreadSource(NUM_RAYS));
     b.objects.push_back(surface(mirrorAt(p1, g1), goldMirror()));
-    b.objects.push_back(surface(mirrorAt(p2, g2, 2 * g1), goldMirror(), SphereCurvature{20000.0}));
+    b.objects.push_back(surface(mirrorAt(p2, g2, 2 * g1), goldMirror(), sphere(20000.0)));
     b.objects.push_back(surface(mirrorAt(p3, g3, 2 * g1 + 2 * g2), GratingBehavior{1, 600.0, {}}));
     b.objects.push_back(detector(screenAt(p4, 2 * g1 + 2 * g2 + 2 * g3)));
     return b;
@@ -201,7 +201,7 @@ TEST_P(Invariant_Grating, VectorGratingEquation) {
  *  with (docs/guide/results.md): on a curved grating as on a flat one.
  */
 TEST_P(Invariant_Grating, BeyondHorizonKeepsTheArrivingDirection) {
-    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{SphereCurvature{2000.0}}, Curvature{SphereCurvature{-2000.0}}}) {
+    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{sphere(2000.0)}, Curvature{sphere(-2000.0)}}) {
         SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
         Beamline b;
         b.objects.push_back(spreadSource(500, glm::dmat4(1.0), 0.01));

@@ -32,7 +32,7 @@ Beamline mixedBeamline(const int numRays) {
 
     Beamline b;
     b.objects.push_back(spreadSource(numRays));
-    b.objects.push_back(surface(mirrorAt(p1, g1), goldMirror(), ToroidCurvature{20000.0, 50.0, ToroidType::Concave}));
+    b.objects.push_back(surface(mirrorAt(p1, g1), goldMirror(), toroid(20000.0, 50.0)));
     // thickness: assumed mm (1 um of Be); the invariants below hold for any thickness
     b.objects.push_back(surface(mirrorAt(p2, 1.0, e1), FoilBehavior{materials::bulk::Be, 1e-3, {}}));
     b.objects.push_back(surface(screenAt(p3, e1), SlitBehavior{RectArea{1.0, 0.5}, std::nullopt}));

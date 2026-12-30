@@ -57,6 +57,7 @@
 #include <string>
 #include <type_traits>
 #include <typeinfo>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -147,37 +148,31 @@ void expectSame(const T& actual, const T& expected, const std::string& at) {
         FIELD(topWidth);
         FIELD(bottomWidth);
         FIELD(height);
-    } else if constexpr (std::is_same_v<T, SphereCurvature>) {
+    } else if constexpr (std::is_same_v<T, SphereRadius>) {
         FIELD(radius);
-    } else if constexpr (std::is_same_v<T, EllipsoidCurvature>) {
-        FIELD(entranceArmLength);
-        FIELD(exitArmLength);
-        FIELD(shortHalfAxisB);
-        FIELD(longHalfAxisA);
-        FIELD(designGrazingIncidenceAngle);
-        FIELD(figureRotation);
-        FIELD(parameterA11);
-    } else if constexpr (std::is_same_v<T, ParaboloidCurvature>) {
-        FIELD(armLength);
-        FIELD(parameterP);
-        FIELD(parameterPType);
-        FIELD(grazingIncAngle);
-        FIELD(parameterA11);
-    } else if constexpr (std::is_same_v<T, ConeCurvature>) {
-        FIELD(incidenceAngle);
-        FIELD(entranceArmLength);
-        FIELD(exitArmLength);
-        FIELD(totalLength);
-    } else if constexpr (std::is_same_v<T, CylinderCurvature>) {
+        FIELD(bend);
+    } else if constexpr (std::is_same_v<T, CylinderRadius>) {
         FIELD(direction);
         FIELD(radius);
-        FIELD(incidenceAngle);
+        FIELD(bend);
+    } else if constexpr (std::is_same_v<T, ToroidRadii>) {
+        FIELD(meridionalRadius);
+        FIELD(sagittalRadius);
+        FIELD(meridionalBend);
+        FIELD(sagittalBend);
+    } else if constexpr (std::is_same_v<T, EllipsoidArms>) {
         FIELD(entranceArmLength);
         FIELD(exitArmLength);
-    } else if constexpr (std::is_same_v<T, ToroidCurvature>) {
-        FIELD(longRadius);
-        FIELD(shortRadius);
-        FIELD(toroidType);
+        FIELD(grazingAngle);
+    } else if constexpr (std::is_same_v<T, ParaboloidArm>) {
+        FIELD(focusArmLength);
+        FIELD(grazingAngle);
+        FIELD(focus);
+    } else if constexpr (std::is_same_v<T, ConeRadii>) {
+        FIELD(upstreamRadius);
+        FIELD(downstreamRadius);
+        FIELD(length);
+        FIELD(bend);
     } else if constexpr (std::is_same_v<T, SlopeError>) {
         FIELD(saggitalRms);
         FIELD(meridionalRms);
@@ -511,66 +506,112 @@ TEST(Reference_RmlImport, Misalignment) {
                   "image plane");
 }
 
-/// an ellipsoid with a design angle of 10.1 degrees placed at 10 degrees
+/**
+ *  An ellipsoid with a design angle of 10.1 degrees placed at 10 degrees. Its half axes a and b belong to the arms in the file at 10
+ *  degrees, so with p + q = 2 a and p q sin^2(theta) = b^2, the mirror lies elsewhere on this ellipsoid
+ */
 TEST(Reference_RmlImport, Ellipsoid) {
     IMPORT_OR_RETURN(beamline, "Ellipsoid_DGIA.rml", 3);
-    const auto curvature = EllipsoidCurvature{
-        .entranceArmLength           = 10000,
-        .exitArmLength               = 1000,
-        .shortHalfAxisB              = 549.12375296508355,
-        .longHalfAxisA               = 5500,
-        .designGrazingIncidenceAngle = 10.1 * DEG,
-        .figureRotation              = FigureRotation::Yes,
-        .parameterA11                = 1,  // parameter_a11, disabled, 1
-    };
+    const double a = 5500, b = 549.12375296508355, half = std::sqrt(a * a - std::pow(b / std::sin(10.1 * DEG), 2));
+    const auto curvature = EllipsoidArms{.entranceArmLength = a + half, .exitArmLength = a - half, .grazingAngle = 10.1 * DEG};
     expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, curvature, anyMirror()), "ellipsoid",
                   BehaviorCheck::KindOnly);
     expectElement(beamline.objects[2], imagePlane(screenAt({0, 1000 * std::sin(20 * DEG), 10000 + 1000 * std::cos(20 * DEG)}, 20 * DEG)),
                   "image plane");
 }
 
+/// with the design angle the arms and half axes belong to, the arms are as written
+TEST(Reference_RmlImport, EllipsoidByItsArms) {
+    IMPORT_OR_RETURN(beamline, "Ellipsoid.rml", 3);
+    expectElement(beamline.objects[1],
+                  element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, EllipsoidArms{10000, 1000, 10 * DEG}, anyMirror()), "ellipsoid",
+                  BehaviorCheck::KindOnly);
+}
+
+namespace {
+
+/// the curvature of the mirror in `file`, after the text of some parameters is replaced
+Curvature curvatureWith(const std::string& file, const std::vector<std::pair<std::string, std::string>>& values) {
+    std::ifstream in(input(file));
+    std::stringstream content;
+    content << in.rdbuf();
+    auto text = content.str();
+    for (const auto& [id, value] : values) {
+        const auto begin = text.find(">", text.find("<param id=\"" + id + "\"")) + 1;
+        text.replace(begin, text.find("<", begin) - begin, value);
+    }
+    const auto path = std::filesystem::path(testing::TempDir()) / "rayx-reference-curvature.rml";
+    std::ofstream(path) << text;
+    return std::get<SurfaceElement>(importRml(path).objects.at(1)).curvature;
+}
+
+}  // namespace
+
+/// figureRotation 1 is a cylinder, and 2 scales the curvature across the beam by parameter_a11
+TEST(Reference_RmlImport, FigureRotation) {
+    const auto plane = curvatureWith("Ellipsoid.rml", {{"figureRotation", "1"}});
+    EXPECT_TRUE(std::holds_alternative<EllipticCylinderArms>(std::get<EllipticCylinderCurvature>(plane)));
+
+    const auto a11       = curvatureWith("Ellipsoid.rml", {{"figureRotation", "2"}, {"parameter_a11", "0.5"}});
+    const auto& triaxial = std::get<TriaxialEllipsoidArms>(std::get<TriaxialEllipsoidCurvature>(a11));
+    EXPECT_NEAR(triaxial.sagittalRadius, 2 * 315.7239593944188, 1e-9) << "twice that of the ellipsoid of revolution";
+
+    EXPECT_TRUE(std::holds_alternative<ParabolicCylinderCurvature>(curvatureWith("paraboloid_matrix_IP.rml", {{"figureRotation", "1"}})));
+    const auto paraboloid = curvatureWith("paraboloid_matrix_IP.rml", {{"figureRotation", "2"}, {"parameter_a11", "0.5"}});
+    EXPECT_EQ(std::get<QuadricCurvature>(paraboloid).a11, 0.5);
+}
+
+/// a cylinder without a radius takes the one of its arms. RAY-UI's radius for this file is 10470.4917875
+TEST(Reference_RmlImport, CylinderWithoutRadius) {
+    const auto cylinder = std::get<CylinderCurvature>(curvatureWith("CylinderDefault.rml", {{"radius", "0"}}));
+    ASSERT_TRUE(std::holds_alternative<CylinderArms>(cylinder));
+    EXPECT_NEAR(convert<CylinderRadius>(cylinder).radius, 10470.4917875, 1e-6);
+}
+
+/// parameters that contradict each other are an error, not a guess
+TEST(Reference_RmlImport, ContradictingCurvatureParameters) {
+    EXPECT_THROW(curvatureWith("paraboloid_matrix_IP.rml", {{"parameter_P", "-600"}}), InvalidInputError);
+    EXPECT_THROW(curvatureWith("Ellipsoid.rml", {{"designGrazingIncAngle", "5"}}), InvalidInputError);
+}
+
+/// the cone of Cone.rml and MultilayerCone.rml
+constexpr ConeRadii CONE = {.upstreamRadius = 346.85522293840654, .downstreamRadius = 284.67930120577341, .length = 200, .bend = Bend::Concave};
+
 /// curvature parameters of the other mirrors, as written (lengths mm, angles degrees to rad)
 TEST(Reference_RmlImport, MirrorCurvatures) {
     {
         IMPORT_OR_RETURN(beamline, "SphereMirrorDefault.rml", 3);
-        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, SphereCurvature{10470.4917875}, anyMirror()),
+        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, sphere(10470.4917875), anyMirror()),
                       "sphere", BehaviorCheck::KindOnly);
     }
     {
         // no toroid type in the file; Ray-UI's toroid focusses, so concave
         IMPORT_OR_RETURN(beamline, "toroid.rml", 3);
         expectElement(beamline.objects[1],
-                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200},
-                              ToroidCurvature{10470.4917875, 315.723959394, ToroidType::Concave}, anyMirror()),
-                      "toroid", BehaviorCheck::KindOnly);
+                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, toroid(10470.4917875, 315.723959394), anyMirror()), "toroid",
+                      BehaviorCheck::KindOnly);
     }
     {
         // bendingRadius 0, comment "Long Radius R"
         IMPORT_OR_RETURN(beamline, "CylinderDefault.rml", 3);
-        expectElement(beamline.objects[1],
-                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200},
-                              CylinderCurvature{CylinderDirection::LongRadiusR, 10470.4917875, 10 * DEG, 10000, 1000}, anyMirror()),
-                      "cylinder", BehaviorCheck::KindOnly);
+        expectElement(
+            beamline.objects[1],
+            element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, cylinder(CylinderDirection::Meridional, 10470.4917875), anyMirror()),
+            "cylinder", BehaviorCheck::KindOnly);
     }
     {
-        // totalLength is the cone's length; upstreamRadius and downstreamRadius follow from the rest
+        // totalLength is the cone's length
         IMPORT_OR_RETURN(beamline, "Cone.rml", 3);
-        expectElement(beamline.objects[1],
-                      element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, ConeCurvature{10 * DEG, 10000, 1000, 200}, anyMirror()), "cone",
+        expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, CONE, anyMirror()), "cone",
                       BehaviorCheck::KindOnly);
     }
     {
-        // only the curvature: Ray-UI's paraboloid frame is not tilted by the grazing angle (worldZ = (0, 0, 1) at 10
-        // degrees), and how rayx's ParaboloidCurvature expects to be placed is not documented
+        // only the curvature: Ray-UI's paraboloid frame is not tilted by the grazing angle (worldZ = (0, 0, 1) at 10 degrees)
         IMPORT_OR_RETURN(beamline, "paraboloid_matrix_IP.rml", 3);
         const auto* paraboloid = std::get_if<SurfaceElement>(&beamline.objects[1]);
         ASSERT_NE(paraboloid, nullptr);
-        expectSame(paraboloid->curvature,
-                   Curvature{ParaboloidCurvature{.armLength       = 11010,
-                                                 .parameterP      = -663.9842451471486,
-                                                 .parameterPType  = 1,  // "focusing"
-                                                 .grazingIncAngle = 10 * DEG,
-                                                 .parameterA11    = 1}},
+        // parameter_P_type 1, "focusing"
+        expectSame(paraboloid->curvature, Curvature{ParaboloidArm{.focusArmLength = 11010, .grazingAngle = 10 * DEG, .focus = ParabolaFocus::Image}},
                    "paraboloid.curvature");
     }
 }
@@ -582,8 +623,7 @@ TEST(Reference_RmlImport, MultilayerCoating) {
         .substrate = AU,
         .coating   = {CoatingLayer{AU, 10}, CoatingLayer{AU, 10}},
     };
-    expectElement(beamline.objects[1],
-                  element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, ConeCurvature{10 * DEG, 10000, 1000, 200}, behavior), "cone");
+    expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 10 * DEG), RectArea{50, 200}, CONE, behavior), "cone");
 }
 
 /// a spherical grating in constant deviation mount: grazing 90 - alpha, the beam deflected back by 170 degrees
@@ -591,7 +631,7 @@ TEST(Reference_RmlImport, SphericalGrating) {
     IMPORT_OR_RETURN(beamline, "SphereGrating.rml", 3);
     const double alpha = 5.356547628646595 * DEG;
     expectElement(beamline.objects[1],
-                  element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200}, SphereCurvature{1825.126977351541},
+                  element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200}, sphere(1825.126977351541),
                           GratingBehavior{.diffractionOrder = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
                   "grating");
     expectElement(beamline.objects[2], imagePlane(screenAt({0, 1000 * std::sin(170 * DEG), 10000 + 1000 * std::cos(170 * DEG)}, 170 * DEG)),
@@ -603,8 +643,7 @@ TEST(Reference_RmlImport, ToroidalGrating) {
     IMPORT_OR_RETURN(beamline, "ToroidGrating.rml", 3);
     const double alpha = 5.356547628646594 * DEG;
     expectElement(beamline.objects[1],
-                  element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200},
-                          ToroidCurvature{1823.537175159428, 1811.228017099299, ToroidType::Concave},
+                  element(mirrorAt({0, 0, 10000}, PI / 2 - alpha), RectArea{50, 200}, toroid(1823.537175159428, 1811.228017099299),
                           GratingBehavior{.diffractionOrder = rayxOrder(1), .lineDensity = 1000, .vls = {}}),
                   "grating");
 }

@@ -43,16 +43,14 @@ class Analytic_Focusing : public testing::TestWithParam<DeviceType> {};
  *  An ellipsoid of revolution images one focus onto the other without any aberration: every ray from F1 reflects
  *  through F2, since the sum of the distances to the foci is the same 2a at every point of the surface.
  *
- *  Source at F1, mirror centre at entranceArmLength r1 from it, hit at grazing angle theta; the image F2 then lies at
- *  exitArmLength r2 along the reflected chief ray, at elevation 2 theta. The standard ellipse parameters are
+ *  Source at F1, mirror centre at the entrance arm r1 from it, hit at grazing angle theta; the image F2 then lies at
+ *  the exit arm r2 along the reflected chief ray, at elevation 2 theta. The standard ellipse parameters are
  *  a = (r1 + r2) / 2 and b = sqrt(r1 r2) sin theta (the ellipse's semi-minor axis, from the focal property
  *  b^2 = a^2 - c^2 with 4 c^2 = r1^2 + r2^2 + 2 r1 r2 cos 2 theta).
  *
  *  Rays with +-1 mrad of divergence would make a spot of about (r1 + r2) * 1 mrad / sqrt(3) = 1.7 mm rms on a flat
  *  mirror. The ellipsoid must collapse it onto F2: the rms radius about the nominal focus must be below 1e-6 mm, which
  *  leaves a relative error of 3e-10 on the 3000 mm path for the arithmetic, far above double precision.
- *
- *  The design angle follows from the axes and the arms, by the equation for b, so leaving it out (0) changes nothing.
  */
 TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
     const double r1 = 2000, r2 = 1000, theta = 0.05;
@@ -60,31 +58,19 @@ TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
     auto source     = pointSource(5000);
     source.rayAngle = {UniformDistribution{0.0, 2e-3}, UniformDistribution{0.0, 2e-3}};
 
-    EllipsoidCurvature ellipsoid{
-        .entranceArmLength           = r1,
-        .exitArmLength               = r2,
-        .shortHalfAxisB              = std::sqrt(r1 * r2) * std::sin(theta),
-        .longHalfAxisA               = (r1 + r2) / 2,
-        .designGrazingIncidenceAngle = theta,
-        .figureRotation              = FigureRotation::Yes,
-        .parameterA11                = 1.0,
-    };
+    const auto ellipsoid = EllipsoidArms{.entranceArmLength = r1, .exitArmLength = r2, .grazingAngle = theta};
     const glm::dvec3 mirrorPos(0, 0, r1);
-    for (const double designAngle : {theta, 0.0}) {
-        SCOPED_TRACE("design angle " + std::to_string(designAngle));
-        ellipsoid.designGrazingIncidenceAngle = designAngle;
-        const auto mirror                     = goldMirror(mirrorAt(mirrorPos, theta), ellipsoid, RectArea{100, 100});
-        const auto screen                     = detector(screenAt(mirrorPos + r2 * beamDirection(2 * theta), 2 * theta));
+    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ellipsoid, RectArea{100, 100});
+    const auto screen = detector(screenAt(mirrorPos + r2 * beamDirection(2 * theta), 2 * theta));
 
-        const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
-        const auto spot = spotAt(rays, 2);
-        ASSERT_GT(spot.x.size(), 4500u) << "a gold mirror at 50 mrad reflects nearly every ray at 100 eV";
+    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+    const auto spot = spotAt(rays, 2);
+    ASSERT_GT(spot.x.size(), 4500u) << "a gold mirror at 50 mrad reflects nearly every ray at 100 eV";
 
-        double sumSq = 0;
-        for (size_t i = 0; i < spot.x.size(); ++i) sumSq += spot.x[i] * spot.x[i] + spot.z[i] * spot.z[i];
-        const double rmsRadius = std::sqrt(sumSq / static_cast<double>(spot.x.size()));
-        EXPECT_LT(rmsRadius, 1e-6) << "rms radius of the image about F2 [mm]";
-    }
+    double sumSq = 0;
+    for (size_t i = 0; i < spot.x.size(); ++i) sumSq += spot.x[i] * spot.x[i] + spot.z[i] * spot.z[i];
+    const double rmsRadius = std::sqrt(sumSq / static_cast<double>(spot.x.size()));
+    EXPECT_LT(rmsRadius, 1e-6) << "rms radius of the image about F2 [mm]";
 }
 
 /**
@@ -110,7 +96,7 @@ TEST_P(Analytic_Focusing, SphereFocusesMeridionallyAtHalfRSinTheta) {
     source.rayOrigin[1] = UniformDistribution{0.0, 2 * h};
 
     const glm::dvec3 mirrorPos(0, 0, D);
-    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), SphereCurvature{R}, RectArea{40, 40});
+    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), sphere(R), RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + fm * beamDirection(2 * theta), 2 * theta));
 
     const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
@@ -141,7 +127,7 @@ TEST_P(Analytic_Focusing, SphereFocusesSagittallyAtRHalfOverSinTheta) {
     source.rayOrigin[0] = UniformDistribution{0.0, 2 * h};
 
     const glm::dvec3 mirrorPos(0, 0, D);
-    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), SphereCurvature{R}, RectArea{40, 40});
+    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), sphere(R), RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + fs * beamDirection(2 * theta), 2 * theta));
 
     const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
@@ -158,7 +144,7 @@ TEST_P(Analytic_Focusing, SphereFocusesSagittallyAtRHalfOverSinTheta) {
  *  A paraboloid turns the rays from its focus into a parallel beam along its axis, exactly: this is the defining
  *  property of the parabola, so there is no aberration.
  *
- *  Source at the focus, mirror centre at armLength r from it, hit at grazing angle theta. In the polar form of the
+ *  Source at the focus, mirror centre at the arm r from it, hit at grazing angle theta. In the polar form of the
  *  parabola about its focus, r = P / (1 - cos phi) with phi = 2 theta the angle between the chief ray and the axis, so
  *  the parabola parameter (y^2 = 2 P x) is P = 2 r sin^2 theta. The chief ray reflects to local (0, sin theta,
  *  cos theta), and with it every ray. Rays with +-1 mrad of divergence would leave a flat mirror with the same +-1 mrad;
@@ -167,13 +153,7 @@ TEST_P(Analytic_Focusing, SphereFocusesSagittallyAtRHalfOverSinTheta) {
 TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
     const double r = 1000, theta = 0.05;
 
-    const ParaboloidCurvature paraboloid{
-        .armLength       = r,
-        .parameterP      = 2 * r * std::sin(theta) * std::sin(theta),
-        .parameterPType  = 0,  // assumed: 0 collimates the rays from the focus
-        .grazingIncAngle = theta,
-        .parameterA11    = 1.0,
-    };
+    const auto paraboloid = ParaboloidArm{.focusArmLength = r, .grazingAngle = theta, .focus = ParabolaFocus::Source};
     const auto mirror = goldMirror(mirrorAt({0, 0, r}, theta), paraboloid, RectArea{100, 100});
     const glm::dvec3 axis(0, std::sin(theta), std::cos(theta));
 
@@ -181,7 +161,7 @@ TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
     {
         const auto rays = trace(Beamline{{pointSource(1), mirror}}, GetParam());
         const auto hits = eventsAt(rays, 1);
-        ASSERT_EQ(hits.size(), 1u) << "the chief ray must hit the mirror centre, armLength from the focus";
+        ASSERT_EQ(hits.size(), 1u) << "the chief ray must hit the mirror centre, focusArmLength from the focus";
         EXPECT_LT(glm::length(position(rays, hits[0])), 1e-9) << "chief ray hit [mm]";
         EXPECT_LT(glm::length(direction(rays, hits[0]) - axis), 1e-9) << "chief ray direction";
     }
@@ -198,35 +178,30 @@ TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
 }
 
 /**
- *  The same paraboloid the other way round, type 1: parallel light along its axis meets in the focus, at armLength r from the
- *  mirror centre along the reflected chief ray, exactly. The sign of the parameter P follows from the type, so it does not
- *  matter which one is given.
+ *  The same paraboloid the other way round: parallel light along its axis meets in the focus, at the arm r from the mirror centre
+ *  along the reflected chief ray, exactly.
  */
 TEST_P(Analytic_Focusing, ParaboloidFocusesParallelLight) {
     const double r = 1000, theta = 0.05;
-    const double p = 2 * r * std::sin(theta) * std::sin(theta);
     const glm::dvec3 focus(0, r * std::sin(theta), r * std::cos(theta));
 
     auto source         = pointSource(2000);
     source.rayOrigin[0] = UniformDistribution{0.0, 2.0};
     source.rayOrigin[1] = UniformDistribution{0.0, 2.0};
-    for (const double parameterP : {p, -p}) {
-        SCOPED_TRACE("parameter P " + std::to_string(parameterP));
-        const ParaboloidCurvature paraboloid{
-            .armLength = r, .parameterP = parameterP, .parameterPType = 1, .grazingIncAngle = theta, .parameterA11 = 1.0};
-        const auto rays = trace(Beamline{{source, goldMirror(mirrorAt({0, 0, 500}, theta), paraboloid, RectArea{100, 100})}}, GetParam());
-        const auto hits = eventsAt(rays, 1);
-        ASSERT_EQ(hits.size(), 2000u);
-        double worst = 0;
-        for (const int i : hits) worst = std::max(worst, glm::length(glm::cross(focus - position(rays, i), direction(rays, i))));
-        EXPECT_LT(worst, 1e-6) << "largest distance of an outgoing ray from the focus [mm]";
-    }
+
+    const auto paraboloid = ParaboloidArm{.focusArmLength = r, .grazingAngle = theta, .focus = ParabolaFocus::Image};
+    const auto rays       = trace(Beamline{{source, goldMirror(mirrorAt({0, 0, 500}, theta), paraboloid, RectArea{100, 100})}}, GetParam());
+    const auto hits       = eventsAt(rays, 1);
+    ASSERT_EQ(hits.size(), 2000u);
+    double worst = 0;
+    for (const int i : hits) worst = std::max(worst, glm::length(glm::cross(focus - position(rays, i), direction(rays, i))));
+    EXPECT_LT(worst, 1e-6) << "largest distance of an outgoing ray from the focus [mm]";
 }
 
 /**
  *  A toroid images a point stigmatically when its two radii satisfy the Coddington equations for the same distances:
  *  meridionally 1/p + 1/q = 2 / (R sin theta), sagittally 1/p + 1/q = 2 sin(theta) / rho. For 1:1 imaging (p = q):
- *  R = p / sin theta (longRadius, meridional) and rho = p sin theta (shortRadius, sagittal), concave.
+ *  R = p / sin theta and rho = p sin theta, concave.
  *
  *  First order: the image coordinate at q does not depend on the emission angle, so the least squares slopes du/dphi and
  *  du/dpsi vanish there; without focusing they would be p + q = 2000 mm/rad. They must be below 1e-3 (p + q), which
@@ -244,9 +219,9 @@ TEST_P(Analytic_Focusing, ToroidImagesPointToPoint) {
     source.rayAngle[0] = UniformDistribution{0.0, 2 * sigma};
     source.rayAngle[1] = UniformDistribution{0.0, 2 * sigma};
 
-    const ToroidCurvature toroid{.longRadius = p / std::sin(theta), .shortRadius = p * std::sin(theta), .toroidType = ToroidType::Concave};
+    const auto curvature = toroid(p / std::sin(theta), p * std::sin(theta));
     const glm::dvec3 mirrorPos(0, 0, p);
-    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), toroid, RectArea{40, 40});
+    const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), curvature, RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + p * beamDirection(2 * theta), 2 * theta));
 
     const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
@@ -267,8 +242,7 @@ TEST_P(Analytic_Focusing, ToroidImagesPointToPoint) {
 /**
  *  A cone focuses sagittally: rays that leave the source horizontally spread and meet the mirror at its centre cross at the exit
  *  arm q, by Coddington's equation for the radius it is built from. At all these angles, the fitted slope of the image
- *  coordinate over the emission angle vanishes there; it is p + q without focusing. The cone's radius follows the ideal one
- *  linearly between the mirror's ends, which leaves 1e-3 at the centre.
+ *  coordinate over the emission angle vanishes there; it is p + q without focusing.
  */
 TEST_P(Analytic_Focusing, ConeFocusesSagittallyAtItsExitArm) {
     const double p = 2000, q = 1000;
@@ -277,7 +251,7 @@ TEST_P(Analytic_Focusing, ConeFocusesSagittallyAtItsExitArm) {
         auto source        = pointSource(2000);
         source.rayAngle[0] = UniformDistribution{0.0, 1e-3};
         const glm::dvec3 mirrorPos(0, 0, p);
-        const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ConeCurvature{theta, p, q, 400}, RectArea{40, 400});
+        const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ConeArms{p, q, theta}, RectArea{40, 400});
         const auto screen = detector(screenAt(mirrorPos + q * beamDirection(2 * theta), 2 * theta));
 
         const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
@@ -286,40 +260,6 @@ TEST_P(Analytic_Focusing, ConeFocusesSagittallyAtItsExitArm) {
         std::vector<double> phi;
         for (const int e : spot.emission) phi.push_back(phiOf(direction(rays, e)));
         EXPECT_LT(std::abs(fitSlope(phi, spot.x)), 1e-3 * (p + q));
-    }
-}
-
-/**
- *  A cylinder given without a radius, `radius` 0, gets the one that images entranceArmLength p onto exitArmLength q at the
- *  grazing angle theta (Coddington): R = 2 / (sin(theta) (1/p + 1/q)) if bent along the beam, rho = 2 sin(theta) / (1/p + 1/q)
- *  if bent across it. So it gives the same rays as the cylinder with that radius.
- */
-TEST_P(Analytic_Focusing, CylinderWithoutRadiusFocusesItsArms) {
-    const double p = 2000, q = 1000, theta = 0.05;
-
-    auto source     = pointSource(1000);
-    source.rayAngle = {UniformDistribution{0.0, 2e-3}, UniformDistribution{0.0, 2e-3}};
-    const glm::dvec3 mirrorPos(0, 0, p);
-    const auto screen = detector(screenAt(mirrorPos + q * beamDirection(2 * theta), 2 * theta));
-
-    for (const auto axis : {CylinderDirection::LongRadiusR, CylinderDirection::ShortRadiusRho}) {
-        SCOPED_TRACE(axis == CylinderDirection::LongRadiusR ? "long radius" : "short radius");
-        const double sinTheta = axis == CylinderDirection::LongRadiusR ? 1 / std::sin(theta) : std::sin(theta);
-        const double radius   = 2 * sinTheta / (1 / p + 1 / q);
-
-        const auto spotOf = [&](const double r) {
-            const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), CylinderCurvature{axis, r, theta, p, q}, RectArea{100, 100});
-            return spotAt(trace(Beamline{{source, mirror, screen}}, GetParam()), 2);
-        };
-        const auto derived = spotOf(0), given = spotOf(radius);
-        ASSERT_EQ(derived.x.size(), 1000u);
-        ASSERT_EQ(given.x.size(), 1000u);
-        for (size_t i = 0; i < given.x.size(); ++i) {
-            ASSERT_NEAR(derived.x[i], given.x[i], 1e-9);
-            ASSERT_NEAR(derived.z[i], given.z[i], 1e-9);
-        }
-        // and that radius does focus: without it, the spot is (p + q) * 2 mrad / sqrt(12) = 1.7 mm rms
-        EXPECT_LT(rms(axis == CylinderDirection::LongRadiusR ? derived.z : derived.x), 0.1);
     }
 }
 

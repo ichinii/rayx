@@ -265,7 +265,7 @@ TEST_P(Pipeline_NonSequentialEquivalence, Foil) {
  */
 TEST_P(Pipeline_NonSequentialEquivalence, SphereMirror) {
     Chain chain(randomPointSource(500));
-    chain.reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, SphereCurvature{100000.0}, RectArea{50.0, 200.0}).detect(1000);
+    chain.reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, sphere(100000.0), RectArea{50.0, 200.0}).detect(1000);
     const auto rays = expectModesAgree(chain.beamline, GetParam(), 26);
     EXPECT_GT(eventsAt(rays, 2).size(), 250u);
 }
@@ -277,8 +277,7 @@ TEST_P(Pipeline_NonSequentialEquivalence, SphereMirror) {
  */
 TEST_P(Pipeline_NonSequentialEquivalence, ToroidMirror) {
     Chain chain(randomPointSource(500));
-    chain.reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, ToroidCurvature{100000.0, 1000.0, ToroidType::Concave}, RectArea{50.0, 200.0})
-        .detect(1000);
+    chain.reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, toroid(100000.0, 1000.0), RectArea{50.0, 200.0}).detect(1000);
     const auto rays = expectModesAgree(chain.beamline, GetParam(), 27);
     EXPECT_GT(eventsAt(rays, 2).size(), 250u);
 }
@@ -307,7 +306,7 @@ TEST_P(Pipeline_NonSequentialEquivalence, SlopeErrors) {
 TEST_P(Pipeline_NonSequentialEquivalence, Chain) {
     Chain chain(randomPointSource(500));
     chain.pass(500, PI / 2, SlitBehavior{RectArea{1.0, 1.0}, std::nullopt}, RectArea{50.0, 50.0})
-        .reflect(500, 0.05, MirrorBehavior{materials::bulk::Au, {}}, SphereCurvature{100000.0}, RectArea{50.0, 200.0})
+        .reflect(500, 0.05, MirrorBehavior{materials::bulk::Au, {}}, sphere(100000.0), RectArea{50.0, 200.0})
         .reflect(1000, 0.05, MirrorBehavior{materials::bulk::Au, {}}, FlatCurvature{}, RectArea{50.0, 300.0}, SlopeError{1.0, 2.0})
         .reflect(1000, 0.1, GratingBehavior{.diffractionOrder = 1, .lineDensity = 100.0, .vls = {}}, FlatCurvature{}, RectArea{50.0, 300.0})
         .pass(500, PI / 4, FoilBehavior{.substrate = materials::bulk::Al, .substrateThickness = 50.0, .coating = {}}, RectArea{100.0, 100.0})
