@@ -2383,6 +2383,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#detailed-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Description
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#public-attributes-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2505,10 +2516,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#variable-icurv" class="md-nav__link">
+  <a href="#variable-front" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable icurv
+        variable front
       
     </span>
   </a>
@@ -2555,7 +2566,7 @@
 
 <h1 id="struct-rayxmodel_apiquadriccurvature">Struct rayx::model_api::QuadricCurvature<a class="headerlink" href="#struct-rayxmodel_apiquadriccurvature" title="Permanent link">&para;</a></h1>
 <p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="../namespacerayx_1_1model__api/"><strong>model_api</strong></a> <strong>&gt;</strong> <a href="./"><strong>QuadricCurvature</strong></a></p>
-<p><em>the surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0</em> </p>
+<p><a href="#detailed-description">More...</a></p>
 <ul>
 <li><code>#include &lt;model_api.h&gt;</code></li>
 </ul>
@@ -2609,11 +2620,13 @@
 <td style="text-align: left;"><a href="#variable-a44"><strong>a44</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">int</td>
-<td style="text-align: left;"><a href="#variable-icurv"><strong>icurv</strong></a>  <br></td>
+<td style="text-align: right;"><a href="../namespacerayx_1_1model__api/#enum-quadricfront"><strong>QuadricFront</strong></a></td>
+<td style="text-align: left;"><a href="#variable-front"><strong>front</strong></a>  <br></td>
 </tr>
 </tbody>
 </table>
+<h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
+<p>The surface a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44 = 0 [mm]. For the front to face +y at the origin, a24 &lt; 0 needs QuadricFront::Negative, and a24 &gt; 0 Positive </p>
 <h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="variable-a11">variable a11<a class="headerlink" href="#variable-a11" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="o">::</span><span class="n">a11</span><span class="p">;</span>
@@ -2665,10 +2678,9 @@
 </span></code></pre></div>
 <hr>
 
-<h3 id="variable-icurv">variable icurv<a class="headerlink" href="#variable-icurv" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="o">::</span><span class="n">icurv</span><span class="p">;</span>
+<h3 id="variable-front">variable front<a class="headerlink" href="#variable-front" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">QuadricFront</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="o">::</span><span class="n">front</span><span class="p">;</span>
 </span></code></pre></div>
-<p>which side of the surface is its front: 1 the one where the left hand side falls, as inside a concave mirror, whose a24 &lt; 0; -1 the one where it rises, as outside a convex one, whose a24 &gt; 0; no other value </p>
 <hr>
 
 <hr />

@@ -2693,29 +2693,35 @@ fraction equals <code>transmission</code> within <code>K_SIGMA</code> standard e
 <p><strong>Also</strong>: a page and a row in the table of <a href="../../elements/#behaviors">Elements</a>, the changelog, and <code>translateElement</code> in <code>Io/Rml/RmlElements.cpp</code> if
 RAY-UI has such an element.</p>
 <h2 id="a-curvature">A curvature<a class="headerlink" href="#a-curvature" title="Permanent link">&para;</a></h2>
-<div class="admonition note">
-<p class="admonition-title">The curvatures are about to be reworked</p>
-<p>Ask before you add one. See their <a href="../../elements/curvatures/#status">status</a>.</p>
-</div>
-<p>There are two ways. The example is a parabolic cylinder, <span class="arithmatex">\(z^2 = 2 R y\)</span>.</p>
-<p><strong>As a quadric</strong>, if the surface is one of second order. No kernel code is needed:</p>
+<p>Each shape has one struct per way to give it, and a variant over these, its family. <code>Curvature</code> is the variant over the families, see
+<a href="../../elements/curvatures/#one-shape-several-structs">Curvatures</a>.</p>
+<p><strong>Another way to give a shape there is</strong>, for example a sphere by its curvature <span class="arithmatex">\(1 / R\)</span>:</p>
+<ol>
+<li><strong><code>Model/model_api.h</code></strong>: the struct, added to the family, here <code>SphereCurvature</code>.</li>
+<li><strong><code>Model/model_api_convert.cpp</code></strong>: a <code>toMain</code> overload that turns it into the family's main struct, the one <code>toMain</code> returns.</li>
+<li><strong><code>Model/model_api_convert.h</code>, <code>.cpp</code></strong>: a <code>convertCurvature</code> overload that gives the new struct. If the shape leaves something open,
+   it takes that as an argument.</li>
+</ol>
+<p>The lowering stays as it is: it starts from the main struct. <strong>Tests</strong>: there and back in <code>tests/component/Curvatures.cpp</code>, and a line in
+<code>Analytic_Curvatures.RepresentationsOfAShapeTraceTheSame</code>.</p>
+<p><strong>A new shape of second order.</strong> The example is a parabola across the beam, <span class="arithmatex">\(x^2 = 2 R y\)</span>. No kernel code is needed:</p>
 <ol>
 <li><strong><code>Model/model_api.h</code></strong>: the struct, added to <code>Curvature</code>.</li>
 <li>
-<p><strong><code>Model/model_api_to_ir.cpp</code></strong>: a <code>toIr</code> overload that returns a <code>model_ir::QuadricCurvature</code>, and the number of api curvatures in the
-   <code>static_assert</code> of <code>toIr(Context&amp;, const model_api::Curvature&amp;)</code>.</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">model_ir</span><span class="o">::</span><span class="n">Curvature</span><span class="w"> </span><span class="nf">toIr</span><span class="p">(</span><span class="n">Context</span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">ParabolicCylinderCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="n">curv</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<p><strong><code>Model/model_api_to_ir.cpp</code></strong>: a <code>toIr</code> overload that returns a quadric, and the number of api curvatures in the <code>static_assert</code> of
+   <code>toIr(Context&amp;, const model_api::Curvature&amp;)</code>.</p>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">model_ir</span><span class="o">::</span><span class="n">Curvature</span><span class="w"> </span><span class="nf">toIr</span><span class="p">(</span><span class="n">Context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">SagittalParabolaCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="n">curv</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="p">[</span><span class="n">radius</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">curv</span><span class="p">;</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="n">model_ir</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="w"> </span><span class="n">quadric</span><span class="p">{};</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">icurv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">a33</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">a24</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">radius</span><span class="p">;</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">quadric</span><span class="p">;</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">quadric</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricCurvature</span><span class="p">{};</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">front</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">QuadricFront</span><span class="o">::</span><span class="n">Negative</span><span class="p">;</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">a11</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">quadric</span><span class="p">.</span><span class="n">a24</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">radius</span><span class="p">;</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">toIr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">quadric</span><span class="p">);</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
 </span></code></pre></div>
 </li>
 </ol>
-<p><code>icurv</code> tells which side of the surface is its front, see <a href="../../elements/curvatures/#quadric">Quadric</a>: for <span class="arithmatex">\(a_{24} &lt; 0\)</span> it is 1.</p>
+<p>For <span class="arithmatex">\(a_{24} &lt; 0\)</span> the front is <code>Negative</code>, see <a href="../../elements/curvatures/#quadric">Quadric</a>.</p>
 <p><strong>With its own intersection</strong>, for any other surface:</p>
 <ol>
 <li><strong>The models</strong>, as for a behavior: the struct in <code>model_api.h</code> and <code>model_ir.h</code>, <code>toIr</code> with both numbers in the <code>static_assert</code>, a <code>using</code>
@@ -2724,10 +2730,10 @@ RAY-UI has such an element.</p>
 <p><strong><code>Tracer/Kernel/Elements/Collision.h</code>, <code>Collision.cpp</code></strong>: a function that finds the hit, a branch in
    <code>findCollisionInElementCoordsWithoutSlopeError</code>, and the number in its <code>static_assert</code>.</p>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">ALPAKA_FN_ACC</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">OptCollisionPoint</span><span class="w"> </span><span class="n">getParabolicCylinderCollision</span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">OptCollisionPoint</span><span class="w"> </span><span class="n">getSagittalParabolaCollision</span><span class="p">(</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayPosition</span><span class="p">,</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayDirection</span><span class="p">,</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">ParabolicCylinderCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">curvature</span><span class="p">);</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">SagittalParabolaCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">curvature</span><span class="p">);</span>
 </span></code></pre></div>
 </li>
 </ol>
@@ -2758,7 +2764,7 @@ RAY-UI has such an element.</p>
 </tbody>
 </table>
 <p>An iteration needs a limit on its steps. Return <code>std::nullopt</code> when it is reached.</p>
-<p><strong>Tests.</strong> <code>Invariant_Mirror</code>: the hits lie on the surface, and the rays reflect about its normal. <code>Analytic_Focusing</code>: the focus is where
+<p><strong>Tests.</strong> <code>Invariant_Mirror</code>: the hits lie on the surface, and the rays reflect about its normal. <code>Analytic_Curvatures</code>: the focus is where
 theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. Document it in <a href="../../elements/curvatures/">Curvatures</a>.</p>
 <h2 id="an-area">An area<a class="headerlink" href="#an-area" title="Permanent link">&para;</a></h2>
 <p>The example is a ring between two circles.</p>

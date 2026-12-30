@@ -2632,7 +2632,9 @@ the elements after it.</p>
   <a href="../tracing/#non-sequential">non-sequentially</a>.</li>
 <li><strong>Placement</strong> comes only from <code>worldPosition</code> and <code>worldXdirection</code>, <code>Y</code> and <code>Z</code>, which RAY-UI computes when it saves,
   misalignment included. Change angles and distances in RAY-UI, not in the file: there, <code>distancePreceding</code> moves
-  nothing, and <code>grazingIncAngle</code> does not turn the element but reshapes a cone or paraboloid, and tilts the latter.</li>
+  nothing, and <code>grazingIncAngle</code> does not turn the element.</li>
+<li><strong>Curvatures</strong> come from what RAY-UI writes out: the radii, or an ellipsoid's or paraboloid's arms. If an ellipsoid's design angle does
+  not belong to its arms, it gets the arms that belong to its half axes.</li>
 <li><strong>Groups</strong> are resolved: their placement is applied to the objects in them.</li>
 </ul>
 <h2 id="objects">Objects<a class="headerlink" href="#objects" title="Permanent link">&para;</a></h2>

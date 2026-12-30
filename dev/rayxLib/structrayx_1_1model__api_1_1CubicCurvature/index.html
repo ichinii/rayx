@@ -2383,6 +2383,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#detailed-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Description
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#public-attributes-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2621,6 +2632,10 @@
 
 <h1 id="struct-rayxmodel_apicubiccurvature">Struct rayx::model_api::CubicCurvature<a class="headerlink" href="#struct-rayxmodel_apicubiccurvature" title="Permanent link">&para;</a></h1>
 <p><a href="../annotated/"><strong>ClassList</strong></a> <strong>&gt;</strong> <a href="../namespacerayx/"><strong>rayx</strong></a> <strong>&gt;</strong> <a href="../namespacerayx_1_1model__api/"><strong>model_api</strong></a> <strong>&gt;</strong> <a href="./"><strong>CubicCurvature</strong></a></p>
+<p><a href="#detailed-description">More...</a></p>
+<ul>
+<li><code>#include &lt;model_api.h&gt;</code></li>
+</ul>
 <h2 id="public-attributes">Public Attributes<a class="headerlink" href="#public-attributes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2696,10 +2711,12 @@
 </tr>
 <tr>
 <td style="text-align: right;">double</td>
-<td style="text-align: left;"><a href="#variable-psi"><strong>psi</strong></a>  <br></td>
+<td style="text-align: left;"><a href="#variable-psi"><strong>psi</strong></a>  <br><em>turns the surface about x: the equation is one of y' = y cos(psi) - z sin(psi) and z' = z cos(psi) + y sin(psi) [rad]</em></td>
 </tr>
 </tbody>
 </table>
+<h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
+<p>The quadric with b12 x^2 y + b13 x^2 z + b21 x y^2 + b23 y^2 z + b31 x z^2 + b32 y z^2 added to its left hand side [mm]. Of its surfaces, the element is the one at the origin </p>
 <h2 id="public-attributes-documentation">Public Attributes Documentation<a class="headerlink" href="#public-attributes-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="variable-a11">variable a11<a class="headerlink" href="#variable-a11" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">CubicCurvature</span><span class="o">::</span><span class="n">a11</span><span class="p">;</span>
@@ -2782,8 +2799,9 @@
 <hr>
 
 <h3 id="variable-psi">variable psi<a class="headerlink" href="#variable-psi" title="Permanent link">&para;</a></h3>
+<p><em>turns the surface about x: the equation is one of y' = y cos(psi) - z sin(psi) and z' = z cos(psi) + y sin(psi) [rad]</em> 
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">CubicCurvature</span><span class="o">::</span><span class="n">psi</span><span class="p">;</span>
-</span></code></pre></div>
+</span></code></pre></div></p>
 <hr>
 
 <hr />

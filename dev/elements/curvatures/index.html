@@ -1295,10 +1295,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#status" class="md-nav__link">
+  <a href="#one-shape-several-structs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Status
+        One shape, several structs
       
     </span>
   </a>
@@ -1306,21 +1306,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-the-radii" class="md-nav__link">
+  <a href="#arms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing the radii
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#toroid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Toroid
+        Arms
       
     </span>
   </a>
@@ -1339,15 +1328,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ellipsoid-and-paraboloid" class="md-nav__link">
+  <a href="#toroid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ellipsoid and paraboloid
+        Toroid
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Ellipsoid and paraboloid">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ellipsoid-paraboloid-hyperboloid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ellipsoid, paraboloid, hyperboloid
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ellipsoid, paraboloid, hyperboloid">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1372,6 +1372,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hyperboloid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hyperboloid
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1382,6 +1393,17 @@
     <span class="md-ellipsis">
       
         Cone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#converting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Converting
       
     </span>
   </a>
@@ -2554,10 +2576,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#status" class="md-nav__link">
+  <a href="#one-shape-several-structs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Status
+        One shape, several structs
       
     </span>
   </a>
@@ -2565,21 +2587,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-the-radii" class="md-nav__link">
+  <a href="#arms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing the radii
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#toroid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Toroid
+        Arms
       
     </span>
   </a>
@@ -2598,15 +2609,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ellipsoid-and-paraboloid" class="md-nav__link">
+  <a href="#toroid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ellipsoid and paraboloid
+        Toroid
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Ellipsoid and paraboloid">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ellipsoid-paraboloid-hyperboloid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ellipsoid, paraboloid, hyperboloid
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ellipsoid, paraboloid, hyperboloid">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2631,6 +2653,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hyperboloid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hyperboloid
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2641,6 +2674,17 @@
     <span class="md-ellipsis">
       
         Cone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#converting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Converting
       
     </span>
   </a>
@@ -2704,12 +2748,7 @@
 
 <h1 id="curvatures">Curvatures<a class="headerlink" href="#curvatures" title="Permanent link">&para;</a></h1>
 <p>The curvature is the shape of an element's surface. Every shape touches the local xz plane at the origin, with its normal
-along +y. <strong>Concave</strong> means bent towards +y, the side the beam arrives from: it focuses.</p>
-<div class="admonition warning">
-<p class="admonition-title">This part of the api will change</p>
-<p>The curvature types will be reworked, and some do not do what their names promise. This page describes how they
-behave today. Check the <a href="#status">status</a> before you use one.</p>
-</div>
+along +y. <strong>Concave</strong> means bent towards +y, the side the beam arrives from: it focuses. <strong>Convex</strong> is the other way.</p>
 <figure>
 <p><img alt="patches of a cylinder bent along z, one bent along x, a cone, a sphere, a concave and a convex toroid" src="../../res/elements/curvatures-shapes-light.svg#only-light" />
 <img alt="patches of a cylinder bent along z, one bent along x, a cone, a sphere, a concave and a convex toroid" src="../../res/elements/curvatures-shapes-dark.svg#only-dark" /></p>
@@ -2717,124 +2756,217 @@ behave today. Check the <a href="#status">status</a> before you use one.</p>
 <p>Curvature exaggerated</p>
 </figcaption>
 </figure>
-<h2 id="status">Status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h2>
+<h2 id="one-shape-several-structs">One shape, several structs<a class="headerlink" href="#one-shape-several-structs" title="Permanent link">&para;</a></h2>
+<p>A shape can be given by what it images, by its radii or by its half axes. Take the one you have the numbers for:</p>
 <table>
 <thead>
 <tr>
-<th>Curvature</th>
-<th>Works?</th>
-<th>Caveat</th>
+<th>Shape</th>
+<th>by its arms</th>
+<th>by its radii or half axes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>flat</td>
+<td></td>
 <td><code>FlatCurvature</code></td>
-<td>verified</td>
-<td></td>
 </tr>
 <tr>
-<td><a href="#sphere-and-cylinder"><code>SphereCurvature</code></a></td>
-<td>verified, both signs</td>
-<td></td>
+<td><a href="#sphere-and-cylinder">sphere</a></td>
+<td><code>SphereArms</code></td>
+<td><code>SphereRadius</code></td>
 </tr>
 <tr>
-<td><a href="#sphere-and-cylinder"><code>CylinderCurvature</code></a></td>
-<td>verified, both signs</td>
-<td></td>
+<td><a href="#sphere-and-cylinder">cylinder</a></td>
+<td><code>CylinderArms</code></td>
+<td><code>CylinderRadius</code></td>
 </tr>
 <tr>
-<td><a href="#toroid"><code>ToroidCurvature</code></a></td>
-<td>verified, at any angle</td>
-<td></td>
+<td><a href="#toroid">toroid</a></td>
+<td><code>ToroidArms</code>, <code>ToroidSeparateArms</code></td>
+<td><code>ToroidRadii</code></td>
 </tr>
 <tr>
-<td><a href="#ellipsoid"><code>EllipsoidCurvature</code></a></td>
-<td>verified</td>
-<td></td>
+<td><a href="#ellipsoid">ellipsoid</a></td>
+<td><code>EllipsoidArms</code></td>
+<td><code>EllipsoidAxes</code></td>
 </tr>
 <tr>
-<td><a href="#paraboloid"><code>ParaboloidCurvature</code></a></td>
-<td>verified</td>
-<td></td>
+<td><a href="#ellipsoid">elliptic cylinder</a></td>
+<td><code>EllipticCylinderArms</code></td>
+<td><code>EllipticCylinderAxes</code></td>
 </tr>
 <tr>
-<td><a href="#cone"><code>ConeCurvature</code></a></td>
-<td>verified, approximate</td>
-<td></td>
+<td><a href="#ellipsoid">ellipsoid of three half axes</a></td>
+<td><code>TriaxialEllipsoidArms</code></td>
+<td><code>TriaxialEllipsoidAxes</code></td>
 </tr>
 <tr>
-<td><a href="#quadric"><code>QuadricCurvature</code></a></td>
-<td>verified</td>
-<td></td>
+<td><a href="#paraboloid">paraboloid</a></td>
+<td><code>ParaboloidArm</code></td>
+<td><code>ParaboloidVertex</code></td>
 </tr>
 <tr>
-<td><a href="#cubic"><code>CubicCurvature</code></a></td>
-<td>hits and reflection verified</td>
+<td><a href="#paraboloid">parabolic cylinder</a></td>
+<td><code>ParabolicCylinderArm</code></td>
+<td><code>ParabolicCylinderVertex</code></td>
+</tr>
+<tr>
+<td><a href="#hyperboloid">hyperboloid</a></td>
+<td><code>HyperboloidArms</code></td>
+<td><code>HyperboloidAxes</code></td>
+</tr>
+<tr>
+<td><a href="#hyperboloid">hyperbolic cylinder</a></td>
+<td><code>HyperbolicCylinderArms</code></td>
+<td><code>HyperbolicCylinderAxes</code></td>
+</tr>
+<tr>
+<td><a href="#cone">cone</a></td>
+<td><code>ConeArms</code></td>
+<td><code>ConeAngle</code>, <code>ConeRadii</code></td>
+</tr>
+<tr>
+<td><a href="#quadric">quadric</a>, <a href="#cubic">cubic</a></td>
 <td></td>
+<td><code>QuadricCurvature</code>, <code>CubicCurvature</code>: coefficients</td>
 </tr>
 </tbody>
 </table>
-<p>Verified means: traced, and the rays hit the surface, reflect about its normal and focus where theory says.</p>
-<h2 id="choosing-the-radii">Choosing the radii<a class="headerlink" href="#choosing-the-radii" title="Permanent link">&para;</a></h2>
-<p>To image a point at distance <span class="arithmatex">\(p\)</span> upstream to a distance <span class="arithmatex">\(q\)</span> downstream, at the grazing angle θ, the surface needs these
-radii along z (<a href="../../reference/glossary/#meridional">meridional</a>, <span class="arithmatex">\(R\)</span>) and along x
-(<a href="../../reference/glossary/#sagittal">sagittal</a>, <span class="arithmatex">\(\rho\)</span>):</p>
-<div class="arithmatex">\[
-R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 1/q}
-\]</div>
-<p>For a parallel beam, set <span class="arithmatex">\(1/p\)</span> or <span class="arithmatex">\(1/q\)</span> to 0. All lengths are in mm, all angles in rad.</p>
-<h2 id="toroid">Toroid<a class="headerlink" href="#toroid" title="Permanent link">&para;</a></h2>
-<p>A radius for each direction, so one mirror focuses both to the same point:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Unit</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>longRadius</code></td>
-<td>mm</td>
-<td><span class="arithmatex">\(R\)</span>, along z</td>
-</tr>
-<tr>
-<td><code>shortRadius</code></td>
-<td>mm</td>
-<td><span class="arithmatex">\(\rho\)</span>, along x</td>
-</tr>
-<tr>
-<td><code>toroidType</code></td>
-<td></td>
-<td><code>Concave</code> or <code>Convex</code>, along both directions</td>
-</tr>
-</tbody>
-</table>
+<p>The beamline keeps the struct you give it. <a href="#converting"><code>convert</code></a> turns it into another one of the same shape.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">C++</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># preview, not released yet</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># from 2 m upstream to 1 m downstream, at 50 mrad</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="mf">2000.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.05</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">curvature</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">ToroidCurvature</span><span class="p">(</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">longRadius</span><span class="o">=</span><span class="mi">2</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">q</span><span class="p">),</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">shortRadius</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">q</span><span class="p">),</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">toroidType</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">ToroidType</span><span class="o">.</span><span class="n">Concave</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># a KB mirror: from 20 m upstream to 0.8 m downstream, at 20 mrad</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">curvature</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">EllipticCylinderArms</span><span class="p">(</span><span class="n">entranceArmLength</span><span class="o">=</span><span class="mf">20000.0</span><span class="p">,</span> <span class="n">exitArmLength</span><span class="o">=</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">grazingAngle</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// from 2 m upstream to 1 m downstream, at 50 mrad</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span><span class="w"> </span><span class="n">theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.05</span><span class="p">;</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">curvature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ToroidCurvature</span><span class="p">{</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">.</span><span class="n">longRadius</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">q</span><span class="p">),</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">.</span><span class="n">shortRadius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">q</span><span class="p">),</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">.</span><span class="n">toroidType</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ToroidType</span><span class="o">::</span><span class="n">Concave</span><span class="p">,</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">};</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// a KB mirror: from 20 m upstream to 0.8 m downstream, at 20 mrad</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">curvature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">EllipticCylinderArms</span><span class="p">{.</span><span class="n">entranceArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">20000.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">exitArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">800.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">grazingAngle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.02</span><span class="p">};</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="arms">Arms<a class="headerlink" href="#arms" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entrance arm <span class="arithmatex">\(p\)</span></td>
+<td>from the source to the origin</td>
+</tr>
+<tr>
+<td>exit arm <span class="arithmatex">\(q\)</span></td>
+<td>from the origin to the image</td>
+</tr>
+<tr>
+<td><code>grazingAngle</code> θ</td>
+<td>between the beam and the surface at the origin</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>All lengths are in mm, all angles in rad.</li>
+<li>θ belongs to the shape. It does not place the element, its <a href="../../guide/placement/">transform</a> does.</li>
+<li>An arm below 0 is <strong>virtual</strong>: the beam arrives converging towards a source beyond the mirror, or leaves as if it came from an image
+  there.</li>
+<li>For a parallel beam, give a sphere, cylinder, toroid or cone <code>Parallel</code> instead of a length. The ellipsoid becomes a
+  <a href="#paraboloid">paraboloid</a>.</li>
+</ul>
+<p>At the origin, the radii along z (<a href="../../reference/glossary/#meridional">meridional</a>, <span class="arithmatex">\(R\)</span>) and along x
+(<a href="../../reference/glossary/#sagittal">sagittal</a>, <span class="arithmatex">\(\rho\)</span>) that focus from <span class="arithmatex">\(p\)</span> to <span class="arithmatex">\(q\)</span> are</p>
+<div class="arithmatex">\[
+R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 1/q}
+\]</div>
+<h2 id="sphere-and-cylinder">Sphere and cylinder<a class="headerlink" href="#sphere-and-cylinder" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Struct</th>
+<th>Bent</th>
+<th>Focuses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SphereArms</code></td>
+<td>by <span class="arithmatex">\(R\)</span></td>
+<td>meridionally from <span class="arithmatex">\(p\)</span> to <span class="arithmatex">\(q\)</span>, sagittally elsewhere</td>
+</tr>
+<tr>
+<td><code>CylinderArms</code>, <code>Meridional</code></td>
+<td>by <span class="arithmatex">\(R\)</span> along z</td>
+<td>meridionally only</td>
+</tr>
+<tr>
+<td><code>CylinderArms</code>, <code>Sagittal</code></td>
+<td>by <span class="arithmatex">\(\rho\)</span> along x</td>
+<td>sagittally only</td>
+</tr>
+</tbody>
+</table>
+<p><code>SphereRadius</code> and <code>CylinderRadius</code> take a <code>radius</code> above 0 and a <code>bend</code>, <code>Concave</code> or <code>Convex</code>.</p>
+<h2 id="toroid">Toroid<a class="headerlink" href="#toroid" title="Permanent link">&para;</a></h2>
+<p>A radius for each direction, so one mirror focuses both.</p>
+<table>
+<thead>
+<tr>
+<th>Struct</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ToroidArms</code></td>
+<td>both ways from the same source onto the same image</td>
+</tr>
+<tr>
+<td><code>ToroidSeparateArms</code></td>
+<td>each way from its own source onto its own image, for example collimating along z and focusing along x</td>
+</tr>
+<tr>
+<td><code>ToroidRadii</code></td>
+<td><span class="arithmatex">\(R\)</span>, <span class="arithmatex">\(\rho\)</span> and a bend for each. Opposite bends make a saddle</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">C++</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># preview, not released yet</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># both ways from 2 m upstream to 1 m downstream, at 50 mrad</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">both</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">ToroidArms</span><span class="p">(</span><span class="n">entranceArmLength</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">,</span> <span class="n">exitArmLength</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">grazingAngle</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># parallel along z, focused along x</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">separate</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">ToroidSeparateArms</span><span class="p">(</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">meridionalEntranceArmLength</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">,</span> <span class="n">meridionalExitArmLength</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">Parallel</span><span class="p">(),</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">sagittalEntranceArmLength</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">,</span> <span class="n">sagittalExitArmLength</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">grazingAngle</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// both ways from 2 m upstream to 1 m downstream, at 50 mrad</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">both</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ToroidArms</span><span class="p">{.</span><span class="n">entranceArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">exitArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">grazingAngle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.05</span><span class="p">};</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">// parallel along z, focused along x</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">separate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">ToroidSeparateArms</span><span class="p">{</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">.</span><span class="n">meridionalEntranceArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">meridionalExitArmLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Parallel</span><span class="p">{},</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">.</span><span class="n">sagittalEntranceArmLength</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">sagittalExitArmLength</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="p">.</span><span class="n">grazingAngle</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">};</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2843,181 +2975,113 @@ R = \frac{2}{\sin\theta \, (1/p + 1/q)} \qquad \rho = \frac{2 \sin\theta}{1/p + 
 <div class="arithmatex">\[
 x^2 + \left(\sqrt{(y - R)^2 + z^2} - |R - \rho|\right)^2 = \rho^2
 \]</div>
-<p>with both radii taken negative for <code>Convex</code>.</p>
-<ul>
-<li>For a saddle, make one of the radii negative: it then bends the other way than <code>toroidType</code> says.</li>
-<li>A toroid ends at <span class="arithmatex">\(x = \pm\rho\)</span>. A ray further out misses it.</li>
-</ul>
-<h2 id="sphere-and-cylinder">Sphere and cylinder<a class="headerlink" href="#sphere-and-cylinder" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Shape</th>
-<th><code>radius</code></th>
-<th>Focuses</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SphereCurvature</code></td>
-<td><span class="arithmatex">\(R\)</span> or <span class="arithmatex">\(\rho\)</span></td>
-<td>both ways, but at different distances</td>
-</tr>
-<tr>
-<td><code>CylinderCurvature</code>, <code>LongRadiusR</code></td>
-<td><span class="arithmatex">\(R\)</span></td>
-<td>meridionally only</td>
-</tr>
-<tr>
-<td><code>CylinderCurvature</code>, <code>ShortRadiusRho</code></td>
-<td><span class="arithmatex">\(\rho\)</span></td>
-<td>sagittally only</td>
-</tr>
-</tbody>
-</table>
-<p>The cylinder's field <code>direction</code> takes <code>CylinderDirection.LongRadiusR</code> or <code>CylinderDirection.ShortRadiusRho</code>.</p>
-<p>A positive radius is concave, a negative one convex.</p>
-<p>For a cylinder with <code>radius</code> 0, RAYX <a href="#choosing-the-radii">chooses the radius</a> that images <code>entranceArmLength</code> onto <code>exitArmLength</code> at the grazing
-angle <code>incidenceAngle</code>; none of the three may be 0 then. With any other radius they have no effect, but must be given.</p>
-<h2 id="ellipsoid-and-paraboloid">Ellipsoid and paraboloid<a class="headerlink" href="#ellipsoid-and-paraboloid" title="Permanent link">&para;</a></h2>
-<p><img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel" src="../../res/elements/curvatures-conics-light.svg#only-light" />
-<img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel" src="../../res/elements/curvatures-conics-dark.svg#only-dark" /></p>
-<p>These image without aberrations: traced with ±1 mrad, the focus is a point. Real light
+<p>with a convex radius taken negative. A toroid ends at <span class="arithmatex">\(x = \pm\rho\)</span>: a ray further out misses it.</p>
+<h2 id="ellipsoid-paraboloid-hyperboloid">Ellipsoid, paraboloid, hyperboloid<a class="headerlink" href="#ellipsoid-paraboloid-hyperboloid" title="Permanent link">&para;</a></h2>
+<p><img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel, a hyperboloid has one virtual focus" src="../../res/elements/curvatures-conics-light.svg#only-light" />
+<img alt="an ellipsoid images one focus onto the other, a paraboloid makes rays from its focus parallel, a hyperboloid has one virtual focus" src="../../res/elements/curvatures-conics-dark.svg#only-dark" /></p>
+<p>These image without aberrations: every ray through one focus leaves through the other. Real light
 <a href="../../limitations/#what-the-model-leaves-out">cannot be focused that sharply</a>.</p>
+<p>Each also comes as a cylinder with the same profile along z, straight along x. It focuses meridionally only: a Kirkpatrick-Baez (KB)
+pair is two elliptic cylinders, one deflecting up or down, the other sideways.</p>
 <h3 id="ellipsoid">Ellipsoid<a class="headerlink" href="#ellipsoid" title="Permanent link">&para;</a></h3>
-<p>From a source at <span class="arithmatex">\(p\)</span> to an image at <span class="arithmatex">\(q\)</span>:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>entranceArmLength</code>, <code>exitArmLength</code></td>
-<td><span class="arithmatex">\(p\)</span>, <span class="arithmatex">\(q\)</span></td>
-</tr>
-<tr>
-<td><code>shortHalfAxisB</code></td>
-<td><span class="arithmatex">\(\sqrt{p\,q}\, \sin\theta\)</span></td>
-</tr>
-<tr>
-<td><code>longHalfAxisA</code></td>
-<td><span class="arithmatex">\((p + q) / 2\)</span></td>
-</tr>
-<tr>
-<td><code>designGrazingIncidenceAngle</code></td>
-<td>θ, or 0: RAYX then takes it from the fields above</td>
-</tr>
-<tr>
-<td><code>figureRotation</code></td>
-<td><code>Yes</code>: ellipsoid; <code>Plane</code>: an elliptical cylinder, bent along z only; <code>A11</code>: in between, by <code>parameterA11</code></td>
-</tr>
-<tr>
-<td><code>parameterA11</code></td>
-<td>sagittal curvature, 0 none, 1 full; only used with <code>A11</code></td>
-</tr>
-</tbody>
-</table>
-<p>A Kirkpatrick-Baez (KB) pair is two elliptical cylinders, one deflecting up or down, the other sideways. One of its mirrors:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">C++</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># preview, not released yet</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="mf">20000.0</span><span class="p">,</span> <span class="mf">800.0</span><span class="p">,</span> <span class="mf">0.02</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">curvature</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">EllipsoidCurvature</span><span class="p">(</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">entranceArmLength</span><span class="o">=</span><span class="n">p</span><span class="p">,</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">exitArmLength</span><span class="o">=</span><span class="n">q</span><span class="p">,</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">shortHalfAxisB</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">longHalfAxisA</span><span class="o">=</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">designGrazingIncidenceAngle</span><span class="o">=</span><span class="n">theta</span><span class="p">,</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">figureRotation</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">FigureRotation</span><span class="o">.</span><span class="n">Plane</span><span class="p">,</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">parameterA11</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">)</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">20000.0</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">800.0</span><span class="p">,</span><span class="w"> </span><span class="n">theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.02</span><span class="p">;</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">curvature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">EllipsoidCurvature</span><span class="p">{</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">.</span><span class="n">entranceArmLength</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">,</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">.</span><span class="n">exitArmLength</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">,</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="p">.</span><span class="n">shortHalfAxisB</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">.</span><span class="n">longHalfAxisA</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">.</span><span class="n">designGrazingIncidenceAngle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">theta</span><span class="p">,</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="p">.</span><span class="n">figureRotation</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">FigureRotation</span><span class="o">::</span><span class="n">Plane</span><span class="p">,</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="p">.</span><span class="n">parameterA11</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">};</span>
-</span></code></pre></div>
-</div>
-</div>
-</div>
+<p>Both arms real. In <code>EllipsoidAxes</code>, <code>entranceArmLength</code> tells where on the ellipsoid the mirror lies:</p>
+<div class="arithmatex">\[
+a = \frac{p + q}{2} \qquad b = \sqrt{p \, q} \, \sin\theta
+\]</div>
+<p><code>TriaxialEllipsoidArms</code> has the same profile along z, and any <code>sagittalRadius</code> along x.</p>
 <h3 id="paraboloid">Paraboloid<a class="headerlink" href="#paraboloid" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Point to parallel</th>
-<th>Parallel to point</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>armLength</code></td>
-<td><span class="arithmatex">\(r\)</span>, from the focus to the mirror</td>
-<td><span class="arithmatex">\(r\)</span>, from the mirror to the focus</td>
-</tr>
-<tr>
-<td><code>parameterP</code></td>
-<td><span class="arithmatex">\(2 r \sin^2\theta\)</span></td>
-<td>the same; its sign does not matter</td>
-</tr>
-<tr>
-<td><code>parameterPType</code></td>
-<td>0</td>
-<td>1</td>
-</tr>
-<tr>
-<td><code>grazingIncAngle</code></td>
-<td>θ</td>
-<td>θ</td>
-</tr>
-<tr>
-<td><code>parameterA11</code></td>
-<td>1; 0 bends along z only</td>
-<td>the same</td>
-</tr>
-</tbody>
-</table>
+<p>One arm, to the focus. <code>focus</code> tells what lies there: with <code>Source</code> it collimates, with <code>Image</code> it focuses parallel light. In
+<code>ParaboloidVertex</code>, the radius at the tip replaces the angle: <span class="arithmatex">\(2 \, r \sin^2\theta\)</span> for the arm <span class="arithmatex">\(r\)</span>.</p>
+<h3 id="hyperboloid">Hyperboloid<a class="headerlink" href="#hyperboloid" title="Permanent link">&para;</a></h3>
+<p>One arm real, the other virtual. It moves the focus of a beam, and is concave if the virtual arm is the longer one.</p>
+<div class="arithmatex">\[
+a = \frac{|p + q|}{2} \qquad b = \sqrt{-p \, q} \, \sin\theta
+\]</div>
+<p>In <code>HyperboloidAxes</code>, <span class="arithmatex">\(a\)</span> is the <code>transverseHalfAxis</code> and <span class="arithmatex">\(b\)</span> the <code>conjugateHalfAxis</code>.</p>
 <h2 id="cone">Cone<a class="headerlink" href="#cone" title="Permanent link">&para;</a></h2>
-<p>Focuses sagittally only, like <code>ShortRadiusRho</code>. Its radius shrinks downstream, so a long mirror keeps its focus: traced
+<p>Focuses sagittally only, like a sagittal cylinder. Its radius shrinks downstream, so a long mirror keeps its focus: traced
 from 2 m to 1 m at 50 mrad, 400 mm long, the line is 0.0005 mm wide (rms) instead of 0.2 mm with a cylinder.</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Value</th>
+<th>Struct</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>incidenceAngle</code></td>
-<td>θ</td>
+<td><code>ConeArms</code></td>
+<td><span class="arithmatex">\(\rho\)</span> at the origin, half opening angle <span class="arithmatex">\(\delta\)</span> with <span class="arithmatex">\(\tan\delta = \sin 2\theta \, p / (p + q)\)</span></td>
 </tr>
 <tr>
-<td><code>entranceArmLength</code>, <code>exitArmLength</code></td>
-<td><span class="arithmatex">\(p\)</span>, <span class="arithmatex">\(q\)</span></td>
+<td><code>ConeAngle</code></td>
+<td><span class="arithmatex">\(\rho\)</span> and <span class="arithmatex">\(\delta\)</span>. <span class="arithmatex">\(\delta &gt; 0\)</span> narrows downstream</td>
 </tr>
 <tr>
-<td><code>totalLength</code></td>
-<td>the mirror's length along z, as in its area</td>
+<td><code>ConeRadii</code></td>
+<td><span class="arithmatex">\(\rho\)</span> at both ends of a <code>length</code> centred on the origin</td>
 </tr>
 </tbody>
 </table>
 <p>RAY-UI's cone <a href="../../guide/ray-ui/#how-exact-it-is">focuses a little further out</a>.</p>
+<h2 id="converting">Converting<a class="headerlink" href="#converting" title="Permanent link">&para;</a></h2>
+<p><code>convert</code> gives another struct of the same shape. Many arms make the same radius, so on the way back, say what is missing:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Python</label><label for="__tabbed_3_2">C++</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># preview, not released yet</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">axes</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">rayx</span><span class="o">.</span><span class="n">EllipsoidAxes</span><span class="p">,</span> <span class="n">rayx</span><span class="o">.</span><span class="n">EllipsoidArms</span><span class="p">(</span><span class="mf">2000.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">))</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># which image does this sphere have, for a source at 2 m and 50 mrad?</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">sphere</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">SphereRadius</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">26678.0</span><span class="p">,</span> <span class="n">bend</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">Bend</span><span class="o">.</span><span class="n">Concave</span><span class="p">)</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">arms</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">rayx</span><span class="o">.</span><span class="n">SphereArms</span><span class="p">,</span> <span class="n">sphere</span><span class="p">,</span> <span class="n">rayx</span><span class="o">.</span><span class="n">EntranceArmAndAngle</span><span class="p">(</span><span class="mf">2000.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">))</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">axes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">convert</span><span class="o">&lt;</span><span class="n">rayx</span><span class="o">::</span><span class="n">EllipsoidAxes</span><span class="o">&gt;</span><span class="p">(</span><span class="n">rayx</span><span class="o">::</span><span class="n">EllipsoidArms</span><span class="p">{</span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.05</span><span class="p">});</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1">// which image does this sphere have, for a source at 2 m and 50 mrad?</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">sphere</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">SphereRadius</span><span class="p">{.</span><span class="n">radius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">26678.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">bend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Bend</span><span class="o">::</span><span class="n">Concave</span><span class="p">};</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">arms</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">convert</span><span class="o">&lt;</span><span class="n">rayx</span><span class="o">::</span><span class="n">SphereArms</span><span class="o">&gt;</span><span class="p">(</span><span class="n">sphere</span><span class="p">,</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">EntranceArmAndAngle</span><span class="p">{</span><span class="mf">2000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.05</span><span class="p">});</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>give one of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SphereArms</code>, <code>CylinderArms</code></td>
+<td><code>EntranceArmAndAngle</code>, <code>ExitArmAndAngle</code>, <code>MagnificationAndAngle</code>, <code>BothArms</code></td>
+</tr>
+<tr>
+<td><code>ToroidArms</code></td>
+<td><code>EntranceArm</code>, <code>ExitArm</code>, <code>Magnification</code></td>
+</tr>
+<tr>
+<td><code>ToroidSeparateArms</code></td>
+<td><code>SeparateArmsAndAngle</code>, <code>BothMeridionalArms</code>, <code>BothSagittalArms</code>; nothing from <code>ToroidArms</code></td>
+</tr>
+<tr>
+<td><code>ConeArms</code></td>
+<td><code>EntranceArm</code>, <code>ExitArm</code>, <code>Magnification</code>, <code>GrazingAngle</code></td>
+</tr>
+<tr>
+<td><code>ConeRadii</code></td>
+<td><code>ConeLength</code>, <code>ConeUpstreamRadius</code>, <code>ConeDownstreamRadius</code></td>
+</tr>
+<tr>
+<td>any other</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The magnification is <span class="arithmatex">\(q / p\)</span>. If nothing fits, <code>convert</code> throws <code>InvalidInputError</code>.</p>
 <h2 id="quadric">Quadric<a class="headerlink" href="#quadric" title="Permanent link">&para;</a></h2>
 <p>Any surface of second order:</p>
 <div class="arithmatex">\[
@@ -3028,8 +3092,8 @@ F = {} &amp; a_{11} x^2 + a_{22} y^2 + a_{33} z^2 \\
 \end{aligned}
 \]</div>
 <p>For the origin on the surface and the normal along y, set <span class="arithmatex">\(a_{14} = a_{34} = a_{44} = 0\)</span>.</p>
-<p><code>icurv</code> tells which side of the surface is its <a href="../#front-and-back">front</a>: 1 the one where <span class="arithmatex">\(F\)</span> falls, −1 the one where it rises; no
-other value. For the front to face +y at the origin, that is 1 if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and −1 if <span class="arithmatex">\(a_{24} &gt; 0\)</span>.</p>
+<p><code>front</code> tells which side of the surface is its <a href="../#front-and-back">front</a>: the one where <span class="arithmatex">\(F\)</span> is <code>Negative</code> or <code>Positive</code>. For it to
+face +y at the origin, that is <code>Negative</code> if <span class="arithmatex">\(a_{24} &lt; 0\)</span> and <code>Positive</code> if <span class="arithmatex">\(a_{24} &gt; 0\)</span>.</p>
 <table>
 <thead>
 <tr>
@@ -3061,24 +3125,24 @@ other value. For the front to face +y at the origin, that is 1 if <span class="a
 <thead>
 <tr>
 <th>Surface</th>
-<th><code>icurv</code></th>
+<th><code>front</code></th>
 <th>Coefficients</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>concave sphere</td>
-<td>1</td>
+<td><code>Negative</code></td>
 <td><span class="arithmatex">\(a_{11} = a_{22} = a_{33} = 1\)</span>, <span class="arithmatex">\(a_{24} = -R\)</span></td>
 </tr>
 <tr>
 <td>convex sphere</td>
-<td>−1</td>
+<td><code>Positive</code></td>
 <td><span class="arithmatex">\(a_{11} = a_{22} = a_{33} = 1\)</span>, <span class="arithmatex">\(a_{24} = +R\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>The sphere, cylinder, ellipsoid, paraboloid and cone are converted to quadrics.</p>
+<p>All shapes above but the toroid are traced as quadrics.</p>
 <h2 id="cubic">Cubic<a class="headerlink" href="#cubic" title="Permanent link">&para;</a></h2>
 <p>A <a href="#quadric">quadric</a> with six more terms of third order. The surface is</p>
 <div class="arithmatex">\[
@@ -3089,7 +3153,7 @@ rotated against the element's by this angle,</p>
 <div class="arithmatex">\[
 y' = y \cos\psi - z \sin\psi \qquad z' = z \cos\psi + y \sin\psi
 \]</div>
-<p>A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin, so there is no <code>icurv</code>.</p>
+<p>A ray can meet a cubic up to three times. RAYX takes the hit near the element's origin. Its front is its +y side.</p>
 <p>Reference: <a href="../../reference/#elements">all curvatures</a></p>
 
 

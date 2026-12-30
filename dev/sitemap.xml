@@ -601,11 +601,43 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1BothArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1BothMeridionalArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1BothSagittalArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1CoatingLayer/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeAngle/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeDownstreamRadius/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeLength/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeRadii/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ConeUpstreamRadius/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -617,7 +649,11 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1CylinderCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1CylinderArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1CylinderRadius/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -633,7 +669,35 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EllipsoidCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EllipsoidArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EllipsoidAxes/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EllipticCylinderArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EllipticCylinderAxes/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EntranceArm/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1EntranceArmAndAngle/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ExitArm/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ExitArmAndAngle/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -653,7 +717,35 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1GrazingAngle/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1HyperbolicCylinderAxes/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1HyperboloidArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1HyperboloidAxes/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1LinSpaceDistribution/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1Magnification/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1MagnificationAndAngle/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -661,7 +753,23 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ParaboloidCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ParabolicCylinderArm/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ParabolicCylinderVertex/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ParaboloidArm/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ParaboloidVertex/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1Parallel/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -685,6 +793,10 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1SeparateArmsAndAngle/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1SimpleUndulatorSource/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
@@ -697,7 +809,11 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1SphereCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1SphereArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1SphereRadius/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -705,11 +821,27 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
-         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ToroidCurvature/</loc>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ToroidArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ToroidRadii/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1ToroidSeparateArms/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1TrapezoidArea/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1TriaxialEllipsoidArms/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/structrayx_1_1model__api_1_1TriaxialEllipsoidAxes/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
@@ -893,11 +1025,27 @@
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/conic_8h/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/conic_8h_source/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/model__api_8h/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
          <loc>https://hz-b.github.io/rayx/latest/rayxLib/model__api_8h_source/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/model__api__convert_8h/</loc>
+         <lastmod>2026-12-30</lastmod>
+    </url>
+    <url>
+         <loc>https://hz-b.github.io/rayx/latest/rayxLib/model__api__convert_8h_source/</loc>
          <lastmod>2026-12-30</lastmod>
     </url>
     <url>
