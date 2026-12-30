@@ -198,6 +198,32 @@ TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
 }
 
 /**
+ *  The same paraboloid the other way round, type 1: parallel light along its axis meets in the focus, at armLength r from the
+ *  mirror centre along the reflected chief ray, exactly. The sign of the parameter P follows from the type, so it does not
+ *  matter which one is given.
+ */
+TEST_P(Analytic_Focusing, ParaboloidFocusesParallelLight) {
+    const double r = 1000, theta = 0.05;
+    const double p = 2 * r * std::sin(theta) * std::sin(theta);
+    const glm::dvec3 focus(0, r * std::sin(theta), r * std::cos(theta));
+
+    auto source         = pointSource(2000);
+    source.rayOrigin[0] = UniformDistribution{0.0, 2.0};
+    source.rayOrigin[1] = UniformDistribution{0.0, 2.0};
+    for (const double parameterP : {p, -p}) {
+        SCOPED_TRACE("parameter P " + std::to_string(parameterP));
+        const ParaboloidCurvature paraboloid{
+            .armLength = r, .parameterP = parameterP, .parameterPType = 1, .grazingIncAngle = theta, .parameterA11 = 1.0};
+        const auto rays = trace(Beamline{{source, goldMirror(mirrorAt({0, 0, 500}, theta), paraboloid, RectArea{100, 100})}}, GetParam());
+        const auto hits = eventsAt(rays, 1);
+        ASSERT_EQ(hits.size(), 2000u);
+        double worst = 0;
+        for (const int i : hits) worst = std::max(worst, glm::length(glm::cross(focus - position(rays, i), direction(rays, i))));
+        EXPECT_LT(worst, 1e-6) << "largest distance of an outgoing ray from the focus [mm]";
+    }
+}
+
+/**
  *  A toroid images a point stigmatically when its two radii satisfy the Coddington equations for the same distances:
  *  meridionally 1/p + 1/q = 2 / (R sin theta), sagittally 1/p + 1/q = 2 sin(theta) / rho. For 1:1 imaging (p = q):
  *  R = p / sin theta (longRadius, meridional) and rho = p sin theta (shortRadius, sagittal), concave.

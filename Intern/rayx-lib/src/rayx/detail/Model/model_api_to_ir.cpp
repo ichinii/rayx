@@ -149,11 +149,14 @@ model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context&, const model_api::ParaboloidCurvature& curv) {
-    const auto& [ArmLength, parameterP, parameterPType, grazingIncAngle, a11] = curv;
+    const auto& [ArmLength, givenParameterP, parameterPType, grazingIncAngle, a11] = curv;
 
     double a24, a34, a44, y0, z0;
     //---------- Calculation will be outsourced ----------------
-    int sign = parameterPType == 0 ? 1 : -1;  // 0:collimate, 1:focussing
+    const int sign = parameterPType == 0 ? 1 : -1;  // 0:collimate, 1:focussing
+
+    // the paraboloid opens downstream if it collimates, upstream if it focuses. RAY-UI writes that as the sign of P
+    const double parameterP = sign * std::abs(givenParameterP);
 
     double sin1 = std::sin(2 * grazingIncAngle);
     double cos1 = std::cos(2 * grazingIncAngle);  // Schaefers RAY-Book may have a different calculation

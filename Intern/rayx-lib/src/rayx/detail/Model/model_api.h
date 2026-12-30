@@ -157,8 +157,8 @@ struct EllipsoidCurvature {
 
 struct ParaboloidCurvature {
     double armLength;
-    double parameterP;
-    double parameterPType;
+    double parameterP;      ///< 2 `armLength` sin^2(`grazingIncAngle`) [mm]; != 0. Its sign does not matter
+    double parameterPType;  ///< 0 collimates light from the focus, 1 focuses parallel light
     double grazingIncAngle;
     double parameterA11;
 };

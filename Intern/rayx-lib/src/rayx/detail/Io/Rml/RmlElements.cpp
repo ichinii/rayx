@@ -483,7 +483,8 @@ SurfaceElement translateEllipsoid(ObjectReader& r, const glm::dmat4& t) {
  */
 SurfaceElement translateParaboloid(ObjectReader& r, const glm::dmat4& axisTransform) {
     const double armLength = r.number("armLength");
-    const double p         = r.number("parameter_P");
+    const int type         = r.integer("parameter_P_type");
+    const double p         = (type == 0 ? 1 : -1) * std::abs(r.number("parameter_P"));  // as the lowering takes it
     const double grazing   = degToRad(r.number("grazingIncAngle"));
 
     double a11 = 1;
@@ -516,7 +517,7 @@ SurfaceElement translateParaboloid(ObjectReader& r, const glm::dmat4& axisTransf
                   ParaboloidCurvature{
                       .armLength       = armLength,
                       .parameterP      = p,
-                      .parameterPType  = static_cast<double>(r.integer("parameter_P_type")),
+                      .parameterPType  = static_cast<double>(type),
                       .grazingIncAngle = grazing,
                       .parameterA11    = a11,
                   });
