@@ -37,9 +37,11 @@ while lowering, and are marked with **L**.
 
 ## Energies and materials
 
-- [ ] Every energy the sources can emit lies in the range of every material. Outside, the index at the end of the table is used without a word.
-  To decide: `model_api.h` asks for the whole interval of a uniform distribution and every value of a list, the disabled tests only for the mean
-- [ ] A gaussian has no end: how many standard deviations have to fit?
+- [ ] **Decided:** every energy the sources can emit lies in the range of every material, else it is an error. Outside, the index at the end of the
+  table is used without a word: gold is known from 29.3 eV, and at 1.96 eV it reflects 8 % head on. The disabled tests still ask only for the mean
+- [ ] **Decided:** a constant refractive index is used as it is. Its table has one entry, so the range cannot be taken from the table's ends
+- [ ] To decide: a gaussian has no end. How many standard deviations have to fit?
+- [ ] To decide: with several sources, does a source count at a material that its rays never reach?
 
 ## Tracing
 
