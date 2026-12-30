@@ -207,35 +207,36 @@ ALPAKA_FN_ACC inline void behaveMirror(Ray& __restrict ray, const model_core::Mi
     const complex::Complex vacuum_ior    = getRefractiveIndex(ray.energy, vacuum_material, materials);
     const complex::Complex substrate_ior = getRefractiveIndex(ray.energy, mirror.substrate, materials);
 
-    const auto incidentAngle = complex::Complex(angleBetweenUnitVectors(-incident_vec, col.normal), 0.0);
-    const double wavelength  = energyToWaveLength(ray.energy);
+    // directions as the cosine of the angle to the normal, see calcRefractCosine
+    const auto incidentCos  = complex::Complex(glm::dot(-incident_vec, col.normal), 0.0);
+    const double wavelength = energyToWaveLength(ray.energy);
 
     // walk the stack from the substrate up, keeping only the current medium. Snell's law gives the angle in any
-    // medium straight from the incident angle, so no medium needs the one below it. The medium on top of the
+    // medium straight from the incident one, so no medium needs the one below it. The medium on top of the
     // substrate is the lowest layer, or the vacuum for a bare substrate.
-    auto ior   = vacuum_ior;
-    auto theta = incidentAngle;
+    auto ior      = vacuum_ior;
+    auto cosTheta = incidentCos;
     if (numLayers > 0) {
-        ior   = getRefractiveIndex(ray.energy, coating.layers[numLayers - 1].material, materials);
-        theta = calcRefractAngle(incidentAngle, vacuum_ior, ior);
+        ior      = getRefractiveIndex(ray.energy, coating.layers[numLayers - 1].material, materials);
+        cosTheta = calcRefractCosine(incidentCos, vacuum_ior, ior);
     }
-    const auto substrateTheta = calcRefractAngle(incidentAngle, vacuum_ior, substrate_ior);
+    const auto substrateCos = calcRefractCosine(incidentCos, vacuum_ior, substrate_ior);
 
-    auto amplitude = calcReflectAmplitude(theta, substrateTheta, ior, substrate_ior);
+    auto amplitude = calcReflectAmplitude(cosTheta, substrateCos, ior, substrate_ior);
     for (int j = numLayers - 1; j >= 0; --j) {
-        auto iorAbove   = vacuum_ior;
-        auto thetaAbove = incidentAngle;
+        auto iorAbove = vacuum_ior;
+        auto cosAbove = incidentCos;
         if (j > 0) {
-            iorAbove   = getRefractiveIndex(ray.energy, coating.layers[j - 1].material, materials);
-            thetaAbove = calcRefractAngle(incidentAngle, vacuum_ior, iorAbove);
+            iorAbove = getRefractiveIndex(ray.energy, coating.layers[j - 1].material, materials);
+            cosAbove = calcRefractCosine(incidentCos, vacuum_ior, iorAbove);
         }
 
         const auto& layer = coating.layers[j];
-        const auto top    = calcReflectAmplitude(thetaAbove, theta, iorAbove, ior);
-        amplitude         = reflectStep(amplitude, top, layerRoundTrip(theta, ior, layer.thickness, wavelength));
+        const auto top    = calcReflectAmplitude(cosAbove, cosTheta, iorAbove, ior);
+        amplitude         = reflectStep(amplitude, top, layerRoundTrip(cosTheta, ior, layer.thickness, wavelength));
 
-        ior   = iorAbove;
-        theta = thetaAbove;
+        ior      = iorAbove;
+        cosTheta = cosAbove;
     }
 
     // TODO: make this more robust
@@ -262,52 +263,45 @@ ALPAKA_FN_ACC inline void behaveFoil(Ray& __restrict ray, const model_core::Foil
     const complex::Complex vacuum_ior    = getRefractiveIndex(ray.energy, vacuum_material, materials);
     const complex::Complex substrate_ior = getRefractiveIndex(ray.energy, foil.substrate, materials);
 
-    double angle = glm::acos(glm::abs(glm::dot(ray.direction, col.normal)));  // in rad, to the normal
-
-#if !defined(RAYX_CUDA_ENABLED)
-    // std::isnan is not tagged as device function, when compiling with nvcc
-    using std::isnan;
-#endif
-
-    if (isnan(angle) || angle == 0) angle = 1e-8;
-    const auto incidentAngle = complex::Complex(angle, 0);
-    const double wavelength  = energyToWaveLength(ray.energy);
+    // directions as the cosine of the angle to the normal, see calcRefractCosine
+    const auto incidentCos  = complex::Complex(glm::abs(glm::dot(ray.direction, col.normal)), 0.0);
+    const double wavelength = energyToWaveLength(ray.energy);
 
     // the back surface: from the substrate out into the vacuum, which leaves at the incident angle
-    const auto substrateTheta = calcRefractAngle(incidentAngle, vacuum_ior, substrate_ior);
-    auto amplitudes           = StackAmplitudes{
-                  .r = calcReflectAmplitude(substrateTheta, incidentAngle, substrate_ior, vacuum_ior),
-                  .t = calcRefractAmplitude(substrateTheta, incidentAngle, substrate_ior, vacuum_ior),
+    const auto substrateCos = calcRefractCosine(incidentCos, vacuum_ior, substrate_ior);
+    auto amplitudes         = StackAmplitudes{
+                .r = calcReflectAmplitude(substrateCos, incidentCos, substrate_ior, vacuum_ior),
+                .t = calcRefractAmplitude(substrateCos, incidentCos, substrate_ior, vacuum_ior),
     };
 
     // walk up from the substrate as on a mirror, the substrate now being a layer of its own
     auto ior       = substrate_ior;
-    auto theta     = substrateTheta;
+    auto cosTheta  = substrateCos;
     auto thickness = foil.substrateThickness;
     for (int j = numLayers; j >= 0; --j) {
-        auto iorAbove   = vacuum_ior;
-        auto thetaAbove = incidentAngle;
+        auto iorAbove = vacuum_ior;
+        auto cosAbove = incidentCos;
         if (j > 0) {
-            iorAbove   = getRefractiveIndex(ray.energy, coating.layers[j - 1].material, materials);
-            thetaAbove = calcRefractAngle(incidentAngle, vacuum_ior, iorAbove);
+            iorAbove = getRefractiveIndex(ray.energy, coating.layers[j - 1].material, materials);
+            cosAbove = calcRefractCosine(incidentCos, vacuum_ior, iorAbove);
         }
 
-        const auto topR = calcReflectAmplitude(thetaAbove, theta, iorAbove, ior);
-        const auto topT = calcRefractAmplitude(thetaAbove, theta, iorAbove, ior);
+        const auto topR = calcReflectAmplitude(cosAbove, cosTheta, iorAbove, ior);
+        const auto topT = calcRefractAmplitude(cosAbove, cosTheta, iorAbove, ior);
         // keep the temporary: assigning to `amplitudes` directly, GCC computes the new t from the new r (miscompile, GCC 13 to 16)
-        const auto next = transmitStep(amplitudes, topR, topT, layerPhase(theta, ior, thickness, wavelength));
+        const auto next = transmitStep(amplitudes, topR, topT, layerPhase(cosTheta, ior, thickness, wavelength));
         amplitudes      = next;
 
         if (j > 0) thickness = coating.layers[j - 1].thickness;
-        ior   = iorAbove;
-        theta = thetaAbove;
+        ior      = iorAbove;
+        cosTheta = cosAbove;
     }
 
     // The amplitude holds the way through the stack, from the point the ray hits to the foil's back. The ray goes on from the
     // point it hits, so it travels the same way again: take the phase of this way through vacuum back
     double totalThickness = foil.substrateThickness;
     for (int j = 0; j < numLayers; ++j) totalThickness += coating.layers[j].thickness;
-    const auto freeFlight = layerPhase(incidentAngle, vacuum_ior, -totalThickness, wavelength);
+    const auto freeFlight = layerPhase(incidentCos, vacuum_ior, -totalThickness, wavelength);
     const auto transmit   = ComplexFresnelCoeffs{.s = amplitudes.t.s * freeFlight, .p = amplitudes.t.p * freeFlight};
 
     ray.electric_field = interceptFoil(ray.electric_field, ray.direction, col.normal, transmit);
