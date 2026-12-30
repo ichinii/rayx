@@ -18,15 +18,12 @@
 #pragma once
 
 #include <alpaka/alpaka.hpp>
-#include <array>
-#include <utility>
+#include <memory>
 
 #include "rayx/detail/Rays.h"
-#include "rayx/detail/Tracer/Kernel/Elements/Bounce.h"
 #include "rayx/detail/Tracer/Kernel/RaysView.h"
 #include "rayx/detail/Tracer/Pipeline/Batch.h"
 #include "rayx/detail/Tracer/Pipeline/Device.h"
-#include "rayx/detail/Tracer/Pipeline/RowCollector.h"
 #include "rayx/detail/Tracer/model_core.h"
 
 namespace rayx::detail {
@@ -35,32 +32,16 @@ namespace rayx::detail {
 template <typename Acc>
 class SequentialWavefrontTracer {
   public:
-    SequentialWavefrontTracer(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc);
+    virtual ~SequentialWavefrontTracer() = default;
 
     /// @param rays the freshly generated rays. Their buffer serves as a state, so it is overwritten.
     /// @return the number of events appended to `events`
-    int trace(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const RaysView rays, rayx::Rays& events);
-
-  private:
-    /// enqueues tracing the events `src` at object `fromObjectId` on to the element, where they become `dst`
-    void bounce(const model_core::TraceParams<Acc>& core, const SequentialRowView& dst, const SequentialRowView& src, const HitsView& hits,
-                const int fromObjectId, const int elementIndex, const int n);
-
-    std::array<SequentialRowView, 2> allocRows(const RaysView& rays, const int n);
-
-    HitsView allocHits(const int n);
-
-    TraceQueue<Acc> q;
-    alpaka::Dev<Acc> devAcc;
-    RowCollector<Acc> rowCollector;
-    std::array<RowEvents<Acc>, 2> rowEvents;  ///< one per state
-
-    RaysBuf<Acc> d_otherState;
-    std::array<OptBuf<Acc, bool>, 2> d_isHit;
-    OptBuf<Acc, double> d_distance;
-    OptBuf<Acc, double> d_normalX;
-    OptBuf<Acc, double> d_normalY;
-    OptBuf<Acc, double> d_normalZ;
+    virtual int trace(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const RaysView rays, rayx::Rays& events) = 0;
 };
+
+/// compiled for every backend in SequentialWavefrontTracer.cpp, see Backends.h
+template <typename Acc>
+std::unique_ptr<SequentialWavefrontTracer<Acc>> makeSequentialWavefrontTracer(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost,
+                                                                              alpaka::Dev<Acc> devAcc);
 
 }  // namespace rayx::detail

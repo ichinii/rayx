@@ -1,6 +1,7 @@
 #include "rayx/detail/Tracer/Pipeline/RayGenerator.h"
 
 #include <cstdint>
+#include <utility>
 
 #include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Tracer/Backends.h"
@@ -24,10 +25,24 @@ struct GenerateRaysKernel {
 };
 
 template <typename Acc>
-RayGenerator<Acc>::RayGenerator(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc) : q(std::move(q)), devAcc(std::move(devAcc)) {}
+class RayGeneratorImpl final : public RayGenerator<Acc> {
+  public:
+    RayGeneratorImpl(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc);
+
+    RaysView generate(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const int numRaysTotal) override;
+
+  private:
+    TraceQueue<Acc> q;
+    alpaka::Dev<Acc> devAcc;
+
+    RaysBuf<Acc> d_rays;
+};
 
 template <typename Acc>
-RaysView RayGenerator<Acc>::generate(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const int numRaysTotal) {
+RayGeneratorImpl<Acc>::RayGeneratorImpl(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc) : q(std::move(q)), devAcc(std::move(devAcc)) {}
+
+template <typename Acc>
+RaysView RayGeneratorImpl<Acc>::generate(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const int numRaysTotal) {
     allocRaysBuf(q, d_rays, batchIn.numRays, RayAttrMask::All);
     const auto rays = createView(d_rays);
 
@@ -39,7 +54,13 @@ RaysView RayGenerator<Acc>::generate(const model_core::TraceParams<Acc>& core, c
     return rays;
 }
 
-#define X(TYPE, TAG) template class RayGenerator<TagToTraceAcc<TAG>>;
+template <typename Acc>
+std::unique_ptr<RayGenerator<Acc>> makeRayGenerator(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc) {
+    return std::make_unique<RayGeneratorImpl<Acc>>(std::move(q), std::move(devAcc));
+}
+
+#define X(TYPE, TAG) \
+    template std::unique_ptr<RayGenerator<TagToTraceAcc<TAG>>> makeRayGenerator(TraceQueue<TagToTraceAcc<TAG>>, alpaka::Dev<TagToTraceAcc<TAG>>);
 RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
 #undef X
 

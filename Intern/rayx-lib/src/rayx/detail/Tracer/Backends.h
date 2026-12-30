@@ -23,12 +23,18 @@
 #define RAYX_DETAIL_BACKEND_CUDA(X)
 #endif
 
-// X(deviceType, alpakaTag), ordered as in DeviceType. The stages that launch many kernels are compiled once per backend in
-// their own .cpp, which ends with
+// X(deviceType, alpakaTag), ordered as in DeviceType.
 //
-//     #define X(TYPE, TAG) template class Stage<TagToTraceAcc<TAG>>;
+// The stages that launch many kernels are compiled once per backend in a .cpp of their own. The header has an abstract
+// class and a function that makes one, and the .cpp implements the class and instantiates that function:
+//
+//     #define X(TYPE, TAG) template std::unique_ptr<Stage<TagToTraceAcc<TAG>>> makeStage(TraceQueue<TagToTraceAcc<TAG>>);
 //     RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
 //     #undef X
+//
+// Do not instantiate the class itself instead (template class Stage<...>). With msvc, nvcc 12.9 dies of an internal compiler
+// error ("unexpected expression with aggregate type") on a kernel launched on a cpu backend, unless the function launching
+// it is instantiated through a virtual one of a class that is instantiated implicitly.
 #define RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X) \
     RAYX_DETAIL_BACKEND_CPU_SERIAL(X)            \
     RAYX_DETAIL_BACKEND_CPU_PARALLEL(X)          \

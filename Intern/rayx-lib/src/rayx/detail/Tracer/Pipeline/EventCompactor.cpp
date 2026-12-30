@@ -1,6 +1,7 @@
 #include "rayx/detail/Tracer/Pipeline/EventCompactor.h"
 
 #include <numeric>
+#include <utility>
 
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Tracer/Backends.h"
@@ -17,11 +18,29 @@ struct ScatterCompactKernel {
 };
 
 template <typename Acc>
-EventCompactor<Acc>::EventCompactor(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc)
+class EventCompactorImpl final : public EventCompactor<Acc> {
+  public:
+    EventCompactorImpl(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc);
+
+    DenseEvents compact(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const SparseEvents& events) override;
+
+  private:
+    TraceQueue<Acc> q;
+    alpaka::DevCpu devHost;
+    alpaka::Dev<Acc> devAcc;
+
+    RaysBuf<Acc> d_eventsCompact;
+    OptBuf<Acc, int> d_eventStoreFlagsPrefixSum;
+    OptBufHost<bool> h_eventStoreFlags;
+    OptBufHost<int> h_eventStoreFlagsPrefixSum;
+};
+
+template <typename Acc>
+EventCompactorImpl<Acc>::EventCompactorImpl(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc)
     : q(std::move(q)), devHost(std::move(devHost)), devAcc(std::move(devAcc)) {}
 
 template <typename Acc>
-DenseEvents EventCompactor<Acc>::compact(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const SparseEvents& events) {
+DenseEvents EventCompactorImpl<Acc>::compact(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const SparseEvents& events) {
     const auto n = batchIn.eventsCapacity;
 
     // the prefix sum of the store flags is the dense position of every event. // TODO: scan on the device
@@ -57,7 +76,14 @@ DenseEvents EventCompactor<Acc>::compact(const model_core::TraceParams<Acc>& cor
     };
 }
 
-#define X(TYPE, TAG) template class EventCompactor<TagToTraceAcc<TAG>>;
+template <typename Acc>
+std::unique_ptr<EventCompactor<Acc>> makeEventCompactor(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc) {
+    return std::make_unique<EventCompactorImpl<Acc>>(std::move(q), std::move(devHost), std::move(devAcc));
+}
+
+#define X(TYPE, TAG)                                                                                                                \
+    template std::unique_ptr<EventCompactor<TagToTraceAcc<TAG>>> makeEventCompactor(TraceQueue<TagToTraceAcc<TAG>>, alpaka::DevCpu, \
+                                                                                    alpaka::Dev<TagToTraceAcc<TAG>>);
 RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
 #undef X
 

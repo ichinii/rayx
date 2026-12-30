@@ -1,10 +1,14 @@
 #include "rayx/detail/Tracer/Pipeline/SequentialWavefrontTracer.h"
 
+#include <array>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 #include "rayx/detail/Misc.h"
 #include "rayx/detail/Tracer/Backends.h"
+#include "rayx/detail/Tracer/Kernel/Elements/Bounce.h"
+#include "rayx/detail/Tracer/Pipeline/RowCollector.h"
 
 namespace rayx::detail {
 
@@ -33,15 +37,45 @@ struct ShadeElementKernel {
 };
 
 template <typename Acc>
-SequentialWavefrontTracer<Acc>::SequentialWavefrontTracer(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost,
-                                                          alpaka::Dev<Acc> devAcc)
+class SequentialWavefrontTracerImpl final : public SequentialWavefrontTracer<Acc> {
+  public:
+    SequentialWavefrontTracerImpl(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc);
+
+    int trace(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const RaysView rays, rayx::Rays& events) override;
+
+  private:
+    /// enqueues tracing the events `src` at object `fromObjectId` on to the element, where they become `dst`
+    void bounce(const model_core::TraceParams<Acc>& core, const SequentialRowView& dst, const SequentialRowView& src, const HitsView& hits,
+                const int fromObjectId, const int elementIndex, const int n);
+
+    std::array<SequentialRowView, 2> allocRows(const RaysView& rays, const int n);
+
+    HitsView allocHits(const int n);
+
+    TraceQueue<Acc> q;
+    alpaka::Dev<Acc> devAcc;
+    RowCollector<Acc> rowCollector;
+    std::array<RowEvents<Acc>, 2> rowEvents;  ///< one per state
+
+    RaysBuf<Acc> d_otherState;
+    std::array<OptBuf<Acc, bool>, 2> d_isHit;
+    OptBuf<Acc, double> d_distance;
+    OptBuf<Acc, double> d_normalX;
+    OptBuf<Acc, double> d_normalY;
+    OptBuf<Acc, double> d_normalZ;
+};
+
+template <typename Acc>
+SequentialWavefrontTracerImpl<Acc>::SequentialWavefrontTracerImpl(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost,
+                                                                  alpaka::Dev<Acc> devAcc)
     : q(std::move(q)),
       devAcc(devAcc),
       rowCollector(std::move(copyQueue), std::move(devHost), devAcc),
       rowEvents{RowEvents<Acc>(devAcc), RowEvents<Acc>(devAcc)} {}
 
 template <typename Acc>
-int SequentialWavefrontTracer<Acc>::trace(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const RaysView rays, rayx::Rays& events) {
+int SequentialWavefrontTracerImpl<Acc>::trace(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const RaysView rays,
+                                              rayx::Rays& events) {
     const auto n    = batchIn.numRays;
     const auto hits = allocHits(n);
     const auto rows = allocRows(rays, n);
@@ -91,8 +125,8 @@ int SequentialWavefrontTracer<Acc>::trace(const model_core::TraceParams<Acc>& co
 }
 
 template <typename Acc>
-void SequentialWavefrontTracer<Acc>::bounce(const model_core::TraceParams<Acc>& core, const SequentialRowView& dst, const SequentialRowView& src,
-                                            const HitsView& hits, const int fromObjectId, const int elementIndex, const int n) {
+void SequentialWavefrontTracerImpl<Acc>::bounce(const model_core::TraceParams<Acc>& core, const SequentialRowView& dst, const SequentialRowView& src,
+                                                const HitsView& hits, const int fromObjectId, const int elementIndex, const int n) {
     const auto& element          = core.surfaceElementInfos[elementIndex];
     const auto* const transforms = alpaka::getPtrNative(core.transforms);
     const auto bounceTransforms  = BounceTransforms{.from = transforms + fromObjectId, .to = transforms + element.objectId};
@@ -108,7 +142,7 @@ void SequentialWavefrontTracer<Acc>::bounce(const model_core::TraceParams<Acc>& 
 }
 
 template <typename Acc>
-std::array<SequentialRowView, 2> SequentialWavefrontTracer<Acc>::allocRows(const RaysView& rays, const int n) {
+std::array<SequentialRowView, 2> SequentialWavefrontTracerImpl<Acc>::allocRows(const RaysView& rays, const int n) {
     for (auto& buf : d_isHit) allocOptBuf(q, buf, n);
     allocRaysBuf(q, d_otherState, n, kernel::SEQUENTIAL_STATE_ATTRS);
 
@@ -119,7 +153,7 @@ std::array<SequentialRowView, 2> SequentialWavefrontTracer<Acc>::allocRows(const
 }
 
 template <typename Acc>
-HitsView SequentialWavefrontTracer<Acc>::allocHits(const int n) {
+HitsView SequentialWavefrontTracerImpl<Acc>::allocHits(const int n) {
     for (auto* const column : {&d_distance, &d_normalX, &d_normalY, &d_normalZ}) allocOptBuf(q, *column, n);
     return HitsView{
         .distance = alpaka::getPtrNative(*d_distance),
@@ -129,7 +163,15 @@ HitsView SequentialWavefrontTracer<Acc>::allocHits(const int n) {
     };
 }
 
-#define X(TYPE, TAG) template class SequentialWavefrontTracer<TagToTraceAcc<TAG>>;
+template <typename Acc>
+std::unique_ptr<SequentialWavefrontTracer<Acc>> makeSequentialWavefrontTracer(TraceQueue<Acc> q, TraceQueue<Acc> copyQueue, alpaka::DevCpu devHost,
+                                                                              alpaka::Dev<Acc> devAcc) {
+    return std::make_unique<SequentialWavefrontTracerImpl<Acc>>(std::move(q), std::move(copyQueue), std::move(devHost), std::move(devAcc));
+}
+
+#define X(TYPE, TAG)                                                                                       \
+    template std::unique_ptr<SequentialWavefrontTracer<TagToTraceAcc<TAG>>> makeSequentialWavefrontTracer( \
+        TraceQueue<TagToTraceAcc<TAG>>, TraceQueue<TagToTraceAcc<TAG>>, alpaka::DevCpu, alpaka::Dev<TagToTraceAcc<TAG>>);
 RAYX_DETAIL_FOR_EACH_COMPILED_BACKEND(X)
 #undef X
 

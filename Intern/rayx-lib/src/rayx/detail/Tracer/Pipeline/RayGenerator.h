@@ -10,7 +10,7 @@
 #pragma once
 
 #include <alpaka/alpaka.hpp>
-#include <utility>
+#include <memory>
 
 #include "rayx/detail/Tracer/Pipeline/Batch.h"
 #include "rayx/detail/Tracer/Pipeline/Device.h"
@@ -22,15 +22,13 @@ namespace rayx::detail {
 template <typename Acc>
 class RayGenerator {
   public:
-    RayGenerator(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc);
+    virtual ~RayGenerator() = default;
 
-    RaysView generate(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const int numRaysTotal);
-
-  private:
-    TraceQueue<Acc> q;
-    alpaka::Dev<Acc> devAcc;
-
-    RaysBuf<Acc> d_rays;
+    virtual RaysView generate(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const int numRaysTotal) = 0;
 };
+
+/// compiled for every backend in RayGenerator.cpp, see Backends.h
+template <typename Acc>
+std::unique_ptr<RayGenerator<Acc>> makeRayGenerator(TraceQueue<Acc> q, alpaka::Dev<Acc> devAcc);
 
 }  // namespace rayx::detail

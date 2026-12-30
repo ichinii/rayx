@@ -254,87 +254,30 @@ ALPAKA_FN_ACC inline OptCollisionPoint getCubicCollision(const glm::dvec3& __res
     // TODO: what is this and do we need it?
     // Ray r = rotateForCubic(rin, cu.psi, 1000);
 
-    int cs = 1;
-    if (glm::abs(rayDirection[1]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[1]) >= glm::abs(rayDirection[2])) {
-        cs = 2;
-    } else if (glm::abs(rayDirection[2]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[2]) >= glm::abs(rayDirection[1])) {
-        cs = 3;
-    }
+    // the direction the surface is searched along. Never x, since cubicDirection drops the x component
+    const int cs = glm::abs(rayDirection[1]) >= glm::abs(rayDirection[2]) ? 2 : 3;
 
     glm::dvec3 pos = cubicPosition(rayPosition, cu.psi);
     double x       = pos.x;
     double y       = pos.y;
     double z       = pos.z;
     double x1      = 0;
-    double xx      = 0;
     double y1      = 0;
     double yy      = 0;
     double z1      = 0;
     double zz      = 0;
-    double counter = 0;
     double dx      = 0;
+
+    // a ray that passes the surface has no solution to converge to
+    constexpr int maxIterations = 1000;
+    int counter                 = 0;
 
     glm::dvec3 dir = cubicDirection(rayDirection, cu.psi);
     double al      = dir.x;
     double am      = dir.y;
     double an      = dir.z;
 
-    if (cs == 1) {
-        double aml = am / al;
-        double anl = an / al;
-
-        do {
-            x1 = xx;
-            y1 = y - aml * (x - xx);
-            z1 = z - anl * (x - xx);
-
-            double func = (2 * ((x1 - xx) * an - al * z1) * cu.a23 - (2 * cu.a24 + cu.b12 * pow(float(xx), 2.0)) * al +
-                           ((x1 - xx) * am - al * y1) * (cu.a22 + cu.b21 * xx)) *
-                          ((x1 - xx) * am - al * y1);
-            func = func + pow(float(((x1 - xx) * an - al * z1)), 2.0) * cu.a33;
-            func = func - ((x1 - xx) * an - al * z1) * (2 * cu.a34 + cu.b13 * pow(float(xx), 2.0) * al + cu.a44 * pow(float(al), 2.0));
-            func = (func -
-                    (2 * ((x1 - xx) * an - al * z1) * cu.a13 - (cu.a11 * xx + 2 * cu.a14) * al + 2 * ((x1 - xx) * am - al * y1) * cu.a12) * al * xx) *
-                   al;
-            func = (func - (pow(float(((x1 - xx) * am - al * y1)), 2.0) * cu.b23 + ((x1 - xx) * am - al * y1) * ((x1 - xx) * an - al * z1) * cu.b32 -
-                            ((x1 - xx) * an - al * z1) * al * cu.b31 * xx) *
-                               ((x1 - xx) * an - al * z1) / pow(float(al), 3));
-
-            double dfunc = (2 * ((x1 - xx) * an - al * z1) * cu.a23 - (2 * cu.a24 + cu.b12 * pow(float(xx), 2)) * al +
-                            ((x1 - xx) * am - al * y1) * (cu.a22 + cu.b21 * xx)) *
-                           am;
-            dfunc = dfunc - (2 * (cu.a12 * am + cu.a13 * an) + cu.a11 * al) * al * xx;
-            dfunc = dfunc + (2 * ((x1 - xx) * an - al * z1) * cu.a13 - (cu.a11 * xx + 2 * cu.a14) * al + 2 * ((x1 - xx) * am - al * y1) * cu.a12);
-            dfunc = dfunc * al + ((cu.a22 + cu.b21 * xx) * am + 2 * (cu.a23 * an + al * cu.b12 * xx) - ((x1 - xx) * am - al * y1) * cu.b21) *
-                                     ((x1 - xx) * am - al * y1);
-            dfunc =
-                (dfunc + 2 * ((x1 - xx) * an - al * z1) * (cu.a33 * an + al * cu.b13 * xx) - (2 * cu.a34 + cu.b13 * pow(float(xx), 2)) * al * an) *
-                al;
-            dfunc = (dfunc - ((((x1 - xx) * an - al * z1) * (al * cu.b31 + am * cu.b32) - al * an * cu.b31 * xx +
-                               ((x1 - xx) * am - al * y1) * (2 * am * cu.b23 + an * cu.b32)) *
-                                  ((x1 - xx) * an - al * z1) +
-                              (pow(float(((x1 - xx) * am - al * y1)), 2) * cu.b23 + ((x1 - xx) * am - al * y1) * ((x1 - xx) * an - al * z1) * cu.b32 -
-                               ((x1 - xx) * an - al * z1) * al * cu.b31 * xx) *
-                                  an));
-            dfunc = dfunc / pow(float(al), 3);
-
-            if (glm::abs(dfunc) < 0.001) { dfunc = 0.001; }
-
-            dx = func / dfunc;
-            xx = xx - dx;
-
-            x = x1;
-            y = y1;
-            z = z1;
-
-            if (counter > 1000) {
-                x = -2 * y1 / 2 / aml;
-                y = y1 + aml * x;
-                z = z1 + anl * x;
-            }
-            counter++;
-        } while (glm::abs(dx) > 0.001);
-    } else if (cs == 2) {
+    if (cs == 2) {
         double alm = al / am;
         double anm = an / am;
 
@@ -383,12 +326,7 @@ ALPAKA_FN_ACC inline OptCollisionPoint getCubicCollision(const glm::dvec3& __res
             y = y1;
             z = z1;
 
-            if (counter > 1000) {
-                x = x1;
-                y = 0;
-                z = z1;
-            }
-            counter++;
+            if (++counter > maxIterations) return std::nullopt;
         } while (glm::abs(dx) > 0.001);
     } else {
         double aln = al / an;
@@ -434,12 +372,7 @@ ALPAKA_FN_ACC inline OptCollisionPoint getCubicCollision(const glm::dvec3& __res
             y = y1;
             z = z1;
 
-            if (counter > 1000) {
-                x = x1 + aln * z;
-                y = y1 + amn * z;
-                z = -2 * y1 / 2 / amn;
-            }
-            counter++;
+            if (++counter > maxIterations) return std::nullopt;
         } while (glm::abs(dx) > 0.001);
         // rayPosition = glm::dvec3(a, b, c);
     }

@@ -197,7 +197,8 @@ TEST_P(Pipeline_Wavefront, ReferenceBeamlines) {
         for (auto& object : beamline.objects)
             std::visit(
                 [](auto& o) {
-                    if constexpr (requires { o.numRays; }) o.numRays = std::min(o.numRays, 500);
+                    // an assignment: ProductSource::numRays is a function
+                    if constexpr (requires { o.numRays = 500; }) o.numRays = std::min(o.numRays, 500);
                 },
                 object);
         expectAgree(beamline, {.seed = 33});

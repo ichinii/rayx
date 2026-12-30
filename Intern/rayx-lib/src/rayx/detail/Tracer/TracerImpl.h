@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <alpaka/alpaka.hpp>
 #include <cstdint>
+#include <memory>
 #include <numeric>
 
 #include "rayx/detail/Io/Logging.h"
@@ -46,11 +47,11 @@ class TracerImpl : public ITracerImpl {
           q(devAcc),
           copyQueue(devAcc),
           algorithm(algorithm),
-          rayGenerator(q, devAcc),
-          sequentialWavefrontTracer(q, copyQueue, devHost, devAcc),
-          nonSequentialWavefrontTracer(q, copyQueue, devHost, devAcc),
-          batchTracer(q, devAcc),
-          eventCompactor(q, devHost, devAcc) {}
+          rayGenerator(makeRayGenerator<Acc>(q, devAcc)),
+          sequentialWavefrontTracer(makeSequentialWavefrontTracer<Acc>(q, copyQueue, devHost, devAcc)),
+          nonSequentialWavefrontTracer(makeNonSequentialWavefrontTracer<Acc>(q, copyQueue, devHost, devAcc)),
+          batchTracer(makeBatchTracer<Acc>(q, devAcc)),
+          eventCompactor(makeEventCompactor<Acc>(q, devHost, devAcc)) {}
 
     rayx::Rays trace(const model_ir::Beamline& beamline, const rayx::TraceParams& traceParams) override {
         auto core = toCore<Acc>(q, devHost, devAcc, beamline, traceParams);
@@ -82,19 +83,19 @@ class TracerImpl : public ITracerImpl {
                       << batchIn.eventsCapacity << " event(s)";
 
             // generate rays from source
-            const auto rays = rayGenerator.generate(core, batchIn, numRaysTotal);
+            const auto rays = rayGenerator->generate(core, batchIn, numRaysTotal);
 
             if (algorithm == TraceAlgorithm::Wavefront) {
-                numEventsTotal += core.sequential ? sequentialWavefrontTracer.trace(core, batchIn, rays, events)
-                                                  : nonSequentialWavefrontTracer.trace(core, batchIn, rays, events);
+                numEventsTotal += core.sequential ? sequentialWavefrontTracer->trace(core, batchIn, rays, events)
+                                                  : nonSequentialWavefrontTracer->trace(core, batchIn, rays, events);
                 continue;
             }
 
             // trace rays through elements
-            const auto sparseEvents = batchTracer.trace(core, batchIn, rays);
+            const auto sparseEvents = batchTracer->trace(core, batchIn, rays);
 
             // make events dense
-            const auto denseEvents = eventCompactor.compact(core, batchIn, sparseEvents);
+            const auto denseEvents = eventCompactor->compact(core, batchIn, sparseEvents);
 
             // collect events
             collectEvents(core, denseEvents, events);
@@ -161,11 +162,11 @@ class TracerImpl : public ITracerImpl {
     TraceAlgorithm algorithm;
 
     // the stages share the queue; each one keeps its own buffers
-    RayGenerator<Acc> rayGenerator;
-    SequentialWavefrontTracer<Acc> sequentialWavefrontTracer;
-    NonSequentialWavefrontTracer<Acc> nonSequentialWavefrontTracer;
-    BatchTracer<Acc> batchTracer;
-    EventCompactor<Acc> eventCompactor;
+    std::unique_ptr<RayGenerator<Acc>> rayGenerator;
+    std::unique_ptr<SequentialWavefrontTracer<Acc>> sequentialWavefrontTracer;
+    std::unique_ptr<NonSequentialWavefrontTracer<Acc>> nonSequentialWavefrontTracer;
+    std::unique_ptr<BatchTracer<Acc>> batchTracer;
+    std::unique_ptr<EventCompactor<Acc>> eventCompactor;
 };
 
 }  // namespace rayx::detail

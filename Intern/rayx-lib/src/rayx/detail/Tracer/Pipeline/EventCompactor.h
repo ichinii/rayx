@@ -9,7 +9,7 @@
 #pragma once
 
 #include <alpaka/alpaka.hpp>
-#include <utility>
+#include <memory>
 
 #include "rayx/detail/Tracer/Pipeline/Batch.h"
 #include "rayx/detail/Tracer/Pipeline/Device.h"
@@ -21,19 +21,13 @@ namespace rayx::detail {
 template <typename Acc>
 class EventCompactor {
   public:
-    EventCompactor(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc);
+    virtual ~EventCompactor() = default;
 
-    DenseEvents compact(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const SparseEvents& events);
-
-  private:
-    TraceQueue<Acc> q;
-    alpaka::DevCpu devHost;
-    alpaka::Dev<Acc> devAcc;
-
-    RaysBuf<Acc> d_eventsCompact;
-    OptBuf<Acc, int> d_eventStoreFlagsPrefixSum;
-    OptBufHost<bool> h_eventStoreFlags;
-    OptBufHost<int> h_eventStoreFlagsPrefixSum;
+    virtual DenseEvents compact(const model_core::TraceParams<Acc>& core, const BatchIn& batchIn, const SparseEvents& events) = 0;
 };
+
+/// compiled for every backend in EventCompactor.cpp, see Backends.h
+template <typename Acc>
+std::unique_ptr<EventCompactor<Acc>> makeEventCompactor(TraceQueue<Acc> q, alpaka::DevCpu devHost, alpaka::Dev<Acc> devAcc);
 
 }  // namespace rayx::detail
