@@ -179,8 +179,8 @@ TEST_P(Invariant_Mirror, SphereHitsLieOnSurfaceAndReflect) {
  */
 TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
     // signed radii, > 0 is concave
-    for (const auto& [R, rho] :
-         {std::pair{20000.0, 50.0}, {-20000.0, -50.0}, {-20000.0, 50.0}, {20000.0, -50.0}, {1000.0, 1000.0}, {-5000.0, -5000.0}}) {
+    for (const auto& [R, rho] : std::vector<std::pair<double, double>>{
+             {20000.0, 50.0}, {-20000.0, -50.0}, {-20000.0, 50.0}, {20000.0, -50.0}, {1000.0, 1000.0}, {-5000.0, -5000.0}}) {
         const double a = std::abs(R - rho);
         for (const double grazing : {0.05, 0.3, 0.8, 1.3, PI / 2}) {
             SCOPED_TRACE("R " + std::to_string(R) + ", rho " + std::to_string(rho) + ", grazing " + std::to_string(grazing));

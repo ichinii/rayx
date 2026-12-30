@@ -71,7 +71,8 @@ TEST(Component_Curvatures, KeepTheirRepresentation) {
 /// a^2 = b^2 + c^2 and a tangent that makes equal angles with both arms: the axes of ellipses, and back
 TEST(Component_Curvatures, Ellipses) {
     for (const double sign : {1.0, -1.0}) {
-        for (const auto& [p, q, theta] : {std::tuple{2000.0, 1000.0, 0.05}, {800.0, 20000.0, 0.002}, {1000.0, 1000.0, 0.3}, {500.0, 700.0, PI / 2}}) {
+        for (const auto& [p, q, theta] : std::vector<std::tuple<double, double, double>>{
+                 {2000.0, 1000.0, 0.05}, {800.0, 20000.0, 0.002}, {1000.0, 1000.0, 0.3}, {500.0, 700.0, PI / 2}}) {
             SCOPED_TRACE(std::to_string(sign * p) + ", " + std::to_string(sign * q) + ", " + std::to_string(theta));
             const auto arms = EllipsoidArms{sign * p, sign * q, theta};
             const auto axes = convert<EllipsoidAxes>(arms);
@@ -130,7 +131,7 @@ TEST(Component_Curvatures, Parabolas) {
 
 /// half the difference of the distances to the foci is the transverse half axis, a^2 + b^2 = c^2 gives the other
 TEST(Component_Curvatures, Hyperbolas) {
-    for (const auto& [p, q] : {std::pair{2000.0, -3000.0}, {2000.0, -1000.0}, {-3000.0, 2000.0}, {-1000.0, 2000.0}}) {
+    for (const auto& [p, q] : std::vector<std::pair<double, double>>{{2000.0, -3000.0}, {2000.0, -1000.0}, {-3000.0, 2000.0}, {-1000.0, 2000.0}}) {
         for (const double theta : {0.002, 0.05, 0.7}) {
             SCOPED_TRACE(std::to_string(p) + ", " + std::to_string(q) + ", " + std::to_string(theta));
             const auto axes = convert<HyperboloidAxes>(HyperboloidArms{p, q, theta});

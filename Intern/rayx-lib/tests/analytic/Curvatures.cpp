@@ -84,13 +84,10 @@ class Analytic_Curvatures : public testing::TestWithParam<DeviceType> {};
  *  some metres. The surfaces of revolution do so for all rays, the cylinders for those in the plane of the beam.
  */
 TEST_P(Analytic_Curvatures, EllipsesAndHyperbolasImageTheirFoci) {
-    for (const auto& [p, q] : {std::pair{2000.0, 1000.0},
-                               {800.0, 5000.0},
-                               {-2000.0, -1000.0},  // ellipses, the last from outside
-                               {2000.0, -3000.0},
-                               {2000.0, -1000.0},
-                               {-3000.0, 2000.0},
-                               {-1000.0, 2000.0}}) {
+    // ellipses, the last from outside, then hyperbolas
+    const std::vector<std::pair<double, double>> arms = {{2000.0, 1000.0},  {800.0, 5000.0},   {-2000.0, -1000.0}, {2000.0, -3000.0},
+                                                         {2000.0, -1000.0}, {-3000.0, 2000.0}, {-1000.0, 2000.0}};
+    for (const auto& [p, q] : arms) {
         for (const double theta : {0.05, 0.5, 1.2}) {
             SCOPED_TRACE("p " + std::to_string(p) + ", q " + std::to_string(q) + ", grazing " + std::to_string(theta));
             const auto source = endOf(p, theta, -1), image = endOf(q, theta, 1);
