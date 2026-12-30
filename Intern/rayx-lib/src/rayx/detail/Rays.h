@@ -144,7 +144,8 @@ inline std::ostream& operator<<(std::ostream& os, const RayAttrMask mask) {
  *  - path_event_id: counts the events of a path up from 0, without gaps. Event 0 is the emission at the source
  *    (EventType::Emitted), then one event per element hit. A ray ends when it hits no more element: in sequential
  *    tracing at the first element it misses, in non-sequential tracing when no element is ahead of it. Nothing is
- *    recorded for the miss. Absorbed ends a path.
+ *    recorded for the miss. Absorbed ends a path, and so does BeyondHorizon: at a grating, zone plate or asymmetrically cut
+ *    crystal, where the diffracted wave does not exist for the ray.
  *  - object_id: the index in Beamline::objects of the object the event happened at; at the emission, the source.
  *  - source_id: the index in Beamline::objects of the source that emitted the ray, wherever it is among the objects.
  *    The same for every event of a path.

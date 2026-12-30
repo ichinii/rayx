@@ -19,46 +19,43 @@
 
 namespace rayx::detail::kernel {
 
-// **********************************************************
-// Function to calculate the local normal incidence angle theta
-// from the direction cosines of the surface normal and the ray.
-// The **negative** normal vector is used.
-// Input:
-//   al, am, an - direction cosines of the surface normal
-//   fx, fy, fz - direction cosines of the incoming ray
-// Output:
-//   returns theta - the angle of incidence in radians
-// **********************************************************
+/**
+ *  The unit normal of the diffracting lattice planes at a point of the surface with the normal `normal`: turned against it by
+ *  `offsetAngle`, so that the planes rise along local +z. The surface's normal points to the side the ray comes from, but the
+ *  planes do not turn with the ray, hence the sign.
+ */
 ALPAKA_FN_ACC
-inline double getTheta(const glm::dvec3& __restrict rayDirection, const glm::dvec3& __restrict normal, double offsetAngle) {
-    double al = normal[0];
-    double am = normal[1];
-    double an = normal[2];
+inline glm::dvec3 getLatticeNormal(const glm::dvec3& __restrict normal, const double offsetAngle) {
+    if (offsetAngle == 0) return normal;
+    const auto alongZ = glm::normalize(glm::dvec3(0, 0, 1) - normal.z * normal);
+    const double side = normal.y < 0 ? -1.0 : 1.0;
+    return glm::cos(offsetAngle) * normal - side * glm::sin(offsetAngle) * alongZ;
+}
 
-    double fx = rayDirection[0];
-    double fy = rayDirection[1];
-    double fz = rayDirection[2];
+/**
+ *  The direction a ray leaves a crystal in, into `out`. The lattice adds its reciprocal vector H, of length wavelength / d along
+ *  `latticeNormal` in units of the wave number. The surface conserves the component of the wave vector along itself, and the
+ *  one along the normal follows from the wavelength. Without an offset angle this is the reflection at the surface.
+ *  Returns false if no such wave leaves the crystal.
+ */
+ALPAKA_FN_ACC
+inline bool getDiffractedDirection(const glm::dvec3& __restrict in, const glm::dvec3& __restrict normal, const glm::dvec3& __restrict latticeNormal,
+                                   const double wavelength, const double dSpacing2, glm::dvec3& __restrict out) {
+    const double inNormal = glm::dot(in, normal);
+    const auto alongIn    = in - inNormal * normal;
+    const auto H          = 2 * wavelength / dSpacing2 * latticeNormal;
+    const auto alongH     = H - glm::dot(H, normal) * normal;
 
-    // Normalize incoming ray vector
-    double fn = complex::sqrt(fx * fx + fy * fy + fz * fz);
-    if (fn == 0.0) fn = 1.0;
-    fx /= fn;
-    fy /= fn;
-    fz /= fn;
+    const double outNormal2 = inNormal * inNormal - 2 * glm::dot(alongIn, alongH) - glm::dot(alongH, alongH);
+    if (!(outNormal2 > 0)) return false;
+    out = alongIn + alongH + glm::sqrt(outNormal2) * normal;
+    return true;
+}
 
-    // Dot product of normalized ray and surface normal
-    double ar = fx * al + fy * am + fz * an;
-
-    // Clamp ar to the range [-1.0, 1.0] since std::clamp is not supported in CUDA
-    if (ar < -1.0) {
-        ar = -1.0;
-    } else if (ar > 1.0) {
-        ar = 1.0;
-    }
-
-    double theta = complex::acos(ar) - PI / 2;
-    theta        = theta + offsetAngle;
-    return theta;  // TODO Fanny check how to correct this
+/// the grazing angle of a ray to planes with the unit normal `normal` [rad], positive if the ray comes from the normal's side
+ALPAKA_FN_ACC
+inline double getTheta(const glm::dvec3& __restrict rayDirection, const glm::dvec3& __restrict normal) {
+    return glm::asin(glm::clamp(-glm::dot(rayDirection, normal), -1.0, 1.0));
 }
 
 /// @brief Computes the bragg angle

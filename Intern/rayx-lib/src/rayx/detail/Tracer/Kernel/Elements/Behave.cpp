@@ -32,9 +32,16 @@ ALPAKA_FN_ACC model_core::Area toArea(const model_core::DiffractiveArea& __restr
 
 ALPAKA_FN_ACC
 void behaveCrystal(Ray& __restrict ray, const model_core::CrystalBehavior& __restrict crystal, const CollisionPoint& __restrict col) {
-    double theta0    = getTheta(ray.direction, col.normal, crystal.offsetAngle);
-    double bragg     = getBraggAngle(ray.energy, crystal.dSpacing2);
-    double asymmetry = -getAsymmetryFactor(bragg, crystal.offsetAngle);
+    ray.order = 0;
+
+    const auto latticeNormal = getLatticeNormal(col.normal, crystal.offsetAngle);
+
+    // the angle to the lattice planes, and by how much it exceeds the one to the surface: the offset angle, if the ray travels
+    // along +z
+    double theta0      = getTheta(ray.direction, latticeNormal);
+    double offsetAngle = crystal.offsetAngle == 0 ? 0 : theta0 - getTheta(ray.direction, col.normal);
+    double bragg       = getBraggAngle(ray.energy, crystal.dSpacing2);
+    double asymmetry   = -getAsymmetryFactor(bragg, offsetAngle);
 
     double polFactorS = 1.0;
     double polFactorP = std::fabs(cos(2 * bragg));
@@ -52,14 +59,19 @@ void behaveCrystal(Ray& __restrict ray, const model_core::CrystalBehavior& __res
     auto RP = computeR(etaP, crystal.structureFactorReFH, crystal.structureFactorImFH, crystal.structureFactorReFHC, crystal.structureFactorImFHC);
 
     const auto incident_vec = ray.direction;
-    const auto reflect_vec  = glm::reflect(incident_vec, col.normal);
-    ray.direction           = reflect_vec;
+    glm::dvec3 reflect_vec;
+    if (!getDiffractedDirection(incident_vec, col.normal, latticeNormal, wavelength, crystal.dSpacing2, reflect_vec)) {
+        terminateRay(ray.event_type, EventType::BeyondHorizon);
+        return;
+    }
+    ray.direction = reflect_vec;
 
     ComplexFresnelCoeffs fresnelCoeff = {RS, RP};
 
-    const auto reflect_field = interceptReflectCrystal(ray.electric_field, incident_vec, reflect_vec, col.normal, fresnelCoeff);
+    // s and p refer to the plane of both directions. For a symmetric crystal that is the plane of incidence
+    const auto bisector      = crystal.offsetAngle == 0 ? col.normal : glm::normalize(reflect_vec - incident_vec);
+    const auto reflect_field = interceptReflectCrystal(ray.electric_field, incident_vec, reflect_vec, bisector, fresnelCoeff);
     ray.electric_field       = reflect_field;
-    ray.order                = 0;
 }
 
 // Implementation based on dynamical diffraction theory from:
