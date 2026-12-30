@@ -2,9 +2,7 @@ After fixing a bug here, check that the documentation in `docs/` still tells the
 
 # Known bugs
 
-**Fix first: [35](#35-rays-miss-large-toroids-at-random), which loses flux without a message.**
-
-Found while writing the documentation, not fixed yet. Paths are relative to `Intern/rayx-lib/src/rayx/detail/`, line
+Found while writing the documentation. The numbers stay when a bug is [fixed](#fixed). Paths are relative to `Intern/rayx-lib/src/rayx/detail/`, line
 numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
 ## Dipole source
@@ -104,20 +102,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Actual:** the check is commented out. Measured: a source at z = 2000 mm emitting along +z hits an element at z = 1000 mm.
 - **Where:** `Collision.cpp`, `getCubicCollision`, "intersection point is in the negative direction"
 
-### 12. `SphereCurvature` with a negative radius is hit on the far side
-
-- **Expected:** a convex sphere through the origin, as `CylinderCurvature` gives.
-- **Actual:** `icurv` is always 1. Measured, R = −20000 mm, 50 mrad: the chief ray hits at (0, −99.9, 2000) instead of the origin.
-- **Where:** `Model/model_api_to_ir.cpp`, `toIr(SphereCurvature)`
-- **Docs:** `docs/elements/curvatures.md`, "Status", "Sphere and cylinder"; `docs/limitations.md`
-
-### 13. `CylinderCurvature` with radius 0: every ray misses
-
-- **Expected:** the radius follows from the angle and the arm lengths, as the code intends.
-- **Actual:** `radius` is computed after its last use, so `incidenceAngle`, `entranceArmLength`, `exitArmLength` have no effect.
-- **Where:** `Model/model_api_to_ir.cpp`, `toIr(CylinderCurvature)`, below "TODO: this is definitely wrong"
-- **Docs:** as 12; `docs/limitations.md`
-
 ### 14. `ParaboloidCurvature` type 1 needs a negative `parameterP`
 
 - **Expected:** documented in the api, or the sign derived from the type.
@@ -170,12 +154,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Where:** `Collision.cpp`, `getQuadricCollision`
 - **Docs:** `docs/elements/index.md`, "Front and back"; `docs/guide/tracing.md`, "Non-sequential"; `docs/limitations.md`
 
-### 21. A ray in or parallel to a flat element's plane hits at NaN or infinity
-
-- **Actual:** `time = -y / 0`. Exactly in the plane the hit is NaN, even with a `RectArea`, because `!(NaN <= ...)` is true.
-- **Where:** `Collision.cpp`, `getPlaneCollision`; `AreaFns.cpp`, `inArea`
-- **Docs:** none, rare
-
 ## Gratings and zone plates
 
 ### 22. Rays from behind pass through
@@ -192,13 +170,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
   focus of a zone plate are not in phase either.
 - **Where:** `Tracer/Kernel/Elements/Behave.cpp`, `behaveGrating`, `behaveRZP`
 - **Docs:** as 22; `docs/guide/polarization.md`, "Interference"
-
-### 24. The recorded direction of `BeyondHorizon` is wrong on curved surfaces
-
-- **Expected:** the direction of the arriving ray, as on a flat grating.
-- **Actual:** it stays in the rotated frame of `refrac2D`. Measured, sphere of 2 m: (0, −0.127, 0.992) instead of (0, −0.100, 0.995).
-- **Where:** `Refrac.cpp:30` rotates, the `else` branch at `:44` returns without `inv_rot`
-- **Docs:** `docs/guide/results.md`, "How a path ends"
 
 ### 25. The order of a zone plate has no effect on the direction
 
@@ -217,19 +188,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
   of out at 16.40°.
 - **Where:** `Tracer/Kernel/Elements/Behave.cpp:55`
 - **Docs:** `docs/elements/crystals.md`, "Asymmetric cut"; `docs/limitations.md`
-
-### 27. Circular openings diffract too little by a factor of √2
-
-- **Expected:** the first dark ring at 1.22 λ/D.
-- **Actual:** at 0.86 λ/D. Measured with D = 0.05 mm, 100 eV, 400 000 rays.
-- **Where:** `Tracer/Kernel/Elements/Diffraction.cpp:60`: `sqrt(0.5 * (dphi² + dpsi²))`; `:61` uses 2π b with b the diameter
-- **Docs:** `docs/elements/slits-and-detectors.md`, "Slits"; `docs/limitations.md`
-
-### 28. `order` of an `Absorbed` event is that of the previous element
-
-- **Expected:** 0 at a slit.
-- **Where:** `Behave.cpp:74`, `behaveSlit` returns before `ray.order = 0`
-- **Docs:** `docs/guide/results.md`, "Columns"
 
 ### 29. The phase behind a foil counts the foil's thickness twice
 
@@ -263,11 +221,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Where:** `Tracer/model_ir_to_core.h`, `Model/model_api_to_ir.cpp`: use structured bindings, as the other `toIr` do
 - **Docs:** `docs/development/model-layers.md`, "Where the compiler is silent"
 
-### 33. A release does not update the version in `flake.nix`
-
-- **Where:** `Scripts/release.py`, `update_files`
-- **Docs:** `docs/development/releases.md`
-
 ### 34. Dipole: in a wide energy band the vertical angles of low energies are cut
 
 - **Expected:** each ray's vertical angle follows the radiation at its own energy.
@@ -275,37 +228,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
   below 500 eV 0.417 mrad instead of 0.491, nothing beyond 0.89 mrad.
 - **Where:** `Tracer/Kernel/Sources/DipoleSource.cpp`
 - **Docs:** `docs/sources/dipole-source.md`, "Limitations"; `docs/limitations.md`
-
-### 35. Rays miss large toroids at random
-
-**Serious: flux is lost without a message.**
-
-- **Expected:** a ray aimed at a toroid hits it.
-- **Actual:** if `longRadius` / sin θ, θ the grazing angle, is above about 1e7 mm, a part of the rays misses, also an
-  `UnlimitedArea`. Lost of 20 000 rays on a collimating toroid at a distance p from the source:
-
-  | θ | p = 2 m | 3 m | 5 m | 10 m | 20 m |
-  |---|---|---|---|---|---|
-  | 1.0° | 0.1 % | 40 % | 71 % | 85 % | 93 % |
-  | 1.5° | 0 | 0 | 21 % | 55 % | 77 % |
-  | 2.5° | 0 | 0 | 0 | 0 | 29 % |
-
-  Focusing toroids too: 10 m to 10 m at 1.5° loses 21 %.
-- **Where:** `Tracer/Kernel/Elements/Collision.cpp`, `getToroidCollision`. Newton stops only at a step below 1e-9 mm and returns a miss after
-  50 iterations. The function is a difference of squares of about R², so rounding alone makes larger steps.
-- **Fix:** factor the difference of squares, so that no two numbers of the size of R² cancel. In `evaluate`, instead of
-  `return -rx * rx + (yy - longRad) * (yy - longRad) + zz * zz;`:
-
-  ```cpp
-  // the depth of the short arc at xx: longRad - rx
-  const double sag = isigro * xx * xx / (glm::abs(shortRad) + sq);
-  return (sag - yy) * (2 * longRad - sag - yy) + zz * zz;
-  ```
-
-  It is the same function, the tolerance stays at 1e-9 mm. Tried on the CPU: no ray is lost in any case of the table, nor from 10 m
-  to 10 m, concave or convex, and all 397 tests pass. Not tried on the GPU.
-- **Docs:** `docs/elements/curvatures.md`, "Status" and "Toroid"; `docs/guide/recipes.md`, "Scan a monochromator"; `docs/limitations.md`;
-  `docs/development/pipeline.md`, "Precision"
 
 ### 36. A tilted slit deflects too little
 
@@ -330,14 +252,29 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - `clang-format` 18 formats 8 files differently than they are in the repository; the version is fixed nowhere.
 - `UndulatorSigmaType::Accurate` has no source for its numbers, and its divergence is a quarter smaller than the fit that is common in the
   literature (0.53 instead of 0.69 √(λ/L)).
-- No test covers: the undulator, crystal intensities, the diffraction of slits, convex shapes, `FigureRotation::Plane` and `A11`, hits on a cubic, the effect of slope errors, hits on a
+- No test covers: the undulator, crystal intensities, the diffraction of rectangular slits, convex shapes other than the sphere, `FigureRotation::Plane` and `A11`, hits on a cubic, the effect of slope errors, hits on a
   `TrapezoidArea`.
+
+# Fixed
+
+On the branch `statically_typed_api_fix`, each with a test unless noted.
+
+| | Bug |
+|---|---|
+| 12 | `SphereCurvature` with a negative radius is hit on the far side |
+| 13 | `CylinderCurvature` with radius 0: every ray misses |
+| 21 | A ray in or parallel to a flat element's plane hits at NaN or infinity |
+| 24 | The recorded direction of `BeyondHorizon` is wrong on curved surfaces |
+| 27 | Circular openings diffract too little by a factor of √2 |
+| 28 | `order` of an `Absorbed` event is that of the previous element |
+| 33 | A release does not update the version in `flake.nix` (no test) |
+| 35 | Rays miss large toroids at random |
 
 # Cleanup
 
 No bugs, but to be done before this branch is merged.
 
-- [ ] Run the code tests for branches named `*_doc` again: revert c53c906
+- [ ] Run the code tests for branches named `*_doc` again: revert "ci: branches named *_doc do not run the code tests, they only write documentation"
 - [ ] Remove `statically_typed_api_doc` from the triggers of `.github/workflows/deployDevDocs.yml`, and the job's `if` for it.
   Keep `permissions: contents: write`
 - [ ] Delete the branch `release_test_doc` of the fork, once the release workflow is tested

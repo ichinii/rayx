@@ -17,7 +17,7 @@ event.
 | `electric_field_x`, `_y`, `_z` | | 3 × 16 | complex amplitude the ray leaves with, at `Absorbed` the one it arrived with, see [Electric field and polarization](polarization.md) |
 | `optical_path_length` | mm | 8 | distance travelled since the source |
 | `energy` | eV | 8 | photon energy, the same for all events of a ray |
-| `order` | | 4 | diffraction order at a grating or zone plate, otherwise 0; at `Absorbed` still that of the element before |
+| `order` | | 4 | diffraction order at a grating or zone plate, otherwise 0 |
 | `object_id` | | 4 | index of the object in the beamline, sources included |
 | `source_id` | | 4 | index of the source the ray came from |
 | `event_type` | | 4 | see [Event types](#event-types) |
@@ -68,9 +68,6 @@ So the last event of a ray can also be `Emitted` or `HitElement`: the ray then l
 `Absorbed` and `BeyondHorizon` are those of the arriving ray, its intensity is not 0. Leave these events out when you sum
 the light behind an element. For the size of the beam in front of a slit, include `Absorbed`: a stopped ray is recorded
 where it hit the blade.
-
-!!! warning "Direction at `BeyondHorizon` on curved gratings"
-    On a curved surface the recorded direction is currently wrong. Position and event type are right.
 
 ## Intensity
 

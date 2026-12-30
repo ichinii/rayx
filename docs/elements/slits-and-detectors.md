@@ -63,14 +63,8 @@ with $w$ the width or the height.
 400 000 rays at 100 eV through a width of 20 µm. Angles beyond 5 λ / width are never drawn
 ///
 
-An `EllipseArea` diffracts as a circle of its `verticalDiameter`.
-
-!!! warning "Circular openings diffract too little"
-    The traced pattern is narrower than the Airy pattern, by a factor of $\sqrt 2$: the first dark ring lies at 0.86 instead of
-    1.22 λ / diameter.
-
-    ![traced angles behind a circular opening, narrower than the Airy pattern](../res/elements/slits-and-detectors-circle-light.svg#only-light)
-    ![traced angles behind a circular opening, narrower than the Airy pattern](../res/elements/slits-and-detectors-circle-dark.svg#only-dark)
+An `EllipseArea` diffracts as a circle of its `verticalDiameter` $D$: the deflections follow the Airy pattern, with the first dark
+ring at $1.22\, \lambda / D$.
 
 The central peak reaches to λ / width on either side. Diffraction matters when this is not small against the divergence of your beam.
 The pattern is right only far behind the slit, well beyond the distance $w^2 / \lambda$:

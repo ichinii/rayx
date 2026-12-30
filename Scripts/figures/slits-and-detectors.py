@@ -1,4 +1,4 @@
-"""Draws the figures of docs/elements/slits-and-detectors.md: slits-and-detectors-front (a sketch), -rectangle and -circle (traced).
+"""Draws the figures of docs/elements/slits-and-detectors.md: slits-and-detectors-front (a sketch), -rectangle (traced).
 
 slits-and-detectors.csv holds the traced data. To trace it again, from the root of the repository, with rayx built in Release:
 
@@ -44,17 +44,4 @@ def rectangle():
     f.save()
 
 
-def circle():
-    """bug 27 in bugs.md: once it is fixed, trace again, and drop this figure and its warning from the page"""
-    f = F('elements/slits-and-detectors-circle', 480, 270, 'behind a circular opening the traced distribution is narrower than the Airy pattern by a factor of 1.41')
-    plot = Plot(f, 0, 2.6, 0, 1.04); X, Y = plot.x, plot.y
-    plot.frame(ticks((0, .5, 1, 1.5, 2, 2.5)), ticks((0, .5, 1)), 'deflection [λ / diameter]', 'rays per solid angle')
-    def bessel1(x): return sum((-1) ** k / math.factorial(k) / math.factorial(k + 1) * (x / 2) ** (2 * k + 1) for k in range(30))
-    airy = lambda u: 1 if u == 0 else (2 * bessel1(math.pi * u) / (math.pi * u)) ** 2
-    f.poly([(X(u), Y(share / (math.pi / 2))) for name, u, share in DATA if name == 'circle'], 'a', 2.4)  # pi / 2: the traced curve at 0
-    f.poly([(X(k / 50), Y(airy(k / 50))) for k in range(131)], 'b', 2.4)
-    f.text(X(.42) - 14, Y(.32), 'traced', 'a', 'end', b=True); f.text(X(.75), Y(.4), 'Airy pattern', 'b', b=True)
-    f.save()
-
-
-front(); rectangle(); circle()
+front(); rectangle()

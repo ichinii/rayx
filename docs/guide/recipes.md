@@ -574,7 +574,6 @@ $\Delta E = E\, w \sin\beta \,/\, (q\, \lambda N)$, until the image of the sourc
 
 - The transmission is that of the two mirrors. Gratings have [no efficiency](../elements/gratings.md#limitations) in RAYX.
 - In a beam that is not parallel, a flat grating moves the focus, by a different distance for each energy.
-- **The arms are only 4 m long** because [large toroids lose rays](../elements/curvatures.md#toroid), without a message.
 
 ## Find the focus
 

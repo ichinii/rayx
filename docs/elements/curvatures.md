@@ -18,9 +18,9 @@ Curvature exaggerated
 | Curvature | Works? | Caveat |
 |---|---|---|
 | `FlatCurvature` | verified | |
-| [`SphereCurvature`](#sphere-and-cylinder) | verified, concave | **wrong** for a radius < 0 |
-| [`CylinderCurvature`](#sphere-and-cylinder) | verified, both signs | **wrong** for a radius of 0 |
-| [`ToroidCurvature`](#toroid) | verified for small radii | **loses rays** if `longRadius` / sin θ is above 10⁷ mm, and near normal incidence; `Convex` turns only the short radius |
+| [`SphereCurvature`](#sphere-and-cylinder) | verified, both signs | |
+| [`CylinderCurvature`](#sphere-and-cylinder) | verified, both signs | |
+| [`ToroidCurvature`](#toroid) | verified | **loses rays** near normal incidence; `Convex` turns only the short radius |
 | [`EllipsoidCurvature`](#ellipsoid) | verified | **wrong** for a design angle of 0 |
 | [`ParaboloidCurvature`](#paraboloid) | verified | type 1 needs a negative `parameterP` |
 | [`ConeCurvature`](#cone) | verified, approximate | focus slightly too far |
@@ -79,12 +79,6 @@ A radius for each direction, so one mirror focuses both to the same point:
     };
     ```
 
-!!! warning "Large toroids lose rays"
-    If `longRadius` / sin θ, θ the grazing angle, is above about 10⁷ mm, RAYX misses the toroid with a part of the rays, at random
-    and without a message. A collimating toroid at 1.5° loses none at 3 m from the source, 21 % at 5 m and 55 % at 10 m. Check
-    that every ray that must hit it has an event there. An [ellipsoid](#ellipsoid) or [paraboloid](#paraboloid) of the same size does not
-    lose any.
-
 The hits satisfy
 
 $$
@@ -109,9 +103,10 @@ with − for `Concave` and + for `Convex`.
 
 The cylinder's field `direction` takes `CylinderDirection.LongRadiusR` or `CylinderDirection.ShortRadiusRho`.
 
-A positive radius is concave. The cylinder is convex for a negative one; for a convex sphere use a
-[quadric](#quadric). The other fields, `incidenceAngle`, `entranceArmLength` and `exitArmLength`, have no effect, but must be given: RAYX does not compute the
-radius for you.
+A positive radius is concave, a negative one convex.
+
+For a cylinder with `radius` 0, RAYX [chooses the radius](#choosing-the-radii) that images `entranceArmLength` onto `exitArmLength` at the grazing
+angle `incidenceAngle`; none of the three may be 0 then. With any other radius they have no effect, but must be given.
 
 ## Ellipsoid and paraboloid
 

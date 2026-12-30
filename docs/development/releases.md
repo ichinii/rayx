@@ -27,10 +27,8 @@ The script asks before it commits and before it pushes. Until then nothing leave
 3. It shows the section `## Unreleased` and the commits since the last release. Look for a change that is missing. An empty section
    stops the release.
 4. It checks the CI of the commit, if [`gh`](https://cli.github.com/) is installed.
-5. It turns `## Unreleased` into the section of the version, sets the version in `CMakeLists.txt`, commits and tags.
+5. It turns `## Unreleased` into the section of the version, sets the version in `CMakeLists.txt` and `flake.nix`, commits and tags.
 6. After your yes, it pushes commit and tag together.
-
-`version` in `flake.nix` is not changed by the script. Update it in a pull request before.
 
 If you say no to the push, the script prints the command to push later, and the one to undo the release.
 
