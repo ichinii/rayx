@@ -39,15 +39,15 @@ double bessel1(double v) {
 /**
 calculates the Bessel diffraction effects on circular slits and on circular
 zoneplates
-@params:	radius		radius < 0 (mm)
+@params:	diameter	diameter of the opening (mm)
             wl			wavelength (nm)
             dphi, dpsi  angles of diffracted ray
 @returns
     results stored in dphi, dpsi (inout)
 */
 ALPAKA_FN_ACC
-void bessel_diff(double radius, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng) {
-    double b     = glm::abs(radius) * 1e06;
+void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng) {
+    double b     = glm::abs(diameter) * 1e06;
     double ximax = 5.0 * wl / b;
 
     double rn1[3];
@@ -57,8 +57,8 @@ void bessel_diff(double radius, double wl, double& __restrict dphi, double& __re
 
         dphi      = rn1[0] * ximax;
         dpsi      = rn1[1] * ximax;
-        double xi = sqrt(0.5 * (dphi * dphi + dpsi * dpsi));
-        double u  = 2.0 * PI * b * xi / wl;
+        double xi = sqrt(dphi * dphi + dpsi * dpsi);
+        double u  = PI * b * xi / wl;
         double wd = 1;
         if (u != 0) {
             wd = 2.0 * bessel1(u) / u;

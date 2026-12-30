@@ -21,12 +21,12 @@ ALPAKA_FN_ACC double bessel1(double v);
 
 /**
  *  calculates the Bessel diffraction effects on circular slits and on circular zoneplates
- *  @param radius radius < 0 (mm)
+ *  @param diameter diameter of the opening (mm)
  *  @param wl wavelength (nm)
  *  @param dphi, dpsi angles of diffracted ray
  *  @return results stored in dphi, dpsi (inout)
  */
-ALPAKA_FN_ACC void bessel_diff(double radius, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng);
+ALPAKA_FN_ACC void bessel_diff(double diameter, double wl, double& __restrict dphi, double& __restrict dpsi, Rng& __restrict rng);
 
 /**
  *  calculates fraunhofer diffraction effects on rectangular slits
