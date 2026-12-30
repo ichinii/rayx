@@ -225,6 +225,94 @@ TEST_P(Invariant_Mirror, LargeToroidsLoseNoRay) {
     }
 }
 
+/**
+ *  Hits on a cubic lie on the surface F = 0 and reflect about its gradient, with
+ *      F = a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44
+ *          + b12 x^2 y + b13 x^2 z + b21 x y^2 + b23 y^2 z + b31 x z^2 + b32 y z^2,
+ *  given in a frame that is rotated about x by psi: y' = y cos psi - z sin psi, z' = z cos psi + y sin psi.
+ *
+ *  The surface is a sphere of radius 5000 mm, with terms of third order that move it by a few percent of its depth where
+ *  the beam hits. It is met grazing, steeply and nearly head on, along z and mostly along x, so that rays travel mainly
+ *  along each of the three axes.
+ */
+TEST_P(Invariant_Mirror, CubicHitsLieOnSurfaceAndReflect) {
+    for (const double psi : {0.0, 0.01}) {
+        const CubicCurvature c{.a11 = 1,
+                               .a12 = 0.01,
+                               .a13 = 0.02,
+                               .a14 = 0,
+                               .a22 = 1,
+                               .a23 = 0.03,
+                               .a24 = -5000,
+                               .a33 = 1,
+                               .a34 = 0,
+                               .a44 = 0,
+                               .b12 = 0.02,
+                               .b13 = 0.01,
+                               .b21 = 0.03,
+                               .b23 = 0.02,
+                               .b31 = 0.01,
+                               .b32 = 0.03,
+                               .psi = psi};
+        const auto valueAndGradient = [&](const glm::dvec3 p) {
+            const double cosPsi = std::cos(psi), sinPsi = std::sin(psi);
+            const double x = p.x, y = p.y * cosPsi - p.z * sinPsi, z = p.z * cosPsi + p.y * sinPsi;
+            const double value = c.a11 * x * x + c.a22 * y * y + c.a33 * z * z +
+                                 2 * (c.a12 * x * y + c.a13 * x * z + c.a23 * y * z + c.a14 * x + c.a24 * y + c.a34 * z) + c.a44 + c.b12 * x * x * y +
+                                 c.b13 * x * x * z + c.b21 * x * y * y + c.b23 * y * y * z + c.b31 * x * z * z + c.b32 * y * z * z;
+            const double fx = 2 * (c.a11 * x + c.a12 * y + c.a13 * z + c.a14) + 2 * c.b12 * x * y + 2 * c.b13 * x * z + c.b21 * y * y + c.b31 * z * z;
+            const double fy = 2 * (c.a12 * x + c.a22 * y + c.a23 * z + c.a24) + c.b12 * x * x + 2 * c.b21 * x * y + 2 * c.b23 * y * z + c.b32 * z * z;
+            const double fz = 2 * (c.a13 * x + c.a23 * y + c.a33 * z + c.a34) + c.b13 * x * x + c.b23 * y * y + 2 * c.b31 * x * z + 2 * c.b32 * y * z;
+            return std::pair(value, glm::dvec3(fx, fy * cosPsi + fz * sinPsi, fz * cosPsi - fy * sinPsi));
+        };
+
+        for (const double grazing : {0.05, 0.8, 1.5}) {
+            for (const double turn : {0.0, 1.3}) {
+                SCOPED_TRACE("psi " + std::to_string(psi) + ", grazing " + std::to_string(grazing) + ", turned by " + std::to_string(turn));
+                Beamline b;
+                b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004));
+                // turned about its own normal
+                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing) * rigidMotion({0, 1, 0}, turn, {0, 0, 0}), goldMirror(), c));
+                const auto transforms = transformsOf(b);
+                const auto rays       = trace(b, GetParam());
+
+                int hits = 0;
+                for (const auto& [id, events] : groupPaths(rays)) {
+                    const int e = eventAt(rays, events, 1);
+                    if (e < 0) continue;
+                    ++hits;
+                    const auto p                 = position(rays, e);
+                    const auto [value, gradient] = valueAndGradient(p);
+                    ASSERT_NEAR(value / glm::length(gradient), 0.0, CURVED_POS_TOL)
+                        << "distance to the surface at " << p.x << " " << p.y << " " << p.z;
+                    const auto ray = emitted(rays, transforms, events);
+                    const auto v   = globalPosition(rays, transforms, e) - ray.origin;
+                    ASSERT_NEAR(glm::length(v - glm::dot(v, ray.direction) * ray.direction), 0.0, FLAT_POS_TOL) << "the hit lies on the ray";
+                    const auto expected = reflect(toLocalDir(transforms[1], ray.direction), glm::normalize(gradient));
+                    ASSERT_NEAR(glm::length(direction(rays, e) - expected), 0.0, 1e-9) << "path " << id;
+                }
+                EXPECT_EQ(hits, NUM_RAYS);
+            }
+        }
+    }
+}
+
+/// a surface behind the ray is not hit, whatever its shape
+TEST_P(Invariant_Mirror, SurfacesBehindTheRayAreMissed) {
+    CubicCurvature cubic{};
+    cubic.a11 = cubic.a22 = cubic.a33 = 1;
+    cubic.a24                         = -5000;
+    cubic.b32                         = 0.01;
+    for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{SphereCurvature{5000}},
+                                  Curvature{ToroidCurvature{5000, 50, ToroidType::Concave}}, Curvature{cubic}}) {
+        SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
+        Beamline b;
+        b.objects.push_back(spreadSource(100, placeRotatedAboutX({0, 0, 2000}, 0.0)));
+        b.objects.push_back(surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), curvature, RectArea{100, 100}));
+        EXPECT_EQ(trace(b, GetParam()).size(), 100) << "only the emissions";
+    }
+}
+
 INSTANTIATE_TEST_SUITE_P(, Invariant_Mirror, testing::ValuesIn(backends()), backendName);
 
 // ---- areas ----

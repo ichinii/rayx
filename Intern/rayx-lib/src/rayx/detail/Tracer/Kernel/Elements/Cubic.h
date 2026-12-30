@@ -1,8 +1,6 @@
 /**
  *  @file
  *  @brief Rotation into the frame of a cubic surface.
- *
- *  TODO: document what alpha means and why the x component is dropped. Taken from RAY-UI.
  */
 
 #pragma once
@@ -12,8 +10,8 @@
 
 namespace rayx::detail::kernel {
 
-ALPAKA_FN_ACC glm::dvec3 cubicPosition(const glm::dvec3& __restrict rayPosition, double alpha);
-
-ALPAKA_FN_ACC glm::dvec3 cubicDirection(const glm::dvec3& __restrict rayDirection, double alpha);
+/// a point or direction of the element's frame, in the frame a cubic's coefficients are given in: the two differ by a turn about
+/// x by `psi` [rad]. With -psi it is the way back
+ALPAKA_FN_ACC glm::dvec3 rotateIntoCubic(const glm::dvec3& __restrict v, double psi);
 
 }  // namespace rayx::detail::kernel

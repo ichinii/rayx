@@ -4,10 +4,6 @@
  *
  *  An element's SurfaceElementGeometry carries its area, curvature and slope error; its transform is
  *  looked up by object id through surfaceElementObjectIds.
- *
- *  The numerical bodies keep the `pow(float(x), 2.0)` casts in the
- *  cubic solver. Those truncate to single precision inside double arithmetic, which is faithful to
- *  RAY-UI and to what the reference data was produced with -- do not "fix" them.
  */
 
 #pragma once

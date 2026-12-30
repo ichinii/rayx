@@ -133,230 +133,67 @@ OptCollisionPoint getQuadricCollision(const glm::dvec3& __restrict rayPosition, 
  *                    Cubic collision
  **************************************************************/
 /**
- * taken from RAY-UI Nov. 2023:
- *  new version of Th. Zeschke by Oct. 18, 2007
- *  corresponding exe-version is called ray_thomas1.exe (on VAX only)
+ *  The surface F = 0 with
+ *      F = a11 x^2 + a22 y^2 + a33 z^2 + 2 (a12 x y + a13 x z + a23 y z + a14 x + a24 y + a34 z) + a44
+ *          + b12 x^2 y + b13 x^2 z + b21 x y^2 + b23 y^2 z + b31 x z^2 + b32 y z^2,
+ *  in a frame turned about x by psi.
  *
- *  calculates intersection of a straight line
- *  equation straight line:
- *  (x-x1)/al = (y-y1)/am = (z-z1)/an
- *  with a surface of 3. order
- *
- *  method: the iterative Newtonmethod is used for zero point search
- *  result is X,Y,Z of intersection
- * Ray in in element koordinates.
+ *  Of up to three intersections it finds the one near the element's origin, by Newton's method along the ray, from the point
+ *  where the ray passes the origin.
  */
 ALPAKA_FN_ACC
 OptCollisionPoint getCubicCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
                                     const model_core::CubicCurvature& __restrict cu) {
-    // TODO: what is this and do we need it?
-    // Ray r = rotateForCubic(rin, cu.psi, 1000);
+    const double TOLERANCE   = 1e-9;  // mm
+    const int MAX_ITERATIONS = 50;
 
-    int cs = 1;
-    if (glm::abs(rayDirection[1]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[1]) >= glm::abs(rayDirection[2])) {
-        cs = 2;
-    } else if (glm::abs(rayDirection[2]) >= glm::abs(rayDirection[0]) && glm::abs(rayDirection[2]) >= glm::abs(rayDirection[1])) {
-        cs = 3;
-    }
+    const auto position  = rotateIntoCubic(rayPosition, cu.psi);
+    const auto direction = rotateIntoCubic(rayDirection, cu.psi);
 
-    glm::dvec3 pos = cubicPosition(rayPosition, cu.psi);
-    double x       = pos.x;
-    double y       = pos.y;
-    double z       = pos.z;
-    double x1      = 0;
-    double xx      = 0;
-    double y1      = 0;
-    double yy      = 0;
-    double z1      = 0;
-    double zz      = 0;
-    double counter = 0;
-    double dx      = 0;
+    // F and its gradient, which is the normal
+    glm::dvec3 gradient;
+    const auto evaluate = [&](const glm::dvec3& p) {
+        // half the gradient of the quadric, without its constant part
+        const double qx = cu.a11 * p.x + cu.a12 * p.y + cu.a13 * p.z;
+        const double qy = cu.a12 * p.x + cu.a22 * p.y + cu.a23 * p.z;
+        const double qz = cu.a13 * p.x + cu.a23 * p.y + cu.a33 * p.z;
 
-    glm::dvec3 dir = cubicDirection(rayDirection, cu.psi);
-    double al      = dir.x;
-    double am      = dir.y;
-    double an      = dir.z;
+        // the terms of third order are xx (b12 y + b13 z) + yy (b21 x + b23 z) + zz (b31 x + b32 y)
+        const double sx = cu.b12 * p.y + cu.b13 * p.z;
+        const double sy = cu.b21 * p.x + cu.b23 * p.z;
+        const double sz = cu.b31 * p.x + cu.b32 * p.y;
+        const auto pp   = p * p;
 
-    if (cs == 1) {
-        double aml = am / al;
-        double anl = an / al;
+        gradient = glm::dvec3(2 * (qx + cu.a14 + p.x * sx) + cu.b21 * pp.y + cu.b31 * pp.z,  //
+                              2 * (qy + cu.a24 + p.y * sy) + cu.b12 * pp.x + cu.b32 * pp.z,  //
+                              2 * (qz + cu.a34 + p.z * sz) + cu.b13 * pp.x + cu.b23 * pp.y);
+        return p.x * (qx + 2 * cu.a14 + p.x * sx) + p.y * (qy + 2 * cu.a24 + p.y * sy) + p.z * (qz + 2 * cu.a34 + p.z * sz) + cu.a44;
+    };
 
-        do {
-            x1 = xx;
-            y1 = y - aml * (x - xx);
-            z1 = z - anl * (x - xx);
+    // where the ray crosses the plane through the origin that it is steepest to
+    const auto steepness = glm::abs(direction);
+    const int axis       = steepness.y >= steepness.x && steepness.y >= steepness.z ? 1 : steepness.z >= steepness.x ? 2 : 0;
+    auto hitpoint        = position - direction * (position[axis] / direction[axis]);
 
-            double func = (2 * ((x1 - xx) * an - al * z1) * cu.a23 - (2 * cu.a24 + cu.b12 * pow(float(xx), 2.0)) * al +
-                           ((x1 - xx) * am - al * y1) * (cu.a22 + cu.b21 * xx)) *
-                          ((x1 - xx) * am - al * y1);
-            func = func + pow(float(((x1 - xx) * an - al * z1)), 2.0) * cu.a33;
-            func = func - ((x1 - xx) * an - al * z1) * (2 * cu.a34 + cu.b13 * pow(float(xx), 2.0) * al + cu.a44 * pow(float(al), 2.0));
-            func = (func -
-                    (2 * ((x1 - xx) * an - al * z1) * cu.a13 - (cu.a11 * xx + 2 * cu.a14) * al + 2 * ((x1 - xx) * am - al * y1) * cu.a12) * al * xx) *
-                   al;
-            func = (func - (pow(float(((x1 - xx) * am - al * y1)), 2.0) * cu.b23 + ((x1 - xx) * am - al * y1) * ((x1 - xx) * an - al * z1) * cu.b32 -
-                            ((x1 - xx) * an - al * z1) * al * cu.b31 * xx) *
-                               ((x1 - xx) * an - al * z1) / pow(float(al), 3));
+    // it converges quadratically, so the last step taken leaves an error far below the tolerance
+    double step = 0;
+    int n       = 0;
+    do {
+        const double value = evaluate(hitpoint);  // sets the gradient, so it must come first
+        step               = value / glm::dot(gradient, direction);
+        hitpoint -= step * direction;
+        ++n;
+        // written so that NaN is a miss
+        if (n >= MAX_ITERATIONS || !(glm::abs(step) < std::numeric_limits<double>::max())) return std::nullopt;
+    } while (glm::abs(step) > TOLERANCE);
+    evaluate(hitpoint);
 
-            double dfunc = (2 * ((x1 - xx) * an - al * z1) * cu.a23 - (2 * cu.a24 + cu.b12 * pow(float(xx), 2)) * al +
-                            ((x1 - xx) * am - al * y1) * (cu.a22 + cu.b21 * xx)) *
-                           am;
-            dfunc = dfunc - (2 * (cu.a12 * am + cu.a13 * an) + cu.a11 * al) * al * xx;
-            dfunc = dfunc + (2 * ((x1 - xx) * an - al * z1) * cu.a13 - (cu.a11 * xx + 2 * cu.a14) * al + 2 * ((x1 - xx) * am - al * y1) * cu.a12);
-            dfunc = dfunc * al + ((cu.a22 + cu.b21 * xx) * am + 2 * (cu.a23 * an + al * cu.b12 * xx) - ((x1 - xx) * am - al * y1) * cu.b21) *
-                                     ((x1 - xx) * am - al * y1);
-            dfunc =
-                (dfunc + 2 * ((x1 - xx) * an - al * z1) * (cu.a33 * an + al * cu.b13 * xx) - (2 * cu.a34 + cu.b13 * pow(float(xx), 2)) * al * an) *
-                al;
-            dfunc = (dfunc - ((((x1 - xx) * an - al * z1) * (al * cu.b31 + am * cu.b32) - al * an * cu.b31 * xx +
-                               ((x1 - xx) * am - al * y1) * (2 * am * cu.b23 + an * cu.b32)) *
-                                  ((x1 - xx) * an - al * z1) +
-                              (pow(float(((x1 - xx) * am - al * y1)), 2) * cu.b23 + ((x1 - xx) * am - al * y1) * ((x1 - xx) * an - al * z1) * cu.b32 -
-                               ((x1 - xx) * an - al * z1) * al * cu.b31 * xx) *
-                                  an));
-            dfunc = dfunc / pow(float(al), 3);
-
-            if (glm::abs(dfunc) < 0.001) { dfunc = 0.001; }
-
-            dx = func / dfunc;
-            xx = xx - dx;
-
-            x = x1;
-            y = y1;
-            z = z1;
-
-            if (counter > 1000) {
-                x = -2 * y1 / 2 / aml;
-                y = y1 + aml * x;
-                z = z1 + anl * x;
-            }
-            counter++;
-        } while (glm::abs(dx) > 0.001);
-    } else if (cs == 2) {
-        double alm = al / am;
-        double anm = an / am;
-
-        do {
-            x1 = x - alm * (y - yy);
-            y1 = yy;
-            z1 = z - anm * (y - yy);
-
-            double func =
-                (2 * (((y1 - yy) * an - am * z1) * cu.a13 - (cu.a12 * yy + cu.a14) * am) + ((y1 - yy) * al - am * x1) * (cu.a11 + cu.b12 * yy)) *
-                ((y1 - yy) * al - am * x1);
-            func = func + (((y1 - yy) * an - am * z1) * cu.a33 - 2 * (cu.a23 * yy + cu.a34) * am) * ((y1 - yy) * an - am * z1) +
-                   (2 * cu.a24 * yy + cu.a44 + cu.a22 * pow(float(yy), 2) * pow(float(am), 2));
-            func =
-                func * am + ((((y1 - yy) * an - am * z1) * cu.b32 - am * cu.b23 * yy) * am * yy - pow(float((y1 - yy) * al - am * x1), 2) * cu.b13) *
-                                ((y1 - yy) * an - am * z1);
-            func = func -
-                   (pow(float(((y1 - yy) * an - am * z1)), 2) * cu.b31 + pow(float(am), 2) * cu.b21 * pow(float(yy), 2)) * ((y1 - yy) * al - am * x1);
-            func = func / pow(float(am), 3);
-
-            double dfunc = (pow(float((y1 - yy) * an - am * z1), 2) * cu.b31 + pow(float(am), 2) * cu.b21 * pow(float(yy), 2) * al +
-                            2 * (((y1 - yy) * an - am * z1) * an * cu.b31 - pow(float(am), 2)) * cu.b21 * yy) *
-                           ((y1 - yy) * al - am * x1);
-            dfunc =
-                dfunc - ((((y1 - yy) * an - am * z1) * cu.b32 - am * cu.b23 * yy) * am * yy - pow(float((y1 - yy) * al - am * x1), 2) * cu.b13) * an;
-            dfunc = dfunc + (2 * ((y1 - yy) * al - am * x1) * al * cu.b13 - (am * cu.b23 + an * cu.b32) * am * yy +
-                             (((y1 - yy) * an - am * z1) * cu.b32 - am * cu.b23 * yy) * am) *
-                                ((y1 - yy) * an - am * z1);
-            dfunc =
-                dfunc -
-                (((cu.a11 + cu.b12 * yy) * al + 2 * (cu.a12 * am + cu.a13 * an) - ((y1 - yy) * al - am * x1) * cu.b12) * ((y1 - yy) * al - am * x1) -
-                 2 * (cu.a22 * pow(float(am), 2) * yy + cu.a23 * pow(float(am), 2) * z1 - cu.a23 * am * an * y1 + 2 * cu.a23 * am * an * yy +
-                      cu.a24 * pow(float(am), 2) + cu.a33 * am * an * z1 - cu.a33 * pow(float(an), 2) * y1 + cu.a33 * pow(float(an), 2) * yy +
-                      cu.a34 * am * an) +
-                 (2 * (((y1 - yy) * an - am * z1) * cu.a13 - (cu.a12 * yy + cu.a14) * am) + ((y1 - yy) * al - am * x1) * (cu.a11 + cu.b12 * yy)) *
-                     al) *
-                    am;
-            dfunc = dfunc / pow(float(am), 3);
-
-            if (glm::abs(dfunc) < 0.001) { dfunc = 0.001; }
-
-            dx = func / dfunc;
-            yy = yy - dx;
-
-            x = x1;
-            y = y1;
-            z = z1;
-
-            if (counter > 1000) {
-                x = x1;
-                y = 0;
-                z = z1;
-            }
-            counter++;
-        } while (glm::abs(dx) > 0.001);
-    } else {
-        double aln = al / an;
-        double amn = am / an;
-
-        do {
-            x1 = x - aln * (z - zz);
-            y1 = y - amn * (z - zz);
-            z1 = zz;
-
-            double func = ((2 * (((z1 - zz) * am - an * y1) * cu.a12 - (cu.a13 * zz + cu.a14) * an) + ((z1 - zz) * al - an * x1) * cu.a11) *
-                               ((z1 - zz) * al - an * x1) +
-                           (((z1 - zz) * am - an * y1) * cu.a22 - 2 * (cu.a23 * zz + cu.a24) * an) * ((z1 - zz) * am - an * y1) +
-                           (2 * cu.a34 * zz + cu.a44 + cu.a33 * pow(float(zz), 2)) * pow(float(an), 2)) *
-                          an;
-            func = func - ((((z1 - zz) * am - an * y1) * cu.b12 - an * cu.b13 * zz) * pow(float(((z1 - zz) * al - an * x1)), 2) -
-                           (((z1 - zz) * am - an * y1) * cu.b23 - an * cu.b32 * zz) * ((z1 - zz) * am - an * y1) * an * zz +
-                           (pow(float(((z1 - zz) * am - an * y1)), 2) * cu.b21 + pow(float(an), 2) * cu.b31 * pow(float(zz), 2)) *
-                               ((z1 - zz) * al - an * x1));
-            func = func / pow(float(an), 3);
-
-            double dfunc = (((z1 - zz) * am - an * y1) * cu.a22 - 2 * (cu.a23 * zz + cu.a24) * an) * am +
-                           (2 * (cu.a12 * am + cu.a13 * an) + cu.a11 * al) * ((z1 - zz) * al - an * x1);
-            dfunc = dfunc + ((z1 - zz) * am - an * y1) * (cu.a22 * am + 2 * cu.a23 * an) - 2 * (cu.a33 * zz + cu.a34) * pow(float(an), 2);
-            dfunc =
-                (dfunc + (2 * (((z1 - zz) * am - an * y1) * cu.a12 - (cu.a13 * zz + cu.a14) * an) + ((z1 - zz) * al - an * x1) * cu.a11) * al) * an;
-            dfunc = dfunc - (2 *
-                                 (((z1 - zz) * am - an * y1) * am * cu.b21 - pow(float(an), 2) * cu.b31 * zz +
-                                  (((z1 - zz) * am - an * y1) * cu.b12 - an * cu.b13 * zz) * al) *
-                                 ((z1 - zz) * al - an * x1) +
-                             (pow(float(((z1 - zz) * am - an * y1)), 2) * cu.b21 + pow(float(an), 2) * cu.b31 * pow(float(zz), 2)) * al +
-                             pow(float(((z1 - zz) * al - an * x1)), 2) * (am * cu.b12 + an * cu.b13) -
-                             ((z1 - zz) * am - an * y1) * (am * cu.b23 + an * cu.b32) * an * zz +
-                             (((z1 - zz) * am - an * y1) * cu.b23 - an * cu.b32 * zz) * (am * z1 - 2 * am * zz - an * y1) * an);
-            dfunc = (-dfunc) / pow(float(an), 3);
-
-            if (glm::abs(dfunc) < 0.001) { dfunc = 0.001; }
-
-            dx = func / dfunc;
-            zz = zz - dx;
-
-            x = x1;
-            y = y1;
-            z = z1;
-
-            if (counter > 1000) {
-                x = x1 + aln * z;
-                y = y1 + amn * z;
-                z = -2 * y1 / 2 / amn;
-            }
-            counter++;
-        } while (glm::abs(dx) > 0.001);
-        // rayPosition = glm::dvec3(a, b, c);
-    }
-
-    // intersection point is in the negative direction (behind the position when the direction is followed forwards), set weight to 0
-    // if ((x - rayPosition.x) / rayDirection.x < 0 || (y - rayPosition.y) / rayDirection.y < 0 || (z - rayPosition.z) / rayDirection.z < 0) {
-    //    col.found = false;
-    //}
-
-    double fx = 2 * cu.a14 + 2 * cu.a11 * x + 2 * cu.a12 * y + 2 * cu.a13 * z;
-    double fy = 2 * cu.a24 + 2 * cu.a12 * x + 2 * cu.a22 * y + 2 * cu.a23 * z;
-    double fz = 2 * cu.a34 + 2 * cu.a13 * x + 2 * cu.a23 * y + 2 * cu.a33 * z;
-
-    const auto hitpoint = glm::dvec3(x, y * glm::cos(-cu.psi) - z * glm::sin(-cu.psi), z * glm::cos(-cu.psi) + y * glm::sin(-cu.psi));
-    const auto normal   = normalize(glm::dvec3(fx, fy * glm::cos(-cu.psi) - fz * glm::sin(-cu.psi), fz * glm::cos(-cu.psi) + fy * glm::sin(-cu.psi)));
+    // behind the ray
+    if (glm::dot(hitpoint - position, direction) < 0) return std::nullopt;
 
     return CollisionPoint{
-        .hitpoint = hitpoint,
-        .normal   = normal,
+        .hitpoint = rotateIntoCubic(hitpoint, -cu.psi),
+        .normal   = rotateIntoCubic(glm::normalize(gradient), -cu.psi),
     };
 }
 
