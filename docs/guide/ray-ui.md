@@ -91,13 +91,12 @@ Where a file gives no density for a material, RAYX takes RAY-UI's value, not the
 |---|---|---|
 | Position at an image plane, slit or foil | X, Y in the plane, beam along Z | `x`, `z` in the plane, beam along −`y`: X = `x`, Y = `z`, Z = −`y` |
 | Position at any other object | | the same axes |
-| Mirror or foil set to "100%" | no loss | loses what the substrate and coating absorb |
 | Grating, zone plate | efficiency, material | no loss, every ray goes into the order |
 | Crystal | removes rays at random | keeps every ray and lowers its [intensity](results.md#intensity) |
 | Matrix source, number of rays not a square | repeats the first rays | emits the grid only |
 
-With "100%" the rays go the same way, but their intensities are lower than in RAY-UI: RAYX has
-[no lossless mirror](../elements/mirrors.md#limitations).
+A mirror or foil set to "100%" loses nothing in RAYX either. It becomes an [`IdealConductor` or `Vacuum`](materials.md#constant-index)
+without a coating.
 
 ## What is not imported { #what-is-skipped }
 
@@ -115,7 +114,7 @@ Each of these is a line in the verbose log.
 | dipole: energy file or other spread than white band | its own spectrum within the energy spread |
 | dipole: vertical divergence, depth, photon flux | ignored |
 | **Mirrors, foils, coatings** | |
-| "100%", or a reflectivity from elsewhere than the material | the reflectivity or transmission of the material |
+| a reflectivity from elsewhere than the material | the reflectivity or transmission of the material |
 | roughness, lateral thickness gradient | smooth, even layers |
 | coating file | the layers given in the RML file |
 | paraboloid: `secondSurface` | ignored, its meaning is not known |

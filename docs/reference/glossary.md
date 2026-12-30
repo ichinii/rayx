@@ -83,7 +83,7 @@ Translating the model a user writes into the one the tracer runs on. [The three 
 
 ### Material
 
-A chemical formula and a density. [Materials](../guide/materials.md)
+What a mirror, a foil or a layer is made of: a chemical formula and a density, or a constant refractive index. [Materials](../guide/materials.md)
 
 ### Meridional
 

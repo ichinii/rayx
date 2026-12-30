@@ -63,7 +63,7 @@ see [Curvatures](../elements/curvatures.md).
 | [`DeviceConfig`](../rayxLib/classrayx_1_1DeviceConfig.md) | selects the device | [Devices](../guide/tracing.md#devices) |
 | [`TraceModeSequential`](../rayxLib/structrayx_1_1TraceModeSequential.md), [`TraceModeNonSequential`](../rayxLib/structrayx_1_1TraceModeNonSequential.md) | how a ray finds the next element | [Which mode](../guide/tracing.md#which-mode) |
 | [`Rays`](../rayxLib/structrayx_1_1Rays.md) | the recorded events, one column per attribute | [Results](../guide/results.md) |
-| [`Material`](../rayxLib/structrayx_1_1Material.md) | a compound and its density | [Materials](../guide/materials.md) |
+| [`ChemicalMaterial`](../rayxLib/structrayx_1_1ChemicalMaterial.md), [`ConstantRefractiveIndex`](../rayxLib/structrayx_1_1ConstantRefractiveIndex.md) | a `Material`: a compound and its density, or a refractive index | [Materials](../guide/materials.md) |
 | `RayAttrMask`, `EventType`, `DeviceType` | enums, [listed here](../rayxLib/namespacerayx.md) | [What is recorded](../guide/tracing.md#what-is-recorded), [Event types](../guide/results.md#event-types), [Devices](../guide/tracing.md#devices) |
 | [`InvalidInputError`](../rayxLib/structrayx_1_1InvalidInputError.md) | thrown for input RAYX cannot work with; like all its errors an [`Error`](../rayxLib/classrayx_1_1Error.md) | [Limitations](../limitations.md) |
 

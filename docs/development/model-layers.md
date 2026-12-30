@@ -16,8 +16,8 @@ one, the kernel would need `std::vector`.
 **`toIr`**, in `Model/model_api_to_ir.cpp`:
 
 - turns sphere, ellipsoid, paraboloid, cone and cylinder into a quadric. Nine [curvatures](../elements/curvatures.md) become four
-- collects the [materials](../guide/materials.md), each once per formula *and* density, and computes a table of refractive indices
-  for each. Layers and substrates keep only an index
+- collects the [materials](../guide/materials.md), each once, and computes a table of refractive indices for each. A constant
+  index is a table of one entry. Layers and substrates keep only an index
 - turns the `couplingId`s of a [`ProductSource`](../sources/point-and-product-source.md) into numbered dimensions
 - copies everything else field by field
 

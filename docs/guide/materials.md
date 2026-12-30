@@ -1,7 +1,11 @@
 # Materials
 
-A `Material` is a chemical formula and a density. [Mirrors](../elements/mirrors.md), their coatings and
-[foils](../elements/foils.md) have one. RAYX computes the refractive index from it.
+[Mirrors](../elements/mirrors.md), their coatings and [foils](../elements/foils.md) are made of a `Material`. There are two ways to give one:
+
+| `Material` | You give | Refractive index |
+|---|---|---|
+| `ChemicalMaterial` | a formula and a density | computed for each photon energy |
+| [`ConstantRefractiveIndex`](#constant-index) | the index | the same at every photon energy |
 
 === "Python"
 
@@ -14,8 +18,11 @@ A `Material` is a chemical formula and a density. [Mirrors](../elements/mirrors.
     gold_film = rayx.materials.thin.Au
 
     # your own
-    measured_film = rayx.Material(formula="Au", density=18.7)
-    nickel_vanadium = rayx.Material(formula="Ni12V", density=8.6)
+    measured_film = rayx.ChemicalMaterial(formula="Au", density=18.7)
+    nickel_vanadium = rayx.ChemicalMaterial(formula="Ni12V", density=8.6)
+
+    # reflects everything
+    no_loss = rayx.materials.IdealConductor
     ```
 
 === "C++"
@@ -26,9 +33,14 @@ A `Material` is a chemical formula and a density. [Mirrors](../elements/mirrors.
     const auto goldFilm   = rayx::materials::thin::Au;
 
     // your own
-    const auto measuredFilm   = rayx::Material{.formula = "Au", .density = 18.7};
-    const auto nickelVanadium = rayx::Material{.formula = "Ni12V", .density = 8.6};
+    const auto measuredFilm   = rayx::ChemicalMaterial{.formula = "Au", .density = 18.7};
+    const auto nickelVanadium = rayx::ChemicalMaterial{.formula = "Ni12V", .density = 8.6};
+
+    // reflects everything
+    const auto noLoss = rayx::materials::IdealConductor;
     ```
+
+A `ChemicalMaterial` has two fields:
 
 | Field | Unit | Meaning |
 |---|---|---|
@@ -106,10 +118,27 @@ within the ranges of all its materials.
 RAYX has no function that returns the range. Its verbose log (`rayx.set_log_verbose_enabled(True)`) names the range of
 each element when it first reads the table.
 
+## A constant refractive index { #constant-index }
+
+`ConstantRefractiveIndex` has one field, `refractiveIndex`: the complex number $n + ik$, not 0, with $k \ge 0$. It holds at every
+photon energy. Two are predefined:
+
+| `rayx.materials` | $n + ik$ | As a substrate |
+|---|---|---|
+| `IdealConductor` | 10⁻¹⁰ + 99999i, as RAY-UI's "100%" | a mirror without loss |
+| `Vacuum` | 1 | a foil without loss |
+
+Both also work under a [coating](../elements/mirrors.md): then only the layers absorb.
+
+!!! warning "Circular light"
+    An ideal conductor reverses the handedness of circular light at every angle: V changes its [sign](polarization.md). A real mirror
+    at a grazing angle keeps it, gold at 500 eV and 2 mrad for example.
+
 ## Where the tables are
 
 The tables are text files in `Data/nff/`, one per element, which RAYX [finds by itself](../installation.md#rayxs-data) in most
 setups. To use other scattering factors, copy `nff/` into a directory of your own, edit the files, and call
 `rayx.add_data_directory` with your directory, the one that holds `nff/`, before the first trace.
 
-Reference: [`Material`](../rayxLib/structrayx_1_1Material.md)
+Reference: [`ChemicalMaterial`](../rayxLib/structrayx_1_1ChemicalMaterial.md),
+[`ConstantRefractiveIndex`](../rayxLib/structrayx_1_1ConstantRefractiveIndex.md)

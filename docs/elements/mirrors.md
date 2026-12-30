@@ -214,6 +214,10 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
         }
         ```
 
+## A mirror without loss { #ideal }
+
+The substrate [`materials.IdealConductor`](../guide/materials.md#constant-index) reflects everything, at any angle and photon energy.
+
 ## Limitations
 
 - Interfaces are perfectly sharp and smooth: no roughness, no interdiffusion, no diffuse scattering. Real mirrors reflect
@@ -221,7 +225,6 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
 - A layer has the same thickness everywhere on the mirror.
 - The ray turns at the surface. Its path through the coating shows in the phase of the field, not in its position or
   `optical_path_length`.
-- There is no lossless mirror. A [grating](gratings.md) of `diffractionOrder` 0 reflects like one.
 - An energy outside the [materials' tables](../guide/materials.md#energy-range) gives a wrong reflectivity without a warning.
 
 Reference: [`MirrorBehavior`](../rayxLib/structrayx_1_1model__api_1_1MirrorBehavior.md),
