@@ -155,57 +155,35 @@ ALPAKA_FN_ACC Stokes synchrotronStokes(const double energy, const double psi1, c
     return stokes;
 }
 
-/**
- *  the Stokes vector at vertical angle `psi` [mrad], folded with the electron beam's vertical divergence `sigpsi`: the
- *  average over up to ten angles drawn around psi. Also returns the last of those angles.
- */
-ALPAKA_FN_ACC PsiAndStokes dipoleFold(const double psi, const double photonEnergy, const double sigpsi, const double electronEnergy,
-                                      const double criticalEnergy, const model_core::ElectronEnergyOrientation electronEnergyOrientation,
-                                      Rng& __restrict rng) {
-    int ln = static_cast<int>(sigpsi);
-    if (sigpsi != 0) {
-        if (ln > 10 || ln == 0) ln = 10;
-    } else {
-        ln = 1;
-    }
-    // TODO: the window is 2e-3 standard deviations wide, which makes the draw all but uniform; probably a unit mismatch
-    const double window = 2.0e-3 * sigpsi;
-
-    Stokes sum    = Stokes(0.0);
-    double newpsi = 0.0;
-    for (int i = 0; i < ln; i++) {
-        newpsi = psi + rng.nextDoubleNormal(0.0, sigpsi, -window, window);
-        sum += synchrotronStokes(photonEnergy, newpsi, newpsi, electronEnergy, criticalEnergy, electronEnergyOrientation);
-    }
-    const Stokes mean = sum / static_cast<double>(ln);
+/// the Stokes vector of the radiation of a single electron at vertical angle `psi` [mrad] to its direction
+ALPAKA_FN_ACC Stokes radiationStokes(const double psi, const double energy, const double electronEnergy, const double criticalEnergy,
+                                     const model_core::ElectronEnergyOrientation electronEnergyOrientation) {
+    const Stokes s = synchrotronStokes(energy, psi, psi, electronEnergy, criticalEnergy, electronEnergyOrientation);
 
     // I, Q, U, V from the parallel and perpendicular components. The sum computes V with the opposite sign to the
     // textbook convention that stokesToLocalElectricField uses, hence the minus
-    return PsiAndStokes{
-        .stokes = Stokes(mean[2] + mean[3], mean[0], 0.0, -mean[1]),
-        .psi    = newpsi,
-    };
+    return Stokes(s[2] + s[3], s[0], 0.0, -s[1]);
 }
 
-/// the vertical divergence [mrad] of the radiation at `energy` [eV], including the electron beam's `sigv` [mrad]
-double verticalDivergence(const double energy, const double sigv, const double electronEnergy, const double criticalEnergy) {
-    const double factorElectronEnergy = ELECTRON_VOLT * 1.0e9 / (ELECTRON_MASS * std::pow(SPEED_OF_LIGHT, 2));
-    const double factorOmega =
-        3 * FINE_STRUCTURE_CONSTANT /
-        (4.0 * std::pow(PI, 2) * ELEMENTARY_CHARGE * std::pow(SPEED_OF_LIGHT, 4) * std::pow(ELECTRON_MASS, 2) / std::pow(ELECTRON_VOLT * 1.0e9, 2));
+/// the vertical divergence [mrad] of the radiation at `energy` [eV] of a single electron, about a standard deviation
+ALPAKA_FN_ACC double verticalDivergence(const double energy, const double gamma, const double criticalEnergy) {
+    constexpr double factorOmega = 3 * FINE_STRUCTURE_CONSTANT /
+                                   (4.0 * PI * PI * ELEMENTARY_CHARGE * (SPEED_OF_LIGHT * SPEED_OF_LIGHT * ELECTRON_MASS / (ELECTRON_VOLT * 1.0e9)) *
+                                    (SPEED_OF_LIGHT * SPEED_OF_LIGHT * ELECTRON_MASS / (ELECTRON_VOLT * 1.0e9)));
 
-    const double gamma = std::fabs(electronEnergy) * factorElectronEnergy;
     if (gamma == 0.0 || criticalEnergy == 0.0) return 0;
-    const double psi = factorOmega * 1.e-18 * 0.1 / gamma * std::pow(criticalEnergy * 1000.0 / energy, 0.43);
-    return std::sqrt(psi * psi + std::pow(sigv * 0.001, 2));
+    return factorOmega * 1.e-18 * 0.1 / gamma * glm::pow(criticalEnergy * 1000.0 / energy, 0.43);
 }
+
+/// the angles of the radiation are drawn within this many vertical divergences
+constexpr double MAX_VERTICAL_DIVERGENCES = 3;
 
 /**
  *  the largest intensity over the vertical angles and photon energies that samplePsiAndStokes draws, which it rejects
  *  against: a smaller bound would flatten the peak of the angular distribution. It is searched on a grid over all of
  *  them, because the intensity is largest off axis at low energies. Angles of either sign have the same intensity.
  */
-double maxIntensity(const double photonEnergy, const double energySpread, const double verDivergence, const double electronEnergy,
+double maxIntensity(const double photonEnergy, const double energySpread, const double gamma, const double electronEnergy,
                     const double criticalEnergy, const model_core::ElectronEnergyOrientation electronEnergyOrientation) {
     constexpr int numEnergies = 50;
     constexpr int numAngles   = 100;
@@ -218,7 +196,7 @@ double maxIntensity(const double photonEnergy, const double energySpread, const 
         const double energy = emin + (emax - emin) * i / numEnergies;
         if (energy <= 0.0) continue;
         for (int j = 0; j <= numAngles; ++j) {
-            const double psi    = 3 * verDivergence * j / numAngles;
+            const double psi    = MAX_VERTICAL_DIVERGENCES * verticalDivergence(energy, gamma, criticalEnergy) * j / numAngles;
             const Stokes stokes = synchrotronStokes(energy, psi, psi, electronEnergy, criticalEnergy, electronEnergyOrientation);
             result              = std::max(result, stokes[2] + stokes[3]);
         }
@@ -260,16 +238,24 @@ ALPAKA_FN_ACC double sampleEnergy(const model_core::DipoleSource& __restrict sou
     return energy;
 }
 
-/// a vertical angle [rad] and its Stokes vector after the radiation's angular distribution, by rejection against maxIntensity
+/**
+ *  a vertical angle [rad] and its Stokes vector: the angle of the radiation to the electron that emits it, after the
+ *  radiation's angular distribution at `energy` by rejection against maxIntensity, plus the electron's own angle
+ */
 ALPAKA_FN_ACC PsiAndStokes samplePsiAndStokes(const model_core::DipoleSource& __restrict source, const double energy, Rng& __restrict rng) {
+    // the angle to the electron's direction
+    const double maxPsi = MAX_VERTICAL_DIVERGENCES * verticalDivergence(energy, source.gamma, source.criticalEnergy);
     PsiAndStokes result;
     do {
-        const double psi = (rng.nextDouble() - 0.5) * 6 * source.verticalDivergence;
-        result           = dipoleFold(psi, energy, source.verticalElectronBeamDivergence, source.electronEnergy, source.criticalEnergy,
-                                      source.electronEnergyOrientation, rng);
+        result.psi    = (2 * rng.nextDouble() - 1) * maxPsi;
+        result.stokes = radiationStokes(result.psi, energy, source.electronEnergy, source.criticalEnergy, source.electronEnergyOrientation);
     } while (result.stokes[0] / source.maxIntensity < rng.nextDouble());
 
-    result.psi *= 1e-3;  // mrad -> rad
+    // the electron's direction, a gaussian cut at 4.5 standard deviations as the beam's size [urad]
+    const double sigma       = source.verticalElectronBeamDivergence;
+    const double electronPsi = rng.nextDoubleNormal(0.0, sigma, -4.5 * sigma, 4.5 * sigma);
+
+    result.psi = result.psi * 1e-3 + electronPsi * 1e-6;  // mrad, urad -> rad
     return result;
 }
 
@@ -290,13 +276,10 @@ model_core::DipoleSource toCoreDipoleSource(const model_ir::DipoleSource& source
         .energySpread                   = source.energySpread,
         .horizontalDivergence           = source.horizontalDivergence,
         .gamma                          = std::fabs(source.electronEnergy) * factorElectronEnergy,
-        .verticalDivergence             = 0.0,
         .maxFlux                        = 0.0,
         .maxIntensity                   = 0.0,
     };
-    core.verticalDivergence =
-        verticalDivergence(source.photonEnergy, source.verticalElectronBeamDivergence, source.electronEnergy, source.criticalEnergy);
-    core.maxIntensity = maxIntensity(source.photonEnergy, source.energySpread, core.verticalDivergence, source.electronEnergy, source.criticalEnergy,
+    core.maxIntensity = maxIntensity(source.photonEnergy, source.energySpread, core.gamma, source.electronEnergy, source.criticalEnergy,
                                      source.electronEnergyOrientation);
     core.maxFlux      = maxFlux(source.photonEnergy, source.energySpread, source.criticalEnergy, core.gamma);
     return core;

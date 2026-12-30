@@ -188,10 +188,9 @@ struct DipoleSource {
     double horizontalDivergence;
 
     // derived
-    double gamma;               ///< the electrons' Lorentz factor
-    double verticalDivergence;  ///< of the radiation, including the electron beam
-    double maxFlux;             ///< the largest flux within the energy spread, which energy sampling rejects against
-    double maxIntensity;        ///< the largest intensity over the vertical angle, which angle sampling rejects against
+    double gamma;         ///< the electrons' Lorentz factor
+    double maxFlux;       ///< the largest flux within the energy spread, which energy sampling rejects against
+    double maxIntensity;  ///< the largest intensity over the vertical angle, which angle sampling rejects against
 };
 
 using Source = std::variant<PointSource, ProductSource, SimpleUndulatorSource, DipoleSource>;

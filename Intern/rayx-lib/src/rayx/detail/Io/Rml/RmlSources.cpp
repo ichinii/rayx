@@ -357,7 +357,7 @@ DipoleSource translateDipole(ObjectReader& r, const glm::dmat4& parentTransform)
         .electronEnergy                 = electronEnergy,
         .criticalEnergy                 = criticalEnergy(electronEnergy, bendingRadius),
         .photonEnergy                   = photonEnergy,
-        .verticalElectronBeamDivergence = r.number("verEbeamDiv"),  // as RAY-UI writes it, unconverted
+        .verticalElectronBeamDivergence = r.number("verEbeamDiv"),  // urad, sigma
         .energySpread                   = spread,
         .horizontalDivergence           = r.number("horDiv") * 1e-3,  // mrad -> rad, full width
     };

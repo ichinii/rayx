@@ -242,6 +242,7 @@ INSTANTIATE_TEST_SUITE_P(, Analytic_OriginShift, testing::ValuesIn(backends()), 
 namespace {
 
 struct DipoleCase {
+    int numRays;
     double photonEnergy;  ///< [eV]
     double energySpread;  ///< [eV]
     double lo, hi;        ///< the angles of the rays with energies in [lo, hi] are checked [eV]
@@ -258,8 +259,9 @@ class Analytic_DipoleSource : public testing::TestWithParam<DeviceType> {};
  *  intensity stays below a tenth of its largest value: the fractions of the rays in six equal bins of |psi| / psiMax
  *  must match the integral of the intensity over them, and as many rays must go up as down.
  *
- *  The cases: 500 eV, below the critical energy of 2.5 keV; 10 eV, where the intensity is largest off axis; and a band
- *  of 400 .. 1600 eV, checked at its upper end, whose intensity exceeds that at the band's centre. For the band, the
+ *  The cases: 500 eV, below the critical energy of 2.5 keV; 10 eV, where the intensity is largest off axis; a band
+ *  of 400 .. 1600 eV, checked at its upper end, whose intensity exceeds that at the band's centre; and a band of
+ *  20 eV .. 10 keV, checked at its lower end, whose angles are far wider than at the band's centre. For a band, the
  *  intensity is taken at the mean energy of the checked slice, which is narrow enough for that.
  */
 TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
@@ -267,11 +269,12 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
     constexpr double criticalEnergy = 2.505;  // [keV]
     const double gamma              = electronEnergy / 0.51099895e-3;
 
-    for (const auto& c : {DipoleCase{500.0, 0.0, 499.0, 501.0}, DipoleCase{10.0, 0.0, 9.0, 11.0}, DipoleCase{1000.0, 1200.0, 1500.0, 1600.0}}) {
+    for (const auto& c : {DipoleCase{400000, 500.0, 0.0, 499.0, 501.0}, DipoleCase{400000, 10.0, 0.0, 9.0, 11.0},
+                          DipoleCase{400000, 1000.0, 1200.0, 1500.0, 1600.0}, DipoleCase{800000, 5010.0, 9980.0, 60.0, 160.0}}) {
         SCOPED_TRACE(testing::Message() << c.photonEnergy << " eV, spread " << c.energySpread << " eV");
 
         const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
-                                         .numRays                        = 400000,
+                                         .numRays                        = c.numRays,
                                          .bendingRadius                  = 4.35,
                                          .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
                                          .width                          = 0.0,
@@ -291,7 +294,7 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
             angles.push_back(psiOf(direction(rays, i)));
             energy.add(rays.energy[i]);
         }
-        ASSERT_GT(angles.size(), 10000u);
+        ASSERT_GT(angles.size(), 3000u);
 
         const double y = energy.mean / (criticalEnergy * 1000.0);
         const auto f   = [&](const double psi) { return bendingMagnetIntensity(psi, gamma, y); };
@@ -324,6 +327,45 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
             EXPECT_NEAR(static_cast<double>(observed[k]) / inside, p, K_SIGMA * standardErrorOfFraction(p, inside))
                 << "bin " << k << " of |psi| < " << psiMax * 1000 << " mrad";
         }
+    }
+}
+
+/**
+ *  An electron that travels at the vertical angle psi_e emits its radiation about that angle, so the angle of a photon is the
+ *  sum of two independent ones: psi_e, normal with the standard deviation verticalElectronBeamDivergence [urad], and the
+ *  angle of the radiation. Their variances add up.
+ */
+TEST_P(Analytic_DipoleSource, ElectronBeamDivergenceAddsInQuadrature) {
+    const auto angles = [&](const double electronBeamDivergence) {
+        const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
+                                         .numRays                        = 100000,
+                                         .bendingRadius                  = 4.35,
+                                         .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
+                                         .width                          = 0.0,
+                                         .height                         = 0.0,
+                                         .electronEnergy                 = 1.7,
+                                         .criticalEnergy                 = 2.505,
+                                         .photonEnergy                   = 500.0,
+                                         .verticalElectronBeamDivergence = electronBeamDivergence,
+                                         .energySpread                   = 0.0,
+                                         .horizontalDivergence           = 1e-3};
+        const auto rays   = trace(Beamline{{source}}, GetParam());
+        std::vector<double> result;
+        for (const int i : emissions(rays)) result.push_back(psiOf(direction(rays, i)) * 1e6);  // [urad]
+        return result;
+    };
+    // the variance about 0, the mean by symmetry, and its standard error from the fourth moment
+    const auto variance = [](const std::vector<double>& values) {
+        double m2 = 0, m4 = 0;
+        for (const double v : values) m2 += v * v, m4 += v * v * v * v;
+        const auto n = static_cast<double>(values.size());
+        return std::pair(m2 / n, std::sqrt((m4 / n - m2 / n * m2 / n) / n));
+    };
+
+    const auto [radiation, radiationError] = variance(angles(0.0));
+    for (const double divergence : {50.0, 300.0, 1000.0}) {
+        const auto [total, totalError] = variance(angles(divergence));
+        EXPECT_NEAR(total, radiation + divergence * divergence, K_SIGMA * std::hypot(radiationError, totalError)) << divergence << " urad";
     }
 }
 

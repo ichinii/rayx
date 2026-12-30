@@ -485,7 +485,7 @@ struct DipoleSource {
     /// (m_e c^2). rayx does not derive it
     double criticalEnergy;
     double photonEnergy;  ///< the centre of the energy band [eV]; > 0
-    double verticalElectronBeamDivergence;  ///< the electron beam's vertical divergence, a standard deviation [mrad]; >= 0
+    double verticalElectronBeamDivergence;  ///< the electron beam's vertical divergence, a standard deviation, cut at 4.5 of them [urad]; >= 0
     /// full width of the uniform energy band around `photonEnergy` [eV]; >= 0. The whole band
     /// [`photonEnergy` - `energySpread` / 2, `photonEnergy` + `energySpread` / 2] must lie within every material's energy range
     /// (see Beamline), and above 0
