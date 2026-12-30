@@ -266,50 +266,45 @@ the object several times counts each time.
 
 ## Separate the losses
 
-Light is lost beside the mirrors and in them. Trace a second time with [ideal mirrors](../elements/mirrors.md#ideal), which reflect
-everything: what is still lost missed a mirror or was stopped by a slit. Here the toroid is hit at 0.5°, where the beam is longer than the mirror.
+A trace loses light in two ways, and shows them separately:
+
+![side view of a beam longer than the mirror: the outer rays miss it and are lost, the others go on with a lower intensity](../res/guide/recipes-losses-light.svg#only-light)
+![side view of a beam longer than the mirror: the outer rays miss it and are lost, the others go on with a lower intensity](../res/guide/recipes-losses-dark.svg#only-dark)
+
+| Loss | What happens to the ray | Seen in |
+|---|---|---|
+| geometry: beside a mirror, or stopped by a slit | it does not arrive | the number of rays that arrive |
+| material: absorbed by a mirror, a foil or a crystal | it goes on, its $\lvert E \rvert^2$ is lower | the mean $I / I_0$ of these rays |
+
+The product of both is the [transmission](#transmission). Here the toroid is hit at 0.5°, where the beam is longer than the mirror:
 
 === "Python"
 
     ```python
     # preview, not released yet
-    import copy
-
-    def with_ideal_mirrors(beamline):
-        beamline = copy.deepcopy(beamline)
-        for item in beamline.objects:
-            if isinstance(getattr(item, "behavior", None), rayx.MirrorBehavior):
-                item.behavior = rayx.MirrorBehavior(
-                    substrate=rayx.materials.IdealConductor, coating=[])
-        return beamline
-
-    beamline = make_beamline(grazing=np.radians(0.5))
-    total = transmission(tracer.trace(beamline, params), 2)
-    geometry = transmission(tracer.trace(with_ideal_mirrors(beamline), params), 2)
-    print(f"{total:.3f} = {geometry:.3f} geometry x {total / geometry:.3f} reflectivity")
+    rays = tracer.trace(make_beamline(grazing=np.radians(0.5)), params)
+    at = arrived(rays, 2)
+    geometry = np.sum(at) / np.sum(rays.event_type == rayx.EventType.Emitted)
+    material = weights(rays)[at].mean()
+    print(f"{geometry:.3f} x {material:.3f} = {transmission(rays, 2):.3f}")
     ```
 
 === "C++"
 
     ```cpp
-    const auto withIdealMirrors = [](rayx::Beamline beamline) {
-        for (auto& object : beamline.objects) {
-            auto* item = std::get_if<rayx::SurfaceElement>(&object);
-            if (item && std::holds_alternative<rayx::MirrorBehavior>(item->behavior))
-                item->behavior = rayx::MirrorBehavior{
-                    .substrate = rayx::materials::IdealConductor, .coating = {}};
-        }
-        return beamline;
-    };
-
-    const auto beamline   = makeBeamline({.grazing = 0.5 * DEG});
-    const double total    = transmission(tracer.trace(beamline, params), 2);
-    const double geometry = transmission(tracer.trace(withIdealMirrors(beamline), params), 2);
-    std::printf("%.3f = %.3f geometry x %.3f reflectivity\n",
-                total, geometry, total / geometry);
+    const auto rays   = tracer.trace(makeBeamline({.grazing = 0.5 * DEG}), params);
+    const auto weight = weights(rays);
+    double numEmitted = 0, numArrived = 0, sum = 0;
+    for (int i = 0; i < rays.size(); ++i) {
+        if (rays.eventType[i] == rayx::EventType::Emitted) numEmitted += 1;
+        if (arrived(rays, i, 2)) numArrived += 1, sum += weight[i];
+    }
+    const double geometry = numArrived / numEmitted;
+    const double material = sum / numArrived;
+    std::printf("%.3f x %.3f = %.3f\n", geometry, material, transmission(rays, 2));
     ```
 
-This prints 0.772 = 0.868 geometry × 0.889 reflectivity. For [foils](../elements/foils.md), use `materials.Vacuum` in the same way.
+This prints 0.868 × 0.889 = 0.772: 13 % of the rays miss the mirror, and the gold absorbs 11 % of the rest.
 
 ## Image on a detector
 

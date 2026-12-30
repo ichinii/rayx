@@ -1,4 +1,4 @@
-"""Draws the figures of docs/guide/index.md, tracing.md, results.md and recipes.md, all from traced data.
+"""Draws the figures of docs/guide/index.md, tracing.md, results.md and recipes.md, from traced data, but for the sketch recipes-losses.
 
 The data is traced by guide.cpp and kept in guide.csv. To trace it again and draw the figures:
 
@@ -184,9 +184,36 @@ def recipes_kb():
     f.save()
 
 
+def recipes_losses():
+    """side view: the outer rays of a beam miss the mirror and are lost, the others go on with a lower intensity"""
+    f = F('guide/recipes-losses', 480, 190, 'a beam that is longer than the mirror: the outer rays miss it and are lost, the others are reflected and go on with a lower intensity')
+    grazing, center, half = math.radians(17), (236, 108), 74
+    c, s = math.cos(grazing), math.sin(grazing)
+    for k in range(-3, 4):
+        x = center[0] + 36 * k
+        start = (x - 125 * c, center[1] - 125 * s)
+        if abs(x - center[0]) <= half:
+            f.line(*start, x, center[1], 'a', 3)
+            f.line(x, center[1], x + 140 * c, center[1] - 140 * s, 'a', 1.3, arrow=True)
+        else:
+            f.line(*start, x, center[1], 'b', 3)
+            f.line(x, center[1], x + 40 * c, center[1] + 40 * s, 'b', 1.6, '4 4')
+    f.line(center[0] - half, center[1] + 2, center[0] + half, center[1] + 2, 'ink', 5)
+    f.text(center[0], center[1] + 25, 'mirror', a='middle', b=True)
+    f.text(center[0], 166, 'misses the mirror: the ray is lost', 'b', 'middle', 14, b=True)
+    f.text(464, 28, 'reflected: the ray goes on,', 'a', 'end', 14, b=True)
+    f.text(464, 46, 'its |E|² is lower', 'a', 'end', 14, b=True)
+    f.line(24, 176, 24, 142, 'ink', 1.8, arrow=True)
+    f.line(24, 176, 58, 176, 'ink', 1.8, arrow=True)
+    f.text(32, 150, 'y', b=True)
+    f.text(64, 181, 'z', b=True)
+    f.save()
+
+
 index_events()
 tracing_modes()
 results_detector()
 recipes_monochromator()
 recipes_focus()
 recipes_kb()
+recipes_losses()
