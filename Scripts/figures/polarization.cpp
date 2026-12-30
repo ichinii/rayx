@@ -38,6 +38,12 @@ rayx::Rays trace(const rayx::Beamline& beamline, const rayx::TraceMode& mode) {
                                           });
 }
 
+/// the same surface turned over: the beam meets it from below. `elevation` is above the horizontal
+glm::dmat4 facingDown(const glm::dvec3 position, const double elevation, const double grazing) {
+    const double c = std::cos(elevation - grazing), s = std::sin(elevation - grazing);
+    return glm::dmat4(glm::dvec4(-1, 0, 0, 0), glm::dvec4(0, -c, s, 0), glm::dvec4(0, s, c, 0), glm::dvec4(position, 1));
+}
+
 /// the beamline of docs/guide/polarization.md; writes E1 and E2 per event
 void shifter(const std::string& file) {
     const double theta = 18.0 * std::numbers::pi / 180.0;
@@ -55,7 +61,8 @@ void shifter(const std::string& file) {
     for (int i = 0; i < 4; ++i) {
         // parallel mirrors: the beam goes up by 2 theta, meets the next one from below, and is horizontal again
         const auto molybdenum = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Mo, .coating = {}};
-        beamline.objects.push_back(element(facingUp(position, 0.0, theta), rayx::UnlimitedArea{}, molybdenum));
+        const auto transform  = i % 2 == 0 ? facingUp(position, 0.0, theta) : facingDown(position, 2 * theta, theta);
+        beamline.objects.push_back(element(transform, rayx::UnlimitedArea{}, molybdenum));
         const double elevation = i % 2 == 0 ? 2 * theta : 0.0;
         position += 100.0 * glm::dvec3(0, std::sin(elevation), std::cos(elevation));
     }
