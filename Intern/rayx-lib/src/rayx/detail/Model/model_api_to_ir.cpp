@@ -60,7 +60,7 @@ void toIr(Context&, const T&) = delete;
 // TODO: rework curvature lowering. all of these functions may be wrong and need testing
 
 model_ir::Curvature toIr(Context&, const model_api::SphereCurvature& curv) {
-    auto radius = curv.radius;
+    const auto& [radius] = curv;
 
     return model_ir::QuadricCurvature{
         .icurv = radius < 0 ? -1 : 1,  // convex: the near side of a sphere behind the mirror
@@ -149,11 +149,7 @@ model_ir::Curvature toIr(Context&, const model_api::EllipsoidCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context&, const model_api::ParaboloidCurvature& curv) {
-    auto ArmLength       = curv.armLength;
-    auto parameterP      = curv.parameterP;
-    auto parameterPType  = curv.parameterPType;
-    auto grazingIncAngle = curv.grazingIncAngle;
-    auto a11             = curv.parameterA11;
+    const auto& [ArmLength, parameterP, parameterPType, grazingIncAngle, a11] = curv;
 
     double a24, a34, a44, y0, z0;
     //---------- Calculation will be outsourced ----------------
@@ -205,10 +201,7 @@ model_ir::Curvature toIr(Context&, const model_api::ParaboloidCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context&, const model_api::ConeCurvature& curv) {
-    double incidence         = curv.incidenceAngle;
-    double entranceArmLength = curv.entranceArmLength;
-    double exitArmLength     = curv.exitArmLength;
-    double zl                = curv.totalLength;
+    const auto& [incidence, entranceArmLength, exitArmLength, zl] = curv;
 
     double ra = entranceArmLength;
     double rb = exitArmLength;
@@ -259,13 +252,10 @@ model_ir::Curvature toIr(Context&, const model_api::ConeCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context&, const model_api::CylinderCurvature& curv) {
-    auto cyl_direction     = curv.direction;
-    auto radius            = curv.radius;
-    auto incidence         = curv.incidenceAngle;
-    auto entranceArmLength = curv.entranceArmLength;
-    auto exitArmLength     = curv.exitArmLength;
+    const auto& [cyl_direction, givenRadius, incidence, entranceArmLength, exitArmLength] = curv;
 
     // no radius given: the one that images the entrance arm onto the exit arm
+    double radius = givenRadius;
     if (radius == 0) {
         if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {
             radius = 2.0 / std::sin(incidence) / (1.0 / entranceArmLength + 1.0 / exitArmLength);
@@ -278,16 +268,17 @@ model_ir::Curvature toIr(Context&, const model_api::CylinderCurvature& curv) {
         }
     }
 
-    double a11 = 0, a33 = 0, a24 = 0;
-    if (cyl_direction == model_api::CylinderDirection::LongRadiusR) {  // X-DIR
-        a11 = 0;
-        a33 = 1;
-        a24 = -radius;
-    } else {  // Z_DIR/ SHORT_RADIUS_RHO
-        a11 = 1;
-        a33 = 0;
-        a24 = -radius;
+    double a11 = 0, a33 = 0;
+    switch (cyl_direction) {
+        case model_api::CylinderDirection::LongRadiusR:  // X-DIR
+            a33 = 1;
+            break;
+        case model_api::CylinderDirection::ShortRadiusRho:  // Z_DIR
+            a11 = 1;
+            break;
     }
+    const double a24 = -radius;
+
     int icurv = 1;
     if (a24 > 0) icurv = -1;  // Translated from RAY.FOR
 
@@ -415,7 +406,8 @@ model_ir::CubicCurvature toIr(Context&, const model_api::CubicCurvature& curv) {
 }
 
 model_ir::Curvature toIr(Context& ctx, const model_api::Curvature& curv) {
-    // the api has more curvatures than the ir: the rest are lowered to quadrics above
+    // the api has more curvatures than the ir: the rest are lowered to quadrics above, taken apart and switched over by
+    // the same rules
     static_assert(std::variant_size_v<model_api::Curvature> == 9 && std::variant_size_v<model_ir::Curvature> == 4);
     return std::visit([&](const auto& c) -> model_ir::Curvature { return toIr(ctx, c); }, curv);
 }

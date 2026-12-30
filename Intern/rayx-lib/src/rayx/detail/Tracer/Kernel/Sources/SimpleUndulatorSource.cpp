@@ -42,18 +42,22 @@ double quadratureSum(const double electron, const double radiation) { return std
 }  // namespace
 
 model_core::SimpleUndulatorSource toCoreSimpleUndulatorSource(const model_ir::SimpleUndulatorSource& source) {
-    const auto photonWaveLength = energyToWaveLength(source.photonEnergy);
-    const auto sigma            = undulatorSigma(source.undulatorSigmaType, photonWaveLength, source.undulatorLength);
-    const auto sigmaS           = undulatorSigmaS(source.undulatorSigmaType, photonWaveLength, source.undulatorLength);
+    // a field added to the ir does not compile until it is looked at here, see model_ir_to_core.h
+    const auto& [globalTransform, numRays, undulatorSigmaType, undulatorLength, electronSigmaX, electronSigmaXs, electronSigmaY, electronSigmaYs,
+                 depth, photonEnergy, polarization] = source;
+
+    const auto photonWaveLength = energyToWaveLength(photonEnergy);
+    const auto sigma            = undulatorSigma(undulatorSigmaType, photonWaveLength, undulatorLength);
+    const auto sigmaS           = undulatorSigmaS(undulatorSigmaType, photonWaveLength, undulatorLength);
 
     return model_core::SimpleUndulatorSource{
-        .width                = quadratureSum(source.electronSigmaX, sigma) / 1000,  // um -> mm
-        .height               = quadratureSum(source.electronSigmaY, sigma) / 1000,  // um -> mm
-        .depth                = source.depth,
-        .horizontalDivergence = quadratureSum(source.electronSigmaXs, sigmaS) / 1e6,  // urad -> rad
-        .verticalDivergence   = quadratureSum(source.electronSigmaYs, sigmaS) / 1e6,  // urad -> rad
-        .photonEnergy         = source.photonEnergy,
-        .polarization         = source.polarization,
+        .width                = quadratureSum(electronSigmaX, sigma) / 1000,  // um -> mm
+        .height               = quadratureSum(electronSigmaY, sigma) / 1000,  // um -> mm
+        .depth                = depth,
+        .horizontalDivergence = quadratureSum(electronSigmaXs, sigmaS) / 1e6,  // urad -> rad
+        .verticalDivergence   = quadratureSum(electronSigmaYs, sigmaS) / 1e6,  // urad -> rad
+        .photonEnergy         = photonEnergy,
+        .polarization         = polarization,
     };
 }
 

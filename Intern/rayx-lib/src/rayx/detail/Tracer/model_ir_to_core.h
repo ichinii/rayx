@@ -107,6 +107,9 @@ inline auto upload(Ctx& ctx, const std::vector<T>& hostData) {
 template <typename Ctx, typename T>
 inline void toCore(Ctx&, const T&) = delete;
 
+// The ir value is taken apart with a structured binding wherever its fields are copied one by one, so that a field added to
+// an ir struct does not compile until it is looked at here, as in model_api_to_ir.cpp.
+
 //////////////////////////////////////////////////////////////
 // element building blocks
 //////////////////////////////////////////////////////////////
@@ -127,27 +130,30 @@ inline model_core::Coating toCore(Ctx& ctx, const model_ir::Coating& coating) {
 
 template <typename Ctx>
 inline model_core::Behavior toCore(Ctx& ctx, const model_ir::MirrorBehavior& behavior) {
+    const auto& [substrate, coating] = behavior;
     return model_core::MirrorBehavior{
-        .substrate = behavior.substrate,
-        .coating   = toCore(ctx, behavior.coating),
+        .substrate = substrate,
+        .coating   = toCore(ctx, coating),
     };
 }
 
 template <typename Ctx>
 inline model_core::Behavior toCore(Ctx& ctx, const model_ir::FoilBehavior& behavior) {
+    const auto& [substrate, substrateThickness, coating] = behavior;
     return model_core::FoilBehavior{
-        .substrateThickness = behavior.substrateThickness,
-        .coating            = toCore(ctx, behavior.coating),
-        .substrate          = behavior.substrate,
+        .substrateThickness = substrateThickness,
+        .coating            = toCore(ctx, coating),
+        .substrate          = substrate,
     };
 }
 
 template <typename Ctx>
 inline model_core::Behavior toCore(Ctx&, const model_ir::SlitBehavior& behavior) {
+    const auto& [slitArea, beamstopArea] = behavior;
     return model_core::SlitBehavior{
-        .slitArea     = behavior.slitArea,
-        .beamstopArea = behavior.beamstopArea.value_or(model_ir::DiffractiveArea{}),
-        .hasBeamstop  = behavior.beamstopArea.has_value(),
+        .slitArea     = slitArea,
+        .beamstopArea = beamstopArea.value_or(model_ir::DiffractiveArea{}),
+        .hasBeamstop  = beamstopArea.has_value(),
     };
 }
 
@@ -179,11 +185,12 @@ inline double* uploadValues(Ctx& ctx, const std::vector<double>& values) {
 /// values without weights are equally likely, which model_core::WeightedValuesDistribution marks with no prefix weights
 template <typename Ctx>
 inline model_core::Distribution toCore(Ctx& ctx, const model_ir::WeightedValuesDistribution& dist) {
-    const auto size = dist.values.size();
-    if (!dist.weights) {
+    const auto& [values, optWeights] = dist;
+    const auto size                  = values.size();
+    if (!optWeights) {
         return model_core::WeightedValuesDistribution{
             .prefixWeights = nullptr,
-            .values        = uploadValues(ctx, dist.values),
+            .values        = uploadValues(ctx, values),
             .weights       = nullptr,
             .weightSum     = 0.0,
             .size          = static_cast<int>(size),
@@ -191,8 +198,7 @@ inline model_core::Distribution toCore(Ctx& ctx, const model_ir::WeightedValuesD
         };
     }
 
-    const auto& weights = dist.weights->values;
-    const auto smooth   = dist.weights->smooth;
+    const auto& [weights, smooth] = *optWeights;
 
     // the masses to draw from: one per value, or one per segment between two neighbouring values when smooth
     // TODO: this algorithm can actually run on device
@@ -202,7 +208,7 @@ inline model_core::Distribution toCore(Ctx& ctx, const model_ir::WeightedValuesD
         std::inclusive_scan(weights.begin(), weights.end(), prefixWeights.begin());
     } else if (size >= 2) {
         prefixWeights.resize(size - 1);
-        for (size_t i = 0; i + 1 < size; ++i) prefixWeights[i] = (weights[i] + weights[i + 1]) / 2.0 * (dist.values[i + 1] - dist.values[i]);
+        for (size_t i = 0; i + 1 < size; ++i) prefixWeights[i] = (weights[i] + weights[i + 1]) / 2.0 * (values[i + 1] - values[i]);
         std::inclusive_scan(prefixWeights.begin(), prefixWeights.end(), prefixWeights.begin());
     }
 
@@ -212,7 +218,7 @@ inline model_core::Distribution toCore(Ctx& ctx, const model_ir::WeightedValuesD
 
     auto result = model_core::WeightedValuesDistribution{
         .prefixWeights = alpaka::getPtrNative(d_prefixWeights),
-        .values        = uploadValues(ctx, dist.values),
+        .values        = uploadValues(ctx, values),
         .weights       = nullptr,
         .weightSum     = h_prefixWeights.empty() ? 0.0 : h_prefixWeights.back(),
         .size          = static_cast<int>(size),
@@ -246,16 +252,18 @@ inline model_core::ProductDistribution toCore(Ctx& ctx, const model_ir::ProductD
     return std::visit(overload{
                           [](double d) -> model_core::ProductDistribution { return d; },
                           [&](const model_ir::ValuesDistribution& d) -> model_core::ProductDistribution {
+                              const auto& [values, dimension] = d;
                               return model_core::ValuesDistribution{
-                                  .values = uploadValues(ctx, d.values), .stride = strides[d.dimension], .size = static_cast<int>(d.values.size())};
+                                  .values = uploadValues(ctx, values), .stride = strides[dimension], .size = static_cast<int>(values.size())};
                           },
                           [&](const model_ir::LinSpaceDistribution& d) -> model_core::ProductDistribution {
-                              const bool single = d.numSamples == 1;
-                              return model_core::LinSpaceDistribution{.from       = d.from,
-                                                                      .step       = single ? 0.0 : (d.to - d.from) / (d.numSamples - 1),
-                                                                      .to         = single ? d.from : d.to,
-                                                                      .numSamples = d.numSamples,
-                                                                      .stride     = strides[d.dimension]};
+                              const auto& [from, to, numSamples, dimension] = d;
+                              const bool single                             = numSamples == 1;
+                              return model_core::LinSpaceDistribution{.from       = from,
+                                                                      .step       = single ? 0.0 : (to - from) / (numSamples - 1),
+                                                                      .to         = single ? from : to,
+                                                                      .numSamples = numSamples,
+                                                                      .stride     = strides[dimension]};
                           },
                       },
                       dist);
@@ -267,49 +275,56 @@ inline model_core::ProductDistribution toCore(Ctx& ctx, const model_ir::ProductD
 
 template <typename Ctx>
 inline model_core::Source toCore(Ctx& ctx, const model_ir::PointSource& source) {
+    // the transform and the number of rays are collected for every kind of source, see collect()
+    const auto& [globalTransform, numRays, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization] = source;
+
     return model_core::PointSource{
-        .originShiftAlongDirection = source.originShiftAlongDirection,
+        .originShiftAlongDirection = originShiftAlongDirection,
         .rayOrigin =
             {
-                toCore(ctx, source.rayOrigin[0]),
-                toCore(ctx, source.rayOrigin[1]),
-                toCore(ctx, source.rayOrigin[2]),
+                toCore(ctx, rayOrigin[0]),
+                toCore(ctx, rayOrigin[1]),
+                toCore(ctx, rayOrigin[2]),
             },
         .rayAngle =
             {
-                toCore(ctx, source.rayAngle[0]),
-                toCore(ctx, source.rayAngle[1]),
+                toCore(ctx, rayAngle[0]),
+                toCore(ctx, rayAngle[1]),
             },
-        .rayEnergy    = toCore(ctx, source.rayEnergy),
-        .polarization = source.polarization,
+        .rayEnergy    = toCore(ctx, rayEnergy),
+        .polarization = polarization,
     };
 }
 
 template <typename Ctx>
 inline model_core::Source toCore(Ctx& ctx, const model_ir::ProductSource& source) {
+    // the transform and the number of rays are collected for every kind of source, see collect()
+    const auto& [globalTransform, numRaysPerCombination, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization, dimensionSizes,
+                 numRays] = source;
+
     // the stride of a dimension: the product of the sizes of all dimensions before it, the first varying fastest
-    std::vector<int> strides(source.dimensionSizes.size());
+    std::vector<int> strides(dimensionSizes.size());
     int stride = 1;
     for (size_t i = 0; i < strides.size(); ++i) {
         strides[i] = stride;
-        stride *= source.dimensionSizes[i];
+        stride *= dimensionSizes[i];
     }
 
     return model_core::ProductSource{
-        .originShiftAlongDirection = source.originShiftAlongDirection,
+        .originShiftAlongDirection = originShiftAlongDirection,
         .rayOrigin =
             {
-                toCore(ctx, source.rayOrigin[0], strides),
-                toCore(ctx, source.rayOrigin[1], strides),
-                toCore(ctx, source.rayOrigin[2], strides),
+                toCore(ctx, rayOrigin[0], strides),
+                toCore(ctx, rayOrigin[1], strides),
+                toCore(ctx, rayOrigin[2], strides),
             },
         .rayAngle =
             {
-                toCore(ctx, source.rayAngle[0], strides),
-                toCore(ctx, source.rayAngle[1], strides),
+                toCore(ctx, rayAngle[0], strides),
+                toCore(ctx, rayAngle[1], strides),
             },
-        .rayEnergy    = toCore(ctx, source.rayEnergy, strides),
-        .polarization = source.polarization,
+        .rayEnergy    = toCore(ctx, rayEnergy, strides),
+        .polarization = polarization,
     };
 }
 
@@ -337,12 +352,13 @@ inline model_core::Transform toCore(const glm::dmat4& globalTransform) {
 /// collects one object into the host buffers of its kind. one overload per kind, picked while visiting the model_ir::Object.
 template <typename Ctx>
 inline void collect(Ctx& ctx, int objectId, const model_ir::SurfaceElement& element) {
+    const auto& [globalTransform, area, curvature, slopeError, behavior] = element;  // the transform is collected for every object
     ctx.h_surfaceElementGeometries.push_back(model_core::SurfaceElementGeometry{
-        .area       = element.area,
-        .curvature  = element.curvature,
-        .slopeError = element.slopeError,
+        .area       = area,
+        .curvature  = curvature,
+        .slopeError = slopeError,
     });
-    ctx.h_surfaceElementBehaviors.push_back(toCore(ctx, element.behavior));
+    ctx.h_surfaceElementBehaviors.push_back(toCore(ctx, behavior));
     ctx.h_surfaceElementObjectIds.push_back(objectId);
 }
 
@@ -364,9 +380,9 @@ inline void collect(Ctx& ctx, const model_ir::BakedMaterialSet& bakedMaterialSet
     ctx.h_materialOffsets.reserve(bakedMaterialSet.entries.size() + 1);
     ctx.h_materialOffsets.push_back(0);
 
-    for (const auto& entry : bakedMaterialSet.entries) {
-        ctx.h_materialEnergies.insert(ctx.h_materialEnergies.end(), entry.energies.begin(), entry.energies.end());
-        ctx.h_materialRefractiveIndices.insert(ctx.h_materialRefractiveIndices.end(), entry.refractiveIndices.begin(), entry.refractiveIndices.end());
+    for (const auto& [energies, refractiveIndices] : bakedMaterialSet.entries) {
+        ctx.h_materialEnergies.insert(ctx.h_materialEnergies.end(), energies.begin(), energies.end());
+        ctx.h_materialRefractiveIndices.insert(ctx.h_materialRefractiveIndices.end(), refractiveIndices.begin(), refractiveIndices.end());
         ctx.h_materialOffsets.push_back(static_cast<int32_t>(ctx.h_materialEnergies.size()));
     }
 }
