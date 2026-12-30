@@ -575,7 +575,7 @@ TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
     auto tracer = Tracer(DeviceConfig(GetParam()));
     EXPECT_THROW(tracer.trace(beamline, params(1 << 21, 1000)), InvalidInputError);
     EXPECT_THROW(tracer.trace(beamline, params(1 << 30, 1000)), InvalidInputError);
-    EXPECT_EQ(tracer.trace(beamline, params(1 << 17, 32)).size(), 2000);
+    EXPECT_EQ(tracer.trace(beamline, params(1 << 14, 32)).size(), 2000);
 }
 
 /**

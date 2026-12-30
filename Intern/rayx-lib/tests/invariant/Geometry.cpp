@@ -517,7 +517,9 @@ TEST_P(Invariant_Mirror, ConvexBodiesReflectFromEveryDirection) {
                 const int numSources = static_cast<int>(local.size());
                 ASSERT_GT(numSources, 0.9 * numRays);
                 b.objects.push_back(surface(transform, behavior, body.curvature));
-                const auto rays = trace(b, GetParam(), {.sequential = false});
+                // the emission, the hit and room for one that must not be there. The default grows with the number of objects, and every
+                // source is a batch of its own, so that a debug build would take minutes
+                const auto rays = trace(b, GetParam(), {.sequential = false, .maxEvents = 3});
 
                 ASSERT_EQ(eventsAt(rays, numSources).size(), numSources) << "every ray hits once";
                 for (const auto& [id, events] : groupPaths(rays)) {

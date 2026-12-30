@@ -41,7 +41,7 @@ std::vector<LocalHit> reflectAll(const std::vector<LocalRay>& rays, const Curvat
     Beamline b;
     for (const auto& ray : rays) b.objects.push_back(singleRay(ray));
     b.objects.push_back(surface(glm::dmat4(1.0), MirrorBehavior{materials::bulk::Au, {}}, curvature, RectArea{100, 100}));
-    const auto result = trace(b, device, {.sequential = false});
+    const auto result = trace(b, device, {.sequential = false, .maxEvents = 3});
 
     std::vector<LocalHit> hits(rays.size(), LocalHit{glm::dvec3(NAN), glm::dvec3(NAN)});
     for (const int e : eventsAt(result, static_cast<int>(rays.size())))
