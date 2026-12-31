@@ -54,6 +54,11 @@ rayx is used from source, in three officially supported ways: as a git submodule
   ones, and `IdealConductor` and `Vacuum` for mirrors and foils without loss
 * Mirrors and foils take a coating of any number of layers. Before, it was up to 1000 for mirrors and none for foils
 * A closed convex surface without an area is a whole body, a ball or a rod, which rays hit from every side
+* Tracing is faster, and more so the more elements there are: all rays of a batch go from hit to hit together, with small
+  kernels for one kind of surface each. Before, one large kernel followed each ray to its end. A trace also needs less
+  memory, as it no longer reserves room for every event a ray could have
+* Within a batch, the events come hit by hit, and those on one element stand together. The order is not part of the api:
+  select events by `objectId` and `pathId`
 * New documentation: the sources, the elements, placing them, tracing and evaluating the results, with examples and
   figures that are computed with rayx
 

@@ -59,8 +59,9 @@ If you need the events of a few objects only, [record only those](tracing.md#wha
 
 ### Order of the rows
 
-Rows are not grouped by ray. Within a [batch](tracing.md#batches), all first events come first, then all second events, and
-so on; one batch follows the other. Select rows by the columns, never by their position.
+Rows are not grouped by ray. Within a [batch](tracing.md#batches), all emissions come first, then the first hits of all rays, then the
+second, and so on. Among these, the hits on one element stand together. One batch follows the other. This order can change with any version, so
+select rows by the columns, never by their position.
 
 ## Event types
 

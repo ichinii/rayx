@@ -258,8 +258,8 @@ that is 720 MB for everything against 28 MB for the detector alone.
 ## Batches
 
 RAYX traces the rays in batches, by default 131072 at a time, so that the device's memory does not limit their number.
-If a GPU runs out of memory, lower `maxBatchSize` or, in non-sequential mode, `maxEvents`: a batch reserves room for that
-many events per ray. A batch with room for more than 2^30 events is an `InvalidInputError`. The batch size changes no event, only the [order of the rows](results.md#order-of-the-rows).
+If a GPU runs out of memory, lower `maxBatchSize`. A batch whose rays could have more than 2^30 events, its size times `maxEvents`, is an
+`InvalidInputError`. The batch size changes no event, only the [order of the rows](results.md#order-of-the-rows).
 
 Reference: [`Tracer`](../rayxLib/classrayx_1_1Tracer.md), [`TraceParams`](../rayxLib/structrayx_1_1TraceParams.md),
 [`DeviceConfig`](../rayxLib/classrayx_1_1DeviceConfig.md)
