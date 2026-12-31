@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://hz-b.github.io/rayx/latest/development/wavefront/">
       
       
-        <link rel="prev" href="../pipeline/">
+        <link rel="prev" href="../performance/">
       
       
         <link rel="next" href="../extending/">
@@ -1752,6 +1752,8 @@
       
         
       
+        
+      
     
     
     
@@ -1888,6 +1890,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why it is fast
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1951,17 +1981,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#one-bounce" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2022,17 +2041,6 @@
     <span class="md-ellipsis">
       
         The megakernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#costs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What it still costs
       
     </span>
   </a>
@@ -2697,17 +2705,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#one-bounce" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2774,17 +2771,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#costs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What it still costs
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -2835,48 +2821,9 @@
 
 
 <h1 id="the-wavefront">The wavefront<a class="headerlink" href="#the-wavefront" title="Permanent link">&para;</a></h1>
-<p>All rays of a <a href="../pipeline/#batches">batch</a> take one step together: find the next hit, then apply it. This page shows how a step is cut into
-kernels, how the rays move through memory, and what to watch when you change it. What a step does to a ray is under
-<a href="../pipeline/#the-life-of-a-ray">The life of a ray</a>.</p>
-<h2 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h2>
-<figure>
-<p><img alt="the number of threads falls from bounce to bounce" src="../../res/development/wavefront-threads-light.svg#only-light" />
-<img alt="the number of threads falls from bounce to bounce" src="../../res/development/wavefront-threads-dark.svg#only-dark" /></p>
-<figcaption>
-<p>The threads that shade each bounce, for 10,000 rays through the scene <a href="#one-bounce">below</a>. Dashed: rays that have ended</p>
-</figcaption>
-</figure>
-<figure>
-<table>
-<thead>
-<tr>
-<th>One kernel for whole paths, the <a href="#megakernel">megakernel</a></th>
-<th>The wavefront</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>a thread lives until the last ray around it has ended</td>
-<td>each bounce launches one thread per hit</td>
-</tr>
-<tr>
-<td>threads side by side do different things</td>
-<td>all threads of a kernel handle the same curvature, or the same behavior</td>
-</tr>
-<tr>
-<td>195 registers, for all that could happen to a ray</td>
-<td>64 to 144 registers for a search or a shading</td>
-</tr>
-<tr>
-<td>room for every event a ray could have</td>
-<td>room for two events per ray</td>
-</tr>
-</tbody>
-</table>
-<figcaption>
-<p>Registers per thread, non-sequential, as nvcc 12.9 reports them for <code>sm_89</code> with <a href="../debugging/#on-the-gpu"><code>RAYX_KERNEL_DEBUG</code></a></p>
-</figcaption>
-</figure>
+<p>All rays of a <a href="../pipeline/#batches">batch</a> take one step together: search the next hit, then shade it. This page shows how a step is cut into
+kernels, how the rays move through memory, and what to watch when you change it. Why it is done this way is under
+<a href="../performance/">Why it is fast</a>, and what a step does to a ray under <a href="../pipeline/#the-life-of-a-ray">The life of a ray</a>.</p>
 <h2 id="one-bounce">One bounce<a class="headerlink" href="#one-bounce" title="Permanent link">&para;</a></h2>
 <p>Ten rays, traced non-sequentially:</p>
 <figure>
@@ -2911,7 +2858,7 @@ kernels, how the rays move through memory, and what to watch when you change it.
   S --&gt; K
   K --&gt; B[("row k + 1")]</code></pre>
 <p>A shading thread belongs to a slot of the <strong>new</strong> row. <code>sourceSlots</code> tells it which slot of row k its ray is in. So it writes to slots side by
-side and reads from scattered ones.</p>
+side and reads from scattered ones. That is how a <a href="../performance/#beam">split beam</a> gets sorted.</p>
 <h2 id="grouping">Grouping the hits<a class="headerlink" href="#grouping" title="Permanent link">&para;</a></h2>
 <p>A counting sort, with the element as the key. This is the step from row 1 to row 2 above:</p>
 <figure>
@@ -2938,8 +2885,8 @@ it says how many threads each shading kernel gets.</p>
 </figcaption>
 </figure>
 <ul>
-<li><strong>Two <code>RowEvents</code> per state keep the order.</strong> The copy queue waits for <code>complete</code>: the row is written. The trace queue waits for <code>copied</code>
-  before it shades the next but one row into the same state.</li>
+<li><strong>Two events per state keep the order</strong>, its <code>RowEvents</code>. The copy queue waits for <code>complete</code>: the row is written. The trace queue waits for
+  <code>copied</code> before it shades the next but one row into the same state.</li>
 <li><strong>A row is copied only when its next hits are known.</strong> At <code>maxEvents</code> they decide which events become <code>TooManyEvents</code>.</li>
 <li><strong>One row is copied at a time.</strong> To append a row, <code>RowCollector</code> makes the columns of <code>Rays</code> longer. That can move them, so it first waits
   for the copy before.</li>
@@ -3004,12 +2951,6 @@ it says how many threads each shading kernel gets.</p>
 <h3 id="megakernel">The megakernel<a class="headerlink" href="#megakernel" title="Permanent link">&para;</a></h3>
 <p><code>TraceAlgorithm::Megakernel</code> follows each ray to its end in one kernel: <code>BatchTracer</code>, then <code>EventCompactor</code> to close the gaps between the
 events. Only the tests use it, as the plain form of the same physics. Both share <code>Collision.h</code> and <code>Behave.h</code>.</p>
-<h3 id="costs">What it still costs<a class="headerlink" href="#costs" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>All attributes are traced</strong>, recorded or not, even the electric field and its phase.</li>
-<li><strong>Small batches.</strong> Each source starts a batch of its own, and every bounce launches all its kernels, even for a few rays.</li>
-<li><strong>Unknown on a GPU.</strong> The blocks of 64, and one search per curvature instead of one for all, are not measured there yet.</li>
-</ul>
 <h2 id="where-things-are">Where things are<a class="headerlink" href="#where-things-are" title="Permanent link">&para;</a></h2>
 <p>Below <code>Intern/rayx-lib/src/rayx/detail/Tracer/</code>:</p>
 <table>
@@ -3098,7 +3039,7 @@ events. Only the tests use it, as the plain form of the same physics. Both share
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../pipeline/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The tracing pipeline">
+          <a href="../performance/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Why it is fast">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3108,7 +3049,7 @@ events. Only the tests use it, as the plain form of the same physics. Both share
                 Previous
               </span>
               <div class="md-ellipsis">
-                The tracing pipeline
+                Why it is fast
               </div>
             </div>
           </a>

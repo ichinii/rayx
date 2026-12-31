@@ -1752,6 +1752,8 @@
       
         
       
+        
+      
     
     
     
@@ -1973,6 +1975,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why it is fast
   
 
     
@@ -2756,8 +2786,33 @@ everywhere. Details are in the header comments.</p>
   C --&gt; P
   P &lt;--&gt; K
   P --&gt;|events| R</code></pre>
-<p><code>Tracer::trace</code> runs this from top to bottom, once per call. <a href="../model-layers/">The three models</a> explains the first half,
-<a href="../pipeline/">the tracing pipeline</a> and <a href="../wavefront/">the wavefront</a> the second.</p>
+<p><code>Tracer::trace</code> runs this from top to bottom, once per call. The next pages follow it, each one level deeper:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../model-layers/">The three models</a></td>
+<td>how does a beamline get onto the device?</td>
+</tr>
+<tr>
+<td><a href="../pipeline/">The tracing pipeline</a></td>
+<td>what happens to a ray?</td>
+</tr>
+<tr>
+<td><a href="../performance/">Why it is fast</a></td>
+<td>what does a GPU want, and how does a beam give it that?</td>
+</tr>
+<tr>
+<td><a href="../wavefront/">The wavefront</a></td>
+<td>which kernels run, and where is each ray in memory?</td>
+</tr>
+</tbody>
+</table>
 <h2 id="codemap">Codemap<a class="headerlink" href="#codemap" title="Permanent link">&para;</a></h2>
 <p>Below <code>Intern/rayx-lib/src/rayx/detail/</code>:</p>
 <table>

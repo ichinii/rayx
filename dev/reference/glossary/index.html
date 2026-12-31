@@ -1745,6 +1745,8 @@
       
         
       
+        
+      
     
     
     
@@ -1861,6 +1863,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why it is fast
   
 
     
@@ -2552,10 +2582,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-frame" class="md-nav__link">
+  <a href="#kb-pair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local frame
+        KB pair
       
     </span>
   </a>
@@ -2563,10 +2593,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kb-pair" class="md-nav__link">
+  <a href="#kernel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB pair
+        Kernel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local frame
       
     </span>
   </a>
@@ -2765,6 +2806,28 @@
     <span class="md-ellipsis">
       
         VLS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#warp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wavefront" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wavefront
       
     </span>
   </a>
@@ -3247,10 +3310,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-frame" class="md-nav__link">
+  <a href="#kb-pair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local frame
+        KB pair
       
     </span>
   </a>
@@ -3258,10 +3321,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kb-pair" class="md-nav__link">
+  <a href="#kernel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB pair
+        Kernel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local frame
       
     </span>
   </a>
@@ -3466,6 +3540,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#warp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wavefront" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wavefront
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3541,11 +3637,13 @@
 <p>The angle between a ray and the surface, not the normal. 0 is parallel to the surface. X-ray optics work at small ones, where mirrors still reflect.</p>
 <h3 id="intensity">Intensity<a class="headerlink" href="#intensity" title="Permanent link">&para;</a></h3>
 <p>|E|² of a ray, a weight without a unit. Only ratios mean something. <a href="../../guide/results/#intensity">Intensity</a></p>
+<h3 id="kb-pair">KB pair<a class="headerlink" href="#kb-pair" title="Permanent link">&para;</a></h3>
+<p>Two mirrors after Kirkpatrick and Baez: one focuses vertically, the other horizontally. <a href="../../guide/recipes/#focus-with-a-kb-pair">Focus with a KB pair</a></p>
+<h3 id="kernel">Kernel<a class="headerlink" href="#kernel" title="Permanent link">&para;</a></h3>
+<p>A function that a <a href="#device">device</a> runs once per thread, for one ray each. <a href="../../development/performance/#kinds">A kernel for each kind</a></p>
 <h3 id="local-frame">Local frame<a class="headerlink" href="#local-frame" title="Permanent link">&para;</a></h3>
 <p>The coordinate system of one <a href="#object">object</a>. On an element y is the normal, at a source z is the beam. Events are in this frame.
 <a href="../../elements/#local-frame">Elements</a></p>
-<h3 id="kb-pair">KB pair<a class="headerlink" href="#kb-pair" title="Permanent link">&para;</a></h3>
-<p>Two mirrors after Kirkpatrick and Baez: one focuses vertically, the other horizontally. <a href="../../guide/recipes/#focus-with-a-kb-pair">Focus with a KB pair</a></p>
 <h3 id="lowering">Lowering<a class="headerlink" href="#lowering" title="Permanent link">&para;</a></h3>
 <p>Translating the model a user writes into the one the tracer runs on. <a href="../../development/model-layers/">The three models</a></p>
 <h3 id="material">Material<a class="headerlink" href="#material" title="Permanent link">&para;</a></h3>
@@ -3582,6 +3680,10 @@
 <p>The body of a mirror or foil, below its <a href="#coating">coating</a></p>
 <h3 id="vls">VLS<a class="headerlink" href="#vls" title="Permanent link">&para;</a></h3>
 <p>Variable line spacing: a grating whose line density changes along the surface. <a href="../../elements/gratings/">Gratings</a></p>
+<h3 id="warp">Warp<a class="headerlink" href="#warp" title="Permanent link">&para;</a></h3>
+<p>32 threads of a GPU that get each instruction together. <a href="../../development/performance/#gpu">What a GPU wants</a></p>
+<h3 id="wavefront">Wavefront<a class="headerlink" href="#wavefront" title="Permanent link">&para;</a></h3>
+<p>Tracing all rays of a <a href="#batch">batch</a> step by step together, instead of each to its end. <a href="../../development/performance/">Why it is fast</a></p>
 
 
 
