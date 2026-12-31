@@ -78,6 +78,14 @@ ALPAKA_FN_ACC inline bool deflects(const model_core::Behavior& __restrict behavi
            !std::holds_alternative<model_core::FoilBehavior>(behavior);
 }
 
+/// whether a ray hits `a` before `b`: the nearer one; of two at the same place the one it hits from the front, then the one listed first.
+/// So two hits have an order that does not depend on which is found first
+ALPAKA_FN_ACC inline bool isHitBefore(const CollisionWithElement& __restrict a, const CollisionWithElement& __restrict b) {
+    if (glm::abs(a.distance - b.distance) > SAME_PLACE) return a.distance < b.distance;
+    if (a.point.fromBehind != b.point.fromBehind) return b.point.fromBehind;
+    return a.elementIndex < b.elementIndex;
+}
+
 /**
  *  Where the ray meets the element `elementIndex` ahead of it, without slope error. All but `last` is in the element's coordinates.
  *
@@ -111,6 +119,7 @@ ALPAKA_FN_ACC OptCollisionWithElement findCollisionAhead(const LastHit& __restri
  *    hit within a few SAME_PLACE of the edge, at an edge of any angle, and gets more likely the sharper it is.
  *  - An edge within a single element. The search for the element the ray leaves starts SAME_PLACE ahead, which can skip the other side. No
  *    curvature has an edge today; one that does is better split into faces, each with its own index.
+ *  - Which of three or more elements a ray hits first that are not all, but one after the other, within SAME_PLACE.
  *
  *  @param rayPosition      global, as `rayDirection`
  *  @param objectTransforms indexed by object id, so element `i` uses `objectTransforms[objectIds[i]]`
@@ -440,12 +449,7 @@ ALPAKA_FN_ACC inline OptCollisionWithElement findNearestCollision(const LastHit&
         const bool isFront = !col->point.fromBehind;
         if (isFront && elementIndex < last.elementIndex && col->distance <= SAME_PLACE) continue;  // its turn at this place is over
 
-        if (best) {
-            const bool isSamePlace = glm::abs(col->distance - best->distance) <= SAME_PLACE;
-            const bool isBetter    = isSamePlace ? isFront && best->point.fromBehind : col->distance < best->distance;
-            if (!isBetter) continue;
-        }
-        best = col;
+        if (!best || isHitBefore(*col, *best)) best = col;
     }
     return best;
 }
