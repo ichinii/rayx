@@ -2814,7 +2814,7 @@ the <code>grazing</code> of <code>after</code>, and <code>roll</code> its <code>
 </div>
 </div>
 <p>The rays of a <a href="../tracing/"><code>Tracer</code></a> see both. <code>trace_beam</code> follows the plan, so what you place behind a misaligned mirror stands where it was
-planned. <code>BeamParams(actual=True)</code> follows the objects where they really are.</p>
+planned. <code>trace_beam(beamline, actual=True)</code> follows the objects where they really are.</p>
 <h2 id="local-to-global">From local to global<a class="headerlink" href="#local-to-global" title="Permanent link">&para;</a></h2>
 <p><a href="../results/">Recorded events</a> are in the frame of the object they happened at. <code>global_transform(beamline["m1"])</code> is the 4×4 matrix that brings
 them to the global frame: multiply it with <span class="arithmatex">\((x, y, z, 1)\)</span> for a position, with <span class="arithmatex">\((x, y, z, 0)\)</span> for a direction. It includes <code>offset</code> and
