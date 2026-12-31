@@ -1,27 +1,8 @@
 # The wavefront
 
-All rays of a [batch](pipeline.md#batches) take one step together: find the next hit, then apply it. This page shows how a step is cut into
-kernels, how the rays move through memory, and what to watch when you change it. What a step does to a ray is under
-[The life of a ray](pipeline.md#the-life-of-a-ray).
-
-## Why
-
-![the number of threads falls from bounce to bounce](../res/development/wavefront-threads-light.svg#only-light)
-![the number of threads falls from bounce to bounce](../res/development/wavefront-threads-dark.svg#only-dark)
-/// caption
-The threads that shade each bounce, for 10,000 rays through the scene [below](#one-bounce). Dashed: rays that have ended
-///
-
-| One kernel for whole paths, the [megakernel](#megakernel) | The wavefront |
-|---|---|
-| a thread lives until the last ray around it has ended | each bounce launches one thread per hit |
-| threads side by side do different things | all threads of a kernel handle the same curvature, or the same behavior |
-| 195 registers, for all that could happen to a ray | 64 to 144 registers for a search or a shading |
-| room for every event a ray could have | room for two events per ray |
-
-/// caption
-Registers per thread, non-sequential, as nvcc 12.9 reports them for `sm_89` with [`RAYX_KERNEL_DEBUG`](debugging.md#on-the-gpu)
-///
+All rays of a [batch](pipeline.md#batches) take one step together: search the next hit, then shade it. This page shows how a step is cut into
+kernels, how the rays move through memory, and what to watch when you change it. Why it is done this way is under
+[Why it is fast](performance.md), and what a step does to a ray under [The life of a ray](pipeline.md#the-life-of-a-ray).
 
 ## One bounce { #one-bounce }
 
@@ -61,7 +42,7 @@ graph TD
 ```
 
 A shading thread belongs to a slot of the **new** row. `sourceSlots` tells it which slot of row k its ray is in. So it writes to slots side by
-side and reads from scattered ones.
+side and reads from scattered ones. That is how a [split beam](performance.md#beam) gets sorted.
 
 ## Grouping the hits { #grouping }
 
@@ -90,8 +71,8 @@ Only two rows exist on the device. While one is copied to the host, the next bou
 A sketch, not to scale. "Hits" is the search and the grouping
 ///
 
-- **Two `RowEvents` per state keep the order.** The copy queue waits for `complete`: the row is written. The trace queue waits for `copied`
-  before it shades the next but one row into the same state.
+- **Two events per state keep the order**, its `RowEvents`. The copy queue waits for `complete`: the row is written. The trace queue waits for
+  `copied` before it shades the next but one row into the same state.
 - **A row is copied only when its next hits are known.** At `maxEvents` they decide which events become `TooManyEvents`.
 - **One row is copied at a time.** To append a row, `RowCollector` makes the columns of `Rays` longer. That can move them, so it first waits
   for the copy before.
@@ -130,12 +111,6 @@ The ten rays from above, traced sequentially
 
 `TraceAlgorithm::Megakernel` follows each ray to its end in one kernel: `BatchTracer`, then `EventCompactor` to close the gaps between the
 events. Only the tests use it, as the plain form of the same physics. Both share `Collision.h` and `Behave.h`.
-
-### What it still costs { #costs }
-
-- **All attributes are traced**, recorded or not, even the electric field and its phase.
-- **Small batches.** Each source starts a batch of its own, and every bounce launches all its kernels, even for a few rays.
-- **Unknown on a GPU.** The blocks of 64, and one search per curvature instead of one for all, are not measured there yet.
 
 ## Where things are
 

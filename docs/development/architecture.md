@@ -26,8 +26,14 @@ graph TD
   P -->|events| R
 ```
 
-`Tracer::trace` runs this from top to bottom, once per call. [The three models](model-layers.md) explains the first half,
-[the tracing pipeline](pipeline.md) and [the wavefront](wavefront.md) the second.
+`Tracer::trace` runs this from top to bottom, once per call. The next pages follow it, each one level deeper:
+
+| Page | Answers |
+|---|---|
+| [The three models](model-layers.md) | how does a beamline get onto the device? |
+| [The tracing pipeline](pipeline.md) | what happens to a ray? |
+| [Why it is fast](performance.md) | what does a GPU want, and how does a beam give it that? |
+| [The wavefront](wavefront.md) | which kernels run, and where is each ray in memory? |
 
 ## Codemap
 

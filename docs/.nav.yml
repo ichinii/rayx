@@ -41,6 +41,7 @@ nav:
           - "Architecture": "development/architecture.md"
           - "The three models": "development/model-layers.md"
           - "The tracing pipeline": "development/pipeline.md"
+          - "Why it is fast": "development/performance.md"
           - "The wavefront": "development/wavefront.md"
           - "Extending RAYX": "development/extending.md"
       - "Work on it":

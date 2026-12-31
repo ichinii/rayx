@@ -17,7 +17,8 @@ graph TD
   W -->|"no ray left: next batch"| G
 ```
 
-How the step in the middle is cut into kernels has a page of its own, [The wavefront](wavefront.md).
+The step in the middle has two pages of its own: [Why it is fast](performance.md) tells the idea, [The wavefront](wavefront.md) how it is cut into
+kernels.
 
 A stage owns the buffers it fills and keeps them for the next batch. It hands on a view, a struct of pointers.
 
@@ -46,7 +47,7 @@ graph TD
 | | [Sequential](../guide/tracing.md#sequential) | [Non-sequential](../guide/tracing.md#non-sequential) |
 |---|---|---|
 | next hit | on the next element of the list, or none | the nearest on any element |
-| cost per hit | one intersection | one intersection per element. Curved ones that the ray passes above or below are skipped |
+| cost per hit | one intersection | one intersection per element. Curved ones are skipped if the ray passes beside them |
 | most events per ray | number of objects | `maxEvents`, by default 8 + 2 × number of objects |
 
 A miss is not recorded. Only non-sequential tracing can end with too many events, see [Event types](../guide/results.md#event-types).

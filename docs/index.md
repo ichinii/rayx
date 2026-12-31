@@ -72,6 +72,7 @@ A small monochromator, traced with RAYX: the grating splits the energies, the sl
 | [**Shapes**](elements/curvatures.md) | flat and [curved](elements/curvatures.md#which-one) surfaces, given by their arms, radii or half axes, with a rectangular, elliptic or trapezoid [outline](elements/areas.md), [slope errors](elements/slope-errors.md) |
 | [**Light**](guide/polarization.md) | the complex electric field of each ray: intensity, polarization and phase |
 | [**Tracing**](guide/tracing.md) | [sequential](guide/tracing.md#sequential), or [non-sequential](guide/tracing.md#non-sequential) where rays find their own way; the same seed gives the same result |
+| [**Speed**](development/performance.md) | made for GPUs: all rays take their steps together, sorted by what happens to them |
 | [**Results**](guide/results.md) | every event as a table in memory, as csv or hdf5 |
 | [**RAY-UI**](guide/ray-ui.md) | import of its beamline files. Positions and directions are [tested](limitations.md#what-is-tested) ray by ray against RAY-UI |
 

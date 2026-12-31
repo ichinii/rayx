@@ -81,14 +81,18 @@ The angle between a ray and the surface, not the normal. 0 is parallel to the su
 
 |E|² of a ray, a weight without a unit. Only ratios mean something. [Intensity](../guide/results.md#intensity)
 
+### KB pair
+
+Two mirrors after Kirkpatrick and Baez: one focuses vertically, the other horizontally. [Focus with a KB pair](../guide/recipes.md#focus-with-a-kb-pair)
+
+### Kernel
+
+A function that a [device](#device) runs once per thread, for one ray each. [A kernel for each kind](../development/performance.md#kinds)
+
 ### Local frame
 
 The coordinate system of one [object](#object). On an element y is the normal, at a source z is the beam. Events are in this frame.
 [Elements](../elements/index.md#local-frame)
-
-### KB pair
-
-Two mirrors after Kirkpatrick and Baez: one focuses vertically, the other horizontally. [Focus with a KB pair](../guide/recipes.md#focus-with-a-kb-pair)
 
 ### Lowering
 
@@ -161,3 +165,11 @@ The body of a mirror or foil, below its [coating](#coating)
 ### VLS
 
 Variable line spacing: a grating whose line density changes along the surface. [Gratings](../elements/gratings.md)
+
+### Warp
+
+32 threads of a GPU that get each instruction together. [What a GPU wants](../development/performance.md#gpu)
+
+### Wavefront
+
+Tracing all rays of a [batch](#batch) step by step together, instead of each to its end. [Why it is fast](../development/performance.md)

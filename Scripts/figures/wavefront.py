@@ -7,7 +7,6 @@ figures show their buffers. To trace them again and draw the figures:
 """
 from csvdata import rows
 from figlib import *
-from plotlib import Plot
 
 DATA = rows('wavefront.csv')
 SOURCE, M1, M2, SLIT, DETECTOR = range(5)
@@ -185,26 +184,6 @@ def sequential():
     f.save()
 
 
-def threads():
-    """how many threads the shading of each bounce launches, of 10000 rays"""
-    counts = {(int(k), int(obj)): int(n) for _, k, obj, n in (r for r in DATA if r[0] == 'threads')}
-    total, last = counts[0, SOURCE], max(k for k, _ in counts)
-    f = F('development/wavefront-threads', 480, 268, 'the number of rays that hit something falls from bounce to bounce, and with it the number of threads')
-    plot = Plot(f, 0.4, last + 0.6, 0, total, left=62)
-    plot.frame([(k, str(k)) for k in range(1, last + 1)], [(v, f'{v:,}') for v in range(0, total + 1, 2500)], 'bounce', 'threads')
-    for k in range(1, last + 1):
-        x0, x1, base = plot.x(k - 0.36), plot.x(k + 0.36), 0
-        for objects, color in (((M1, M2), 'a'), ((SLIT,), 'b'), ((DETECTOR,), 'c')):
-            n = sum(counts.get((k, obj), 0) for obj in objects)
-            if n == 0: continue
-            top, bottom = plot.y(base + n), plot.y(base)
-            f.add(f'<rect x="{x0:.1f}" y="{top:.1f}" width="{x1 - x0:.1f}" height="{bottom - top:.1f}" fill="{{{color}}}"/>')
-            base += n
-        if base < total: f.poly([(x0, plot.y(base) - 2), (x0, plot.y(total)), (x1, plot.y(total)), (x1, plot.y(base) - 2)], 'mut', 1.2, '4 4')
-    legend(f, 200, 16, KERNEL)
-    f.save()
-
-
 def queues():
     """a sketch, not to scale: what the host, the tracing and the copying do at the same time"""
     f = F('development/wavefront-queues', 480, 448, 'time runs down in three lanes: the host enqueues the next bounce, the trace queue shades and searches hits, the copy queue copies the row before')
@@ -247,5 +226,4 @@ rays()
 rows_of_slots()
 grouping()
 sequential()
-threads()
 queues()
