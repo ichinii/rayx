@@ -77,8 +77,8 @@ TEST_P(Invariant_Mirror, LawOfReflectionOnFlatMirror) {
     for (const auto g : {Geometry{0.01, 0.0}, Geometry{0.05, 0.4}, Geometry{0.3, -1.0}, Geometry{1.2, 2.5}}) {
         SCOPED_TRACE("grazing " + std::to_string(g.grazing) + ", roll " + std::to_string(g.roll));
         Beamline b;
-        b.objects.push_back(spreadSource(NUM_RAYS));
-        b.objects.push_back(surface(rigidMotion({0, 0, 1}, g.roll, {0, 0, 0}) * mirrorAt({0, 0, 1000}, g.grazing), goldMirror()));
+        append(b, spreadSource(NUM_RAYS));
+        append(b, surface(rigidMotion({0, 0, 1}, g.roll, {0, 0, 0}) * mirrorAt({0, 0, 1000}, g.grazing), goldMirror()));
         const auto transforms = transformsOf(b);
         const auto rays       = trace(b, GetParam());
 
@@ -109,8 +109,8 @@ TEST_P(Invariant_Mirror, RaysParallelToAFlatSurfaceMiss) {
         for (const auto& area : {Area{UnlimitedArea{}}, Area{RectArea{10, 10}}, Area{EllipseArea{10, 10}}, Area{TrapezoidArea{10, 10, 10}}}) {
             SCOPED_TRACE("height " + std::to_string(height) + ", area " + std::to_string(area.index()));
             Beamline b;
-            b.objects.push_back(pointSource(1));
-            b.objects.push_back(surface(placeRotatedAboutX({0, height, 1000}, 0.0), goldMirror(), FlatCurvature{}, area));
+            append(b, pointSource(1));
+            append(b, surface(placeRotatedAboutX({0, height, 1000}, 0.0), goldMirror(), FlatCurvature{}, area));
             const auto rays = trace(b, GetParam());
             EXPECT_EQ(rays.size(), 1) << "only the emission";
         }
@@ -127,8 +127,8 @@ struct CurvedRun {
 
 CurvedRun traceCurved(const Curvature& curvature, const DeviceType device) {
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.01));
-    b.objects.push_back(surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), curvature));
+    append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.01));
+    append(b, surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), curvature));
     return {trace(b, device), transformsOf(b)};
 }
 
@@ -185,8 +185,8 @@ TEST_P(Invariant_Mirror, ToroidHitsLieOnSurfaceAndReflect) {
         for (const double grazing : {0.05, 0.3, 0.8, 1.3, PI / 2}) {
             SCOPED_TRACE("R " + std::to_string(R) + ", rho " + std::to_string(rho) + ", grazing " + std::to_string(grazing));
             Beamline b;
-            b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.002));
-            b.objects.push_back(surface(mirrorAt({0, 0, 2000}, grazing), goldMirror(), toroid(R, rho)));
+            append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.002));
+            append(b, surface(mirrorAt({0, 0, 2000}, grazing), goldMirror(), toroid(R, rho)));
             const auto transforms = transformsOf(b);
             const auto rays       = trace(b, GetParam());
 
@@ -226,8 +226,8 @@ TEST_P(Invariant_Mirror, RaysBesideAToroidMiss) {
                 Beamline b;
                 auto source      = pointSource(1);
                 source.rayOrigin = {x, 0.0, 0.0};
-                b.objects.push_back(source);
-                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing), goldMirror(), toroid(sign * 5000, sign * rho)));
+                append(b, source);
+                append(b, surface(mirrorAt({0, 0, 1000}, grazing), goldMirror(), toroid(sign * 5000, sign * rho)));
                 EXPECT_EQ(trace(b, GetParam()).size(), std::abs(x) < rho ? 2 : 1);
             }
         }
@@ -247,8 +247,8 @@ TEST_P(Invariant_Mirror, LargeToroidsLoseNoRay) {
             SCOPED_TRACE("distance " + std::to_string(p) + (sign > 0 ? ", concave" : ", convex"));
             const auto curvature = toroid(sign * 2 * p / std::sin(theta), sign * 2 * p * std::sin(theta));
             Beamline b;
-            b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 1e-4));
-            b.objects.push_back(surface(mirrorAt({0, 0, p}, theta), goldMirror(), curvature));
+            append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 1e-4));
+            append(b, surface(mirrorAt({0, 0, p}, theta), goldMirror(), curvature));
             const auto rays = trace(b, GetParam());
 
             const auto hits = std::count(rays.eventType.begin(), rays.eventType.end(), EventType::HitElement);
@@ -302,9 +302,9 @@ TEST_P(Invariant_Mirror, CubicHitsLieOnSurfaceAndReflect) {
             for (const double turn : {0.0, 1.3}) {
                 SCOPED_TRACE("psi " + std::to_string(psi) + ", grazing " + std::to_string(grazing) + ", turned by " + std::to_string(turn));
                 Beamline b;
-                b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004));
+                append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004));
                 // turned about its own normal
-                b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing) * rigidMotion({0, 1, 0}, turn, {0, 0, 0}), goldMirror(), c));
+                append(b, surface(mirrorAt({0, 0, 1000}, grazing) * rigidMotion({0, 1, 0}, turn, {0, 0, 0}), goldMirror(), c));
                 const auto transforms = transformsOf(b);
                 const auto rays       = trace(b, GetParam());
 
@@ -338,8 +338,8 @@ TEST_P(Invariant_Mirror, SurfacesBehindTheRayAreMissed) {
     for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{sphere(5000)}, Curvature{toroid(5000, 50)}, Curvature{cubic}}) {
         SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
         Beamline b;
-        b.objects.push_back(spreadSource(100, placeRotatedAboutX({0, 0, 2000}, 0.0)));
-        b.objects.push_back(surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), curvature, RectArea{100, 100}));
+        append(b, spreadSource(100, placeRotatedAboutX({0, 0, 2000}, 0.0)));
+        append(b, surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), curvature, RectArea{100, 100}));
         EXPECT_EQ(trace(b, GetParam()).size(), 100) << "only the emissions";
     }
 }
@@ -388,16 +388,16 @@ TEST_P(Invariant_Mirror, HitsFromBehindAreAbsorbed) {
                     SCOPED_TRACE(std::string(behaviorName) + ", " + curvatureName + ", grazing " + std::to_string(grazing) +
                                  (sequential ? ", sequential" : ", non-sequential"));
                     Beamline b;
-                    b.objects.push_back(spreadSource(numRays, glm::dmat4(1.0), 0.002));
-                    b.objects.push_back(surface(transform, behavior, curvature, RectArea{100, 100}));
-                    b.objects.push_back(detector(screenAt({0, 0, 3000})));
+                    append(b, spreadSource(numRays, glm::dmat4(1.0), 0.002));
+                    append(b, surface(transform, behavior, curvature, RectArea{100, 100}));
+                    append(b, detector(screenAt({0, 0, 3000})));
                     const auto transforms = transformsOf(b);
 
-                    auto params = TraceParams{.seed             = 1,
-                                              .traceMode        = TraceModeSequential{},
-                                              .objectRecordMask = {},
-                                              .attrRecordMask   = RayAttrMask::All,
-                                              .maxBatchSize     = std::nullopt};
+                    auto params = TraceParams{.seed            = 1,
+                                              .traceMode       = TraceModeSequential{},
+                                              .recordedObjects = std::nullopt,
+                                              .attrRecordMask  = RayAttrMask::All,
+                                              .maxBatchSize    = std::nullopt};
                     if (!sequential) params.traceMode = TraceModeNonSequential{.maxEvents = std::nullopt};
                     const auto rays = Tracer(DeviceConfig(GetParam())).trace(b, params);
 
@@ -427,12 +427,10 @@ class Invariant_Area : public testing::TestWithParam<DeviceType> {};
 namespace {
 
 /// a source of a single ray that starts at `origin` towards `target`
-PointSource singleRay(const glm::dvec3 origin, const glm::dvec3 target) {
+Child singleRay(const glm::dvec3 origin, const glm::dvec3 target) {
     const auto z        = glm::normalize(target - origin);
     const auto x        = glm::normalize(glm::cross(std::abs(z.x) < 0.9 ? glm::dvec3(1, 0, 0) : glm::dvec3(0, 1, 0), z));
-    auto ray            = pointSource(1);
-    ray.globalTransform = glm::dmat4(glm::dvec4(x, 0), glm::dvec4(glm::cross(z, x), 0), glm::dvec4(z, 0), glm::dvec4(origin, 1));
-    return ray;
+    return placed(glm::dmat4(glm::dvec4(x, 0), glm::dvec4(glm::cross(z, x), 0), glm::dvec4(z, 0), glm::dvec4(origin, 1)), pointSource(1));
 }
 
 /// traces a single ray to `element`: its event there, or nullopt if it misses
@@ -440,10 +438,10 @@ struct SingleHit {
     glm::dvec3 position;
     EventType eventType;
 };
-std::optional<SingleHit> hitOf(const glm::dvec3 origin, const glm::dvec3 target, const SurfaceElement& element, const DeviceType device) {
+std::optional<SingleHit> hitOf(const glm::dvec3 origin, const glm::dvec3 target, const Child& element, const DeviceType device) {
     Beamline b;
-    b.objects.push_back(singleRay(origin, target));
-    b.objects.push_back(element);
+    append(b, singleRay(origin, target));
+    append(b, element);
     const auto rays = trace(b, device);
     const auto hits = eventsAt(rays, 1);
     if (hits.empty()) return std::nullopt;
@@ -512,11 +510,11 @@ TEST_P(Invariant_Mirror, ConvexBodiesReflectFromEveryDirection) {
                     const auto origin = centre + start;
                     if (outside && glm::dot(start, body.m * start) < 1) continue;  // within the rod, which has no ends
                     local.push_back({origin, glm::normalize(target - origin)});
-                    b.objects.push_back(singleRay(glm::dvec3(transform * glm::dvec4(origin, 1)), glm::dvec3(transform * glm::dvec4(target, 1))));
+                    append(b, singleRay(glm::dvec3(transform * glm::dvec4(origin, 1)), glm::dvec3(transform * glm::dvec4(target, 1))));
                 }
                 const int numSources = static_cast<int>(local.size());
                 ASSERT_GT(numSources, 0.9 * numRays);
-                b.objects.push_back(surface(transform, behavior, body.curvature));
+                append(b, surface(transform, behavior, body.curvature));
                 // the emission, the hit and room for one that must not be there. The default grows with the number of objects, and every
                 // source is a batch of its own, so that a debug build would take minutes
                 const auto rays = trace(b, GetParam(), {.sequential = false, .maxEvents = 3});
@@ -609,9 +607,9 @@ namespace {
 template <typename Inside>
 void checkArea(const Area& area, Inside inside, const DeviceType device) {
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.04));
-    b.objects.push_back(surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), FlatCurvature{}, area));
-    b.objects.push_back(detector(screenAt({0, 0, 3000})));
+    append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.04));
+    append(b, surface(mirrorAt({0, 0, 1000}, 0.05), goldMirror(), FlatCurvature{}, area));
+    append(b, detector(screenAt({0, 0, 3000})));
     const auto transforms = transformsOf(b);
     const auto rays       = trace(b, device);
 
@@ -684,9 +682,9 @@ struct ThroughRun {
 
 ThroughRun traceThrough(const glm::dmat4& elementTransform, const Behavior& behavior, const double angleWidth, const DeviceType device) {
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), angleWidth));
-    b.objects.push_back(surface(elementTransform, behavior));
-    b.objects.push_back(detector(screenAt({0, 0, 2000})));
+    append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), angleWidth));
+    append(b, surface(elementTransform, behavior));
+    append(b, detector(screenAt({0, 0, 2000})));
     return {trace(b, device), transformsOf(b)};
 }
 
@@ -747,9 +745,9 @@ namespace {
 /// source -> perpendicular detector at 0.5 m -> tilted detector at 1.5 m
 Beamline twoDetectors() {
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.01));
-    b.objects.push_back(detector(screenAt({0, 0, 500})));
-    b.objects.push_back(detector(mirrorAt({0, 0, 1500}, 0.7)));
+    append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.01));
+    append(b, detector(screenAt({0, 0, 500})));
+    append(b, detector(mirrorAt({0, 0, 1500}, 0.7)));
     return b;
 }
 
@@ -835,7 +833,7 @@ TEST_P(Invariant_Transmission, FieldPhaseFollowsOpticalPath) {
 // ---- sources ----
 
 /**
- *  A source's globalTransform places it like any object: a ray emitted from the local origin along local +z starts at
+ *  A source's pose places it like any object: a ray emitted from the local origin along local +z starts at
  *  M (0, 0, 0) and travels along M (0, 0, 1). So the hit on a detector across the beam, at the global z = 1000 mm plane,
  *  is where that global line meets the plane, and the optical path length there is the length of the line segment.
  *  Several placements: translations along each axis and a rotation.
@@ -854,10 +852,8 @@ TEST_P(Invariant_Transmission, SourceFollowsItsGlobalTransform) {
     for (const auto& placement : placements) {
         SCOPED_TRACE(placement.name);
         Beamline b;
-        auto source            = pointSource(1);
-        source.globalTransform = placement.m;
-        b.objects.push_back(source);
-        b.objects.push_back(detector(screenAt({0, 0, 1000})));
+        append(b, placed(placement.m, pointSource(1)));
+        append(b, detector(screenAt({0, 0, 1000})));
         const auto transforms = transformsOf(b);
         const auto rays       = trace(b, GetParam());
 

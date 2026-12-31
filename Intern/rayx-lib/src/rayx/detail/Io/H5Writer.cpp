@@ -43,6 +43,7 @@ RayAttrMask readH5Rays(const std::filesystem::path& filepath, Rays& rays, const 
 
         RAYX_RAY_ATTRS(X)
 #undef X
+        if (file.exist("rayx/object_names")) file.getDataSet("rayx/object_names").read(rays.objectNames);
     } catch (const HighFive::Exception& e) { throw InvalidInputError() << "cannot read rays from h5 " << filepath << ": " << e.what(); }
 
     if (!rays.isValid()) throw InvalidInputError() << "h5 " << filepath << ": the ray attributes in the file have different lengths";
@@ -50,22 +51,7 @@ RayAttrMask readH5Rays(const std::filesystem::path& filepath, Rays& rays, const 
     return available;
 }
 
-std::vector<std::string> readH5ObjectNames(const std::filesystem::path& filepath) {
-    RAYX_VERB << "reading element names from " << filepath;
-
-    auto object_names = std::vector<std::string>();
-
-    try {
-        auto file = HighFive::File(filepath.string(), HighFive::File::ReadOnly);
-
-        file.getDataSet("/rayx/object_names").read(object_names);
-    } catch (const HighFive::Exception& e) { throw InvalidInputError() << "cannot read object names from h5 " << filepath << ": " << e.what(); }
-
-    return object_names;
-}
-
-void writeH5(const std::filesystem::path& filepath, const std::vector<std::string>& object_names, const Rays& rays, const RayAttrMask attr,
-             const bool overwrite) {
+void writeH5(const std::filesystem::path& filepath, const Rays& rays, const RayAttrMask attr, const bool overwrite) {
     RAYX_VERB << "write rays to " << filepath << " with attribute flags: " << attr;
 
     if (rays.size() == 0) {
@@ -93,7 +79,7 @@ void writeH5(const std::filesystem::path& filepath, const std::vector<std::strin
 
         // TODO: store RayAttrMask
         file.createDataSet("rayx/num_events", rays.size());
-        file.createDataSet("rayx/object_names", object_names);
+        if (!rays.objectNames.empty()) file.createDataSet("rayx/object_names", rays.objectNames);
     } catch (const HighFive::Exception& e) { throw InvalidInputError() << "cannot write rays to h5 " << filepath << ": " << e.what(); }
 }
 

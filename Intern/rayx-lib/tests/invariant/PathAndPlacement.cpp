@@ -36,10 +36,10 @@ TEST_P(Invariant_OpticalPath, GrowsByDistanceTravelled) {
     const glm::dvec3 p2 = p1 + 800.0 * beamDirection(2 * g);
     const glm::dvec3 p3 = p2 + 1200.0 * beamDirection(4 * g);
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004));
-    b.objects.push_back(surface(mirrorAt(p1, g), goldMirror()));
-    b.objects.push_back(surface(mirrorAt(p2, g, 2 * g), goldMirror()));
-    b.objects.push_back(detector(screenAt(p3, 4 * g)));
+    append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004));
+    append(b, surface(mirrorAt(p1, g), goldMirror()));
+    append(b, surface(mirrorAt(p2, g, 2 * g), goldMirror()));
+    append(b, detector(screenAt(p3, 4 * g)));
     const auto transforms = transformsOf(b);
     const auto rays       = trace(b, GetParam());
 
@@ -69,17 +69,17 @@ Beamline placementBeamline() {
     const glm::dvec3 p3 = p2 + 1000.0 * beamDirection(2 * g1 + 2 * g2);
     const glm::dvec3 p4 = p3 + 1000.0 * beamDirection(2 * g1 + 2 * g2 + 2 * g3);
     Beamline b;
-    b.objects.push_back(spreadSource(NUM_RAYS));
-    b.objects.push_back(surface(mirrorAt(p1, g1), goldMirror()));
-    b.objects.push_back(surface(mirrorAt(p2, g2, 2 * g1), goldMirror(), sphere(20000.0)));
-    b.objects.push_back(surface(mirrorAt(p3, g3, 2 * g1 + 2 * g2), GratingBehavior{1, 600.0, {}}));
-    b.objects.push_back(detector(screenAt(p4, 2 * g1 + 2 * g2 + 2 * g3)));
+    append(b, spreadSource(NUM_RAYS));
+    append(b, surface(mirrorAt(p1, g1), goldMirror()));
+    append(b, surface(mirrorAt(p2, g2, 2 * g1), goldMirror(), sphere(20000.0)));
+    append(b, surface(mirrorAt(p3, g3, 2 * g1 + 2 * g2), GratingBehavior{1, 600.0, {}}));
+    append(b, detector(screenAt(p4, 2 * g1 + 2 * g2 + 2 * g3)));
     return b;
 }
 
 /// the beamline with every object moved by the rigid motion `motion`
 Beamline moved(Beamline b, const glm::dmat4& motion) {
-    for (auto& object : b.objects) std::visit([&](auto& o) { o.globalTransform = motion * o.globalTransform; }, object);
+    for (auto& child : b.objects) child.pose = toPose(motion * toTransform(child.pose));
     return b;
 }
 
@@ -128,10 +128,10 @@ TEST_P(Invariant_Placement, RigidMotionKeepsLocalResults) {
                 ASSERT_NEAR(glm::length(direction(rays, c) - direction(baseRays, a)), 0.0, 1e-12) << "path " << id << " event " << k;
                 // the field's phase advances by 2 pi OPL / lambda, so it inherits the round-off of the optical path
                 // amplified by 2 pi / lambda (5e5 per mm at 100 eV). A double at 3 m has an ulp of 4.5e-13 mm, and a
-                // path runs through a few transforms and segments: allowing 20 ulp of path gives 9e-12 mm, i.e.
-                // 4.6e-6 rad of phase, hence 1e-5 for a unit amplitude field.
+                // path runs through a few transforms, each made of the sines and cosines of a pose, and segments: allowing 40 ulp
+                // of path gives 1.8e-11 mm, i.e. 9e-6 rad of phase, hence 2e-5 for a unit amplitude field.
                 const auto e = field(rays, c), e0 = field(baseRays, a);
-                for (int j = 0; j < 3; ++j) ASSERT_NEAR(std::abs(e[j] - e0[j]), 0.0, 1e-5) << "path " << id << " event " << k;
+                for (int j = 0; j < 3; ++j) ASSERT_NEAR(std::abs(e[j] - e0[j]), 0.0, 2e-5) << "path " << id << " event " << k;
                 ASSERT_NEAR(rays.opticalPathLength[c], baseRays.opticalPathLength[a], 1e-9) << "path " << id << " event " << k;
                 ASSERT_EQ(rays.energy[c], baseRays.energy[a]) << "path " << id << " event " << k;
             }
@@ -163,8 +163,8 @@ TEST_P(Invariant_Grating, VectorGratingEquation) {
     for (const int m : {-2, -1, 0, 1, 2}) {
         SCOPED_TRACE("order " + std::to_string(m));
         Beamline b;
-        b.objects.push_back(spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004, energy, 0.0));
-        b.objects.push_back(surface(mirrorAt({0, 0, 1000}, grazing), GratingBehavior{m, N, {}}));
+        append(b, spreadSource(NUM_RAYS, glm::dmat4(1.0), 0.004, energy, 0.0));
+        append(b, surface(mirrorAt({0, 0, 1000}, grazing), GratingBehavior{m, N, {}}));
         const auto transforms = transformsOf(b);
         const auto rays       = trace(b, GetParam());
 
@@ -204,10 +204,9 @@ TEST_P(Invariant_Grating, BeyondHorizonKeepsTheArrivingDirection) {
     for (const auto& curvature : {Curvature{FlatCurvature{}}, Curvature{sphere(2000.0)}, Curvature{sphere(-2000.0)}}) {
         SCOPED_TRACE("curvature " + std::to_string(curvature.index()));
         Beamline b;
-        b.objects.push_back(spreadSource(500, glm::dmat4(1.0), 0.01));
+        append(b, spreadSource(500, glm::dmat4(1.0), 0.01));
         // 12 nm on 1000 lines/mm change the cosine by 0.012 per order: order -100 would need one of more than 2
-        b.objects.push_back(
-            surface(mirrorAt({0, 0, 1000}, 0.1), GratingBehavior{.diffractionOrder = -100, .lineDensity = 1000, .vls = {}}, curvature));
+        append(b, surface(mirrorAt({0, 0, 1000}, 0.1), GratingBehavior{.diffractionOrder = -100, .lineDensity = 1000, .vls = {}}, curvature));
         const auto transforms = transformsOf(b);
         const auto rays       = trace(b, GetParam());
 

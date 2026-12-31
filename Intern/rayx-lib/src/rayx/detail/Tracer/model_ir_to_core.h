@@ -407,7 +407,7 @@ inline int toMaxEvents(const rayx::TraceMode& traceMode, size_t numObjects) {
 
 template <typename Acc, typename Queue, typename DevHost, typename DevAcc>
 inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devAcc, const model_ir::Beamline& beamline,
-                                           const rayx::TraceParams& traceParams) {
+                                           const rayx::TraceParams& traceParams, const std::vector<bool>& objectRecordMask) {
     constexpr int DEFAULT_MAX_BATCH_SIZE = 1 << 17;  // 131072 rays per batch. TODO: compute good batch size based on SM count and memory usage
 
     const auto& objects   = beamline.objects;
@@ -432,12 +432,12 @@ inline model_core::TraceParams<Acc> toCore(Queue q, DevHost devHost, DevAcc devA
     collect(ctx, beamline.bakedMaterialSet);
 
     // std::vector<bool> is a bitset, so the copy needs an array of real bools to read from
-    ctx.h_objectRecordMask = std::make_unique<bool[]>(traceParams.objectRecordMask.size());
-    std::copy(traceParams.objectRecordMask.begin(), traceParams.objectRecordMask.end(), ctx.h_objectRecordMask.get());
+    ctx.h_objectRecordMask = std::make_unique<bool[]>(objectRecordMask.size());
+    std::copy(objectRecordMask.begin(), objectRecordMask.end(), ctx.h_objectRecordMask.get());
 
     // upload. the coatings and the distributions are already on their way, they were uploaded while collecting
     auto d_transforms                = upload(ctx, ctx.h_transforms);
-    auto d_objectRecordMask          = upload(ctx, ctx.h_objectRecordMask.get(), traceParams.objectRecordMask.size());
+    auto d_objectRecordMask          = upload(ctx, ctx.h_objectRecordMask.get(), objectRecordMask.size());
     auto d_surfaceElementGeometries  = upload(ctx, ctx.h_surfaceElementGeometries);
     auto d_surfaceElementBehaviors   = upload(ctx, ctx.h_surfaceElementBehaviors);
     auto d_surfaceElementObjectIds   = upload(ctx, ctx.h_surfaceElementObjectIds);

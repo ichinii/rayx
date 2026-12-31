@@ -36,7 +36,6 @@ A point source, a gold mirror at 2 degrees grazing incidence 1 m downstream, and
 facing the reflected beam:
 
 ```cpp
-#include <cmath>
 #include <complex>
 #include <cstdio>
 #include <numbers>
@@ -44,61 +43,47 @@ facing the reflected beam:
 #include <rayx/rayx.h>
 
 int main() {
-    // a point source at the origin, emitting along +z: 10000 rays of 1 keV, 1 mrad divergence
-    auto source            = rayx::PointSource{};
-    source.globalTransform = glm::dmat4(1.0);
-    source.numRays         = 10000;
-    source.rayOrigin       = {0.0, 0.0, 0.0};
-    source.rayAngle        = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3}, rayx::UniformDistribution{.center = 0.0, .width = 1e-3}};
-    source.rayEnergy       = 1000.0;
-    source.polarization    = {std::complex<double>(1, 0), std::complex<double>(0, 0)};  // horizontal
-
-    // a gold mirror 1 m downstream at 2 degrees grazing, reflecting the beam upwards. The columns of a globalTransform
-    // are the object's local x, y and z axes, then its position, all in global coordinates
-    const double grazing = 2.0 * std::numbers::pi / 180.0;
-    auto mirrorPlacement = glm::dmat4(1.0);
-    mirrorPlacement[1]   = glm::dvec4(0, std::cos(grazing), -std::sin(grazing), 0);  // local y: the normal, tilted back
-    mirrorPlacement[2]   = glm::dvec4(0, std::sin(grazing), std::cos(grazing), 0);   // local z, along the surface
-    mirrorPlacement[3]   = glm::dvec4(0, 0, 1000, 1);                                // the position [mm]
+    // a point source: 10000 rays of 1 keV, 1 mrad divergence
+    auto source         = rayx::PointSource{};
+    source.numRays      = 10000;
+    source.rayOrigin    = {0.0, 0.0, 0.0};
+    source.rayAngle     = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3}, rayx::UniformDistribution{.center = 0.0, .width = 1e-3}};
+    source.rayEnergy    = 1000.0;
+    source.polarization = {std::complex<double>(1, 0), std::complex<double>(0, 0)};  // horizontal
 
     const auto mirror = rayx::SurfaceElement{
-        .globalTransform = mirrorPlacement,
-        .area            = rayx::RectArea{.width = 50.0, .height = 200.0},
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}},
+        .area       = rayx::RectArea{.width = 50.0, .height = 200.0},
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}},
     };
-
-    // a detector 1 m behind the mirror, across the reflected beam, which rises at twice the grazing angle
-    const double rise      = 2 * grazing;
-    auto detectorPlacement = glm::dmat4(1.0);
-    detectorPlacement[1]   = glm::dvec4(0, -std::sin(rise), -std::cos(rise), 0);  // local y: the normal, facing the beam
-    detectorPlacement[2]   = glm::dvec4(0, std::cos(rise), -std::sin(rise), 0);   // local z: up, across the beam
-    detectorPlacement[3]   = glm::dvec4(0, 1000 * std::sin(rise), 1000 + 1000 * std::cos(rise), 1);
 
     const auto detector = rayx::SurfaceElement{
-        .globalTransform = detectorPlacement,
-        .area            = rayx::UnlimitedArea{},
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = rayx::DetectorBehavior{},
+        .area       = rayx::UnlimitedArea{},
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = rayx::DetectorBehavior{},
     };
 
-    const auto beamline = rayx::Beamline{.objects = {source, mirror, detector}};
+    // the source stands at the origin and emits along +z. The mirror comes 1 m behind it, at 2 degrees grazing, and sends the beam up.
+    // The detector comes 1 m behind the mirror, facing the reflected beam
+    const double grazing = 2.0 * std::numbers::pi / 180.0;
+
+    auto beamline = rayx::Beamline{};
+    beamline.add("source", source);
+    beamline.add("mirror", mirror, rayx::traceBeam(beamline)["source"].after(1000, rayx::BeamDirection::Up, grazing));
+    beamline.add("detector", detector, rayx::traceBeam(beamline)["mirror"].after(1000));
 
     auto tracer     = rayx::Tracer();  // on the best device this build of rayx supports
     const auto rays = tracer.trace(beamline, rayx::TraceParams{
-                                                 .seed             = 1,
-                                                 .traceMode        = rayx::TraceModeSequential{},
-                                                 .objectRecordMask = {},  // record every object
-                                                 .attrRecordMask   = rayx::RayAttrMask::All,
-                                                 .maxBatchSize     = std::nullopt,
+                                                 .seed            = 1,
+                                                 .traceMode       = rayx::TraceModeSequential{},
+                                                 .recordedObjects = std::nullopt,  // every object
+                                                 .attrRecordMask  = rayx::RayAttrMask::All,
+                                                 .maxBatchSize    = std::nullopt,
                                              });
 
-    int atDetector = 0;
-    for (int i = 0; i < rays.size(); ++i)
-        if (rays.objectId[i] == 2) ++atDetector;
-    std::printf("%d events, %d of them at the detector\n", rays.size(), atDetector);
+    std::printf("%d events, %d of them at the detector\n", rays.size(), rays["detector"].size());
 
     rayx::writeCsv("events.csv", rays);
 }
@@ -116,10 +101,12 @@ the mode rayx implements, takes exactly one source, first.
   one ray per combination of given values; `SimpleUndulatorSource` and `DipoleSource` model those sources.
 - **Elements**: a `SurfaceElement` is a surface (`curvature`), bounded by an `area`, that acts on the rays hitting it
   (`behavior`: mirror, foil, grating, zone plate, crystal, slit or detector).
-- **Placement**: every object has a `globalTransform`, which maps its own frame to the global one. The beam travels
-  along +z with y up; a source emits along its local +z, an element's surface lies in its local xz plane with the
-  normal along local +y. The columns of a `globalTransform` are the object's local x, y and z axes, then its position,
-  in global coordinates.
+- **Placement**: every object has a name and a `pose`, a position and three angles. The beam travels along +z with y up,
+  and x points to the right as seen by whoever the beam travels towards. A source emits along its local +z, an element's
+  surface lies in its local xz plane with the normal along local +y. `rayx::traceBeam` finds poses on the beam, as above,
+  and a pose can also be written out: `{.position = {0, 0, 1000}, .pitch = grazing}` is the mirror's.
+- **Deviations** from the `pose` are kept apart, in `offset` if they are deliberate, and in `misalignment` if they are
+  flaws. Rays see both, `traceBeam` follows the plan.
 
 `rayx/detail/Model/model_api.h` documents every field: its unit, its valid range and its rules. Keeping to them is up to your
 program, rayx does not validate its input yet.
@@ -140,14 +127,14 @@ with OpenMP, else a single CPU thread. `rayx::DeviceConfig` selects another. `Tr
 
 - `seed`: on one device, the same seed gives the same events, for any batch size; the cpu backends agree with each
   other up to round-off
-- `objectRecordMask`: which objects' events are recorded, one entry per object; empty records all of them
+- `recordedObjects`: the names of the objects whose events are recorded; `std::nullopt` records all of them
 - `attrRecordMask`: which attributes of an event are recorded, e.g. `RayAttrMask::Position | RayAttrMask::Energy`
 
 ## Reading the result
 
 `rayx::Rays` holds the recorded events, one column per attribute (`rays.positionX[i]`, `rays.energy[i]`, ...). An
-event is a ray emitted at a source or hitting an element; `objectId` is the object's index in the beamline, and
-positions and directions are in that object's own frame. `rayx/detail/Rays.h` documents every attribute.
+event is a ray emitted at a source or hitting an element, and positions and directions are in that object's own frame.
+`rays["mirror"]` are the events at the mirror. `rayx/detail/Rays.h` documents every attribute.
 
 `rayx::writeCsv` writes them to a csv file, `rayx::writeH5` to an hdf5 file when rayx is built with HDF5; see
 [rayx output](06-How-to-analyse_rayx_output.md).

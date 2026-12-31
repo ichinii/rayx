@@ -46,4 +46,26 @@ glm::dmat4 readPlacement(ObjectReader& reader) {
     return m;
 }
 
+glm::dmat4 readMisalignment(ObjectReader& reader) {
+    constexpr int YES = 0, MIRROR_SYSTEM = 1;
+
+    const auto value    = [&](const char* id) { return reader.optNumber(id).value_or(0.0); };
+    const auto position = glm::dvec3(value("translationXerror"), value("translationYerror"), value("translationZerror"));  // mm
+    const auto angles   = 1e-3 * glm::dvec3(value("rotationXerror"), value("rotationYerror"), value("rotationZerror"));    // mrad -> rad
+    const auto system   = reader.optInteger("misalignmentCoordinateSystem");
+    const bool isActive = reader.optInteger("alignmentError") == YES;
+    if (!isActive || (position == glm::dvec3(0) && angles == glm::dvec3(0))) return glm::dmat4(1.0);
+
+    if (system && *system != MIRROR_SYSTEM) {
+        RAYX_VERB << "RAY-UI import: " << reader.describe()
+                  << ": its misalignment is not given in the mirror's coordinates, so it stays part of where the object is planned to be";
+        return glm::dmat4(1.0);
+    }
+
+    // It turns first, about x, then y, then z, as a Pose, but each by the right hand rule. Then it shifts, along the axes already turned
+    auto m = model_api::toTransform({.roll = angles.z, .pitch = -angles.x, .yaw = angles.y});
+    m[3]   = m * glm::dvec4(position, 1);
+    return m;
+}
+
 }  // namespace rayx::detail::rml

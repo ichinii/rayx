@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <optional>
 #include <set>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
+#include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Misc.h"
 #include "rayx/detail/Model/model_api_to_ir.h"
 
@@ -134,5 +137,77 @@ bool PointSource::isCoherent() const { return detail::isCoherent(rayOrigin, rayA
 int ProductSource::numRays() const { return numRaysPerCombination * detail::numRays(detail::distributions(*this)); }
 
 bool ProductSource::isCoherent() const { return detail::isCoherent(rayOrigin, rayAngle, rayEnergy); }
+
+}  // namespace rayx::model_api
+
+namespace rayx::detail {
+
+bool isValidName(const std::string_view name) {
+    return !name.empty() &&
+           std::all_of(name.begin(), name.end(), [](const char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+}
+
+namespace {
+
+void checkName(const std::string_view name) {
+    if (!isValidName(name)) throw InvalidInputError() << "invalid name '" << name << "': a name is made of a to z, 0 to 9 and _, and is not empty";
+}
+
+/// the end if there is none
+template <typename Children>
+auto find(Children& children, const std::string_view name) {
+    return std::find_if(children.begin(), children.end(), [&](const model_api::Child& child) { return child.name == name; });
+}
+
+template <typename Children>
+auto& get(Children& children, const std::string_view name) {
+    const auto child = find(children, name);
+    if (child != children.end()) return *child;
+
+    std::string names;
+    for (const auto& c : children) names += (names.empty() ? "" : ", ") + c.name;
+    throw InvalidInputError() << "there is no object '" << name << "' in the beamline. It has: " << (names.empty() ? "none" : names);
+}
+
+}  // namespace
+
+void checkNames(const model_api::Beamline& beamline) {
+    std::set<std::string_view> names;
+    for (const auto& child : beamline.objects) {
+        checkName(child.name);
+        if (!names.insert(child.name).second) throw InvalidInputError() << "two objects of the beamline have the name '" << child.name << "'";
+    }
+}
+
+}  // namespace rayx::detail
+
+namespace rayx::model_api {
+
+glm::dmat4 globalTransform(const Child& child, const bool actual) {
+    const auto planned = toTransform(child.pose);
+    return actual ? planned * toTransform(child.offset) * toTransform(child.misalignment) : planned;
+}
+
+Child& Beamline::add(std::string name, Object object, const Pose& pose, const AddParams& params) {
+    detail::checkName(name);
+    if (detail::find(objects, name) != objects.end()) throw InvalidInputError() << "there is already an object '" << name << "' in the beamline";
+    if (params.after && params.index) throw InvalidInputError() << "cannot add '" << name << "': give `after` or `index`, not both";
+
+    auto at = objects.end();
+    if (params.after) {
+        detail::get(objects, *params.after);
+        at = detail::find(objects, *params.after) + 1;
+    }
+    if (params.index) {
+        if (*params.index < 0 || *params.index > static_cast<int>(objects.size()))
+            throw InvalidInputError() << "cannot add '" << name << "' at index " << *params.index << ": the beamline has " << objects.size()
+                                      << " object(s)";
+        at = objects.begin() + *params.index;
+    }
+    return *objects.insert(at, Child{.name = std::move(name), .object = std::move(object), .pose = pose});
+}
+
+Child& Beamline::operator[](const std::string_view name) { return detail::get(objects, name); }
+const Child& Beamline::operator[](const std::string_view name) const { return detail::get(objects, name); }
 
 }  // namespace rayx::model_api

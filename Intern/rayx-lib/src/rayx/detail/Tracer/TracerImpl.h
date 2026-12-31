@@ -11,6 +11,7 @@
 #include <alpaka/alpaka.hpp>
 #include <cstdint>
 #include <numeric>
+#include <vector>
 
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Tracer/ITracerImpl.h"
@@ -40,8 +41,8 @@ class TracerImpl : public ITracerImpl {
           batchTracer(q, devAcc),
           eventCompactor(q, devHost, devAcc) {}
 
-    rayx::Rays trace(const model_ir::Beamline& beamline, const rayx::TraceParams& traceParams) override {
-        auto core = toCore<Acc>(q, devHost, devAcc, beamline, traceParams);
+    rayx::Rays trace(const model_ir::Beamline& beamline, const rayx::TraceParams& traceParams, const std::vector<bool>& objectRecordMask) override {
+        auto core = toCore<Acc>(q, devHost, devAcc, beamline, traceParams, objectRecordMask);
 
         RAYX_VERB << "tracing " << (core.sequential ? "sequentially" : "non-sequentially") << " through " << core.numObjects
                   << " object(s): " << core.numSources << " source(s) and " << core.numSurfaceElements << " surface element(s)";

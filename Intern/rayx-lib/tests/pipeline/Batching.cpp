@@ -75,11 +75,11 @@ TEST_P(Pipeline_Determinism, SameSeedSameRays) {
  */
 TEST_P(Pipeline_Determinism, TracerReuseGivesSameRays) {
     const auto beamline = randomBeamline(randomPointSource(300));
-    const auto params   = TraceParams{.seed             = 8,
-                                      .traceMode        = TraceModeSequential{},
-                                      .objectRecordMask = {true, true, true},
-                                      .attrRecordMask   = RayAttrMask::All,
-                                      .maxBatchSize     = std::nullopt};
+    const auto params   = TraceParams{.seed            = 8,
+                                      .traceMode       = TraceModeSequential{},
+                                      .recordedObjects = std::nullopt,
+                                      .attrRecordMask  = RayAttrMask::All,
+                                      .maxBatchSize    = std::nullopt};
     auto tracer         = Tracer(DeviceConfig(GetParam()));
     const auto a        = tracer.trace(beamline, params);
     const auto b        = tracer.trace(beamline, params);
@@ -114,7 +114,7 @@ TEST_P(Pipeline_Determinism, DifferentSeedsDifferentRays) {
 TEST_P(Pipeline_Determinism, SeedIrrelevantWithoutRandomness) {
     auto source         = pointSource(50);
     source.rayOrigin    = {WeightedValuesDistribution{.values = {0.0}, .weights = std::nullopt}, 0.0, 0.0};  // a one-value distribution is fixed, too
-    const auto beamline = Beamline{{source, detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 300}))}};
+    const auto beamline = beamlineOf({source, detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 300}))});
     const auto a        = trace(beamline, GetParam(), {.seed = 1});
     const auto b        = trace(beamline, GetParam(), {.seed = 987654321});
     EXPECT_EQ(a.size(), 150);
@@ -149,11 +149,11 @@ TEST(Pipeline_Backends, AllBackendsAgree) {
  */
 TEST(Pipeline_Backends, DefaultDeviceAgreesWithExplicitBackend) {
     const auto beamline = randomBeamline(randomPointSource(200));
-    const auto params   = TraceParams{.seed             = 6,
-                                      .traceMode        = TraceModeSequential{},
-                                      .objectRecordMask = {true, true, true},
-                                      .attrRecordMask   = RayAttrMask::All,
-                                      .maxBatchSize     = std::nullopt};
+    const auto params   = TraceParams{.seed            = 6,
+                                      .traceMode       = TraceModeSequential{},
+                                      .recordedObjects = std::nullopt,
+                                      .attrRecordMask  = RayAttrMask::All,
+                                      .maxBatchSize    = std::nullopt};
     auto tracer         = Tracer();
     const auto rays     = tracer.trace(beamline, params);
     for (const auto type : backends()) EXPECT_EQ(firstDifference(trace(beamline, type, {.seed = 6}), rays, 1e-9), "") << type;

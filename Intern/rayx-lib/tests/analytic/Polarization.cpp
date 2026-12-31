@@ -149,7 +149,7 @@ Reflection reflect(const CVec& E, const glm::dvec3 kIn, const glm::dvec3 normal,
  *  separately, by IncidentPhaseFollowsTheDocumentedConvention.
  *
  *  Everything global: the recorded fields and directions are in the element's frame (README), and are rotated out
- *  with its globalTransform.
+ *  with its pose.
  */
 struct Hit {
     double energy;
@@ -162,8 +162,8 @@ struct Hit {
 };
 
 std::vector<Hit> traceHits(const ProductSource& source, const glm::dmat4& transform, const ChemicalMaterial& substrate, const DeviceType device) {
-    const auto mirrorRays   = trace(Beamline{{source, surface(transform, MirrorBehavior{substrate, {}})}}, device);
-    const auto detectorRays = trace(Beamline{{source, detector(transform)}}, device);
+    const auto mirrorRays   = trace(beamlineOf({source, surface(transform, MirrorBehavior{substrate, {}})}), device);
+    const auto detectorRays = trace(beamlineOf({source, detector(transform)}), device);
 
     std::map<int, int> atDetector;
     for (const int j : eventsAt(detectorRays, 1)) atDetector[detectorRays.pathId[j]] = j;
@@ -527,7 +527,7 @@ TEST_P(Analytic_PolarizationPhase, IncidentPhaseFollowsTheDocumentedConvention) 
     const auto energies               = tabulated(materials::bulk::Au, {100.0, 1000.0, 8000.0});
     const LocalElectricField elliptic = {cplx(0.6, 0.0), cplx(0.0, 0.8)};
     const auto source                 = productSource({0.0}, {0.0}, energies, elliptic);
-    const auto rays                   = trace(Beamline{{source, detector(screenAt({0, 0, 0.1}))}}, device);
+    const auto rays                   = trace(beamlineOf({source, detector(screenAt({0, 0, 0.1}))}), device);
     const auto emitted                = emissionEventByPath(rays);
     const auto hits                   = eventsAt(rays, 1);
     ASSERT_EQ(hits.size(), energies.size());

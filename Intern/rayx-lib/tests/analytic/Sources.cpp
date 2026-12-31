@@ -74,7 +74,7 @@ TEST_P(Analytic_SourceDistribution, UniformAndGaussian) {
     source.rayAngle  = {GaussianDistribution{1e-3, 2e-3}, UniformDistribution{0.0, 4e-3}};
     source.rayEnergy = GaussianDistribution{1000.0, 10.0};
 
-    const auto rays = trace(Beamline{{source}}, GetParam());
+    const auto rays = trace(beamlineOf({source}), GetParam());
     const auto ids  = emissions(rays);
     ASSERT_EQ(ids.size(), static_cast<size_t>(n));
 
@@ -131,7 +131,7 @@ TEST_P(Analytic_SourceDistribution, ValuesAndWeightedValues) {
                                                    .weights = WeightedValuesDistribution::Weighted{.weights = {1.0, 2.0, 5.0}, .smooth = false}},
                         0.0, 0.0};
 
-    const auto rays = trace(Beamline{{source}}, GetParam());
+    const auto rays = trace(beamlineOf({source}), GetParam());
     const auto ids  = emissions(rays);
     ASSERT_EQ(ids.size(), static_cast<size_t>(n));
 
@@ -170,7 +170,7 @@ TEST_P(Analytic_SourceDistribution, SmoothWeightedValuesFollowTheLinearDensity) 
     const double central4       = m[4] - 4 * mean * m[3] + 6 * mean * mean * m[2] - 3 * std::pow(mean, 4);
     const double excessKurtosis = central4 / (var * var) - 3;
 
-    const auto rays = trace(Beamline{{source}}, GetParam());
+    const auto rays = trace(beamlineOf({source}), GetParam());
     const auto ids  = emissions(rays);
     ASSERT_EQ(ids.size(), static_cast<size_t>(n));
 
@@ -205,7 +205,7 @@ TEST_P(Analytic_OriginShift, StartMovesAlongTheDirection) {
     source.rayAngle                  = {UniformDistribution{0.0, 0.02}, UniformDistribution{0.0, 0.02}};
     source.originShiftAlongDirection = s;
 
-    const auto rays = trace(Beamline{{source}}, GetParam());
+    const auto rays = trace(beamlineOf({source}), GetParam());
     const auto ids  = emissions(rays);
     ASSERT_EQ(ids.size(), 1000u);
     for (const int i : ids) EXPECT_LT(glm::length(position(rays, i) - s * direction(rays, i)), 1e-9);
@@ -224,7 +224,7 @@ TEST_P(Analytic_OriginShift, NegativeShiftConvergesOntoTheOrigin) {
     source.originShiftAlongDirection = -1000;
     const auto mirror                = surface(mirrorAt({0, 0, 0}, 0.05), MirrorBehavior{materials::bulk::Au, {}});
 
-    const auto rays = trace(Beamline{{source, mirror}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror}), GetParam());
     const auto hits = eventsAt(rays, 1);
     ASSERT_EQ(hits.size(), 1000u);
     const double opl = rays.opticalPathLength[hits.front()];
@@ -274,8 +274,7 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
                           DipoleCase{400000, 1000.0, 1200.0, 1500.0, 1600.0}, DipoleCase{800000, 5010.0, 9980.0, 60.0, 160.0}}) {
         SCOPED_TRACE(testing::Message() << c.photonEnergy << " eV, spread " << c.energySpread << " eV");
 
-        const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
-                                         .numRays                        = c.numRays,
+        const auto source = DipoleSource{.numRays                        = c.numRays,
                                          .bendingRadius                  = 4.35,
                                          .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
                                          .width                          = 0.0,
@@ -286,7 +285,7 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
                                          .verticalElectronBeamDivergence = 0.0,
                                          .energySpread                   = c.energySpread,
                                          .horizontalDivergence           = 1e-3};
-        const auto rays   = trace(Beamline{{source}}, GetParam());
+        const auto rays   = trace(beamlineOf({source}), GetParam());
 
         std::vector<double> angles;
         Moments energy;
@@ -338,8 +337,7 @@ TEST_P(Analytic_DipoleSource, VerticalAnglesFollowTheSynchrotronRadiation) {
  */
 TEST_P(Analytic_DipoleSource, ElectronBeamDivergenceAddsInQuadrature) {
     const auto angles = [&](const double electronBeamDivergence) {
-        const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
-                                         .numRays                        = 100000,
+        const auto source = DipoleSource{.numRays                        = 100000,
                                          .bendingRadius                  = 4.35,
                                          .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
                                          .width                          = 0.0,
@@ -350,7 +348,7 @@ TEST_P(Analytic_DipoleSource, ElectronBeamDivergenceAddsInQuadrature) {
                                          .verticalElectronBeamDivergence = electronBeamDivergence,
                                          .energySpread                   = 0.0,
                                          .horizontalDivergence           = 1e-3};
-        const auto rays   = trace(Beamline{{source}}, GetParam());
+        const auto rays   = trace(beamlineOf({source}), GetParam());
         std::vector<double> result;
         for (const int i : emissions(rays)) result.push_back(psiOf(direction(rays, i)) * 1e6);  // [urad]
         return result;
@@ -392,8 +390,7 @@ TEST_P(Analytic_DipoleSource, EnergiesFollowTheSpectrumAndIntensitiesAreOne) {
     for (const auto& band : {Band{2e-5, 3e-4}, Band{5e-4, 2e-3}, Band{0.1, 2}, Band{9, 12}}) {
         SCOPED_TRACE(testing::Message() << "from " << band.from << " to " << band.to << " critical energies");
         const double unit = criticalEnergy * 1000;
-        const auto source = DipoleSource{.globalTransform                = glm::dmat4(1.0),
-                                         .numRays                        = 50000,
+        const auto source = DipoleSource{.numRays                        = 50000,
                                          .bendingRadius                  = 4.35,
                                          .electronEnergyOrientation      = ElectronEnergyOrientation::Clockwise,
                                          .width                          = 0.0,
@@ -404,7 +401,7 @@ TEST_P(Analytic_DipoleSource, EnergiesFollowTheSpectrumAndIntensitiesAreOne) {
                                          .verticalElectronBeamDivergence = 0.0,
                                          .energySpread                   = (band.to - band.from) * unit,
                                          .horizontalDivergence           = 1e-3};
-        const auto rays   = trace(Beamline{{source}}, GetParam());
+        const auto rays   = trace(beamlineOf({source}), GetParam());
         const auto events = emissions(rays);
         ASSERT_EQ(events.size(), 50000u);
 

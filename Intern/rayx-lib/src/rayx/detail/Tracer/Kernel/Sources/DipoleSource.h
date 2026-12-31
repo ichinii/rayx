@@ -20,4 +20,7 @@ ALPAKA_FN_ACC Ray genRay(int rayPathIndex, int objectId, const model_core::Dipol
 /// the dipole source as the kernel needs it: its parameters, plus the bounds its rejection sampling needs, derived on the host
 model_core::DipoleSource toCoreDipoleSource(const model_ir::DipoleSource& source);
 
+/// the standard deviation of the vertical angles that the source emits at its photon energy [rad]
+double verticalSpread(const model_ir::DipoleSource& source);
+
 }  // namespace rayx::detail::kernel

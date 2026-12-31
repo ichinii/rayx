@@ -17,8 +17,12 @@ rayx is used from source, in three officially supported ways: as a git submodule
 ### The new api
 
 * One header, `#include <rayx/rayx.h>`. A beamline is plain data: `rayx::Beamline` holds a flat list of sources and
-  elements, each placed by its `globalTransform`. There is no tree of nodes and groups and no string keyed design
-  values anymore. A new system for posing will be introduced soon.
+  elements, each with a name and a place. There is no tree of nodes and groups and no string keyed design values
+  anymore. A new system for grouping will be introduced soon.
+* An object's place stands beside it: `pose` is where it is planned to be, a position and three angles, `offset` a deliberate deviation
+  from it, and `misalignment` a flaw. `rayx::toTransform` and `rayx::toPose` convert a pose to a matrix and back
+* Names instead of indices: `beamline["m1"]` is the object, `rays["m1"]` are the events there, and `TraceParams::recordedObjects` names
+  the objects to record. `rayx::Rays` keeps the names, and `writeH5` writes them
 * Types instead of parameters: every element is a `SurfaceElement` composed of an area, a curvature, a slope error and
   a behavior, the sources are `PointSource`, `ProductSource`, `SimpleUndulatorSource` and `DipoleSource`, and each
   choice is a `std::variant`, so the compiler checks what fits together. Every field documents its unit, its valid
@@ -29,11 +33,13 @@ rayx is used from source, in three officially supported ways: as a git submodule
 * `rayx::Tracer` traces a beamline on a device chosen with `rayx::DeviceConfig`, with `TraceParams`: the seed,
   sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one
   column per attribute, which `writeCsv` and `writeH5` write to files
-* `rayx::traceBeam` follows one ideal ray through a beamline. Elements are placed along it by distance, direction and grazing angle,
-  and read back in the same coordinates. It gives the focus behind any element, follows a chosen order of a grating, and tells what the
-  beam misses, where it is blocked, and where sequential tracing would end. `rayx::Pose` is a position with three angles, and
-  `rayx::toTransform` and `rayx::toPose` convert it to a `globalTransform` and back
-* `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips
+* `rayx::traceBeam` follows one ideal ray through a beamline, to see where the beam runs and to place elements on it.
+  `traceBeam(beamline)["m1"].after(2000)` is the pose 2 m behind m1, and an error if the beam misses m1 or hits it several times. It
+  reads a placed element back in the same coordinates, distance, direction and grazing angle, and `poseWith` changes some of them. It gives
+  the focus behind any element, follows a chosen order of a grating, and tells what the beam misses, where it is blocked, and where
+  sequential tracing would end. It follows the plan, or the objects where they actually are
+* `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips. Alignment errors become the objects'
+  `misalignment`
 
 ### New
 

@@ -169,7 +169,7 @@ Rays traceMirror(const MirrorBehavior& behavior, const std::vector<double>& graz
                  const LocalElectricField polarization, const DeviceType device) {
     const auto source = productSource({0.0}, grazing, energies, polarization);
     const auto mirror = surface(horizontalAt({0, -1, 0}), behavior);
-    return trace(Beamline{{source, mirror}}, device);
+    return trace(beamlineOf({source, mirror}), device);
 }
 
 /// one traced reflection: grazing angle, energy, field
@@ -482,7 +482,7 @@ TEST_P(Analytic_Coating, NormalIncidenceFollowsParratt) {
             for (const bool sPolarized : {true, false}) {
                 const auto source = productSource({0.0}, {geometry.psi}, {c.energy}, sPolarized ? horizontalPolarization() : verticalPolarization());
                 const auto mirror = surface(geometry.mirror, MirrorBehavior{SUBSTRATE, coatingOf(c.layers)});
-                const auto rays   = trace(Beamline{{source, mirror}}, device);
+                const auto rays      = trace(beamlineOf({source, mirror}), device);
                 const auto hits   = eventsAt(rays, 1);
                 const std::string at = std::string(geometry.name) + ", " + c.name + ", " + (sPolarized ? "horizontal" : "vertical");
                 ASSERT_EQ(hits.size(), 1u) << at << ": the ray must reach the mirror";

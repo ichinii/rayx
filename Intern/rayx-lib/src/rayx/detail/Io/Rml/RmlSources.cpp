@@ -24,12 +24,6 @@ constexpr int SPREAD_UNIT_PERCENT        = 1;
 constexpr int DIST_HARD_EDGE             = 0;
 constexpr int DIST_GAUSSIAN              = 1;
 
-/// parameters every source has that only Ray-UI's gui, or the placement in world*, needs
-void ignoreSourceBookkeeping(ObjectReader& r) {
-    // the misalignment is already part of worldPosition and world*direction
-    r.ignore({"alignmentError", "translationXerror", "translationYerror", "translationZerror", "rotationXerror", "rotationYerror", "rotationZerror"});
-}
-
 /// the pulse structure in time, which rayx does not model
 void readPulse(ObjectReader& r) {
     if (r.has("sourcePulseType") && r.integer("sourcePulseType") != 0)
@@ -211,15 +205,10 @@ ProductDistribution readProductEnergy(ObjectReader& r) {
                       dist);
 }
 
-/// a source's emission frame, which is its placement: it emits along its local +z
-glm::dmat4 sourceTransform(ObjectReader& r, const glm::dmat4& parentTransform) { return parentTransform * readPlacement(r); }
-
-PointSource translatePointSource(ObjectReader& r, const glm::dmat4& parentTransform) {
-    ignoreSourceBookkeeping(r);
+PointSource translatePointSource(ObjectReader& r) {
     readPulse(r);
 
     PointSource s{};
-    s.globalTransform           = sourceTransform(r, parentTransform);
     s.numRays                   = readNumberOfRays(r);
     s.originShiftAlongDirection = 0.0;
     s.rayOrigin[0]              = distribution(r, "sourceWidthDistribution", "sourceWidth", 1.0);
@@ -243,8 +232,7 @@ LinSpaceDistribution grid(const double width, const int n, const int couplingId)
     return LinSpaceDistribution{.couplingId = couplingId, .from = -width / 2, .to = width / 2, .numSamples = n};
 }
 
-ProductSource translateMatrixSource(ObjectReader& r, const glm::dmat4& parentTransform) {
-    ignoreSourceBookkeeping(r);
+ProductSource translateMatrixSource(ObjectReader& r) {
     readPulse(r);
 
     const int numberRays = readNumberOfRays(r);
@@ -259,7 +247,6 @@ ProductSource translateMatrixSource(ObjectReader& r, const glm::dmat4& parentTra
     // and the j-th row both the j-th y and the j-th psi: x and phi step together, as do y and psi, x varying fastest
     constexpr int COLUMNS = 0, ROWS = 1;
     ProductSource s{};
-    s.globalTransform           = sourceTransform(r, parentTransform);
     s.numRaysPerCombination     = numberRays == 0 ? 0 : 1;
     s.originShiftAlongDirection = 0.0;
     s.rayOrigin                 = {grid(width, n, COLUMNS), grid(height, n, ROWS), 0.0};
@@ -275,8 +262,7 @@ ProductSource translateMatrixSource(ObjectReader& r, const glm::dmat4& parentTra
     return s;
 }
 
-SimpleUndulatorSource translateSimpleUndulator(ObjectReader& r, const glm::dmat4& parentTransform) {
-    ignoreSourceBookkeeping(r);
+SimpleUndulatorSource translateSimpleUndulator(ObjectReader& r) {
     readPulse(r);
 
     const int sigmaType = r.integer("sigmaType");
@@ -298,7 +284,6 @@ SimpleUndulatorSource translateSimpleUndulator(ObjectReader& r, const glm::dmat4
                    energy);
 
     return SimpleUndulatorSource{
-        .globalTransform    = sourceTransform(r, parentTransform),
         .numRays            = readNumberOfRays(r),
         .undulatorSigmaType = sigmaType == 0 ? UndulatorSigmaType::Standard : UndulatorSigmaType::Accurate,
         .undulatorLength    = r.number("undulatorLength"),  // m
@@ -320,8 +305,7 @@ double criticalEnergy(const double electronEnergy, const double bendingRadius) {
     return 1.5 * hbarC * gamma * gamma * gamma / bendingRadius / 1000.0;
 }
 
-DipoleSource translateDipole(ObjectReader& r, const glm::dmat4& parentTransform) {
-    ignoreSourceBookkeeping(r);
+DipoleSource translateDipole(ObjectReader& r) {
     readPulse(r);
 
     const int orientation = r.integer("electronEnergyOrientation");
@@ -348,7 +332,6 @@ DipoleSource translateDipole(ObjectReader& r, const glm::dmat4& parentTransform)
     r.skip("photonFlux", "rayx traces relative intensities, not the absolute flux");
 
     return DipoleSource{
-        .globalTransform                = sourceTransform(r, parentTransform),
         .numRays                        = readNumberOfRays(r),
         .bendingRadius                  = bendingRadius,
         .electronEnergyOrientation      = orientation == 0 ? ElectronEnergyOrientation::Clockwise : ElectronEnergyOrientation::Counterclockwise,
@@ -365,14 +348,14 @@ DipoleSource translateDipole(ObjectReader& r, const glm::dmat4& parentTransform)
 
 }  // namespace
 
-std::optional<model_api::Object> translateSource(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
+std::optional<model_api::Object> translateSource(ObjectReader& r, bool& skipped) {
     skipped          = false;
     const auto& type = r.type();
 
-    if (type == "Point Source") return translatePointSource(r, parentTransform);
-    if (type == "Matrix Source") return translateMatrixSource(r, parentTransform);
-    if (type == "Simple Undulator") return translateSimpleUndulator(r, parentTransform);
-    if (type == "Dipole Source" || type == "Dipole") return translateDipole(r, parentTransform);
+    if (type == "Point Source") return translatePointSource(r);
+    if (type == "Matrix Source") return translateMatrixSource(r);
+    if (type == "Simple Undulator") return translateSimpleUndulator(r);
+    if (type == "Dipole Source" || type == "Dipole") return translateDipole(r);
 
     if (type == "Circle Source") {
         skipped = true;

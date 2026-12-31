@@ -167,7 +167,7 @@ ALPAKA_FN_ACC Stokes radiationStokes(const double psi, const double energy, cons
     return Stokes(s[2] + s[3], s[0], 0.0, -s[1]);
 }
 
-/// the vertical divergence [mrad] of the radiation at `energy` [eV] of a single electron, about a standard deviation
+/// a measure of the vertical divergence [mrad] of the radiation at `energy` [eV] of a single electron: 2 to 4 of its standard deviations
 ALPAKA_FN_ACC double verticalDivergence(const double energy, const double gamma, const double criticalEnergy) {
     constexpr double factorOmega = 3 * FINE_STRUCTURE_CONSTANT /
                                    (4.0 * PI * PI * ELEMENTARY_CHARGE * (SPEED_OF_LIGHT * SPEED_OF_LIGHT * ELECTRON_MASS / (ELECTRON_VOLT * 1.0e9)) *
@@ -290,6 +290,21 @@ model_core::DipoleSource toCoreDipoleSource(const model_ir::DipoleSource& source
     core.maxIntensity = maxIntensity(photonEnergy, energySpread, core.gamma, electronEnergy, criticalEnergy, electronEnergyOrientation);
     core.maxFlux      = maxFlux(photonEnergy, energySpread, criticalEnergy, core.gamma);
     return core;
+}
+
+double verticalSpread(const model_ir::DipoleSource& source) {
+    // the angles that samplePsiAndStokes draws, by their density
+    const auto core     = toCoreDipoleSource(source);
+    const double maxPsi = MAX_VERTICAL_DIVERGENCES * verticalDivergence(source.photonEnergy, core.gamma, source.criticalEnergy);
+    double total = 0, squares = 0;
+    for (int i = 0; i <= 500; ++i) {
+        const double psi = maxPsi * i / 500;
+        const double intensity =
+            radiationStokes(psi, source.photonEnergy, core.electronEnergy, core.criticalEnergy, core.electronEnergyOrientation)[0];
+        total += intensity;
+        squares += intensity * psi * psi;
+    }
+    return std::hypot(std::sqrt(squares / total) * 1e-3, source.verticalElectronBeamDivergence * 1e-6);  // mrad, urad -> rad
 }
 
 ALPAKA_FN_ACC Ray genRay(const int rayPathIndex, const int objectId, const model_core::DipoleSource& __restrict source, Rng& __restrict rng) {

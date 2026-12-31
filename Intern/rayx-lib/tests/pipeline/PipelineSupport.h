@@ -38,21 +38,20 @@ inline PointSource randomPointSource(const int numRays) {
 }
 
 /// a gold mirror at z = 1000 that reflects the beam upwards by 2 * GRAZING
-inline SurfaceElement goldMirror() { return surface(mirrorAt({0, 0, 1000}, GRAZING), MirrorBehavior{materials::bulk::Au, {}}); }
+inline Child goldMirror() { return surface(mirrorAt({0, 0, 1000}, GRAZING), MirrorBehavior{materials::bulk::Au, {}}); }
 
 /// a detector 1000 mm behind the mirror, perpendicular to the reflected beam
-inline SurfaceElement detectorBehindMirror() {
+inline Child detectorBehindMirror() {
     const double e = 2 * GRAZING;
     return detector(screenAt({0, 1000 * std::sin(e), 1000 + 1000 * std::cos(e)}, e));
 }
 
 /// source, mirror, detector
-inline Beamline randomBeamline(const Object& source) { return Beamline{{source, goldMirror(), detectorBehindMirror()}}; }
+inline Beamline randomBeamline(const Object& source) { return beamlineOf({source, goldMirror(), detectorBehindMirror()}); }
 
 /// a product source with several values in origin x, angle psi and energy, and random-free otherwise
 inline ProductSource productSource(const int numRaysPerCombination) {
     ProductSource source{};
-    source.globalTransform           = glm::dmat4(1.0);
     source.numRaysPerCombination     = numRaysPerCombination;
     source.originShiftAlongDirection = 0.0;
     source.rayOrigin                 = {ValuesDistribution{.couplingId = std::nullopt, .values = {-0.5, 0.0, 0.5}}, 0.0, 0.0};

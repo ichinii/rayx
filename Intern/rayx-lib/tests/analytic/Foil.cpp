@@ -175,7 +175,7 @@ std::optional<ElectricField> transmitted(const FoilBehavior& foil, const double 
                                          const DeviceType device) {
     auto source         = pointSource(1, energy);
     source.polarization = sPolarized ? horizontalPolarization() : verticalPolarization();
-    const auto rays     = trace(Beamline{{source, surface(mirrorAt({0, 0, 100}, theta), foil), detector(screenAt({0, 0, 200}))}}, device);
+    const auto rays     = trace(beamlineOf({source, surface(mirrorAt({0, 0, 100}, theta), foil), detector(screenAt({0, 0, 200}))}), device);
     const auto hits     = eventsAt(rays, 2);
     if (hits.size() != 1) return std::nullopt;
     return field(rays, hits.front());
@@ -222,7 +222,7 @@ TEST_P(Analytic_Foil, TransmissionFollowsBeerLambert) {
                                     FoilBehavior{.substrate = foilCase.material, .substrateThickness = d * 1e6 /* mm -> nm */, .coating = {}});
         const auto screen = detector(screenAt({0, 0, 200}));
 
-        const auto rays = trace(Beamline{{source, foil, screen}}, device);
+        const auto rays = trace(beamlineOf({source, foil, screen}), device);
         const auto hits = eventsAt(rays, 2);
         ASSERT_EQ(hits.size(), 10u) << "at " << theta << " rad";
 
@@ -380,7 +380,7 @@ TEST_P(Analytic_FoilStack, PhaseIsThatOfTheReplacedVacuum) {
     auto source = pointSource(1, energy);
     for (const bool sPolarized : {true, false}) {
         source.polarization = sPolarized ? horizontalPolarization() : verticalPolarization();
-        const auto free     = trace(Beamline{{source, detector(screenAt({0, 0, 200}))}}, GetParam());
+        const auto free     = trace(beamlineOf({source, detector(screenAt({0, 0, 200}))}), GetParam());
         const auto before   = field(free, eventsAt(free, 1).at(0));
         for (const double theta : FOIL_GRAZING) {
             const auto after = transmitted(foil, theta, energy, sPolarized, GetParam());

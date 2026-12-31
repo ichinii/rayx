@@ -43,7 +43,6 @@ TEST(Component_Coherence, ProductSource) {
     const auto spread   = LinSpaceDistribution{.couplingId = std::nullopt, .from = -1.0, .to = 1.0, .numSamples = 3};
     const auto coherent = [](const std::array<ProductDistribution, 3>& origin, const std::array<ProductDistribution, 2>& angle) {
         ProductSource source{};
-        source.globalTransform       = glm::dmat4(1.0);
         source.numRaysPerCombination = 1;
         source.rayOrigin             = origin;
         source.rayAngle              = angle;

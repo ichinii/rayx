@@ -67,7 +67,7 @@ TEST_P(Pipeline_RayCounts, PointSourceEmitsNumRaysWithPathIdsZeroToN) {
 TEST_P(Pipeline_RayCounts, ProductSourceEmitsAllCombinations) {
     const auto source = productSource(4);
     EXPECT_EQ(source.numRays(), 48);
-    const auto rays = trace(Beamline{{source, detector(screenAt({0, 0, 100}))}}, GetParam());
+    const auto rays = trace(beamlineOf({source, detector(screenAt({0, 0, 100}))}), GetParam());
     int emitted     = 0;
     for (const auto t : rays.eventType) emitted += t == EventType::Emitted;
     EXPECT_EQ(emitted, 48);
@@ -80,7 +80,7 @@ TEST_P(Pipeline_RayCounts, ProductSourceEmitsAllCombinations) {
  */
 TEST_P(Pipeline_RayCounts, ProductSourceEmitsEachCombinationNumRaysPerCombinationTimes) {
     const int perCombination = 3;
-    const auto rays          = trace(Beamline{{productSource(perCombination), detector(screenAt({0, 0, 100}))}}, GetParam());
+    const auto rays          = trace(beamlineOf({productSource(perCombination), detector(screenAt({0, 0, 100}))}), GetParam());
     std::map<std::tuple<double, double, double>, int> counts;
     for (const int i : eventsAt(rays, 0)) {
         const double psi = -std::asin(rays.directionY[i]);
@@ -157,7 +157,7 @@ TEST_P(Pipeline_Events, EventsOfAPathAreOrderedAndSequential) {
  *  position on the detector surface, which lies in the local xz plane (y = 0, within 1e-9 mm).
  */
 TEST_P(Pipeline_Events, ObjectIdIsTheBeamlineIndex) {
-    const auto rays = trace(Beamline{{lineSource(100), detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 250}))}}, GetParam());
+    const auto rays = trace(beamlineOf({lineSource(100), detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 250}))}), GetParam());
     EXPECT_EQ(eventsAt(rays, 0).size(), 100u);
     EXPECT_EQ(eventsAt(rays, 1).size(), 100u);
     EXPECT_EQ(eventsAt(rays, 2).size(), 100u);
@@ -172,7 +172,7 @@ INSTANTIATE_TEST_SUITE_P(, Pipeline_Events, testing::ValuesIn(backends()), backe
 class Pipeline_RecordMask : public testing::TestWithParam<DeviceType> {};
 
 /**
- *  objectRecordMask only decides what is written, not what is traced: with the mirror unrecorded there are no events
+ *  recordedObjects only decides what is written, not what is traced: with the mirror unrecorded there are no events
  *  at it, and the events at the source and the detector are those of the full trace. Since it is not documented
  *  whether path_event_id counts unrecorded events, events are matched by (path_id, object_id) and path_event_id is
  *  not compared.
@@ -180,7 +180,7 @@ class Pipeline_RecordMask : public testing::TestWithParam<DeviceType> {};
 TEST_P(Pipeline_RecordMask, UnrecordedObjectHasNoEventsOthersUnaffected) {
     const auto beamline = randomBeamline(randomPointSource(300));
     const auto full     = trace(beamline, GetParam(), {.seed = 11});
-    const auto masked   = trace(beamline, GetParam(), {.seed = 11, .objectRecordMask = {true, false, true}});
+    const auto masked   = trace(beamline, GetParam(), {.seed = 11, .recordedObjects = {{"o0", "o2"}}});
     ASSERT_TRUE(masked.isValid());
     EXPECT_TRUE(eventsAt(masked, 1).empty());
 
@@ -208,7 +208,7 @@ TEST_P(Pipeline_RecordMask, UnrecordedObjectHasNoEventsOthersUnaffected) {
 TEST_P(Pipeline_RecordMask, UnrecordedSourceHasNoEmissionEvents) {
     const auto beamline = randomBeamline(randomPointSource(200));
     const auto full     = trace(beamline, GetParam(), {.seed = 12});
-    const auto masked   = trace(beamline, GetParam(), {.seed = 12, .objectRecordMask = {false, true, true}});
+    const auto masked   = trace(beamline, GetParam(), {.seed = 12, .recordedObjects = {{"o1", "o2"}}});
     EXPECT_TRUE(eventsAt(masked, 0).empty());
     EXPECT_EQ(eventsAt(masked, 1).size(), eventsAt(full, 1).size());
     EXPECT_EQ(eventsAt(masked, 2).size(), eventsAt(full, 2).size());
@@ -216,13 +216,12 @@ TEST_P(Pipeline_RecordMask, UnrecordedSourceHasNoEmissionEvents) {
 }
 
 /**
- *  An empty object mask records every object (TraceParams::objectRecordMask): the same events as a mask with one true
- *  per object.
+ *  Without recordedObjects every object is recorded (TraceParams::recordedObjects): the same events as with all of them named.
  */
-TEST_P(Pipeline_RecordMask, EmptyMaskRecordsEveryObject) {
+TEST_P(Pipeline_RecordMask, NoSelectionRecordsEveryObject) {
     const auto beamline = randomBeamline(randomPointSource(200));
-    const auto all      = trace(beamline, GetParam(), {.seed = 13, .objectRecordMask = {true, true, true}});
-    const auto empty    = trace(beamline, GetParam(), {.seed = 13, .objectRecordMask = {}});
+    const auto all      = trace(beamline, GetParam(), {.seed = 13, .recordedObjects = {{"o0", "o1", "o2"}}});
+    const auto empty    = trace(beamline, GetParam(), {.seed = 13});
     ASSERT_EQ(empty.size(), all.size());
     for (int object = 0; object < 3; ++object) EXPECT_EQ(eventsAt(empty, object).size(), eventsAt(all, object).size());
     EXPECT_EQ(empty.positionX, all.positionX);
@@ -230,10 +229,10 @@ TEST_P(Pipeline_RecordMask, EmptyMaskRecordsEveryObject) {
 }
 
 /**
- *  Nothing recorded, nothing returned: an all false object mask gives an empty, valid result.
+ *  Nothing recorded, nothing returned: an empty list of objects gives an empty, valid result.
  */
 TEST_P(Pipeline_RecordMask, NoObjectRecordedGivesEmptyResult) {
-    const auto rays = trace(randomBeamline(randomPointSource(100)), GetParam(), {.objectRecordMask = {false, false, false}});
+    const auto rays = trace(randomBeamline(randomPointSource(100)), GetParam(), {.recordedObjects = std::vector<std::string>{}});
     EXPECT_EQ(rays.size(), 0);
     EXPECT_TRUE(rays.isValid());
 }
@@ -280,7 +279,7 @@ class Pipeline_Sequential : public testing::TestWithParam<DeviceType> {};
  */
 TEST_P(Pipeline_Sequential, RayMissingAnElementEndsThere) {
     const int n     = 400;
-    const auto rays = trace(Beamline{{lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, 200}))}},
+    const auto rays = trace(beamlineOf({lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, 200}))}),
                             GetParam(), {.seed = 14});
     std::map<int32_t, double> startX;
     for (const int i : eventsAt(rays, 0)) startX[rays.pathId[i]] = rays.positionX[i];
@@ -308,7 +307,7 @@ TEST_P(Pipeline_Sequential, RayMissingAnElementEndsThere) {
 TEST_P(Pipeline_Sequential, SlitAbsorbsRaysOutsideTheOpening) {
     const int n      = 400;
     const auto slit  = surface(screenAt({0, 0, 100}), SlitBehavior{RectArea{2.0, 2.0}, std::nullopt});
-    const auto rays  = trace(Beamline{{lineSource(n), slit, detector(screenAt({0, 0, 200}))}}, GetParam(), {.seed = 15});
+    const auto rays  = trace(beamlineOf({lineSource(n), slit, detector(screenAt({0, 0, 200}))}), GetParam(), {.seed = 15});
     const auto paths = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n);
     int inside = 0, outside = 0;
@@ -339,7 +338,7 @@ TEST_P(Pipeline_Sequential, SlitAbsorbsRaysOutsideTheOpening) {
 TEST_P(Pipeline_Sequential, SlitBeamstopAbsorbsRaysInsideIt) {
     const int n      = 400;
     const auto slit  = surface(screenAt({0, 0, 100}), SlitBehavior{RectArea{4.0, 4.0}, DiffractiveArea{RectArea{1.0, 1.0}}});
-    const auto rays  = trace(Beamline{{lineSource(n), slit, detector(screenAt({0, 0, 200}))}}, GetParam(), {.seed = 16});
+    const auto rays  = trace(beamlineOf({lineSource(n), slit, detector(screenAt({0, 0, 200}))}), GetParam(), {.seed = 16});
     const auto paths = eventsByPath(rays);
     int stopped = 0, passed = 0;
     for (const auto& [path, events] : paths) {
@@ -375,7 +374,7 @@ TEST_P(Pipeline_Sequential, OrderIsThatOfTheEventsElement) {
         // right behind the grating, across the direction the rays leave in
         const auto place = screenAt({0, 10 * std::sin(0.2), 100 + 10 * std::cos(0.2)}, 0.2);
         const auto last  = absorbed ? surface(place, stop) : detector(place);
-        const auto rays  = trace(Beamline{{pointSource(10), grating, last}}, GetParam());
+        const auto rays  = trace(beamlineOf({pointSource(10), grating, last}), GetParam());
         ASSERT_EQ(rays.size(), 30);
         for (int i = 0; i < rays.size(); ++i) {
             EXPECT_EQ(rays.order[i], rays.objectId[i] == 1 ? -1 : 0) << "object " << rays.objectId[i];

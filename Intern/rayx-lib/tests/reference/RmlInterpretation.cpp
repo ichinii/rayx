@@ -241,11 +241,11 @@ void expectTransform(const glm::dmat4& actual, const glm::dmat4& expected, const
 
 enum class BehaviorCheck { Full, KindOnly };
 
-void expectElement(const Object& object, const SurfaceElement& expected, const std::string& at,
-                   const BehaviorCheck behaviorCheck = BehaviorCheck::Full) {
-    const auto* element = std::get_if<SurfaceElement>(&object);
+void expectElement(const Child& child, const Child& expectedChild, const std::string& at, const BehaviorCheck behaviorCheck = BehaviorCheck::Full) {
+    const auto* element  = std::get_if<SurfaceElement>(&child.object);
+    const auto& expected = std::get<SurfaceElement>(expectedChild.object);
     ASSERT_NE(element, nullptr) << at << " is not a surface element";
-    expectTransform(element->globalTransform, expected.globalTransform, at + ".globalTransform");
+    expectTransform(globalTransform(child), globalTransform(expectedChild), at + "'s transform");
     expectSame(element->area, expected.area, at + ".area");
     expectSame(element->curvature, expected.curvature, at + ".curvature");
     expectSame(element->slopeError, expected.slopeError, at + ".slopeError");
@@ -253,10 +253,6 @@ void expectElement(const Object& object, const SurfaceElement& expected, const s
         expectSame(element->behavior, expected.behavior, at + ".behavior");
     else
         EXPECT_EQ(element->behavior.index(), expected.behavior.index()) << at << ".behavior is another kind of behavior";
-}
-
-const glm::dmat4& sourceTransform(const Object& object) {
-    return std::visit([](const auto& o) -> const glm::dmat4& { return o.globalTransform; }, object);
 }
 
 //////////////////////////////////////////////////////////////
@@ -291,11 +287,11 @@ glm::dmat4 rayUiFrame(const glm::dvec3 position, const glm::dvec3 x, const glm::
 /// Ray-UI's world* frame of an image plane, slit or foil, turned to rayx's: columns (X, -Z, Y)
 glm::dmat4 beamFrame(const glm::dvec3 position, const glm::dvec3 x, const glm::dvec3 y, const glm::dvec3 z) { return rayUiFrame(position, x, -z, y); }
 
-SurfaceElement element(const glm::dmat4& transform, Area area, Curvature curvature, Behavior behavior) {
+Child element(const glm::dmat4& transform, Area area, Curvature curvature, Behavior behavior) {
     return surface(transform, std::move(behavior), std::move(curvature), std::move(area));
 }
 
-SurfaceElement imagePlane(const glm::dmat4& transform) { return element(transform, UnlimitedArea{}, FlatCurvature{}, DetectorBehavior{}); }
+Child imagePlane(const glm::dmat4& transform) { return element(transform, UnlimitedArea{}, FlatCurvature{}, DetectorBehavior{}); }
 
 /// Ray-UI's "100%" reflectivity
 MirrorBehavior idealMirror() { return MirrorBehavior{materials::IdealConductor, {}}; }
@@ -349,7 +345,7 @@ LoggedImport importText(const std::string& text, const std::string& name) {
 template <typename T>
 std::optional<T> behaviorAt(const Beamline& beamline, const size_t index) {
     if (index >= beamline.objects.size()) return std::nullopt;
-    const auto* element = std::get_if<SurfaceElement>(&beamline.objects[index]);
+    const auto* element = std::get_if<SurfaceElement>(&beamline.objects[index].object);
     if (element == nullptr) return std::nullopt;
     const auto* behavior = std::get_if<T>(&element->behavior);
     if (behavior == nullptr) return std::nullopt;
@@ -376,7 +372,7 @@ std::string distinctLayers(const std::string& roughness0, const std::string& rou
 int rayxOrderSign() {
     constexpr double alpha = 0.2;
     const auto grating     = surface(mirrorAt({0, 0, 100}, alpha), GratingBehavior{.diffractionOrder = 1, .lineDensity = 1000, .vls = {}});
-    const auto rays        = trace(Beamline{{pointSource(1, 100.0), grating}}, backends().front());
+    const auto rays        = trace(beamlineOf({pointSource(1, 100.0), grating}), backends().front());
     const auto hits        = eventsAt(rays, 1);
     if (hits.size() != 1) throw std::runtime_error("the grating probe ray did not hit the grating");
     return rays.directionZ[hits[0]] > std::cos(alpha) ? 1 : -1;
@@ -468,8 +464,8 @@ std::string withoutRoughnessSkips(const std::string& log) {
 /// a 40 degree plane mirror 10 m behind a matrix source, rectangle 50 x 200 mm, 100% reflectivity
 TEST(Reference_RmlImport, PlaneMirror) {
     IMPORT_OR_RETURN(beamline, "PlaneMirror.rml", 2);
-    ASSERT_TRUE(isSource(beamline.objects[0]));
-    expectTransform(sourceTransform(beamline.objects[0]), glm::dmat4(1.0), "source.globalTransform");
+    ASSERT_TRUE(isSource(beamline.objects[0].object));
+    expectTransform(globalTransform(beamline.objects[0]), glm::dmat4(1.0), "the source's transform");
     expectElement(beamline.objects[1], element(mirrorAt({0, 0, 10000}, 40 * DEG), RectArea{50, 200}, FlatCurvature{}, idealMirror()), "mirror",
                   BehaviorCheck::KindOnly);
 }
@@ -489,7 +485,7 @@ TEST(Reference_RmlImport, AzimuthalAngle) {
 
     // the same from the world* values Ray-UI wrote into the file
     expectTransform(
-        std::get<SurfaceElement>(beamline.objects[2]).globalTransform,
+        globalTransform(beamline.objects[2]),
         beamFrame({-44.642586970855817, 339.09411358656831, 10939.692620785909}, {0.99897253794230401, 0.0078043491504134225, 0.044642586970855817},
                   {0.0078043491504134225, 0.94072008284360431, -0.33909411358656832},
                   {-0.044642586970855817, 0.33909411358656832, 0.93969262078590832}),
@@ -500,13 +496,42 @@ TEST(Reference_RmlImport, AzimuthalAngle) {
 TEST(Reference_RmlImport, Misalignment) {
     IMPORT_OR_RETURN(beamline, "PlaneMirrorMis.rml", 3);
     expectTransform(
-        std::get<SurfaceElement>(beamline.objects[1]).globalTransform,
+        globalTransform(beamline.objects[1]),
         rayUiFrame({1.0000064779767543, 2.4905666298342277, 10002.607118122825}, {0.99999350001304166, 0.0026071167947650411, -0.0024905569026448617},
                    {-0.0029979940106710521, 0.98497648268928562, -0.17266250484964957},
                    {0.0020029886616849358, 0.17266884922029721, 0.98497789647552969}),
         "misaligned mirror");
     expectElement(beamline.objects[2], imagePlane(screenAt({0, 1000 * std::sin(20 * DEG), 10000 + 1000 * std::cos(20 * DEG)}, 20 * DEG)),
                   "image plane");
+}
+
+/**
+ *  The misalignment is kept apart, so the planned mirror is where grazingIncAngle and distancePreceding put it: at 7 degrees, 10 m from the
+ *  source. The file has errors of 1, 2 and 3 mm, and of 4, 5 and 6 mrad. Ray-UI turns the mirror by them about x, y and z, each by the right
+ *  hand rule, against which a pitch is, and then shifts it along its turned axes. The other order puts the planned mirror 7e-3 mm off
+ */
+TEST(Reference_RmlImport, MisalignmentIsNotPlanned) {
+    IMPORT_OR_RETURN(beamline, "pm_ell_ip_200mirrormis.rml", 4);
+    const auto& mirror = beamline.objects[1];
+    expectTransform(globalTransform(mirror, false), mirrorAt({0, 0, 10000}, 7 * DEG), "planned mirror");
+    EXPECT_NEAR(mirror.misalignment.pitch, -4e-3, 1e-12);
+    EXPECT_NEAR(mirror.misalignment.yaw, 5e-3, 1e-12);
+    EXPECT_NEAR(mirror.misalignment.roll, 6e-3, 1e-12);
+    EXPECT_NEAR(glm::length(mirror.misalignment.position), std::sqrt(14.0), 1e-9);
+
+    // the planned beam hits every element in its middle, the actual one does not
+    const auto planned = traceBeam(beamline), actual = traceBeam(beamline, {.actual = true});
+    ASSERT_EQ(planned.hits.size(), 3u);
+    for (const auto& hit : planned.hits) EXPECT_NEAR(std::hypot(hit.coordinates.hitX, hit.coordinates.hitZ), 0, 1e-8) << hit.name;
+    for (const auto& hit : actual.hits) EXPECT_GT(std::hypot(hit.coordinates.hitX, hit.coordinates.hitZ), 1) << hit.name;
+}
+
+/// names are made fit for rayx, and told apart
+TEST(Reference_RmlImport, Names) {
+    IMPORT_OR_RETURN(beamline, "PlaneMirrorMis.rml", 3);
+    std::vector<std::string> names;
+    for (const auto& child : beamline.objects) names.push_back(child.name);
+    EXPECT_EQ(names, (std::vector<std::string>{"matrix_source", "planemirrormis", "imageplane"}));
 }
 
 /**
@@ -545,7 +570,7 @@ Curvature curvatureWith(const std::string& file, const std::vector<std::pair<std
     }
     const auto path = std::filesystem::path(testing::TempDir()) / "rayx-reference-curvature.rml";
     std::ofstream(path) << text;
-    return std::get<SurfaceElement>(importRml(path).objects.at(1)).curvature;
+    return std::get<SurfaceElement>(importRml(path).objects.at(1).object).curvature;
 }
 
 }  // namespace
@@ -610,7 +635,7 @@ TEST(Reference_RmlImport, MirrorCurvatures) {
     {
         // only the curvature: Ray-UI's paraboloid frame is not tilted by the grazing angle (worldZ = (0, 0, 1) at 10 degrees)
         IMPORT_OR_RETURN(beamline, "paraboloid_matrix_IP.rml", 3);
-        const auto* paraboloid = std::get_if<SurfaceElement>(&beamline.objects[1]);
+        const auto* paraboloid = std::get_if<SurfaceElement>(&beamline.objects[1].object);
         ASSERT_NE(paraboloid, nullptr);
         // parameter_P_type 1, "focusing"
         expectSame(paraboloid->curvature, Curvature{ParaboloidArm{.focusArmLength = 11010, .grazingAngle = 10 * DEG, .focus = ParabolaFocus::Image}},
@@ -872,9 +897,10 @@ TEST(Reference_RmlImport, NonzeroRoughnessIsSkipped) {
         EXPECT_EQ(withoutRoughnessSkips(rough.log), plain.log) << "apart from the skipped roughnesses the import must report the same";
 
         ASSERT_EQ(rough.beamline.objects.size(), plain.beamline.objects.size());
-        ASSERT_TRUE(isSurfaceElement(rough.beamline.objects[c.object]) && isSurfaceElement(plain.beamline.objects[c.object]));
-        expectSame(std::get<SurfaceElement>(rough.beamline.objects[c.object]).behavior,
-                   std::get<SurfaceElement>(plain.beamline.objects[c.object]).behavior, "behavior: a skipped roughness does not reach the model");
+        ASSERT_TRUE(isSurfaceElement(rough.beamline.objects[c.object].object) && isSurfaceElement(plain.beamline.objects[c.object].object));
+        expectSame(std::get<SurfaceElement>(rough.beamline.objects[c.object].object).behavior,
+                   std::get<SurfaceElement>(plain.beamline.objects[c.object].object).behavior,
+                   "behavior: a skipped roughness does not reach the model");
     }
 }
 
@@ -905,11 +931,11 @@ TEST(Reference_RmlImport, GroupTransform) {
  */
 TEST(Reference_RmlImport, GroupTransformRounded) {
     IMPORT_OR_RETURN(beamline, "groupTransform2.rml", 2);
-    const auto* plane = std::get_if<SurfaceElement>(&beamline.objects[1]);
+    const auto* plane = std::get_if<SurfaceElement>(&beamline.objects[1].object);
     ASSERT_NE(plane, nullptr);
     const glm::dvec3 y(0, 0.985, -0.174), z(0, 0.174, 0.985);
-    expectTransform(plane->globalTransform, beamFrame(glm::dvec3(42, 2, 4) + 1000.0 * z, {1, 0, 0}, y, z), "image plane", 1e-3, 1.0);
-    const glm::dmat3 r(plane->globalTransform);
+    expectTransform(globalTransform(beamline.objects[1]), beamFrame(glm::dvec3(42, 2, 4) + 1000.0 * z, {1, 0, 0}, y, z), "image plane", 1e-3, 1.0);
+    const glm::dmat3 r(globalTransform(beamline.objects[1]));
     const glm::dmat3 shouldBeIdentity = glm::transpose(r) * r;
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j) EXPECT_NEAR(shouldBeIdentity[i][j], i == j ? 1.0 : 0.0, 1e-12) << "the orientation is not a rotation";
@@ -918,7 +944,7 @@ TEST(Reference_RmlImport, GroupTransformRounded) {
 /// nested groups, all at the origin unrotated: one source and four image planes 1 m along z
 TEST(Reference_RmlImport, NestedGroups) {
     IMPORT_OR_RETURN(beamline, "loadGroups.rml", 5);
-    ASSERT_TRUE(isSource(beamline.objects[0]));
+    ASSERT_TRUE(isSource(beamline.objects[0].object));
     for (int i = 1; i < 5; ++i) expectElement(beamline.objects[i], imagePlane(screenAt({0, 0, 1000})), "image plane " + std::to_string(i));
 }
 
@@ -946,19 +972,19 @@ TEST(Reference_RmlImport, SourcesComeFirst) {
         beamline = importRml(path);
     } catch (const std::exception& e) { FAIL() << "importRml threw: " << e.what(); }
     ASSERT_EQ(beamline.objects.size(), 3u);
-    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[0]) || std::holds_alternative<ProductSource>(beamline.objects[0]));
-    ASSERT_TRUE(isSurfaceElement(beamline.objects[1]));
-    EXPECT_TRUE(std::holds_alternative<MirrorBehavior>(std::get<SurfaceElement>(beamline.objects[1]).behavior));
-    ASSERT_TRUE(isSurfaceElement(beamline.objects[2]));
-    EXPECT_TRUE(std::holds_alternative<DetectorBehavior>(std::get<SurfaceElement>(beamline.objects[2]).behavior));
+    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[0].object) || std::holds_alternative<ProductSource>(beamline.objects[0].object));
+    ASSERT_TRUE(isSurfaceElement(beamline.objects[1].object));
+    EXPECT_TRUE(std::holds_alternative<MirrorBehavior>(std::get<SurfaceElement>(beamline.objects[1].object).behavior));
+    ASSERT_TRUE(isSurfaceElement(beamline.objects[2].object));
+    EXPECT_TRUE(std::holds_alternative<DetectorBehavior>(std::get<SurfaceElement>(beamline.objects[2].object).behavior));
 }
 
 /// two sources, both first, in file order: a dipole, a point source, then the image plane
 TEST(Reference_RmlImport, TwoSources) {
     IMPORT_OR_RETURN(beamline, "twoSourcesTest.rml", 3);
-    EXPECT_TRUE(std::holds_alternative<DipoleSource>(beamline.objects[0]));
-    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[1]));
-    EXPECT_TRUE(isSurfaceElement(beamline.objects[2]));
+    EXPECT_TRUE(std::holds_alternative<DipoleSource>(beamline.objects[0].object));
+    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[1].object));
+    EXPECT_TRUE(isSurfaceElement(beamline.objects[2].object));
 }
 
 /**
@@ -969,9 +995,9 @@ TEST(Reference_RmlImport, TwoSources) {
  */
 TEST(Reference_RmlImport, PointSource) {
     IMPORT_OR_RETURN(beamline, "PointSourceHardEdge.rml", static_cast<int>(rmlObjects(input("PointSourceHardEdge.rml")).size()));
-    const auto* source = std::get_if<PointSource>(&beamline.objects[0]);
+    const auto* source = std::get_if<PointSource>(&beamline.objects[0].object);
     ASSERT_NE(source, nullptr) << "a Ray-UI point source is a PointSource";
-    expectTransform(source->globalTransform, glm::dmat4(1.0), "source.globalTransform");
+    expectTransform(globalTransform(beamline.objects[0]), glm::dmat4(1.0), "the source's transform");
     EXPECT_EQ(source->numRays, 200);
     expectSame(source->originShiftAlongDirection, 0.0, "originShiftAlongDirection");
     expectSame(source->rayOrigin[0], Distribution{UniformDistribution{0, 0.065}}, "rayOrigin x");
@@ -986,7 +1012,7 @@ TEST(Reference_RmlImport, PointSource) {
 /// a point source without width or divergence is fixed in everything
 TEST(Reference_RmlImport, PointSourceWithoutSpread) {
     IMPORT_OR_RETURN(beamline, "Ellipsoid_MB.rml", 3);
-    const auto* source = std::get_if<PointSource>(&beamline.objects[0]);
+    const auto* source = std::get_if<PointSource>(&beamline.objects[0].object);
     ASSERT_NE(source, nullptr);
     EXPECT_EQ(source->numRays, 200);
     for (int i = 0; i < 3; ++i) expectSame(source->rayOrigin[i], Distribution{0.0}, "rayOrigin " + std::to_string(i));
@@ -1013,7 +1039,7 @@ TEST(Reference_RmlImport, MatrixSourceEmits) {
             continue;
         }
         ASSERT_FALSE(beamline.objects.empty());
-        const auto rays = trace(Beamline{{beamline.objects[0]}}, backends().front());
+        const auto rays = trace(beamlineOf({beamline.objects[0]}), backends().front());
         const int n     = static_cast<int>(std::floor(std::sqrt(static_cast<double>(params.numberRays)) + 1e-9));
         EXPECT_EQ(rays.size(), n * n) << "one emission event per ray";
 

@@ -25,7 +25,7 @@ Rays traceBareMirror(const Material& substrate, const std::vector<double>& grazi
                      const LocalElectricField polarization, const DeviceType device) {
     const auto source = productSource({0.0}, grazing, energies, polarization);
     const auto mirror = surface(horizontalAt({0, -1, 0}), MirrorBehavior{substrate, {}});
-    return trace(Beamline{{source, mirror}}, device);
+    return trace(beamlineOf({source, mirror}), device);
 }
 
 struct MaterialCase {
@@ -179,7 +179,7 @@ TEST_P(Analytic_ConstantRefractiveIndex, LayerOnIdealConductor) {
     const auto mirror =
         surface(horizontalAt({0, -1, 0}),
                 MirrorBehavior{.substrate = materials::IdealConductor, .coating = {{.material = ConstantRefractiveIndex{n}, .thickness = d * 1e6}}});
-    const auto rays = trace(Beamline{{source, mirror}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror}), GetParam());
 
     const auto emitted = emissionEventByPath(rays);
     const auto hits    = eventsAt(rays, 1);

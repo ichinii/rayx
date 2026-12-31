@@ -4,14 +4,18 @@
 #include <fstream>
 #include <iterator>
 #include <rapidxml.hpp>
+#include <set>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Io/Logging.h"
 #include "rayx/detail/Io/Rml/RmlReader.h"
 #include "rayx/detail/Io/Rml/RmlTranslate.h"
+#include "rayx/detail/Model/Pose.h"
+#include "rayx/detail/Model/model_api_to_ir.h"
 
 namespace rayx {
 
@@ -21,10 +25,46 @@ using detail::rml::ObjectReader;
 
 struct ImportState {
     std::filesystem::path file;
-    std::vector<model_api::Object> sources;
-    std::vector<model_api::Object> elements;
+    std::vector<model_api::Child> sources;
+    std::vector<model_api::Child> elements;
+    std::set<std::string> names;
     int skippedObjects = 0;
 };
+
+/// a name for the object that rayx accepts, as close as it gets: "Plane Mirror" becomes plane_mirror, and the second one plane_mirror_2
+std::string uniqueName(ImportState& state, const ObjectReader& reader) {
+    std::string name;
+    for (const char c : reader.name().empty() ? reader.type() : reader.name()) {
+        const char lower = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+        if (detail::isValidName({&lower, 1}) && lower != '_')
+            name += lower;
+        else if (!name.empty() && name.back() != '_')
+            name += '_';
+    }
+    while (!name.empty() && name.back() == '_') name.pop_back();
+    if (name.empty()) name = "object";
+
+    auto result = name;
+    for (int i = 2; !state.names.insert(result).second; ++i) result = name + "_" + std::to_string(i);
+    if (result != reader.name()) RAYX_VERB << "RAY-UI import: " << reader.describe() << " is now named '" << result << "'";
+    return result;
+}
+
+/// `object` where the file has it, its misalignment apart
+model_api::Child place(ImportState& state, ObjectReader& reader, const glm::dmat4& parentTransform, model_api::Object object) {
+    const auto world        = parentTransform * detail::rml::readPlacement(reader);
+    const auto misalignment = detail::rml::readMisalignment(reader);
+    const auto frame        = detail::rml::frameInRayUi(reader);
+
+    auto child = model_api::Child{.name = uniqueName(state, reader), .object = std::move(object)};
+    if (misalignment == glm::dmat4(1.0)) {
+        child.pose = model_api::toPose(world * frame);
+    } else {
+        child.pose         = model_api::toPose(world * glm::inverse(misalignment) * frame);
+        child.misalignment = model_api::toPose(glm::inverse(frame) * misalignment * frame);
+    }
+    return child;
+}
 
 std::string attributeOr(const rapidxml::xml_node<>* node, const char* name, const char* fallback) {
     const auto* attr = node->first_attribute(name);
@@ -39,8 +79,8 @@ void importObject(ImportState& state, const rapidxml::xml_node<>* node, const gl
     auto reader = ObjectReader(node, name, std::string(typeAttr->value(), typeAttr->value_size()), state.file);
 
     bool skipped = false;
-    if (auto source = detail::rml::translateSource(reader, parentTransform, skipped)) {
-        state.sources.push_back(std::move(*source));
+    if (auto source = detail::rml::translateSource(reader, skipped)) {
+        state.sources.push_back(place(state, reader, parentTransform, std::move(*source)));
         reader.reportUnused();
         return;
     }
@@ -49,8 +89,8 @@ void importObject(ImportState& state, const rapidxml::xml_node<>* node, const gl
         return;
     }
 
-    if (auto element = detail::rml::translateElement(reader, parentTransform, skipped)) {
-        state.elements.push_back(std::move(*element));
+    if (auto element = detail::rml::translateElement(reader, skipped)) {
+        state.elements.push_back(place(state, reader, parentTransform, std::move(*element)));
         reader.reportUnused();
         return;
     }
@@ -118,7 +158,7 @@ model_api::Beamline importRml(const std::filesystem::path& file) {
     // <version> and <ExtraData> (the drawing settings of Ray-UI's gui) carry nothing for tracing
     if (const auto* version = lab->first_node("version")) RAYX_VERB << "RAY-UI import: file version " << detail::rml::trimmedValue(version);
 
-    ImportState state{.file = file, .sources = {}, .elements = {}, .skippedObjects = 0};
+    ImportState state{.file = file, .sources = {}, .elements = {}, .names = {}, .skippedObjects = 0};
     importCollection(state, beamline, glm::dmat4(1.0));
 
     model_api::Beamline result;

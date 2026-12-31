@@ -41,13 +41,15 @@ correctness).
 
 - Units: lengths in mm, angles in rad, photon energies in eV. Exception: the thicknesses of coating layers and
   foils are in nm.
-- Coordinates are right-handed: the beam travels along +z, y is up, so x points to the left looking downstream.
+- Coordinates are right-handed: the beam travels along +z, y is up, and x points to the right as seen by whoever the beam
+  travels towards.
 - A source emits along its local +z. A ray's direction is built from a horizontal angle phi and a vertical angle psi:
   `(cos psi sin phi, -sin psi, cos psi cos phi)`. A source's local electric field is given in the ray's own frame:
   first component horizontal (the direction phi grows in), second vertical.
 - An element's surface lies in its local xz plane, its normal along local +y. A ray arriving at grazing angle theta
   travels along local `(0, -sin theta, cos theta)`; a mirror reflects it to `(0, sin theta, cos theta)`.
-- `globalTransform` maps an object's local frame to the global one.
+- An object is at `pose * offset * misalignment` of its `Child`; `globalTransform` gives the matrix from its local frame to
+  the global one.
 - Events at a source are recorded in the source's frame, events at an element in that element's frame.
 - Sequential tracing: one source, at index 0 of the beamline's objects; the elements are visited in the order they
   are listed, each at most once. Event 0 of a ray is its emission at the source (`EventType::Emitted`), then one event

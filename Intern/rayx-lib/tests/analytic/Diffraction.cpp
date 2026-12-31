@@ -44,7 +44,7 @@ TEST_P(Analytic_Diffraction, CircularOpeningFollowsTheAiryPattern) {
     const double unit = wavelength(energy) / diameter;
 
     const auto slit = surface(screenAt({0, 0, 100}), SlitBehavior{EllipseArea{diameter, diameter}, std::nullopt});
-    const auto rays = trace(Beamline{{pointSource(100000, energy), slit}}, GetParam());
+    const auto rays = trace(beamlineOf({pointSource(100000, energy), slit}), GetParam());
 
     std::vector<double> angles;  // in lambda / D
     for (const int i : eventsAt(rays, 1)) {
@@ -85,7 +85,7 @@ TEST_P(Analytic_Diffraction, RectangularOpeningFollowsTheSincPattern) {
 
     for (const double grazing : {PI / 2, PI / 4, 0.1}) {
         const auto slit = surface(mirrorAt({0, 0, 100}, grazing), SlitBehavior{RectArea{width, height}, std::nullopt});
-        const auto rays = trace(Beamline{{pointSource(100000, energy), slit}}, GetParam());
+        const auto rays = trace(beamlineOf({pointSource(100000, energy), slit}), GetParam());
         const auto hits = eventsAt(rays, 1);
         ASSERT_EQ(hits.size(), 100000u);
 

@@ -6,11 +6,10 @@
  *  - Units: lengths in mm, angles in rad, photon energies in eV. Exceptions are marked where they occur: thicknesses of
  *    coating layers and foils and the crystal's lattice in nm, slope errors in arcsec, and the electron beams of the
  *    undulator and the dipole in the units of RAY-UI.
- *  - Coordinates are right-handed. The beam travels along +z, y is up, so x = cross(y, z) points to the left, looking
- *    downstream.
- *  - `globalTransform` maps an object's local frame to the global one. It must be a rigid motion: a rotation followed by
- *    a translation, with the last row (0, 0, 0, 1); a scale or shear distorts directions and normals. Moving every object
- *    of a beamline by the same rigid motion changes no result recorded in the objects' own frames.
+ *  - Coordinates are right-handed: the beam travels along +z, y is up, and x points to the right as seen by whoever the beam travels
+ *    towards.
+ *  - Where an object is stands beside it, in Child, not in it. Moving every object of a beamline by the same rigid motion changes no result
+ *    recorded in the objects' own frames.
  *  - A source emits along its local +z. A ray's direction is built from a horizontal angle phi and a vertical angle
  *    psi: (cos psi sin phi, -sin psi, cos psi cos phi).
  *  - An element's surface lies in its local xz plane with its normal along local +y. A ray arriving at grazing angle
@@ -42,6 +41,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <variant>
@@ -51,6 +51,7 @@
 #include "rayx/detail/ElectricField.h"
 #include "rayx/detail/Material/Material.h"
 #include "rayx/detail/Misc.h"
+#include "rayx/detail/Model/Pose.h"
 
 namespace rayx::model_api {
 
@@ -104,7 +105,7 @@ using DiffractiveArea = std::variant<RectArea, EllipseArea>;
  *    along the chief ray. An arm is > 0 if real and < 0 if virtual: the beam arrives converging towards a point beyond the mirror,
  *    or leaves as if it came from a point before it. Never 0.
  *  - grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2].
- *    It does not place the element, its `globalTransform` does.
+ *    It does not place the element, the pose of its Child does.
  */
 
 /// which way a surface bends at the origin
@@ -538,8 +539,6 @@ using Behavior =
 //////////////////////////////////////////////////////////////
 
 struct SurfaceElement {
-    /// maps the local frame to the global one; a rigid motion: rotation then translation, last row (0, 0, 0, 1)
-    glm::dmat4 globalTransform;
     Area area;               ///< bounds the surface; a ray outside it misses the element
     Curvature curvature;     ///< the surface's shape
     SlopeError slopeError;   ///< tilts the normal at each hit, before the behavior acts
@@ -625,9 +624,6 @@ using ProductDistribution = std::variant<double, ValuesDistribution, LinSpaceDis
  *  rays of all sources, so the same trace gives the same rays. A trace with more rays does not continue one with fewer.
  */
 struct PointSource {
-    /// maps the local frame to the global one, the source emitting along local +z; a rigid motion, as `SurfaceElement::globalTransform`
-    glm::dmat4 globalTransform;
-
     int numRays;  ///< the number of rays emitted; >= 0
     /// moves each ray's start along its own direction, after origin and direction are drawn [mm]. Negative starts the rays
     /// before their origin, so that rays of all directions pass through it at the same optical path length
@@ -642,7 +638,7 @@ struct PointSource {
 
     /// whether all rays belong to one wave of one energy: a point wave, i.e. a fixed origin, or a plane wave, i.e. fixed angles
     /// and a fixed depth, with an origin that spreads only perpendicular to the direction: along x only if phi is 0, along y
-    /// only if psi is 0. For a tilted plane wave, tilt the source by its `globalTransform`
+    /// only if psi is 0. For a tilted plane wave, tilt the source by its pose
     RAYX_API bool isCoherent() const;
 };
 
@@ -672,8 +668,6 @@ struct PointSource {
  *      }
  */
 struct ProductSource {
-    glm::dmat4 globalTransform;  ///< as `PointSource::globalTransform`
-
     int numRaysPerCombination;                     ///< how often each combination is emitted; >= 0
     double originShiftAlongDirection;              ///< as `PointSource::originShiftAlongDirection` [mm]
     std::array<ProductDistribution, 3> rayOrigin;  ///< as `PointSource::rayOrigin` [mm]
@@ -700,8 +694,6 @@ enum class UndulatorSigmaType {
 /// an undulator: a gaussian photon beam of a single energy, its size and divergence those of the undulator's own
 /// radiation and of the electron beam added in quadrature
 struct SimpleUndulatorSource {
-    glm::dmat4 globalTransform;  ///< as `PointSource::globalTransform`
-
     int numRays;                            ///< the number of rays emitted; >= 0
     UndulatorSigmaType undulatorSigmaType;  ///< the formulas for the undulator's own radiation
     double undulatorLength;                 ///< [m]; > 0
@@ -723,8 +715,6 @@ enum class ElectronEnergyOrientation { Clockwise, Counterclockwise };
 /// spectrum, the vertical angle and polarization after the radiation's angular distribution, folded with the electron
 /// beam's vertical divergence. The density of the rays follows the radiated power, and every ray has the intensity 1
 struct DipoleSource {
-    glm::dmat4 globalTransform;  ///< as `PointSource::globalTransform`
-
     int numRays;                                          ///< the number of rays emitted; >= 0
     double bendingRadius;                                 ///< [m]; > 0
     ElectronEnergyOrientation electronEnergyOrientation;  ///< the direction the electrons circulate in
@@ -797,6 +787,31 @@ constexpr bool isSource(const Object& object) {
 }
 
 /**
+ *  An object in its place, and under its name. A mirror as such is nowhere: the same one can stand in several places.
+ *
+ *  It is at `pose * offset * misalignment`. The three are kept apart because they mean different things: the plan, a deliberate deviation
+ *  from it, and a flaw. Rays of a Tracer see all three. traceBeam follows the plan, unless asked for the actual beam: so what is placed on
+ *  the beam does not move with a flaw before it.
+ */
+struct Child {
+    /// a to z, 0 to 9 and _, not empty, and unique in the beamline
+    std::string name;
+    Object object;
+    Pose pose         = {};  ///< where it is planned to be; global
+    Pose offset       = {};  ///< deliberate, such as a scan's; along the axes of the object at `pose`
+    Pose misalignment = {};  ///< a flaw; along the axes of the object at `pose * offset`
+};
+
+/// where the object is. `actual`: with its offset and misalignment
+RAYX_API glm::dmat4 globalTransform(const Child& child, bool actual = true);
+
+/// where Beamline::add puts an object. At most one of them; none: at the end
+struct AddParams {
+    std::optional<std::string> after{};  ///< right behind the object of this name
+    std::optional<int> index{};          ///< before the object that has this index now
+};
+
+/**
  *  A material's energy range: its refractive index is known only within the energy range of its table in Data/nff; a
  *  compound's range is the one all its elements share. A constant refractive index holds at any energy. "Within every material's
  *  energy range" means within the range shared by every material of the beamline: the substrate and every coating layer
@@ -806,7 +821,15 @@ struct Beamline {
     /// the sources and elements. must not be empty.
     /// - Sequential tracing: in the order the rays visit them, exactly one source, at index 0, and no other source.
     /// - Non-sequential tracing: in any order, any number of sources
-    std::vector<Object> objects;
+    std::vector<Child> objects;
+
+    /// adds an object. Throws InvalidInputError if the name is invalid or taken, and if there is no `after`. The reference holds until the
+    /// next one is added
+    RAYX_API Child& add(std::string name, Object object, const Pose& pose = {}, const AddParams& params = {});
+
+    /// the object of this name. Throws InvalidInputError if there is none
+    RAYX_API Child& operator[](std::string_view name);
+    RAYX_API const Child& operator[](std::string_view name) const;
 };
 
 }  // namespace rayx::model_api

@@ -68,17 +68,16 @@ struct World {
                                               .yaw      = uniform(-3, 3)});
         auto source            = pointSource(NUM_RAYS, energy);
         source.rayOrigin       = {UniformDistribution{0, width}, UniformDistribution{0, height}, 0.0};
-        source.globalTransform = frame;
-        beamline.objects.emplace_back(source);
+        append(beamline, placed(frame, source));
     }
 
     double uniform(const double a, const double b) { return std::uniform_real_distribution<double>(a, b)(rng); }
 
     /// adds `e`, placed relative to the beam's start. The transform goes through a Pose, so equal poses give transforms equal up to round-off
     int add(SurfaceElement e, const Pose& pose, const bool again = false) {
-        e.globalTransform = frame * toTransform(pose);
-        if (again) e.globalTransform = toTransform(toPose(e.globalTransform));
-        beamline.objects.emplace_back(std::move(e));
+        auto transform = frame * toTransform(pose);
+        if (again) transform = toTransform(toPose(transform));
+        append(beamline, placed(transform, std::move(e)));
         return static_cast<int>(beamline.objects.size()) - 1;
     }
 };
@@ -104,10 +103,9 @@ TEST_P(Pipeline_SamePlace, DetectorsInOnePlane) {
         const double z     = w.uniform(10, 1e4);
         const double pitch = w.uniform(0.1, 1.5);
         for (int n = 0; n < 2 + i % 5; ++n) {
-            auto detector            = screen(RectArea{200, 400});
-            const Pose inPlane       = {.position = {w.uniform(-5, 5), 0, w.uniform(-5, 5)}, .yaw = w.uniform(-3, 3)};
-            detector.globalTransform = w.frame * toTransform({.position = {0, 0, z}, .pitch = pitch}) * toTransform(inPlane);
-            w.beamline.objects.emplace_back(detector);
+            const Pose inPlane = {.position = {w.uniform(-5, 5), 0, w.uniform(-5, 5)}, .yaw = w.uniform(-3, 3)};
+            const auto plane   = w.frame * toTransform({.position = {0, 0, z}, .pitch = pitch});
+            append(w.beamline, placed(plane * toTransform(inPlane), screen(RectArea{200, 400})));
             all.push_back(n + 1);
         }
         const Routes expected{{all, NUM_RAYS}};
@@ -276,7 +274,7 @@ TEST_P(Pipeline_SamePlace, BeamAgrees) {
         w.add(losslessMirror(), facingUp(grazing), true);
         const auto routes = routesOf(w.beamline, GetParam(), false);
         EXPECT_EQ(routes, (Routes{{{2, 3}, NUM_RAYS}})) << "world " << i << ": " << print(routes);
-        EXPECT_EQ(idsOf(traceBeam(w.beamline)), (Route{2, 3})) << "world " << i;
+        EXPECT_EQ(namesOf(traceBeam(w.beamline)), (std::vector<std::string>{"o2", "o3"})) << "world " << i;
     }
 }
 

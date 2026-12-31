@@ -64,8 +64,8 @@ Beamline importOrThrow(const std::string& file) { return importRml(input(file));
 /// the imported source of `file`, set to emit `numRays` rays; fails the test if it has no randomly sampled source
 Object sourceWithRays(const std::string& file, const int numRays) {
     const auto beamline = importOrThrow(file);
-    if (beamline.objects.empty() || !isSource(beamline.objects[0])) throw std::runtime_error(file + ": no source imported");
-    auto source = beamline.objects[0];
+    if (beamline.objects.empty() || !isSource(beamline.objects[0].object)) throw std::runtime_error(file + ": no source imported");
+    auto source = beamline.objects[0].object;
     if (auto* p = std::get_if<PointSource>(&source))
         p->numRays = numRays;
     else if (auto* d = std::get_if<DipoleSource>(&source))
@@ -79,7 +79,7 @@ Object sourceWithRays(const std::string& file, const int numRays) {
 Rays emit(const Object& source, const uint64_t seed = 1) {
     TraceOptions options;
     options.seed = seed;
-    return trace(Beamline{{source}}, backends().front(), options);
+    return trace(beamlineOf({source}), backends().front(), options);
 }
 
 std::vector<double> energiesOf(const std::string& file, const int numRays = SAMPLES) {
@@ -141,10 +141,10 @@ void expectUniform(const std::vector<double>& energies, const double lo, const d
 TEST(Reference_RmlSources, MovedSourceEmitsInItsOwnFrame) {
     auto beamline = importOrThrow("MatrixSourceMoved.rml");
     ASSERT_EQ(beamline.objects.size(), 1u);
-    ASSERT_TRUE(isSource(beamline.objects[0]));
+    ASSERT_TRUE(isSource(beamline.objects[0].object));
     const glm::dvec3 sourcePosition(5, -5, 3);
     constexpr double screenZ = 100;
-    beamline.objects.push_back(detector(screenAt({0, 0, screenZ})));
+    append(beamline, detector(screenAt({0, 0, screenZ})));
 
     const auto rays    = trace(beamline, backends().front());
     const auto csv     = readRayUiExport(input("MatrixSource.csv"));

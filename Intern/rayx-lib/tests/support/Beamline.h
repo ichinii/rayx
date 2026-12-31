@@ -19,6 +19,8 @@
 #include <complex>
 #include <cstdint>
 #include <optional>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -55,7 +57,6 @@ inline LocalElectricField verticalPolarization() { return {std::complex<double>(
 /// a point source at the origin, all its distributions fixed: origin 0, angles 0, the given energy
 inline PointSource pointSource(const int numRays, const double energy = 100.0) {
     PointSource source{};
-    source.globalTransform = glm::dmat4(1.0);
     source.numRays         = numRays;
     source.rayOrigin       = {0.0, 0.0, 0.0};
     source.rayAngle        = {0.0, 0.0};
@@ -75,17 +76,40 @@ inline ToroidRadii toroid(const double meridional, const double sagittal) {
     return {std::abs(meridional), std::abs(sagittal), bendOf(meridional), bendOf(sagittal)};
 }
 
-inline SurfaceElement surface(const glm::dmat4& transform, Behavior behavior, Curvature curvature = FlatCurvature{}, Area area = UnlimitedArea{}) {
+/// an object in its place. It gets its name in the beamline
+inline Child placed(const glm::dmat4& transform, Object object) { return Child{.name = "", .object = std::move(object), .pose = toPose(transform)}; }
+
+/// a Child, or an object alone, which is then at the origin
+struct Placed {
+    Child child;
+    Placed(Child c) : child(std::move(c)) {}
+    template <typename T>
+        requires std::is_constructible_v<Object, T>
+    Placed(T object) : child(placed(glm::dmat4(1.0), std::move(object))) {}
+};
+
+/// adds an object. Without a name of its own it is called after its object id: o0, o1, ...
+inline void append(Beamline& beamline, Placed object) {
+    if (object.child.name.empty()) object.child.name = "o" + std::to_string(beamline.objects.size());
+    beamline.objects.push_back(std::move(object.child));
+}
+
+inline Beamline beamlineOf(const std::vector<Placed>& objects) {
+    Beamline beamline;
+    for (const auto& object : objects) append(beamline, object);
+    return beamline;
+}
+
+inline Child surface(const glm::dmat4& transform, Behavior behavior, Curvature curvature = FlatCurvature{}, Area area = UnlimitedArea{}) {
     SurfaceElement element{};
-    element.globalTransform = transform;
     element.area            = std::move(area);
     element.curvature       = std::move(curvature);
     element.slopeError      = SlopeError{0.0, 0.0};
     element.behavior        = std::move(behavior);
-    return element;
+    return placed(transform, std::move(element));
 }
 
-inline SurfaceElement detector(const glm::dmat4& transform, Area area = UnlimitedArea{}) {
+inline Child detector(const glm::dmat4& transform, Area area = UnlimitedArea{}) {
     return surface(transform, DetectorBehavior{}, FlatCurvature{}, std::move(area));
 }
 
@@ -95,7 +119,7 @@ struct TraceOptions {
     std::optional<int> maxBatchSize{};
     std::optional<int> maxEvents{};  ///< non-sequential only
     RayAttrMask attrRecordMask = RayAttrMask::All;
-    std::vector<bool> objectRecordMask{};  ///< empty: record every object
+    std::optional<std::vector<std::string>> recordedObjects{};
 };
 
 /// traces `beamline` on a device of type `device`
@@ -104,11 +128,11 @@ inline Rays trace(const Beamline& beamline, const DeviceType device, const Trace
     if (!options.sequential) traceMode = TraceModeNonSequential{.maxEvents = options.maxEvents};
 
     const auto params = TraceParams{
-        .seed             = options.seed,
-        .traceMode        = traceMode,
-        .objectRecordMask = options.objectRecordMask,
-        .attrRecordMask   = options.attrRecordMask,
-        .maxBatchSize     = options.maxBatchSize,
+        .seed            = options.seed,
+        .traceMode       = traceMode,
+        .recordedObjects = options.recordedObjects,
+        .attrRecordMask  = options.attrRecordMask,
+        .maxBatchSize    = options.maxBatchSize,
     };
     auto tracer = Tracer(DeviceConfig(device));
     return tracer.trace(beamline, params);

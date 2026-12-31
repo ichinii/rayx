@@ -4,9 +4,12 @@
 #include <complex>
 #include <cstdint>
 #include <ostream>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <vector>
+
+#include "rayx/detail/BuildConfig.h"
 
 namespace rayx {
 
@@ -48,7 +51,7 @@ inline std::ostream& operator<<(std::ostream& os, const EventType eventType) {
 //    snake                upper_snake          camel              pascal             type                  doc
 #define RAYX_RAY_ATTRS(X) \
     X(path_id,             PATH_ID,             pathId,            PathId,            int32_t,              "the ray: a running number over the rays of a trace, one source after another in beamline order, each source's rays in its own order") \
-    X(path_event_id,       PATH_EVENT_ID,       pathEventId,       PathEventId,       int32_t,              "counts the recorded events of a ray up from 0, without gaps. Events that TraceParams::objectRecordMask leaves out are not counted") \
+    X(path_event_id,       PATH_EVENT_ID,       pathEventId,       PathEventId,       int32_t,              "counts the recorded events of a ray up from 0, without gaps. Events at objects that TraceParams::recordedObjects leaves out are not counted") \
     X(position_x,          POSITION_X,          positionX,         PositionX,         double,               "where the event happened, in the frame of its object [mm]") \
     X(position_y,          POSITION_Y,          positionY,         PositionY,         double,               "where the event happened, in the frame of its object [mm]") \
     X(position_z,          POSITION_Z,          positionZ,         PositionZ,         double,               "where the event happened, in the frame of its object [mm]") \
@@ -61,8 +64,8 @@ inline std::ostream& operator<<(std::ostream& os, const EventType eventType) {
     X(optical_path_length, OPTICAL_PATH_LENGTH, opticalPathLength, OpticalPathLength, double,               "the distance travelled since the source [mm]") \
     X(energy,              ENERGY,              energy,            Energy,            double,               "the photon energy [eV]. The same for every event of a ray") \
     X(order,               ORDER,               order,             Order,             int32_t,              "the diffraction order at a grating or zone plate, otherwise 0") \
-    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t,              "the index in Beamline::objects of the object the event happened at; at the emission, the source") \
-    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t,              "the index in Beamline::objects of the source that emitted the ray, wherever it is among the objects") \
+    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t,              "the object the event happened at, as an index into objectNames and Beamline::objects; at the emission, the source") \
+    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t,              "the source that emitted the ray, as an index into objectNames and Beamline::objects") \
     X(event_type,          EVENT_TYPE,          eventType,         EventType,         rayx::EventType,      "what happened, see EventType") \
     X(rng_ctr,             RNG_CTR,             rngCtr,            RngCtr,            rayx::RngCtr,         "the state of the ray's random numbers, for debugging")
 // clang-format on
@@ -146,6 +149,8 @@ inline std::ostream& operator<<(std::ostream& os, const RayAttrMask mask) {
 /**
  *  The events of a trace, one column per attribute; an attribute that was not recorded has an empty column.
  *
+ *  `rays["m1"]` are the events at the object m1.
+ *
  *  The order of the events is not specified. It depends on TraceParams::maxBatchSize: select and sort events by their
  *  columns, never by their position.
  *
@@ -163,6 +168,13 @@ struct Rays {
     std::vector<type> camel;
     RAYX_RAY_ATTRS(X)
 #undef X
+
+    /// the names of the beamline's objects, in its order: event i happened at `objectNames[objectId[i]]`. Empty if not known, as from a csv file
+    std::vector<std::string> objectNames;
+
+    /// the events at the object `name`, in the order they have here. Throws InvalidInputError if there is no such object, or if OBJECT_ID is not
+    /// recorded
+    RAYX_API Rays operator[](std::string_view name) const;
 
     /// the attributes that hold data, i.e. whose column is not empty
     RayAttrMask attrMask() const {

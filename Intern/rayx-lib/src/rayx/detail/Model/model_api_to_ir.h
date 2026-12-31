@@ -9,6 +9,7 @@
 #pragma once
 
 #include <array>
+#include <string_view>
 #include <vector>
 
 #include "rayx/detail/Model/model_api.h"
@@ -30,15 +31,22 @@ struct ProductDimensions {
 ProductDimensions productDimensions(const model_api::ProductSource& source);
 
 /**
- *  lowers the api model to the intermediate representation:
+ *  lowers the api model to the intermediate representation. Checks the names, as everything recorded is found by them:
  *  - some curvatures become quadrics
  *  - materials are synthesized from the built-in nff database, see Material/Nff.h
  *  - materials become indices into the baked material set
  */
 model_ir::Beamline toIr(const model_api::Beamline& beamline);
 
-/// lowers only the objects. Their materials are indices into a set that nobody bakes: enough for where a ray goes, and it needs no data
-std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline);
+/// lowers only the objects. Their materials are indices into a set that nobody bakes: enough for where a ray goes, and it needs no data.
+/// `actual`: where they are, with their offsets and misalignments, or where they are planned to be
+std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline, bool actual);
+
+/// whether `name` can be one of an object: a to z, 0 to 9 and _, and not empty. Implemented in model_api.cpp
+bool isValidName(std::string_view name);
+
+/// throws InvalidInputError if a name is invalid or used twice. Lowering checks it. Implemented in model_api.cpp
+void checkNames(const model_api::Beamline& beamline);
 
 /// lowers one curvature, as that of an element with an area
 model_ir::Curvature toIr(const model_api::Curvature& curvature);

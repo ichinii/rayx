@@ -31,8 +31,8 @@ TEST_P(Pipeline_OriginShift, StartMovesAlongDirection) {
     source.rayAngle    = {UniformDistribution{0.0, 0.2}, UniformDistribution{0.0, 0.2}};  // wide, so that the shift is far from parallel to z
     auto shifted       = source;
     shifted.originShiftAlongDirection = shift;
-    const auto plain                  = trace(Beamline{{source, detector(screenAt({0, 0, 1000}))}}, GetParam(), {.seed = 17});
-    const auto moved                  = trace(Beamline{{shifted, detector(screenAt({0, 0, 1000}))}}, GetParam(), {.seed = 17});
+    const auto plain                  = trace(beamlineOf({source, detector(screenAt({0, 0, 1000}))}), GetParam(), {.seed = 17});
+    const auto moved                  = trace(beamlineOf({shifted, detector(screenAt({0, 0, 1000}))}), GetParam(), {.seed = 17});
     const auto ia = indexEvents(plain), ib = indexEvents(moved);
     ASSERT_EQ(ia.size(), ib.size());
     for (int path = 0; path < 200; ++path) {
@@ -57,8 +57,8 @@ TEST_P(Pipeline_OriginShift, AllRaysPassTheOriginAtTheSameOpticalPathLength) {
     source.rayAngle                   = {UniformDistribution{0.0, 0.2}, UniformDistribution{0.0, 0.2}};
     auto shifted                      = source;
     shifted.originShiftAlongDirection = shift;
-    const auto plain                  = trace(Beamline{{source, detector(screenAt({0, 0, 1000}))}}, GetParam(), {.seed = 18});
-    const auto moved                  = trace(Beamline{{shifted, detector(screenAt({0, 0, 1000}))}}, GetParam(), {.seed = 18});
+    const auto plain                  = trace(beamlineOf({source, detector(screenAt({0, 0, 1000}))}), GetParam(), {.seed = 18});
+    const auto moved                  = trace(beamlineOf({shifted, detector(screenAt({0, 0, 1000}))}), GetParam(), {.seed = 18});
     const auto ia = indexEvents(plain), ib = indexEvents(moved);
     for (int path = 0; path < 200; ++path) {
         const int i = ia.at({path, 1}), j = ib.at({path, 1});
@@ -77,7 +77,7 @@ TEST_P(Pipeline_OriginShift, ProductSourceStartMovesAlongDirection) {
     source.rayAngle                  = {ValuesDistribution{.couplingId = std::nullopt, .values = {-0.1, 0.0, 0.1}},
                                         ValuesDistribution{.couplingId = std::nullopt, .values = {-0.05, 0.05}}};
     source.originShiftAlongDirection = shift;
-    const auto rays                  = trace(Beamline{{source, detector(screenAt({0, 0, 1000}))}}, GetParam());
+    const auto rays                  = trace(beamlineOf({source, detector(screenAt({0, 0, 1000}))}), GetParam());
     const auto at0                   = eventsAt(rays, 0);
     ASSERT_EQ(at0.size(), 12u);
     for (const int i : at0) {

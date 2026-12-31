@@ -163,7 +163,6 @@ inline double psiOf(const glm::dvec3 d) { return std::asin(-d.y); }
 inline ProductSource productSource(const std::vector<double>& phis, const std::vector<double>& psis, const std::vector<double>& energies,
                                    const LocalElectricField polarization) {
     ProductSource source{};
-    source.globalTransform           = glm::dmat4(1.0);
     source.numRaysPerCombination     = 1;
     source.originShiftAlongDirection = 0.0;
     source.rayOrigin                 = {0.0, 0.0, 0.0};

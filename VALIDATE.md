@@ -9,7 +9,6 @@ while lowering, and are marked with **L**.
 ## Every object
 
 - [ ] All numbers are finite. No NaN, no infinity
-- [ ] `globalTransform` is a rigid motion: orthonormal, right-handed, last row (0, 0, 0, 1). `toPose` checks this already, the tracer does not
 - [ ] The beamline is not empty
 
 ## Elements
@@ -49,14 +48,13 @@ while lowering, and are marked with **L**.
 ## Tracing
 
 - [ ] Sequential: exactly one source, at index 0
-- [ ] `objectRecordMask`: empty, or one entry per object
 - [ ] `maxBatchSize` >= 1
 
 ## With posing and groups
 
 None of these is left in the IR.
 
-- [ ] **L** Names are unique within their group, not empty, and made of a-z, 0-9 and `_`. `add` can check it, but children can also be changed directly
+- [x] **L** Names are unique, not empty, and made of a-z, 0-9 and `_`. `add` and lowering check it. With groups: unique within their group
 - [ ] **L** `pose`, `offset` and `misalignment` are finite
 
 ## Valid, but probably not meant

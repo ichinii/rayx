@@ -128,7 +128,6 @@ Expected expectedOf(const Layout& layout, const int pathId) {
 
 ProductSource productSourceAt(const int perCombination) {
     ProductSource source{};
-    source.globalTransform           = glm::dmat4(1.0);
     source.numRaysPerCombination     = perCombination;
     source.originShiftAlongDirection = 0.0;
     source.rayOrigin                 = {0.0, 0.0, 0.0};
@@ -139,7 +138,7 @@ ProductSource productSourceAt(const int perCombination) {
 }
 
 Rays traceAlone(const ProductSource& source, const DeviceType device, const std::optional<int> maxBatchSize = std::nullopt) {
-    return trace(Beamline{{source, detector(screenAt({0, 0, 100}))}}, device, {.maxBatchSize = maxBatchSize});
+    return trace(beamlineOf({source, detector(screenAt({0, 0, 100}))}), device, {.maxBatchSize = maxBatchSize});
 }
 
 bool within(const double recorded, const double expected, const double tol) { return recorded == expected || std::abs(recorded - expected) <= tol; }

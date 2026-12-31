@@ -5,7 +5,9 @@
 
 #pragma once
 
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "support/Beamline.h"
 
@@ -14,7 +16,7 @@ namespace rayx::test {
 constexpr double DEGREE = PI / 180;
 
 inline SurfaceElement element(Behavior behavior, Area area = UnlimitedArea{}, Curvature curvature = FlatCurvature{}) {
-    return surface(glm::dmat4(1.0), std::move(behavior), std::move(curvature), std::move(area));
+    return SurfaceElement{.area = std::move(area), .curvature = std::move(curvature), .slopeError = {0, 0}, .behavior = std::move(behavior)};
 }
 
 inline SurfaceElement flatMirror(const Area area = RectArea{50, 300}) { return element(MirrorBehavior{materials::bulk::Au, {}}, area); }
@@ -23,16 +25,22 @@ inline SurfaceElement grating(const int order = 1, const double lineDensity = 12
 }
 inline SurfaceElement screen(const Area area = UnlimitedArea{}) { return element(DetectorBehavior{}, area); }
 
-/// puts `e` at `pose`, last in the list, and returns its object id
-inline int add(Beamline& b, SurfaceElement e, const Pose& pose) {
-    e.globalTransform = toTransform(pose);
-    b.objects.emplace_back(std::move(e));
-    return static_cast<int>(b.objects.size()) - 1;
+/// adds `e` at `pose`, and returns its name
+inline std::string add(Beamline& b, SurfaceElement e, const Pose& pose) {
+    append(b, placed(toTransform(pose), std::move(e)));
+    return b.objects.back().name;
 }
 
-/// puts `e` at the end of the beam
-inline int addToBeam(Beamline& b, SurfaceElement e, const BeamCoordinates& coordinates, const BeamParams& params = {}) {
-    const auto pose = traceBeam(b, params).end().pose(coordinates, e.curvature);
+/// the last hit, or the source if there is none
+inline const BeamHit& lastOf(const BeamPath& path) { return path.hits.empty() ? path.start : path.hits.back(); }
+
+/// where the beam goes on behind its last hit
+inline BeamRay endOf(const BeamPath& path) { return lastOf(path).outgoing; }
+
+/// adds `e` behind the last hit of the beam, and returns its name
+inline std::string addToBeam(Beamline& b, SurfaceElement e, const BeamCoordinates& coordinates, const BeamParams& params = {}) {
+    const auto path = traceBeam(b, params);
+    const auto pose = lastOf(path).after(coordinates, e.curvature);
     return add(b, std::move(e), pose);
 }
 
@@ -43,10 +51,12 @@ inline PointSource divergentSource(const double energy = 400) {
     return source;
 }
 
-inline std::vector<int> idsOf(const BeamPath& path) {
-    std::vector<int> ids;
-    for (const auto& hit : path.hits) ids.push_back(hit.objectId);
-    return ids;
+using Names = std::vector<std::string>;
+
+inline Names namesOf(const BeamPath& path) {
+    Names names;
+    for (const auto& hit : path.hits) names.push_back(hit.name);
+    return names;
 }
 
 }  // namespace rayx::test

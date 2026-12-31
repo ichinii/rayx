@@ -57,7 +57,7 @@ TEST_P(Analytic_Crystal, AsymmetricCutReflectsAtTheLatticePlanes) {
                 const double excess = step * 5e-6;
                 auto transform      = mirrorAt({0, 0, 1000}, bragg - offset + excess);
                 if (reversed) transform[0] = -transform[0], transform[2] = -transform[2];
-                const auto rays = trace(Beamline{{pointSource(1, ENERGY), surface(transform, si111(alpha))}}, GetParam());
+                const auto rays = trace(beamlineOf({pointSource(1, ENERGY), surface(transform, si111(alpha))}), GetParam());
                 const auto hits = eventsAt(rays, 1);
                 ASSERT_EQ(hits.size(), 1u);
                 best = std::max(best, intensity(field(rays, hits[0])));
@@ -84,7 +84,7 @@ TEST_P(Analytic_Crystal, WaveVectorAlongTheSurfaceChangesByTheLattice) {
     // the transform is a rotation, so the direction in the crystal's frame is its transpose times the emitted one
     const auto transform = mirrorAt({0, 0, 1000}, bragg - alpha + 0.06);
     const auto toLocal   = glm::transpose(glm::dmat3(transform));
-    const auto rays      = trace(Beamline{{source, surface(transform, si111(alpha))}}, GetParam());
+    const auto rays      = trace(beamlineOf({source, surface(transform, si111(alpha))}), GetParam());
 
     const auto emitted = emissionEventByPath(rays);
     const auto hits    = eventsAt(rays, 1);

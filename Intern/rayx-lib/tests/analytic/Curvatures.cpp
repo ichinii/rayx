@@ -27,20 +27,17 @@ struct LocalHit {
     glm::dvec3 position, direction;
 };
 
-PointSource singleRay(const LocalRay& ray) {
+Child singleRay(const LocalRay& ray) {
     const auto z = glm::normalize(ray.direction);
     const auto x = glm::normalize(glm::cross(std::abs(z.x) < 0.9 ? glm::dvec3(1, 0, 0) : glm::dvec3(0, 1, 0), z));
-
-    auto source            = pointSource(1);
-    source.globalTransform = glm::dmat4(glm::dvec4(x, 0), glm::dvec4(glm::cross(z, x), 0), glm::dvec4(z, 0), glm::dvec4(ray.origin, 1));
-    return source;
+    return placed(glm::dmat4(glm::dvec4(x, 0), glm::dvec4(glm::cross(z, x), 0), glm::dvec4(z, 0), glm::dvec4(ray.origin, 1)), pointSource(1));
 }
 
 /// what becomes of rays at a mirror whose frame is the global one. All of them are expected to be reflected
 std::vector<LocalHit> reflectAll(const std::vector<LocalRay>& rays, const Curvature& curvature, const DeviceType device) {
     Beamline b;
-    for (const auto& ray : rays) b.objects.push_back(singleRay(ray));
-    b.objects.push_back(surface(glm::dmat4(1.0), MirrorBehavior{materials::bulk::Au, {}}, curvature, RectArea{100, 100}));
+    for (const auto& ray : rays) append(b, singleRay(ray));
+    append(b, surface(glm::dmat4(1.0), MirrorBehavior{materials::bulk::Au, {}}, curvature, RectArea{100, 100}));
     const auto result = trace(b, device, {.sequential = false, .maxEvents = 3});
 
     std::vector<LocalHit> hits(rays.size(), LocalHit{glm::dvec3(NAN), glm::dvec3(NAN)});

@@ -1,6 +1,10 @@
 #pragma once
 
 #include <memory>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
 
 #include "rayx/detail/Model/model_api.h"
 #include "rayx/detail/Rays.h"
@@ -40,9 +44,8 @@ using TraceMode = std::variant<TraceModeSequential, TraceModeNonSequential>;
 struct TraceParams {
     uint64_t seed;  ///< feeds every random draw: the same seed gives bit identical events, for the same number of rays
     TraceMode traceMode;
-    /// whether each object's events are recorded; the others are traced as usual. Empty: every object's events are
-    /// recorded. Otherwise it must have exactly one entry per object: the same size as `beamline.objects`
-    std::vector<bool> objectRecordMask;
+    /// the names of the objects whose events are recorded; the others are traced as usual. nullopt: every object's
+    std::optional<std::vector<std::string>> recordedObjects;
     RayAttrMask attrRecordMask;  ///< the attributes to record; exactly these columns of the result are filled
     /// rays per batch, a memory knob only: the events are bit identical for any batch size, their order is not (see Rays).
     /// >= 1; nullopt chooses one. A batch reserves memory for every event its rays could record, the number of rays times
@@ -58,6 +61,8 @@ class RAYX_API Tracer {
     /**
      *  traces `beamline` and returns the recorded events (see Rays). A Tracer keeps no state between traces that
      *  affects the result. The cpu backends agree to round-off.
+     *
+     *  throws InvalidInputError if a name in the beamline is invalid or used twice, or if one in `recordedObjects` is none of them
      *
      *  not thread safe. create multiple Tracer instances for multi-threading.
      */

@@ -69,18 +69,18 @@ TEST(Reference_RmlBeamlines, AllObjectsImportExceptUnsupportedSources) {
     const auto beamline = importOrThrow("allBeamlineObjects.rml");
     ASSERT_EQ(beamline.objects.size(), 16u) << "4 supported sources and 12 elements";
     const auto& o = beamline.objects;
-    EXPECT_TRUE(std::holds_alternative<PointSource>(o[0])) << "Point Source";
-    EXPECT_TRUE(std::holds_alternative<DipoleSource>(o[1])) << "Dipole Source";
-    EXPECT_TRUE(std::holds_alternative<PointSource>(o[2]) || std::holds_alternative<ProductSource>(o[2])) << "Matrix Source";
-    EXPECT_TRUE(std::holds_alternative<SimpleUndulatorSource>(o[3])) << "Simple Undulator";
+    EXPECT_TRUE(std::holds_alternative<PointSource>(o[0].object)) << "Point Source";
+    EXPECT_TRUE(std::holds_alternative<DipoleSource>(o[1].object)) << "Dipole Source";
+    EXPECT_TRUE(std::holds_alternative<PointSource>(o[2].object) || std::holds_alternative<ProductSource>(o[2].object)) << "Matrix Source";
+    EXPECT_TRUE(std::holds_alternative<SimpleUndulatorSource>(o[3].object)) << "Simple Undulator";
     const std::vector<std::string> mirrors = {"Cone", "Cylinder", "Ellipsoid", "Paraboloid", "Plane Mirror", "Toroid"};
-    for (size_t k = 0; k < mirrors.size(); ++k) EXPECT_TRUE(hasBehavior<MirrorBehavior>(o[4 + k])) << mirrors[k];
-    EXPECT_TRUE(hasBehavior<SlitBehavior>(o[10])) << "Slit";
-    EXPECT_TRUE(hasBehavior<GratingBehavior>(o[11])) << "Plane Grating";
-    EXPECT_TRUE(hasBehavior<GratingBehavior>(o[12])) << "Spherical Grating";
-    EXPECT_TRUE(hasBehavior<MirrorBehavior>(o[13])) << "Sphere";
-    EXPECT_TRUE(hasBehavior<RzpBehavior>(o[14])) << "Reflection Zoneplate";
-    EXPECT_TRUE(hasBehavior<DetectorBehavior>(o[15])) << "ImagePlane";
+    for (size_t k = 0; k < mirrors.size(); ++k) EXPECT_TRUE(hasBehavior<MirrorBehavior>(o[4 + k].object)) << mirrors[k];
+    EXPECT_TRUE(hasBehavior<SlitBehavior>(o[10].object)) << "Slit";
+    EXPECT_TRUE(hasBehavior<GratingBehavior>(o[11].object)) << "Plane Grating";
+    EXPECT_TRUE(hasBehavior<GratingBehavior>(o[12].object)) << "Spherical Grating";
+    EXPECT_TRUE(hasBehavior<MirrorBehavior>(o[13].object)) << "Sphere";
+    EXPECT_TRUE(hasBehavior<RzpBehavior>(o[14].object)) << "Reflection Zoneplate";
+    EXPECT_TRUE(hasBehavior<DetectorBehavior>(o[15].object)) << "ImagePlane";
 }
 
 /**
@@ -93,8 +93,8 @@ TEST(Reference_RmlBeamlines, BeamlineWithoutSourceImportsItsElements) {
         beamline = importOrThrow("NoSource.rml");
     } catch (const std::exception& e) { FAIL() << "importRml threw: " << e.what(); }
     ASSERT_EQ(beamline.objects.size(), 2u);
-    EXPECT_TRUE(hasBehavior<MirrorBehavior>(beamline.objects[0])) << "Plane Mirror";
-    EXPECT_TRUE(hasBehavior<DetectorBehavior>(beamline.objects[1])) << "ImagePlane";
+    EXPECT_TRUE(hasBehavior<MirrorBehavior>(beamline.objects[0].object)) << "Plane Mirror";
+    EXPECT_TRUE(hasBehavior<DetectorBehavior>(beamline.objects[1].object)) << "ImagePlane";
 }
 
 /**
@@ -109,16 +109,14 @@ TEST(Reference_RmlBeamlines, BeamlineWithoutSourceImportsItsElements) {
 TEST(Reference_RmlBeamlines, SourcesComeFirstInAHandWrittenFile) {
     const auto beamline = importOrThrow("ObjectsOutOfOrder.rml");
     ASSERT_EQ(beamline.objects.size(), 3u);
-    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[0]) || std::holds_alternative<ProductSource>(beamline.objects[0]));
+    EXPECT_TRUE(std::holds_alternative<PointSource>(beamline.objects[0].object) || std::holds_alternative<ProductSource>(beamline.objects[0].object));
     const double s = std::sqrt(0.5);
-    ASSERT_TRUE(isSurfaceElement(beamline.objects[1]));
-    ASSERT_TRUE(isSurfaceElement(beamline.objects[2]));
-    EXPECT_LE(transformDiff(std::get<SurfaceElement>(beamline.objects[1]).globalTransform, frame({0, 0, 1000}, {s, 0, s}, {-s, 0, s}, {0, -1, 0})),
-              1e-12)
+    ASSERT_TRUE(isSurfaceElement(beamline.objects[1].object));
+    ASSERT_TRUE(isSurfaceElement(beamline.objects[2].object));
+    EXPECT_LE(transformDiff(globalTransform(beamline.objects[1]), frame({0, 0, 1000}, {s, 0, s}, {-s, 0, s}, {0, -1, 0})), 1e-12)
         << "object 1 is not the plane mirror";
-    EXPECT_TRUE(hasBehavior<DetectorBehavior>(beamline.objects[2])) << "object 2 is not the image plane";
-    EXPECT_LE(transformDiff(std::get<SurfaceElement>(beamline.objects[2]).globalTransform, frame({1000, 0, 1000}, {0, 0, 1}, {1, 0, 0}, {0, 1, 0})),
-              1e-12)
+    EXPECT_TRUE(hasBehavior<DetectorBehavior>(beamline.objects[2].object)) << "object 2 is not the image plane";
+    EXPECT_LE(transformDiff(globalTransform(beamline.objects[2]), frame({1000, 0, 1000}, {0, 0, 1}, {1, 0, 0}, {0, 1, 0})), 1e-12)
         << "object 2 is not placed as the image plane";
 }
 
@@ -132,10 +130,10 @@ TEST(Reference_RmlBeamlines, SourcesComeFirstInAHandWrittenFile) {
 TEST(Reference_RmlBeamlines, ImagePlaneWithRectangularArea) {
     const auto beamline = importOrThrow("ImagePlaneRectangle.rml");
     ASSERT_EQ(beamline.objects.size(), 2u);
-    const auto* plane = std::get_if<SurfaceElement>(&beamline.objects[1]);
+    const auto* plane = std::get_if<SurfaceElement>(&beamline.objects[1].object);
     ASSERT_NE(plane, nullptr);
     EXPECT_TRUE(std::holds_alternative<DetectorBehavior>(plane->behavior));
-    EXPECT_LE(transformDiff(plane->globalTransform, screenAt({0, 0, 1000})), 1e-12);
+    EXPECT_LE(transformDiff(globalTransform(beamline.objects[1]), screenAt({0, 0, 1000})), 1e-12);
     const auto* area = std::get_if<RectArea>(&plane->area);
     ASSERT_NE(area, nullptr) << "the image plane's area is not a rectangle";
     EXPECT_NEAR(area->width, 50, 1e-12) << "totalWidth, along x";
@@ -170,7 +168,7 @@ TEST(Reference_RmlBeamlines, ImagePlaneWithRectangularArea) {
 TEST(Reference_RmlBeamlines, EllipsoidImagesTheSourceOntoTheImagePlaneCentre) {
     auto beamline = importOrThrow("Ellipsoid.rml");
     ASSERT_EQ(beamline.objects.size(), 3u);
-    auto* source = std::get_if<PointSource>(&beamline.objects[0]);
+    auto* source = std::get_if<PointSource>(&beamline.objects[0].object);
     ASSERT_NE(source, nullptr) << "a Ray-UI point source is a PointSource";
     source->numRays = 10000;
 

@@ -195,13 +195,13 @@ TEST(Component_RayIoCsv, MalformedFileThrows) {
 /** A round trip through hdf5 is the identity for every attribute, and the object names come back too. */
 TEST(Component_RayIoH5, RoundTripAllAttributes) {
     TempDir dir;
-    const auto rays                      = makeAllAttributes(40);
-    const std::vector<std::string> names = {"source", "mirror", "screen"};
-    rayx::writeH5(dir / "all.h5", names, rays);
+    auto rays        = makeAllAttributes(40);
+    rays.objectNames = {"source", "mirror", "screen"};
+    rayx::writeH5(dir / "all.h5", rays);
     Rays back;
     EXPECT_EQ(rayx::readH5Rays(dir / "all.h5", back), RayAttrMask::All);
     expectSameRays(back, rays);
-    EXPECT_EQ(rayx::readH5ObjectNames(dir / "all.h5"), names);
+    EXPECT_EQ(back.objectNames, rays.objectNames);
 }
 
 /** Writing a subset writes only that subset, and reading reports exactly what the file held (H5Writer.h). */
@@ -209,7 +209,7 @@ TEST(Component_RayIoH5, RoundTripSubsetOfAttributes) {
     TempDir dir;
     const auto all  = makeAllAttributes(25);
     const auto mask = RayAttrMask::Position | RayAttrMask::ElectricFieldX | RayAttrMask::EventType;
-    rayx::writeH5(dir / "subset.h5", {"source"}, all, mask);
+    rayx::writeH5(dir / "subset.h5", all, mask);
     Rays back;
     EXPECT_EQ(rayx::readH5Rays(dir / "subset.h5", back), mask);
     Rays want;

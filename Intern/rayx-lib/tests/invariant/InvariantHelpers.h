@@ -50,17 +50,16 @@ inline glm::dmat4 rigidMotion(const glm::dvec3 axisIn, const double angle, const
 }
 
 /// a source whose rays spread in origin, angle and energy, with an elliptical polarization of unit intensity
-inline PointSource spreadSource(const int numRays, const glm::dmat4& transform = glm::dmat4(1.0), const double angleWidth = 0.004,
-                                const double energy = 100.0, const double energyWidth = 10.0) {
+inline Child spreadSource(const int numRays, const glm::dmat4& transform = glm::dmat4(1.0), const double angleWidth = 0.004,
+                          const double energy = 100.0, const double energyWidth = 10.0) {
     PointSource source{};
-    source.globalTransform           = transform;
     source.numRays                   = numRays;
     source.originShiftAlongDirection = 0.0;
     source.rayOrigin                 = {GaussianDistribution{0.0, 0.1}, GaussianDistribution{0.0, 0.1}, 0.0};
     source.rayAngle                  = {UniformDistribution{0.0, angleWidth}, UniformDistribution{0.0, angleWidth / 2}};
     source.rayEnergy                 = UniformDistribution{energy, energyWidth};
     source.polarization              = {std::complex<double>(0.6, 0.0), std::complex<double>(0.0, 0.8)};
-    return source;
+    return placed(transform, source);
 }
 
 inline MirrorBehavior goldMirror() { return MirrorBehavior{materials::bulk::Au, {}}; }
@@ -68,7 +67,7 @@ inline MirrorBehavior goldMirror() { return MirrorBehavior{materials::bulk::Au, 
 /// the global transform of every object of `beamline`, by index
 inline std::vector<glm::dmat4> transformsOf(const Beamline& beamline) {
     std::vector<glm::dmat4> result;
-    for (const auto& object : beamline.objects) result.push_back(std::visit([](const auto& o) { return o.globalTransform; }, object));
+    for (const auto& object : beamline.objects) result.push_back(globalTransform(object));
     return result;
 }
 

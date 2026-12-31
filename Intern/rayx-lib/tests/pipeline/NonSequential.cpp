@@ -94,15 +94,15 @@ struct Chain {
     glm::dvec3 at{0.0};
     double elevation = 0.0;
 
-    explicit Chain(const Object& source) { beamline.objects.push_back(source); }
+    explicit Chain(const Object& source) { append(beamline, source); }
 
     /// a reflecting element at grazing angle `grazing`; the beam goes on 2 `grazing` higher
     Chain& reflect(const double distance, const double grazing, Behavior behavior, Curvature curvature, Area area,
                    const SlopeError slopeError = {0.0, 0.0}) {
         at += distance * beamDirection(elevation);
         auto element       = surface(mirrorAt(at, grazing, elevation), std::move(behavior), std::move(curvature), std::move(area));
-        element.slopeError = slopeError;
-        beamline.objects.push_back(element);
+        std::get<SurfaceElement>(element.object).slopeError = slopeError;
+        append(beamline, element);
         elevation += 2 * grazing;
         return *this;
     }
@@ -110,14 +110,14 @@ struct Chain {
     /// an element the beam passes through, tilted to `grazing` (PI / 2: perpendicular); the beam's direction is kept
     Chain& pass(const double distance, const double grazing, Behavior behavior, Area area) {
         at += distance * beamDirection(elevation);
-        beamline.objects.push_back(surface(mirrorAt(at, grazing, elevation), std::move(behavior), FlatCurvature{}, std::move(area)));
+        append(beamline, surface(mirrorAt(at, grazing, elevation), std::move(behavior), FlatCurvature{}, std::move(area)));
         return *this;
     }
 
     /// an unlimited detector perpendicular to the beam
     Chain& detect(const double distance) {
         at += distance * beamDirection(elevation);
-        beamline.objects.push_back(detector(screenAt(at, elevation)));
+        append(beamline, detector(screenAt(at, elevation)));
         return *this;
     }
 };
@@ -152,7 +152,7 @@ Beamline waveguide(const int numRays, const double length, const double detector
     const auto area  = RectArea{10.0, length};
     const auto bottom = surface(placeRotatedAboutX({0, -1, length / 2}, 0.0), losslessMirror(), FlatCurvature{}, area);
     const auto top    = surface(facingDown({0, 1, length / 2}), losslessMirror(), FlatCurvature{}, area);
-    return Beamline{{source, bottom, top, detector(screenAt({0, 0, detectorZ}))}};
+    return beamlineOf({source, bottom, top, detector(screenAt({0, 0, detectorZ}))});
 }
 
 /// the z of bounce k (from 1) in the waveguide
@@ -326,7 +326,8 @@ class Pipeline_NonSequential : public testing::TestWithParam<DeviceType> {};
  */
 TEST_P(Pipeline_NonSequential, ElementsAreHitInOrderOfDistance) {
     const int n         = 50;
-    const auto beamline = Beamline{{detector(screenAt({0, 0, 300})), detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 200})), lineSource(n)}};
+    const auto beamline =
+        beamlineOf({detector(screenAt({0, 0, 300})), detector(screenAt({0, 0, 100})), detector(screenAt({0, 0, 200})), lineSource(n)});
     const auto rays     = traceNonSequential(beamline, GetParam());
     const auto paths    = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n);
@@ -357,8 +358,8 @@ TEST_P(Pipeline_NonSequential, ElementsAreHitInOrderOfDistance) {
  */
 TEST_P(Pipeline_NonSequential, ObjectOrderDoesNotMatter) {
     const auto source  = randomPointSource(300);
-    const auto forward = traceNonSequential(randomBeamline(source), GetParam(), {.seed = 31});
-    const auto reversed = traceNonSequential(Beamline{{detectorBehindMirror(), goldMirror(), source}}, GetParam(), {.seed = 31});
+    const auto forward  = traceNonSequential(randomBeamline(source), GetParam(), {.seed = 31});
+    const auto reversed = traceNonSequential(beamlineOf({detectorBehindMirror(), goldMirror(), source}), GetParam(), {.seed = 31});
     expectSourceId(forward, 0, "forward");
     expectSourceId(reversed, 2, "reversed");
     auto renumbered = reversed;
@@ -376,7 +377,7 @@ TEST_P(Pipeline_NonSequential, ObjectOrderDoesNotMatter) {
  */
 TEST_P(Pipeline_NonSequential, BackReflectionEndsAtTheDetectorsBack) {
     const int n         = 40;
-    const auto beamline = Beamline{{lineSource(n), detector(screenAt({0, 0, 100})), surface(screenAt({0, 0, 200}), losslessMirror())}};
+    const auto beamline = beamlineOf({lineSource(n), detector(screenAt({0, 0, 100})), surface(screenAt({0, 0, 200}), losslessMirror())});
     const auto rays     = traceNonSequential(beamline, GetParam());
     const auto paths    = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n);
@@ -509,7 +510,7 @@ TEST_P(Pipeline_NonSequential, PathEndingNaturallyAtMaxEventsIsNotTooManyEvents)
     {
         // the opening (0.5 x 0.5 mm, 10 mm off the beam) is never met by the rays at x = 0
         const auto slit      = surface(screenAt({10, 0, 200}), SlitBehavior{RectArea{0.5, 0.5}, std::nullopt}, FlatCurvature{}, RectArea{50.0, 50.0});
-        const auto beamline2 = Beamline{{pointSource(10), detector(screenAt({0, 0, 100})), slit}};
+        const auto beamline2 = beamlineOf({pointSource(10), detector(screenAt({0, 0, 100})), slit});
         for (const auto maxEvents : {std::optional<int>{}, std::optional<int>{3}}) {
             const auto rays  = traceNonSequential(beamline2, GetParam(), {.maxEvents = maxEvents});
             const auto paths = eventsByPath(rays);
@@ -543,7 +544,7 @@ TEST_P(Pipeline_NonSequential, MaxEventsOneRecordsOnlyTheEmission) {
     }
     {
         // the detector is behind the source: nothing is ahead of the rays
-        const auto rays = traceNonSequential(Beamline{{pointSource(10), detector(screenAt({0, 0, -100}))}}, GetParam(), {.maxEvents = 1});
+        const auto rays = traceNonSequential(beamlineOf({pointSource(10), detector(screenAt({0, 0, -100}))}), GetParam(), {.maxEvents = 1});
         EXPECT_EQ(rays.size(), 10);
         for (const auto t : rays.eventType) EXPECT_EQ(t, EventType::Emitted);
     }
@@ -564,13 +565,13 @@ TEST_P(Pipeline_NonSequential, MaxEventsBelowOneThrows) {
  *  however it comes about; with a smaller batch the same trace runs.
  */
 TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
-    const auto beamline = Beamline{{lineSource(1000), detector(screenAt({0, 0, 100}))}};
+    const auto beamline = beamlineOf({lineSource(1000), detector(screenAt({0, 0, 100}))});
     const auto params   = [](const int maxEvents, const int maxBatchSize) {
-        return TraceParams{.seed             = 1,
-                             .traceMode        = TraceModeNonSequential{.maxEvents = maxEvents},
-                             .objectRecordMask = {},
-                             .attrRecordMask   = RayAttrMask::PathId,
-                             .maxBatchSize     = maxBatchSize};
+        return TraceParams{.seed            = 1,
+                             .traceMode       = TraceModeNonSequential{.maxEvents = maxEvents},
+                             .recordedObjects = std::nullopt,
+                             .attrRecordMask  = RayAttrMask::PathId,
+                             .maxBatchSize    = maxBatchSize};
     };
     auto tracer = Tracer(DeviceConfig(GetParam()));
     EXPECT_THROW(tracer.trace(beamline, params(1 << 21, 1000)), InvalidInputError);
@@ -589,9 +590,8 @@ TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
  */
 TEST_P(Pipeline_NonSequential, SeveralSourcesAnywhere) {
     const int n1 = 30, n2 = 20;
-    auto s2            = lineSource(n2);
-    s2.globalTransform = placeRotatedAboutX({0, 0, 400}, PI);  // local z = -z
-    const auto beamline = Beamline{{detector(screenAt({0, 0, 100})), lineSource(n1), detector(screenAt({0, 0, 300})), s2}};
+    const auto s2       = placed(placeRotatedAboutX({0, 0, 400}, PI), lineSource(n2));  // local z = -z
+    const auto beamline = beamlineOf({detector(screenAt({0, 0, 100})), lineSource(n1), detector(screenAt({0, 0, 300})), s2});
     const auto rays     = traceNonSequential(beamline, GetParam());
     const auto paths    = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n1 + n2);
@@ -626,7 +626,7 @@ TEST_P(Pipeline_NonSequential, SeveralSourcesAnywhere) {
  */
 TEST_P(Pipeline_NonSequential, RayHittingNothingRecordsOnlyItsEmission) {
     const int n         = 200;
-    const auto beamline = Beamline{{lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, -100}))}};
+    const auto beamline = beamlineOf({lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, -100}))});
     const auto rays     = traceNonSequential(beamline, GetParam(), {.seed = 32});
     const auto paths    = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n);
@@ -650,7 +650,7 @@ TEST_P(Pipeline_NonSequential, RayHittingNothingRecordsOnlyItsEmission) {
  */
 TEST_P(Pipeline_NonSequential, MissingAnElementDoesNotEndTheRay) {
     const int n         = 200;
-    const auto beamline = Beamline{{lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, 200}))}};
+    const auto beamline = beamlineOf({lineSource(n), detector(screenAt({0, 0, 100}), RectArea{2.0, 2.0}), detector(screenAt({0, 0, 200}))});
     const auto rays     = traceNonSequential(beamline, GetParam(), {.seed = 33});
     const auto paths    = eventsByPath(rays);
     ASSERT_EQ(static_cast<int>(paths.size()), n);
@@ -681,7 +681,7 @@ class Pipeline_NonSequentialBatching : public testing::TestWithParam<DeviceType>
  */
 TEST_P(Pipeline_NonSequentialBatching, ResultIndependentOfBatchSize) {
     auto guide            = waveguide(400, 200, 300);
-    auto& source          = std::get<PointSource>(guide.objects[0]);
+    auto& source          = std::get<PointSource>(guide.objects[0].object);
     source.rayAngle[1]    = UniformDistribution{0.1, 0.1};
     const auto beamlines  = std::vector<Beamline>{guide, randomBeamline(randomPointSource(400))};
     for (size_t b = 0; b < beamlines.size(); ++b) {
@@ -692,8 +692,8 @@ TEST_P(Pipeline_NonSequentialBatching, ResultIndependentOfBatchSize) {
             EXPECT_EQ(firstDifference(reference, rays), "") << "beamline " << b << ", maxBatchSize " << batch;
         }
     }
-    auto few = guide;
-    std::get<PointSource>(few.objects[0]).numRays = 20;
+    auto few                                             = guide;
+    std::get<PointSource>(few.objects[0].object).numRays = 20;
     const auto reference = traceNonSequential(few, GetParam(), {.seed = 35});
     EXPECT_EQ(firstDifference(reference, traceNonSequential(few, GetParam(), {.seed = 35, .maxBatchSize = 1})), "");
 }

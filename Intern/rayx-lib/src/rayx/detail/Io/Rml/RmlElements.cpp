@@ -28,12 +28,27 @@ constexpr double HC_EV_NM = 1239.841984332002622;
 
 /// parameters whose only effect is the placement, which worldPosition and world*direction already hold
 void ignorePlacementParameters(ObjectReader& r) {
-    r.ignore({"distancePreceding", "azimuthalAngle", "grazingIncAngle", "normalIncidenceAngle", "distanceImagePlane", "deviationAngle", "alpha",
-              "beta", "gratingMount", "designEnergyMounting", "cFactor", "halfConeAngle", "pimpaleX0", "pimpaleY0", "premirrorMountPsi0",
-              "systemMount", "premirrorShiftZ", "pimpaleAlpha1", "pimpaleAlpha2", "pimpaleAlpha3", "distancePremirrorGrating",
-              // the misalignment, which Ray-UI has already applied to the world coordinates
-              "alignmentError", "misalignmentCoordinateSystem", "translationXerror", "translationYerror", "translationZerror", "rotationXerror",
-              "rotationYerror", "rotationZerror"});
+    r.ignore({"distancePreceding",
+              "azimuthalAngle",
+              "grazingIncAngle",
+              "normalIncidenceAngle",
+              "distanceImagePlane",
+              "deviationAngle",
+              "alpha",
+              "beta",
+              "gratingMount",
+              "designEnergyMounting",
+              "cFactor",
+              "halfConeAngle",
+              "pimpaleX0",
+              "pimpaleY0",
+              "premirrorMountPsi0",
+              "systemMount",
+              "premirrorShiftZ",
+              "pimpaleAlpha1",
+              "pimpaleAlpha2",
+              "pimpaleAlpha3",
+              "distancePremirrorGrating"});
 }
 
 /**
@@ -445,87 +460,94 @@ Curvature readEllipsoid(ObjectReader& r) {
 // elements
 //////////////////////////////////////////////////////////////
 
-SurfaceElement surface(const glm::dmat4& transform, Area area, Curvature curvature, SlopeError slopeError, Behavior behavior) {
+SurfaceElement surface(Area area, Curvature curvature, SlopeError slopeError, Behavior behavior) {
     return SurfaceElement{
-        .globalTransform = transform,
-        .area            = std::move(area),
-        .curvature       = std::move(curvature),
-        .slopeError      = slopeError,
-        .behavior        = std::move(behavior),
+        .area       = std::move(area),
+        .curvature  = std::move(curvature),
+        .slopeError = slopeError,
+        .behavior   = std::move(behavior),
     };
 }
 
 /// a mirror in Ray-UI's tangent frame, which is rayx's: area in xz, normal along +y
-SurfaceElement mirror(ObjectReader& r, const glm::dmat4& transform, Curvature curvature) {
+SurfaceElement mirror(ObjectReader& r, Curvature curvature) {
     ignorePlacementParameters(r);
     auto area       = readArea(r, "totalLength");
     auto slopeError = readSlopeError(r);
-    return surface(transform, std::move(area), std::move(curvature), slopeError, readMirrorBehavior(r));
+    return surface(std::move(area), std::move(curvature), slopeError, readMirrorBehavior(r));
 }
 
-SurfaceElement translatePlaneMirror(ObjectReader& r, const glm::dmat4& t) { return mirror(r, t, FlatCurvature{}); }
+SurfaceElement translatePlaneMirror(ObjectReader& r) { return mirror(r, FlatCurvature{}); }
 
-SurfaceElement translateSphere(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateSphere(ObjectReader& r) {
     // the radius follows from grazingIncAngle and the arm lengths, and Ray-UI writes it out
     r.ignore({"entranceArmLength", "exitArmLength"});
-    return mirror(r, t, sphere(r.number("radius")));
+    return mirror(r, sphere(r.number("radius")));
 }
 
-SurfaceElement translateToroid(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateToroid(ObjectReader& r) {
     r.ignore({"entranceArmLengthSag", "exitArmLengthSag", "entranceArmLengthMer", "exitArmLengthMer"});  // they set the radii
-    return mirror(r, t, readToroid(r));
+    return mirror(r, readToroid(r));
 }
 
-SurfaceElement translateCylinder(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateCylinder(ObjectReader& r) {
     const int v = r.integer("bendingRadius");
     if (v != 0 && v != 1) r.fail("bendingRadius", "is " + std::to_string(v) + ", expected 0 (long radius R) or 1 (short radius rho)");
     const auto direction = v == 0 ? CylinderDirection::Meridional : CylinderDirection::Sagittal;
 
     const double radius = r.number("radius");
     if (radius == 0) {
-        return mirror(r, t,
-                      CylinderArms{
-                          .direction         = direction,
-                          .entranceArmLength = r.number("entranceArmLength"),
-                          .exitArmLength     = r.number("exitArmLength"),
-                          .grazingAngle      = degToRad(r.number("grazingIncAngle")),
-                      });
+        return mirror(r, CylinderArms{
+                             .direction         = direction,
+                             .entranceArmLength = r.number("entranceArmLength"),
+                             .exitArmLength     = r.number("exitArmLength"),
+                             .grazingAngle      = degToRad(r.number("grazingIncAngle")),
+                         });
     }
     r.ignore({"entranceArmLength", "exitArmLength"});
-    return mirror(r, t, CylinderRadius{.direction = direction, .radius = std::abs(radius), .bend = radius < 0 ? Bend::Convex : Bend::Concave});
+    return mirror(r, CylinderRadius{.direction = direction, .radius = std::abs(radius), .bend = radius < 0 ? Bend::Convex : Bend::Concave});
 }
 
-SurfaceElement translateCone(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateCone(ObjectReader& r) {
     // the radii follow from grazingIncAngle, the arm lengths and totalLength, and Ray-UI writes them out
     if (!r.has("upstreamRadius") || !r.has("downstreamRadius")) {
         r.ignore({"upstreamRadius", "downstreamRadius"});
-        return mirror(r, t,
-                      ConeArms{
-                          .entranceArmLength = r.number("entranceArmLength"),
-                          .exitArmLength     = r.number("exitArmLength"),
-                          .grazingAngle      = degToRad(r.number("grazingIncAngle")),
-                      });
+        return mirror(r, ConeArms{
+                             .entranceArmLength = r.number("entranceArmLength"),
+                             .exitArmLength     = r.number("exitArmLength"),
+                             .grazingAngle      = degToRad(r.number("grazingIncAngle")),
+                         });
     }
     r.ignore({"entranceArmLength", "exitArmLength"});
-    return mirror(r, t,
-                  ConeRadii{
-                      .upstreamRadius   = r.number("upstreamRadius"),
-                      .downstreamRadius = r.number("downstreamRadius"),
-                      .length           = r.number("totalLength"),
-                      .bend             = Bend::Concave,
-                  });
+    return mirror(r, ConeRadii{
+                         .upstreamRadius   = r.number("upstreamRadius"),
+                         .downstreamRadius = r.number("downstreamRadius"),
+                         .length           = r.number("totalLength"),
+                         .bend             = Bend::Concave,
+                     });
 }
 
-SurfaceElement translateEllipsoid(ObjectReader& r, const glm::dmat4& t) { return mirror(r, t, readEllipsoid(r)); }
+SurfaceElement translateEllipsoid(ObjectReader& r) { return mirror(r, readEllipsoid(r)); }
+
+ParabolaFocus readParabolaFocus(ObjectReader& r) { return r.integer("parameter_P_type") == 0 ? ParabolaFocus::Source : ParabolaFocus::Image; }
 
 /**
  *  Ray-UI places a paraboloid by its axis frame: the origin on the mirror, z along the paraboloid's axis. rayx wants the tangent
  *  frame there, which is turned about x by the grazing angle: the axis is the direction of the parallel light.
  */
-SurfaceElement translateParaboloid(ObjectReader& r, const glm::dmat4& axisTransform) {
+glm::dmat4 paraboloidTangentInAxis(ObjectReader& r) {
+    const double angle = degToRad(r.number("grazingIncAngle"));
+    const double c = std::cos(angle), s = readParabolaFocus(r) == ParabolaFocus::Source ? std::sin(angle) : -std::sin(angle);
+    glm::dmat4 m(1.0);
+    m[1] = glm::dvec4(0, c, s, 0);
+    m[2] = glm::dvec4(0, -s, c, 0);
+    return m;
+}
+
+SurfaceElement translateParaboloid(ObjectReader& r) {
     const double armLength = r.number("armLength");
     const double angle     = degToRad(r.number("grazingIncAngle"));
-    const auto focus       = r.integer("parameter_P_type") == 0 ? ParabolaFocus::Source : ParabolaFocus::Image;
+    const auto focus       = readParabolaFocus(r);
     const double a11       = readA11(r);
 
     // Ray-UI derives it. Its sign tells which way the paraboloid opens, which the type does, too
@@ -542,11 +564,7 @@ SurfaceElement translateParaboloid(ObjectReader& r, const glm::dmat4& axisTransf
         return conicQuadric(armLength, focus == ParabolaFocus::Source ? 1 : -1, angle, a11);
     };
 
-    const double c = std::cos(angle), s = focus == ParabolaFocus::Source ? sine : -sine;
-    glm::dmat4 tangentInAxis(1.0);
-    tangentInAxis[1] = glm::dvec4(0, c, s, 0);
-    tangentInAxis[2] = glm::dvec4(0, -s, c, 0);
-    return mirror(r, axisTransform * tangentInAxis, curvature());
+    return mirror(r, curvature());
 }
 
 Curvature readExpertsOptics(ObjectReader& r) {
@@ -596,20 +614,20 @@ Curvature readExpertsOptics(ObjectReader& r) {
     }
 }
 
-SurfaceElement translateExpertsOptics(ObjectReader& r, const glm::dmat4& t) { return mirror(r, t, readExpertsOptics(r)); }
+SurfaceElement translateExpertsOptics(ObjectReader& r) { return mirror(r, readExpertsOptics(r)); }
 
-SurfaceElement grating(ObjectReader& r, const glm::dmat4& t, Curvature curvature) {
+SurfaceElement grating(ObjectReader& r, Curvature curvature) {
     ignorePlacementParameters(r);
     auto area       = readArea(r, "totalLength");
     auto slopeError = readSlopeError(r);
-    return surface(t, std::move(area), std::move(curvature), slopeError, readGratingBehavior(r));
+    return surface(std::move(area), std::move(curvature), slopeError, readGratingBehavior(r));
 }
 
-SurfaceElement translatePlaneGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, FlatCurvature{}); }
+SurfaceElement translatePlaneGrating(ObjectReader& r) { return grating(r, FlatCurvature{}); }
 
-SurfaceElement translateSphericalGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, sphere(r.number("radius"))); }
+SurfaceElement translateSphericalGrating(ObjectReader& r) { return grating(r, sphere(r.number("radius"))); }
 
-SurfaceElement translateToroidalGrating(ObjectReader& r, const glm::dmat4& t) { return grating(r, t, readToroid(r)); }
+SurfaceElement translateToroidalGrating(ObjectReader& r) { return grating(r, readToroid(r)); }
 
 Curvature readRzpCurvature(ObjectReader& r) {
     const int v = r.integer("curvatureType");
@@ -625,7 +643,7 @@ Curvature readRzpCurvature(ObjectReader& r) {
     }
 }
 
-SurfaceElement translateRzp(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateRzp(ObjectReader& r) {
     ignorePlacementParameters(r);
     auto area       = readArea(r, "totalLength");
     auto slopeError = readSlopeError(r);
@@ -671,10 +689,10 @@ SurfaceElement translateRzp(ObjectReader& r, const glm::dmat4& t) {
               .designAlphaAngle                  = degToRad(r.number("designAlphaAngle")),
               .designBetaAngle                   = degToRad(r.number("designBetaAngle")),
     };
-    return surface(t, std::move(area), std::move(curvature), slopeError, behavior);
+    return surface(std::move(area), std::move(curvature), slopeError, behavior);
 }
 
-SurfaceElement translateCrystal(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateCrystal(ObjectReader& r) {
     ignorePlacementParameters(r);
     auto area       = readArea(r, "totalLength");
     auto slopeError = readSlopeError(r);
@@ -697,18 +715,18 @@ SurfaceElement translateCrystal(ObjectReader& r, const glm::dmat4& t) {
         .structureFactorReFHC = r.number("structureFactorReFHC"),
         .structureFactorImFHC = r.number("structureFactorImFHC"),
     };
-    return surface(t, std::move(area), FlatCurvature{}, slopeError, behavior);
+    return surface(std::move(area), FlatCurvature{}, slopeError, behavior);
 }
 
-SurfaceElement translateImagePlane(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateImagePlane(ObjectReader& r) {
     ignorePlacementParameters(r);
     // an image plane is unlimited, unless the file gives it a shape
     Area area = UnlimitedArea{};
     if (r.has("geometricalShape")) area = readArea(r, "totalHeight");
-    return surface(t * xyDesignPlaneToXz(), std::move(area), FlatCurvature{}, SlopeError{0.0, 0.0}, DetectorBehavior{});
+    return surface(std::move(area), FlatCurvature{}, SlopeError{0.0, 0.0}, DetectorBehavior{});
 }
 
-std::optional<SurfaceElement> translateSlit(ObjectReader& r, const glm::dmat4& t, bool& skipped) {
+std::optional<SurfaceElement> translateSlit(ObjectReader& r, bool& skipped) {
     ignorePlacementParameters(r);
     auto area = readArea(r, "totalHeight");
 
@@ -735,17 +753,14 @@ std::optional<SurfaceElement> translateSlit(ObjectReader& r, const glm::dmat4& t
     }
     r.ignore({"stopWidth", "stopHeight"});
 
-    return surface(t * xyDesignPlaneToXz(), std::move(area), FlatCurvature{}, SlopeError{0.0, 0.0},
-                   SlitBehavior{.slitArea = *opening, .beamstopArea = beamstop});
+    return surface(std::move(area), FlatCurvature{}, SlopeError{0.0, 0.0}, SlitBehavior{.slitArea = *opening, .beamstopArea = beamstop});
 }
 
-SurfaceElement translateFoil(ObjectReader& r, const glm::dmat4& t) {
+SurfaceElement translateFoil(ObjectReader& r) {
     ignorePlacementParameters(r);
     auto area = readArea(r, "totalHeight");
 
-    const auto foil = [&](FoilBehavior behavior) {
-        return surface(t * xyDesignPlaneToXz(), std::move(area), FlatCurvature{}, readSlopeError(r), std::move(behavior));
-    };
+    const auto foil = [&](FoilBehavior behavior) { return surface(std::move(area), FlatCurvature{}, readSlopeError(r), std::move(behavior)); };
 
     const int type = r.has("transmissionType") ? r.integer("transmissionType") : REFLECTIVITY_MATERIAL;
     if (type == REFLECTIVITY_IDEAL) {
@@ -767,32 +782,38 @@ SurfaceElement translateFoil(ObjectReader& r, const glm::dmat4& t) {
 
 }  // namespace
 
-std::optional<model_api::Object> translateElement(ObjectReader& r, const glm::dmat4& parentTransform, bool& skipped) {
-    skipped           = false;
-    const auto& type  = r.type();
-    const auto placed = [&]() { return parentTransform * readPlacement(r); };
+std::optional<model_api::Object> translateElement(ObjectReader& r, bool& skipped) {
+    skipped          = false;
+    const auto& type = r.type();
 
-    if (type == "ImagePlane") return translateImagePlane(r, placed());
-    if (type == "Plane Mirror") return translatePlaneMirror(r, placed());
-    if (type == "Sphere" || type == "Sphere Mirror") return translateSphere(r, placed());
-    if (type == "Toroid") return translateToroid(r, placed());
-    if (type == "Cylinder") return translateCylinder(r, placed());
-    if (type == "Cone") return translateCone(r, placed());
-    if (type == "Ellipsoid") return translateEllipsoid(r, placed());
-    if (type == "Paraboloid") return translateParaboloid(r, placed());
-    if (type == "Experts Optics") return translateExpertsOptics(r, placed());
-    if (type == "Plane Grating") return translatePlaneGrating(r, placed());
-    if (type == "Spherical Grating") return translateSphericalGrating(r, placed());
-    if (type == "Toroidal Grating") return translateToroidalGrating(r, placed());
-    if (type == "Reflection Zoneplate") return translateRzp(r, placed());
-    if (type == "Crystal") return translateCrystal(r, placed());
-    if (type == "Foil") return translateFoil(r, placed());
+    if (type == "ImagePlane") return translateImagePlane(r);
+    if (type == "Plane Mirror") return translatePlaneMirror(r);
+    if (type == "Sphere" || type == "Sphere Mirror") return translateSphere(r);
+    if (type == "Toroid") return translateToroid(r);
+    if (type == "Cylinder") return translateCylinder(r);
+    if (type == "Cone") return translateCone(r);
+    if (type == "Ellipsoid") return translateEllipsoid(r);
+    if (type == "Paraboloid") return translateParaboloid(r);
+    if (type == "Experts Optics") return translateExpertsOptics(r);
+    if (type == "Plane Grating") return translatePlaneGrating(r);
+    if (type == "Spherical Grating") return translateSphericalGrating(r);
+    if (type == "Toroidal Grating") return translateToroidalGrating(r);
+    if (type == "Reflection Zoneplate") return translateRzp(r);
+    if (type == "Crystal") return translateCrystal(r);
+    if (type == "Foil") return translateFoil(r);
     if (type == "Slit") {
-        auto slit = translateSlit(r, placed(), skipped);
+        auto slit = translateSlit(r, skipped);
         if (!slit) return std::nullopt;
         return *slit;
     }
     return std::nullopt;
+}
+
+glm::dmat4 frameInRayUi(ObjectReader& r) {
+    const auto& type = r.type();
+    if (type == "ImagePlane" || type == "Slit" || type == "Foil") return xyDesignPlaneToXz();
+    if (type == "Paraboloid") return paraboloidTangentInAxis(r);
+    return glm::dmat4(1.0);
 }
 
 }  // namespace rayx::detail::rml

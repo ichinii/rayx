@@ -41,13 +41,13 @@ void PrintTo(const InvalidCase& c, std::ostream* os) { *os << c.name; }
 /// how a trace in a child process ended
 enum Outcome { Rejected = 10, Accepted = 11, OtherException = 12 };
 
-Beamline simple() { return Beamline{{pointSource(10), detector(screenAt({0, 0, 100}))}}; }
+Beamline simple() { return beamlineOf({pointSource(10), detector(screenAt({0, 0, 100}))}); }
 
 /// source, detector, with the source's energy distribution replaced
 Beamline withEnergy(const Distribution& energy) {
     auto source      = pointSource(10);
     source.rayEnergy = energy;
-    return Beamline{{source, detector(screenAt({0, 0, 100}))}};
+    return beamlineOf({source, detector(screenAt({0, 0, 100}))});
 }
 
 WeightedValuesDistribution weighted(std::vector<double> values, std::vector<double> weights, const bool smooth) {
@@ -65,20 +65,20 @@ constexpr double ABOVE_ALL        = 1.0e5;  ///< eV, above every table
 
 CoatingLayer layer(const Material& material) { return CoatingLayer{.material = material, .thickness = 30.0}; }
 
-SurfaceElement mirror(const Material& substrate, Coating coating = {}) {
+Child mirror(const Material& substrate, Coating coating = {}) {
     return surface(mirrorAt({0, 0, 100}, 0.1), MirrorBehavior{.substrate = substrate, .coating = std::move(coating)});
 }
 
-SurfaceElement foil(const Material& substrate, Coating coating = {}) {
+Child foil(const Material& substrate, Coating coating = {}) {
     return surface(screenAt({0, 0, 200}), FoilBehavior{.substrate = substrate, .substrateThickness = 100.0, .coating = std::move(coating)});
 }
 
 /// source with the given energy distribution, then the given elements
-Beamline withEnergyThrough(const Distribution& energy, std::vector<SurfaceElement> elements) {
+Beamline withEnergyThrough(const Distribution& energy, std::vector<Child> elements) {
     auto source      = pointSource(10);
     source.rayEnergy = energy;
-    auto beamline    = Beamline{{source}};
-    for (auto& element : elements) beamline.objects.push_back(std::move(element));
+    auto beamline    = beamlineOf({source});
+    for (auto& element : elements) append(beamline, std::move(element));
     return beamline;
 }
 
@@ -99,11 +99,11 @@ std::vector<InvalidCase> documentedCases() {
         {"GaussianNegativeStandardDeviation", [] { return withEnergy(GaussianDistribution{100, -1}); }, {}},
         {"UniformNegativeWidth", [] { return withEnergy(UniformDistribution{100, -1}); }, {}},
         // assumed: a ray count is not negative
-        {"NegativeNumRays", [] { return Beamline{{pointSource(-1), detector(screenAt({0, 0, 100}))}}; }, {}},
+        {"NegativeNumRays", [] { return beamlineOf({pointSource(-1), detector(screenAt({0, 0, 100}))}); }, {}},
         // Tracer.h: sequential tracing requires one source at index 0 and no other sources
-        {"SequentialWithoutSourceFirst", [] { return Beamline{{detector(screenAt({0, 0, 100})), pointSource(10)}}; }, {}},
-        {"SequentialWithTwoSources", [] { return Beamline{{pointSource(10), pointSource(10), detector(screenAt({0, 0, 100}))}}; }, {}},
-        {"EmptyBeamline", [] { return Beamline{}; }, {.objectRecordMask = {}}},
+        {"SequentialWithoutSourceFirst", [] { return beamlineOf({detector(screenAt({0, 0, 100})), pointSource(10)}); }, {}},
+        {"SequentialWithTwoSources", [] { return beamlineOf({pointSource(10), pointSource(10), detector(screenAt({0, 0, 100}))}); }, {}},
+        {"EmptyBeamline", [] { return Beamline{}; }, {}},
 
         // a material's refractive index is only known within the energy range of its table. the mean of the source's
         // energy distribution must lie within the range every material of the beamline shares: every layer and the
@@ -145,9 +145,8 @@ std::vector<InvalidCase> documentedCases() {
 /// the cases whose rules are documented in Tracer.h, on TraceParams
 std::vector<InvalidCase> traceParamsCases() {
     return {
-        // documented in Tracer.h: the object record mask has exactly one entry per object
-        {"ObjectRecordMaskTooShort", simple, {.objectRecordMask = {true}}},
-        {"ObjectRecordMaskTooLong", simple, {.objectRecordMask = {true, true, true}}},
+        // documented in Tracer.h: only objects of the beamline can be recorded
+        {"RecordedObjectUnknown", simple, {.recordedObjects = {{"o0", "m1"}}}},
         // documented in Tracer.h: a batch holds at least one ray
         {"MaxBatchSizeZero", simple, {.maxBatchSize = 0}},
         {"MaxBatchSizeNegative", simple, {.maxBatchSize = -5}},

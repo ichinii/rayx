@@ -28,10 +28,9 @@ BeamRay randomRay(std::mt19937& rng) {
 }
 
 /// the source that emits exactly this ray
-PointSource sourceOf(const BeamRay& ray) {
-    auto source            = pointSource(1);
-    source.globalTransform = glm::dmat4(glm::dvec4(ray.right, 0), glm::dvec4(ray.up(), 0), glm::dvec4(ray.forward, 0), glm::dvec4(ray.position, 1));
-    return source;
+Child sourceOf(const BeamRay& ray) {
+    return placed(glm::dmat4(glm::dvec4(ray.right, 0), glm::dvec4(ray.up(), 0), glm::dvec4(ray.forward, 0), glm::dvec4(ray.position, 1)),
+                  pointSource(1));
 }
 
 double distanceOfAngles(const double a, const double b) { return std::abs(std::remainder(a - b, 2 * PI)); }
@@ -53,9 +52,9 @@ TEST(Component_BeamCoordinates, AMirrorDeflectsToItsDirection) {
     for (int i = 0; i < 200; ++i) {
         const auto ray         = randomRay(rng);
         const double direction = 0.1 * i, grazing = 0.007 * (i + 1);
-        Beamline b{{sourceOf(ray)}};
+        auto b = beamlineOf({sourceOf(ray)});
         addToBeam(b, flatMirror(), {.distance = 500, .direction = direction, .grazing = grazing});
-        const auto out = traceBeam(b).end();
+        const auto out = endOf(traceBeam(b));
         ASSERT_NEAR(glm::length(out.position - (ray.position + 500.0 * ray.forward)), 0, 1e-9);
         ASSERT_NEAR(glm::length(out.forward - (std::cos(2 * grazing) * ray.forward + std::sin(2 * grazing) * ray.across(direction))), 0, 1e-14);
         ASSERT_NEAR(glm::dot(out.forward, out.right), 0, 1e-15);
@@ -65,14 +64,14 @@ TEST(Component_BeamCoordinates, AMirrorDeflectsToItsDirection) {
 
 /// an element that nothing is said about stands perpendicular to the beam, its front to it, and its local z along `direction`
 TEST(Component_BeamCoordinates, HeadOn) {
-    const auto up = toTransform(ALONG_Z.pose({.distance = 100}));
+    const auto up = toTransform(ALONG_Z.after({.distance = 100}));
     EXPECT_NEAR(glm::length(glm::dvec3(up[1]) - glm::dvec3(0, 0, -1)), 0, 1e-15) << "normal";
     EXPECT_NEAR(glm::length(glm::dvec3(up[2]) - glm::dvec3(0, 1, 0)), 0, 1e-15) << "local z";
     EXPECT_NEAR(glm::length(glm::dvec3(up[3]) - glm::dvec3(0, 0, 100)), 0, 1e-15) << "position";
 
     for (const double a : {0.0, 0.5, 2.0, -1.0}) {
-        const auto byDirection = toTransform(ALONG_Z.pose({.direction = a}));
-        const auto bySpin      = toTransform(ALONG_Z.pose({.spin = a}));
+        const auto byDirection = toTransform(ALONG_Z.after({.direction = a}));
+        const auto bySpin      = toTransform(ALONG_Z.after({.spin = a}));
         for (int col = 0; col < 4; ++col)
             EXPECT_NEAR(glm::length(byDirection[col] - bySpin[col]), 0, 1e-15) << "head on, direction and spin are the same";
         EXPECT_NEAR(glm::length(glm::dvec3(bySpin[2]) - ALONG_Z.across(a)), 0, 1e-15);
@@ -99,42 +98,40 @@ TEST(Component_BeamCoordinates, RoundTrip) {
         for (int i = 0; i < 300; ++i) {
             SCOPED_TRACE(name + ", " + std::to_string(i));
             const auto ray    = randomRay(rng);
-            const auto placed = BeamCoordinates{.distance  = 500 + 400 * unit(rng),
+            const auto wanted = BeamCoordinates{.distance  = 500 + 400 * unit(rng),
                                                 .direction = PI * unit(rng),
                                                 .grazing   = 0.8 + 0.7 * unit(rng),
                                                 .hitX      = 8 * unit(rng),
                                                 .hitZ      = 30 * unit(rng),
                                                 .spin      = PI * unit(rng)};
-            Beamline b{{sourceOf(ray)}};
-            const int id    = add(b, element(DetectorBehavior{}, RectArea{100, 200}, curvature), ray.pose(placed, curvature));
+            auto b            = beamlineOf({sourceOf(ray)});
+            const auto id     = add(b, element(DetectorBehavior{}, RectArea{100, 200}, curvature), ray.after(wanted, curvature));
             const auto path = traceBeam(b);
             ASSERT_EQ(path.hits.size(), 1u);
-            const auto& found = path.at(id).coordinates;
+            const auto& found = path[id].coordinates;
             // 1e-15 of 1e4 mm, over the sine of 0.1
-            ASSERT_NEAR(found.distance, placed.distance, 1e-9);
-            ASSERT_NEAR(found.hitX, placed.hitX, 1e-9);
-            ASSERT_NEAR(found.hitZ, placed.hitZ, 1e-9);
-            ASSERT_LE(distanceOfAngles(found.direction, placed.direction), 1e-12);
-            ASSERT_NEAR(found.grazing, placed.grazing, 1e-12);
-            ASSERT_LE(distanceOfAngles(found.spin, placed.spin), 1e-12);
+            ASSERT_NEAR(found.distance, wanted.distance, 1e-9);
+            ASSERT_NEAR(found.hitX, wanted.hitX, 1e-9);
+            ASSERT_NEAR(found.hitZ, wanted.hitZ, 1e-9);
+            ASSERT_LE(distanceOfAngles(found.direction, wanted.direction), 1e-12);
+            ASSERT_NEAR(found.grazing, wanted.grazing, 1e-12);
+            ASSERT_LE(distanceOfAngles(found.spin, wanted.spin), 1e-12);
 
             // and the hit gives back the pose
-            const auto& m    = std::get<SurfaceElement>(b.objects[id]).globalTransform;
-            const auto again = toTransform(path.at(id).pose(found));
+            const auto m     = globalTransform(b[id]);
+            const auto again = toTransform(path[id].poseWith({}));
             for (int col = 0; col < 4; ++col) ASSERT_NEAR(glm::length(again[col] - m[col]), 0, 1e-9);
         }
 }
 
 /// hitZ moves an element without turning it, on a curved mirror, too
 TEST(Component_BeamCoordinates, HitZOnlyShifts) {
-    Beamline b{{pointSource(1)}};
-    const int id    = addToBeam(b, element(MirrorBehavior{materials::bulk::Au, {}}, RectArea{50, 600}, toroid(300000, 250)),
-                                {.distance = 1000, .direction = BeamDirection::Right, .grazing = 1.5 * DEGREE});
-    const auto hit  = traceBeam(b).at(id);
-    auto changed    = hit.coordinates;
-    changed.hitZ    = 20;
-    const auto& old = std::get<SurfaceElement>(b.objects[id]).globalTransform;
-    const auto now  = toTransform(hit.pose(changed));
+    auto b         = beamlineOf({pointSource(1)});
+    const auto id  = addToBeam(b, element(MirrorBehavior{materials::bulk::Au, {}}, RectArea{50, 600}, toroid(300000, 250)),
+                               {.distance = 1000, .direction = BeamDirection::Right, .grazing = 1.5 * DEGREE});
+    const auto hit = traceBeam(b)[id];
+    const auto old = globalTransform(b[id]);
+    const auto now = toTransform(hit.poseWith({.hitZ = 20}));
     for (int col = 0; col < 3; ++col) EXPECT_NEAR(glm::length(now[col] - old[col]), 0, 1e-15);
     // the sagitta at 20 mm: 20^2 / (2 * 300000)
     EXPECT_NEAR(glm::length(glm::dvec3(now[3] - old[3])), std::hypot(20.0, 400.0 / 600000), 1e-9);
@@ -142,13 +139,13 @@ TEST(Component_BeamCoordinates, HitZOnlyShifts) {
 
 /// Also the underside of a ball, which two of the six numbers could not tell from the upper one
 TEST(Component_BeamCoordinates, AWholeBallHitFromBelow) {
-    Beamline b{{pointSource(1)}};
+    auto b = beamlineOf({pointSource(1)});
     // the origin is on top, the centre 10 below: a ray along z at 5 below the centre
-    const int id   = add(b, element(DetectorBehavior{}, UnlimitedArea{}, sphere(-10)), {.position = {0, 15, 100}});
-    const auto hit = traceBeam(b).at(id);
+    const auto id  = add(b, element(DetectorBehavior{}, UnlimitedArea{}, sphere(-10)), {.position = {0, 15, 100}});
+    const auto hit = traceBeam(b).hitsOn(id).at(0);  // it leaves the ball at the other side
     EXPECT_NEAR(hit.localPosition.y, -15, 1e-12);
     EXPECT_FALSE(hit.blocked);
-    const auto pose = hit.pose(hit.coordinates);
+    const auto pose = hit.poseWith({});
     EXPECT_NEAR(glm::length(pose.position - glm::dvec3(0, 15, 100)), 0, 1e-12);
 }
 
@@ -159,9 +156,9 @@ TEST(Component_BeamCoordinates, Toward) {
     for (int i = 0; i < 200; ++i) {
         const auto ray    = randomRay(rng);
         const auto target = ray.position + glm::dvec3(position(rng), position(rng), position(rng));
-        Beamline b{{sourceOf(ray)}};
-        add(b, flatMirror(), ray.pose(ray.toward(target, 700)));
-        const auto out = traceBeam(b).end();
+        auto b            = beamlineOf({sourceOf(ray)});
+        add(b, flatMirror(), ray.after(ray.toward(target, 700)));
+        const auto out = endOf(traceBeam(b));
         const auto way = target - out.position;
         ASSERT_NEAR(glm::length(way - glm::length(way) * out.forward), 0, 1e-9);
     }
@@ -171,10 +168,10 @@ TEST(Component_BeamCoordinates, Toward) {
 }
 
 TEST(Component_BeamCoordinates, WhatCannotBePlaced) {
-    EXPECT_THROW(ALONG_Z.pose({.distance = -20000}), InvalidInputError) << "a virtual focus";
-    EXPECT_THROW(ALONG_Z.pose({.grazing = 2}), InvalidInputError) << "degrees";
-    EXPECT_THROW(ALONG_Z.pose({.grazing = -0.1}), InvalidInputError);
-    EXPECT_THROW(ALONG_Z.pose({.grazing = std::nan("")}), InvalidInputError);
-    EXPECT_THROW(ALONG_Z.pose({.hitX = 20}, sphere(10)), InvalidInputError) << "beside the ball";
-    EXPECT_NO_THROW(ALONG_Z.pose({.grazing = 90 * DEGREE}));
+    EXPECT_THROW(ALONG_Z.after({.distance = -20000}), InvalidInputError) << "a virtual focus";
+    EXPECT_THROW(ALONG_Z.after({.grazing = 2}), InvalidInputError) << "degrees";
+    EXPECT_THROW(ALONG_Z.after({.grazing = -0.1}), InvalidInputError);
+    EXPECT_THROW(ALONG_Z.after({.grazing = std::nan("")}), InvalidInputError);
+    EXPECT_THROW(ALONG_Z.after({.hitX = 20}, sphere(10)), InvalidInputError) << "beside the ball";
+    EXPECT_NO_THROW(ALONG_Z.after({.grazing = 90 * DEGREE}));
 }

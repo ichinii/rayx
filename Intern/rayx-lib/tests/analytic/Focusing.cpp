@@ -31,7 +31,7 @@ Spot spotAt(const Rays& rays, const int objectId) {
     return spot;
 }
 
-SurfaceElement goldMirror(const glm::dmat4& transform, const Curvature& curvature, const Area& area) {
+Child goldMirror(const glm::dmat4& transform, const Curvature& curvature, const Area& area) {
     return surface(transform, MirrorBehavior{materials::bulk::Au, {}}, curvature, area);
 }
 
@@ -63,7 +63,7 @@ TEST_P(Analytic_Focusing, EllipsoidImagesFocusOntoFocus) {
     const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ellipsoid, RectArea{100, 100});
     const auto screen = detector(screenAt(mirrorPos + r2 * beamDirection(2 * theta), 2 * theta));
 
-    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror, screen}), GetParam());
     const auto spot = spotAt(rays, 2);
     ASSERT_GT(spot.x.size(), 4500u) << "a gold mirror at 50 mrad reflects nearly every ray at 100 eV";
 
@@ -99,7 +99,7 @@ TEST_P(Analytic_Focusing, SphereFocusesMeridionallyAtHalfRSinTheta) {
     const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), sphere(R), RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + fm * beamDirection(2 * theta), 2 * theta));
 
-    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror, screen}), GetParam());
     const auto spot = spotAt(rays, 2);
     ASSERT_GT(spot.z.size(), 1900u);
 
@@ -130,7 +130,7 @@ TEST_P(Analytic_Focusing, SphereFocusesSagittallyAtRHalfOverSinTheta) {
     const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), sphere(R), RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + fs * beamDirection(2 * theta), 2 * theta));
 
-    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror, screen}), GetParam());
     const auto spot = spotAt(rays, 2);
     ASSERT_GT(spot.x.size(), 1900u);
 
@@ -159,7 +159,7 @@ TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
 
     // the chief ray meets the mirror centre, the local origin, and leaves along the axis
     {
-        const auto rays = trace(Beamline{{pointSource(1), mirror}}, GetParam());
+        const auto rays = trace(beamlineOf({pointSource(1), mirror}), GetParam());
         const auto hits = eventsAt(rays, 1);
         ASSERT_EQ(hits.size(), 1u) << "the chief ray must hit the mirror centre, focusArmLength from the focus";
         EXPECT_LT(glm::length(position(rays, hits[0])), 1e-9) << "chief ray hit [mm]";
@@ -168,7 +168,7 @@ TEST_P(Analytic_Focusing, ParaboloidCollimatesItsFocus) {
 
     auto source     = pointSource(2000);
     source.rayAngle = {UniformDistribution{0.0, 2e-3}, UniformDistribution{0.0, 2e-3}};
-    const auto rays = trace(Beamline{{source, mirror}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror}), GetParam());
     const auto hits = eventsAt(rays, 1);
     ASSERT_EQ(hits.size(), 2000u) << "every ray of +-1 mrad lands within +-20 mm of the centre, on the mirror";
 
@@ -190,7 +190,7 @@ TEST_P(Analytic_Focusing, ParaboloidFocusesParallelLight) {
     source.rayOrigin[1] = UniformDistribution{0.0, 2.0};
 
     const auto paraboloid = ParaboloidArm{.focusArmLength = r, .grazingAngle = theta, .focus = ParabolaFocus::Image};
-    const auto rays       = trace(Beamline{{source, goldMirror(mirrorAt({0, 0, 500}, theta), paraboloid, RectArea{100, 100})}}, GetParam());
+    const auto rays       = trace(beamlineOf({source, goldMirror(mirrorAt({0, 0, 500}, theta), paraboloid, RectArea{100, 100})}), GetParam());
     const auto hits       = eventsAt(rays, 1);
     ASSERT_EQ(hits.size(), 2000u);
     double worst = 0;
@@ -224,7 +224,7 @@ TEST_P(Analytic_Focusing, ToroidImagesPointToPoint) {
     const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), curvature, RectArea{40, 40});
     const auto screen = detector(screenAt(mirrorPos + p * beamDirection(2 * theta), 2 * theta));
 
-    const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+    const auto rays = trace(beamlineOf({source, mirror, screen}), GetParam());
     const auto spot = spotAt(rays, 2);
     ASSERT_GT(spot.x.size(), 1900u);
 
@@ -254,7 +254,7 @@ TEST_P(Analytic_Focusing, ConeFocusesSagittallyAtItsExitArm) {
         const auto mirror = goldMirror(mirrorAt(mirrorPos, theta), ConeArms{p, q, theta}, RectArea{40, 400});
         const auto screen = detector(screenAt(mirrorPos + q * beamDirection(2 * theta), 2 * theta));
 
-        const auto rays = trace(Beamline{{source, mirror, screen}}, GetParam());
+        const auto rays = trace(beamlineOf({source, mirror, screen}), GetParam());
         const auto spot = spotAt(rays, 2);
         ASSERT_GT(spot.x.size(), 1900u);
         std::vector<double> phi;

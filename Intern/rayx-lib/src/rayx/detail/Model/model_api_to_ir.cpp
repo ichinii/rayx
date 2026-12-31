@@ -414,10 +414,10 @@ model_ir::Curvature toIr(Context& ctx, const model_api::Curvature& curvature, co
     return result;
 }
 
-model_ir::SurfaceElement toIr(Context& ctx, const model_api::SurfaceElement& element) {
-    const auto& [globalTransform, area, curvature, slopeError, behavior] = element;
+model_ir::SurfaceElement toIr(Context& ctx, const model_api::SurfaceElement& element, const glm::dmat4& transform) {
+    const auto& [area, curvature, slopeError, behavior] = element;
     return model_ir::SurfaceElement{
-        .globalTransform = globalTransform,
+        .globalTransform = transform,
         .area            = toIr(ctx, area),
         .curvature       = toIr(ctx, curvature, area),
         .slopeError      = toIr(ctx, slopeError),
@@ -486,10 +486,10 @@ model_ir::ProductDistribution toIr(const model_api::ProductDistribution& dist, c
 // sources
 //////////////////////////////////////////////////////////////
 
-model_ir::PointSource toIr(Context& ctx, const model_api::PointSource& source) {
-    const auto& [globalTransform, numRays, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization] = source;
+model_ir::PointSource toIr(Context& ctx, const model_api::PointSource& source, const glm::dmat4& transform) {
+    const auto& [numRays, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization] = source;
     return model_ir::PointSource{
-        .globalTransform           = globalTransform,
+        .globalTransform           = transform,
         .numRays                   = numRays,
         .originShiftAlongDirection = originShiftAlongDirection,
         .rayOrigin                 = toIr(ctx, rayOrigin),
@@ -500,21 +500,20 @@ model_ir::PointSource toIr(Context& ctx, const model_api::PointSource& source) {
 }
 
 /// resolves the couplings into dimensions, see model_api::ProductSource
-model_ir::ProductSource toIr(Context&, const model_api::ProductSource& source) {
-    const auto& [globalTransform, numRaysPerCombination, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization] = source;
+model_ir::ProductSource toIr(Context&, const model_api::ProductSource& source, const glm::dmat4& transform) {
+    const auto& [numRaysPerCombination, originShiftAlongDirection, rayOrigin, rayAngle, rayEnergy, polarization] = source;
     const auto dims = detail::productDimensions(source);
 
     return model_ir::ProductSource{
-        .globalTransform           = globalTransform,
+        .globalTransform           = transform,
         .numRaysPerCombination     = numRaysPerCombination,
         .originShiftAlongDirection = originShiftAlongDirection,
-        .rayOrigin                 = {toIr(rayOrigin[0], dims.dimensionOf[0]), toIr(rayOrigin[1], dims.dimensionOf[1]),
-                                      toIr(rayOrigin[2], dims.dimensionOf[2])},
-        .rayAngle                  = {toIr(rayAngle[0], dims.dimensionOf[3]), toIr(rayAngle[1], dims.dimensionOf[4])},
-        .rayEnergy                 = toIr(rayEnergy, dims.dimensionOf[5]),
-        .polarization              = polarization,
-        .dimensionSizes            = dims.sizes,
-        .numRays                   = source.numRays(),
+        .rayOrigin      = {toIr(rayOrigin[0], dims.dimensionOf[0]), toIr(rayOrigin[1], dims.dimensionOf[1]), toIr(rayOrigin[2], dims.dimensionOf[2])},
+        .rayAngle       = {toIr(rayAngle[0], dims.dimensionOf[3]), toIr(rayAngle[1], dims.dimensionOf[4])},
+        .rayEnergy      = toIr(rayEnergy, dims.dimensionOf[5]),
+        .polarization   = polarization,
+        .dimensionSizes = dims.sizes,
+        .numRays        = source.numRays(),
     };
 }
 
@@ -528,11 +527,11 @@ model_ir::UndulatorSigmaType toIr(const model_api::UndulatorSigmaType type) {
     throw InvalidInputError() << "invalid UndulatorSigmaType " << static_cast<int>(type);
 }
 
-model_ir::SimpleUndulatorSource toIr(Context&, const model_api::SimpleUndulatorSource& source) {
-    const auto& [globalTransform, numRays, undulatorSigmaType, undulatorLength, electronSigmaX, electronSigmaXs, electronSigmaY, electronSigmaYs,
-                 depth, photonEnergy, polarization] = source;
+model_ir::SimpleUndulatorSource toIr(Context&, const model_api::SimpleUndulatorSource& source, const glm::dmat4& transform) {
+    const auto& [numRays, undulatorSigmaType, undulatorLength, electronSigmaX, electronSigmaXs, electronSigmaY, electronSigmaYs, depth, photonEnergy,
+                 polarization] = source;
     return model_ir::SimpleUndulatorSource{
-        .globalTransform    = globalTransform,
+        .globalTransform    = transform,
         .numRays            = numRays,
         .undulatorSigmaType = toIr(undulatorSigmaType),
         .undulatorLength    = undulatorLength,
@@ -556,11 +555,11 @@ model_ir::ElectronEnergyOrientation toIr(const model_api::ElectronEnergyOrientat
     throw InvalidInputError() << "invalid ElectronEnergyOrientation " << static_cast<int>(orientation);
 }
 
-model_ir::DipoleSource toIr(Context&, const model_api::DipoleSource& source) {
-    const auto& [globalTransform, numRays, bendingRadius, electronEnergyOrientation, width, height, electronEnergy, criticalEnergy, photonEnergy,
+model_ir::DipoleSource toIr(Context&, const model_api::DipoleSource& source, const glm::dmat4& transform) {
+    const auto& [numRays, bendingRadius, electronEnergyOrientation, width, height, electronEnergy, criticalEnergy, photonEnergy,
                  verticalElectronBeamDivergence, energySpread, horizontalDivergence] = source;
     return model_ir::DipoleSource{
-        .globalTransform                = globalTransform,
+        .globalTransform                = transform,
         .numRays                        = numRays,
         .bendingRadius                  = bendingRadius,
         .electronEnergyOrientation      = toIr(electronEnergyOrientation),
@@ -579,9 +578,9 @@ model_ir::DipoleSource toIr(Context&, const model_api::DipoleSource& source) {
 // beamline
 //////////////////////////////////////////////////////////////
 
-model_ir::Object toIr(Context& ctx, const model_api::Object& object) {
+model_ir::Object toIr(Context& ctx, const model_api::Object& object, const glm::dmat4& transform) {
     static_assert(std::variant_size_v<model_api::Object> == 5 && std::variant_size_v<model_ir::Object> == 5);
-    return std::visit([&](const auto& o) -> model_ir::Object { return toIr(ctx, o); }, object);
+    return std::visit([&](const auto& o) -> model_ir::Object { return toIr(ctx, o, transform); }, object);
 }
 
 //////////////////////////////////////////////////////////////
@@ -612,11 +611,12 @@ model_ir::BakedMaterialSet toIr(Context ctx) {
     };
 }
 
-std::vector<model_ir::Object> toIrObjects(Context& ctx, const model_api::Beamline& beamline) {
+std::vector<model_ir::Object> toIrObjects(Context& ctx, const model_api::Beamline& beamline, const bool actual) {
+    checkNames(beamline);
     std::vector<model_ir::Object> objects;
-    const auto& [apiObjects] = beamline;
-    objects.reserve(apiObjects.size());
-    for (const auto& object : apiObjects) objects.push_back(toIr(ctx, object));
+    const auto& [children] = beamline;
+    objects.reserve(children.size());
+    for (const auto& child : children) objects.push_back(toIr(ctx, child.object, model_api::globalTransform(child, actual)));
     return objects;
 }
 
@@ -628,7 +628,7 @@ std::vector<model_ir::Object> toIrObjects(Context& ctx, const model_api::Beamlin
 
 model_ir::Beamline toIr(const model_api::Beamline& beamline) {
     Context ctx;
-    auto objects          = toIrObjects(ctx, beamline);
+    auto objects          = toIrObjects(ctx, beamline, true);
     auto bakedMaterialSet = toIr(std::move(ctx));
 
     RAYX_VERB << "lowered to " << objects.size() << " object(s) and " << bakedMaterialSet.entries.size() << " material(s)";
@@ -639,9 +639,9 @@ model_ir::Beamline toIr(const model_api::Beamline& beamline) {
     };
 }
 
-std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline) {
+std::vector<model_ir::Object> toIrObjects(const model_api::Beamline& beamline, const bool actual) {
     Context ctx;
-    return toIrObjects(ctx, beamline);
+    return toIrObjects(ctx, beamline, actual);
 }
 
 model_ir::Curvature toIr(const model_api::Curvature& curvature) {

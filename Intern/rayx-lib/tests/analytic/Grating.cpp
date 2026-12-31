@@ -24,7 +24,7 @@ Rays traceGrating(const int m, const DeviceType device) {
     // the rays leave the origin downwards at psi = ALPHA and meet a horizontal grating below, at grazing angle ALPHA
     const auto source  = productSource({0.0}, {ALPHA}, ENERGIES, horizontalPolarization());
     const auto grating = surface(horizontalAt({0, -10, 0}), GratingBehavior{.diffractionOrder = m, .lineDensity = LINE_DENSITY, .vls = {}});
-    return trace(Beamline{{source, grating}}, device);
+    return trace(beamlineOf({source, grating}), device);
 }
 
 }  // namespace
@@ -103,7 +103,7 @@ TEST_P(Analytic_Grating, ZonePlateLinesAreThoseOfTheDesignOrder) {
         // the chief ray, and two beside it
         const auto source = productSource({-1e-3, 0.0, 1e-3}, {0.0}, {energy}, horizontalPolarization());
         const auto at     = mirrorAt({0, 0, arm}, alpha);
-        const auto rays   = trace(Beamline{{source, surface(at, plate)}}, GetParam());
+        const auto rays   = trace(beamlineOf({source, surface(at, plate)}), GetParam());
         const auto emit   = emissionEventByPath(rays);
         std::map<int, glm::dvec3> changes;
         for (const int i : eventsAt(rays, 1)) {
