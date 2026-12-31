@@ -132,7 +132,7 @@ TEST(Pipeline_TraceBeam, SameWayAsTheTracer) {
     for (int run = 0; run < 1500; ++run) {
         const double energy = 1000 + 300 * unit(rng);
         auto b              = beamlineOf({divergentSource(energy)});
-        const int n = 2 + pick(5);
+        const int n         = 2 + pick(5);
         for (int i = 0; i < n; ++i) {
             const auto behavior = behaviors[pick(static_cast<int>(behaviors.size()))];
             const bool straight = std::holds_alternative<SlitBehavior>(behavior) || std::holds_alternative<FoilBehavior>(behavior) ||
@@ -450,7 +450,7 @@ TEST(Pipeline_TraceBeam, MissedAndTheSequentialEnd) {
     addToBeam(b, flatMirror(), {.distance = 1000, .grazing = 2 * DEGREE});
     const auto camera = add(b, screen(RectArea{50, 50}), {.position = {300, 0, 1500}, .pitch = PI / 2});
     const auto sample = addToBeam(b, screen(), {.distance = 1000, .grazing = PI / 2});
-    const auto path  = traceBeam(b);
+    const auto path   = traceBeam(b);
     EXPECT_EQ(path.missed, Names{camera});
     EXPECT_EQ(path.sequentialEnd, camera);
     EXPECT_NO_THROW(path[sample]);
@@ -476,23 +476,23 @@ TEST(Pipeline_TraceBeam, WhatDeflectsNeedsAnArea) {
 
 /// at a zone plate with an additional order 0, the light takes two ways
 TEST(Pipeline_TraceBeam, AllWaysOfAZonePlate) {
-    const auto rzp = RzpBehavior{.imageType                         = 0,
-                                 .rzpType                           = 0,
-                                 .derivationMethod                  = 0,
-                                 .designDiffractionOrder            = -1,
-                                 .diffractionOrder                  = -1,
-                                 .additionalOrder                   = 1,
-                                 .designWavelength                  = 1.2398419843320026,
-                                 .fresnelZOffset                    = 0,
-                                 .designSagittalEntranceArmLength   = 1000,
-                                 .designSagittalExitArmLength       = 1000,
-                                 .designMeridionalEntranceArmLength = 1000,
-                                 .designMeridionalExitArmLength     = 1000,
-                                 .designAlphaAngle                  = 0.04,
-                                 .designBetaAngle                   = 0.02};
+    const auto rzp   = RzpBehavior{.imageType                         = 0,
+                                   .rzpType                           = 0,
+                                   .derivationMethod                  = 0,
+                                   .designDiffractionOrder            = -1,
+                                   .diffractionOrder                  = -1,
+                                   .additionalOrder                   = 1,
+                                   .designWavelength                  = 1.2398419843320026,
+                                   .fresnelZOffset                    = 0,
+                                   .designSagittalEntranceArmLength   = 1000,
+                                   .designSagittalExitArmLength       = 1000,
+                                   .designMeridionalEntranceArmLength = 1000,
+                                   .designMeridionalExitArmLength     = 1000,
+                                   .designAlphaAngle                  = 0.04,
+                                   .designBetaAngle                   = 0.02};
     auto b           = beamlineOf({divergentSource(1000)});
     const auto plate = addToBeam(b, element(rzp, RectArea{20, 100}), {.distance = 1000, .grazing = 0.04});
-    const auto all  = traceBeamAll(b);
+    const auto all   = traceBeamAll(b);
     ASSERT_EQ(all.size(), 2u);
     EXPECT_EQ(all[0].choose.at(plate), -1);
     EXPECT_EQ(all[1].choose.at(plate), 0);

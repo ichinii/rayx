@@ -113,7 +113,7 @@ TEST(Component_BeamCoordinates, RoundTrip) {
                                                 .spin      = PI * unit(rng)};
             auto b            = beamlineOf({sourceOf(ray)});
             const auto id     = add(b, element(DetectorBehavior{}, RectArea{100, 200}, curvature), ray.after(wanted, curvature));
-            const auto path = traceBeam(b);
+            const auto path   = traceBeam(b);
             ASSERT_EQ(path.hits.size(), 1u);
             const auto& found = path[id].coordinates;
             // 1e-15 of 1e4 mm, over the sine of 0.1

@@ -62,12 +62,12 @@ struct World {
     Beamline beamline;
 
     explicit World(const unsigned seed, const double width = 1, const double height = 1, const double energy = 100) : rng(seed) {
-        frame                  = toTransform({.position = {uniform(-3e3, 3e3), uniform(-3e3, 3e3), uniform(-3e3, 3e3)},
-                                              .roll     = uniform(-3, 3),
-                                              .pitch    = uniform(-1.5, 1.5),
-                                              .yaw      = uniform(-3, 3)});
-        auto source            = pointSource(NUM_RAYS, energy);
-        source.rayOrigin       = {UniformDistribution{0, width}, UniformDistribution{0, height}, 0.0};
+        frame            = toTransform({.position = {uniform(-3e3, 3e3), uniform(-3e3, 3e3), uniform(-3e3, 3e3)},
+                                        .roll     = uniform(-3, 3),
+                                        .pitch    = uniform(-1.5, 1.5),
+                                        .yaw      = uniform(-3, 3)});
+        auto source      = pointSource(NUM_RAYS, energy);
+        source.rayOrigin = {UniformDistribution{0, width}, UniformDistribution{0, height}, 0.0};
         append(beamline, placed(frame, source));
     }
 
