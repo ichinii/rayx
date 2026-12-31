@@ -5,7 +5,7 @@
  *  Placing one element after the other: trace, place the next one behind the last, trace again.
  *
  *      beamline.add("m1", mirror, traceBeam(beamline)["source"].after(10000, BeamDirection::Up, 0.03));
- *      beamline.add("screen", detector, traceBeam(beamline)["m1"].after(2000));
+ *      beamline.add("screen", detector, traceBeam(beamline)["m1"].after(2000, BeamDirection::Up, pi / 2));
  *
  *  Naming the element before it makes sure that the beam really comes from there: it is an error if the beam misses it.
  *
@@ -42,14 +42,19 @@ struct BeamDirection {
     static constexpr double Right = -1.57079632679489661923;
 };
 
-/// How an element stands in the beam: these six numbers are its pose, seen from the ray
+/**
+ *  How an element stands in the beam: these six numbers are its pose, seen from the ray.
+ *
+ *  With all angles 0 its axes are those of the beam: x right, y up and z along it. So an element, whose surface is its xz plane, lies along the
+ *  beam, its edge to it. To stand across, as a slit or a detector does, it needs a `grazing` of pi / 2.
+ */
 struct BeamCoordinates {
     double distance = 0;  ///< along the ray, from the last element it hit [mm]
     /// where a mirror deflects the beam to, see BeamDirection [rad]. Head on it deflects nowhere: then it is where local z points to
     double direction = BeamDirection::Up;
     /// between the ray and the element's local xz plane [rad]; from 0 to pi / 2, head on. On a curved surface hit off its origin, that is
     /// not the angle to the surface: changing hitX or hitZ shifts the element without turning it
-    double grazing = 1.57079632679489661923;
+    double grazing = 0;
     double hitX    = 0;  ///< the point of the element that is hit, its local x [mm]
     double hitZ    = 0;  ///< and its local z [mm]
     double spin    = 0;  ///< turns the element about its normal, clockwise as seen from the front's side: head on, the same as `direction` [rad]
@@ -144,13 +149,24 @@ struct RAYX_API BeamHit {
     std::optional<model_api::Curvature> curvature;  ///< the element's; nullopt at the source
 
     /**
-     *  the pose of an element that the beam hits next, `distance` behind this hit: where to put the next one. For `direction` and `grazing`
-     *  see BeamCoordinates; without them the element stands head on.
+     *  the pose of the next object, `distance` behind this hit. Not turned, it has the axes of the beam: x right, y up and z along it. The angles
+     *  turn it, one after the other [rad]:
+     *  1. `direction` about z, the beam: which side is up for the object. See BeamDirection
+     *  2. `grazing` about its x: lifts its z axis out of the beam towards that side. From 0 to pi / 2
+     *  3. `spin` about its y, the normal of an element
      *
-     *  throws InvalidInputError as BeamRay::after, if the beam ends here, and if there is no distance, as that of a focus that does not exist
+     *  What that means depends on the object. A source emits along its z, so it needs no angles. The surface of an element is its xz plane:
+     *  - `after(500)`: a source that goes on along the beam. An element would have its edge to the beam
+     *  - `after(500, BeamDirection::Up, pi / 2)`: a slit, foil or detector across the beam, its x right and its z up
+     *  - `after(500, BeamDirection::Left, grazing)`: a mirror that deflects to the left, by twice the grazing angle
+     *
+     *  All of these throw InvalidInputError as BeamRay::after, if the beam ends here, and if there is no distance, as that of a focus that does
+     *  not exist
      */
-    model_api::Pose after(std::optional<double> distance, double direction = BeamDirection::Up, double grazing = 1.57079632679489661923) const;
-    /// the same with all coordinates. `curvature` is the next element's, and matters only if it is hit off its origin
+    model_api::Pose after(std::optional<double> distance, double direction = 0, double grazing = 0, double spin = 0) const;
+    /// turned by `rotation` instead, against the axes of the beam. See model_api::toPose for quaternions
+    model_api::Pose after(std::optional<double> distance, const glm::dquat& rotation) const;
+    /// with all coordinates, for an element hit off its origin. `curvature` is that element's, and matters only then
     model_api::Pose after(const BeamCoordinates& coordinates, const model_api::Curvature& curvature = model_api::FlatCurvature{}) const;
 
     /// the pose of this element itself, with some of its coordinates changed. Throws as BeamRay::after, and at the source, which has none

@@ -137,7 +137,7 @@ TEST(Analytic_BeamFocus, ASlitAlongALine) {
         const auto passing = [&](const double direction) {
             auto withSlit   = b;
             const auto slit = element(SlitBehavior{RectArea{50, 0.1}, std::nullopt}, RectArea{100, 100});
-            const auto id   = add(withSlit, slit, path[mirror].after(line.distance, direction));
+            const auto id   = add(withSlit, slit, path[mirror].after(line.distance, direction, PI / 2));
             const auto rays = trace(withSlit, DeviceType::CpuSerial);
             int n           = 0;
             for (const int e : eventsAt(rays, 2)) n += rays.eventType[e] == EventType::HitElement;
@@ -179,7 +179,7 @@ TEST(Analytic_BeamFocus, RoundAndSmallest) {
         EXPECT_NEAR(*focus.smallest(), smallest, 0.1);
 
         // seen from a screen between the lines, they are where they were
-        addToBeam(b, screen(), {.distance = 3500});
+        addToBeam(b, screen(), {.distance = 3500, .grazing = PI / 2});
         const auto behind = lastOf(traceBeam(b)).focus();
         EXPECT_NEAR(*behind.round(), round - 3500, 0.1);
         EXPECT_NEAR(*behind.smallest(), smallest - 3500, 0.1);
@@ -193,7 +193,7 @@ TEST(Analytic_BeamFocus, SmallestSpotOfTheTracer) {
     auto b           = beamlineOf({source});
     const auto m     = addToBeam(b, toroidMirror(), {.distance = 10000, .direction = BeamDirection::Right + 30 * DEGREE, .grazing = 2 * DEGREE});
     const auto focus = traceBeam(b)[m].focus();
-    b.add("screen", screen(), traceBeam(b)[m].after(100));
+    b.add("screen", screen(), traceBeam(b)[m].after(100, BeamDirection::Up, PI / 2));
 
     // the mean square distance from the middle, a parabola along the beam: from the positions and directions at the screen
     const auto rays = trace(b, DeviceType::CpuSerial)["screen"];

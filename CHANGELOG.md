@@ -20,7 +20,7 @@ rayx is used from source, in three officially supported ways: as a git submodule
   elements, each with a name and a place. There is no tree of nodes and groups and no string keyed design values
   anymore. A new system for grouping will be introduced soon.
 * An object's place stands beside it: `pose` is where it is planned to be, a position and three angles, `offset` a deliberate deviation
-  from it, and `misalignment` a flaw. `rayx::toTransform` and `rayx::toPose` convert a pose to a matrix and back
+  from it, and `misalignment` a flaw. `rayx::toTransform` and `rayx::toPose` convert a pose to a matrix and back, and a quaternion to a pose
 * Names instead of indices: `beamline["m1"]` is the object, `rays["m1"]` are the events there, and `TraceParams::recordedObjects` names
   the objects to record. `rayx::Rays` keeps the names, and `writeH5` writes them
 * Types instead of parameters: every element is a `SurfaceElement` composed of an area, a curvature, a slope error and
@@ -34,10 +34,11 @@ rayx is used from source, in three officially supported ways: as a git submodule
   sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one
   column per attribute, which `writeCsv` and `writeH5` write to files
 * `rayx::traceBeam` follows one ideal ray through a beamline, to see where the beam runs and to place elements on it.
-  `traceBeam(beamline)["m1"].after(2000)` is the pose 2 m behind m1, and an error if the beam misses m1 or hits it several times. It
-  reads a placed element back in the same coordinates, distance, direction and grazing angle, and `poseWith` changes some of them. It gives
-  the focus behind any element, follows a chosen order of a grating, and tells what the beam misses, where it is blocked, and where
-  sequential tracing would end. It follows the plan, or the objects where they actually are
+  `traceBeam(beamline)["m1"].after(2000, direction, grazing)` is the pose 2 m behind m1, turned by these angles against the
+  axes of the beam, and an error if the beam misses m1 or hits it several times. It reads a placed element back in the
+  same coordinates, distance, direction and grazing angle, and `poseWith` changes some of them. It gives the focus
+  behind any element, follows a chosen order of a grating, and tells what the beam misses, where it is blocked, and
+  where sequential tracing would end. It follows the plan, or the objects where they actually are
 * `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips. Alignment errors become the objects'
   `misalignment`
 

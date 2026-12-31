@@ -68,11 +68,12 @@ int main() {
     // the source stands at the origin and emits along +z. The mirror comes 1 m behind it, at 2 degrees grazing, and sends the beam up.
     // The detector comes 1 m behind the mirror, facing the reflected beam
     const double grazing = 2.0 * std::numbers::pi / 180.0;
+    const double across  = std::numbers::pi / 2.0;
 
     auto beamline = rayx::Beamline{};
     beamline.add("source", source);
     beamline.add("mirror", mirror, rayx::traceBeam(beamline)["source"].after(1000, rayx::BeamDirection::Up, grazing));
-    beamline.add("detector", detector, rayx::traceBeam(beamline)["mirror"].after(1000));
+    beamline.add("detector", detector, rayx::traceBeam(beamline)["mirror"].after(1000, rayx::BeamDirection::Up, across));
 
     auto tracer     = rayx::Tracer();  // on the best device this build of rayx supports
     const auto rays = tracer.trace(beamline, rayx::TraceParams{
@@ -103,8 +104,10 @@ the mode rayx implements, takes exactly one source, first.
   (`behavior`: mirror, foil, grating, zone plate, crystal, slit or detector).
 - **Placement**: every object has a name and a `pose`, a position and three angles. The beam travels along +z with y up,
   and x points to the right as seen by whoever the beam travels towards. A source emits along its local +z, an element's
-  surface lies in its local xz plane with the normal along local +y. `rayx::traceBeam` finds poses on the beam, as above,
-  and a pose can also be written out: `{.position = {0, 0, 1000}, .pitch = grazing}` is the mirror's.
+  surface lies in its local xz plane with the normal along local +y. `rayx::traceBeam` finds poses on the beam, as above:
+  a distance, and angles that turn the object against the axes of the beam. Without angles a source emits along the beam,
+  but an element has its edge to it: a slit or detector needs 90 degrees. A pose can also be written out:
+  `{.position = {0, 0, 1000}, .pitch = grazing}` is the mirror's.
 - **Deviations** from the `pose` are kept apart, in `offset` if they are deliberate, and in `misalignment` if they are
   flaws. Rays see both, `traceBeam` follows the plan.
 
@@ -134,7 +137,8 @@ with OpenMP, else a single CPU thread. `rayx::DeviceConfig` selects another. `Tr
 
 `rayx::Rays` holds the recorded events, one column per attribute (`rays.positionX[i]`, `rays.energy[i]`, ...). An
 event is a ray emitted at a source or hitting an element, and positions and directions are in that object's own frame.
-`rays["mirror"]` are the events at the mirror. `rayx/detail/Rays.h` documents every attribute.
+`rays["mirror"]` are the events at the mirror. The image on a detector is in x and z, as in the plane of every element: x is
+to the right and z up, and y is about 0. `rayx/detail/Rays.h` documents every attribute.
 
 `rayx::writeCsv` writes them to a csv file, `rayx::writeH5` to an hdf5 file when rayx is built with HDF5; see
 [rayx output](06-How-to-analyse_rayx_output.md).

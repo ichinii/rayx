@@ -702,14 +702,29 @@ BeamCoordinates BeamRay::toward(const glm::dvec3& target, const double distance)
                            .grazing   = grazing};
 }
 
-model_api::Pose BeamHit::after(const std::optional<double> distance, const double direction, const double grazing) const {
+namespace {
+
+/// the distance behind `hit`, if something can be placed there
+double distanceBehind(const BeamHit& hit, const std::optional<double> distance) {
+    if (hit.isEnd) throw InvalidInputError() << "the beam ends at '" << hit.name << "': this order does not exist at this angle and energy";
     if (!distance)
-        throw InvalidInputError() << "cannot place an element behind '" << name << "' without a distance. Is it that of a focus? There is none";
-    return after(BeamCoordinates{.distance = *distance, .direction = direction, .grazing = grazing});
+        throw InvalidInputError() << "cannot place an object behind '" << hit.name << "' without a distance. Is it that of a focus? There is none";
+    checkDistance(*distance);
+    return *distance;
+}
+
+}  // namespace
+
+model_api::Pose BeamHit::after(const std::optional<double> distance, const double direction, const double grazing, const double spin) const {
+    return after(BeamCoordinates{.distance = distanceBehind(*this, distance), .direction = direction, .grazing = grazing, .spin = spin});
+}
+
+model_api::Pose BeamHit::after(const std::optional<double> distance, const glm::dquat& rotation) const {
+    return model_api::toPose(toTransform(after(distance)) * toTransform(model_api::toPose({0, 0, 0}, rotation)));
 }
 
 model_api::Pose BeamHit::after(const BeamCoordinates& next, const model_api::Curvature& nextCurvature) const {
-    if (isEnd) throw InvalidInputError() << "the beam ends at '" << name << "': this order does not exist at this angle and energy";
+    distanceBehind(*this, next.distance);
     return outgoing.after(next, nextCurvature);
 }
 

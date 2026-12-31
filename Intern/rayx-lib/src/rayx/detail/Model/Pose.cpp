@@ -43,4 +43,12 @@ Pose toPose(const glm::dmat4& transform) {
     };
 }
 
+Pose toPose(const glm::dvec3& position, const glm::dquat& rotation) {
+    if (!(std::abs(glm::length(rotation) - 1) < 1e-6))
+        throw InvalidInputError() << "a quaternion must have the length 1 to be a rotation, but has " << glm::length(rotation);
+    auto m = glm::mat4_cast(glm::normalize(rotation));
+    m[3]   = glm::dvec4(position, 1);
+    return toPose(m);
+}
+
 }  // namespace rayx::model_api

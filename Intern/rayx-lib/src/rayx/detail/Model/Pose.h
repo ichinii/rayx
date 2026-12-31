@@ -6,6 +6,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 #include "rayx/detail/BuildConfig.h"
 
@@ -30,5 +31,10 @@ RAYX_API glm::dmat4 toTransform(const Pose& pose);
 
 /// the pose with this transform: yaw within +-90 degrees, roll and pitch within +-180. Throws InvalidInputError if it is not a rigid motion
 RAYX_API Pose toPose(const glm::dmat4& transform);
+
+/// the pose at `position`, turned by a unit quaternion, such as `glm::angleAxis(angle, axis)`; `b * a` turns by a first, then by b, both about
+/// fixed axes. A quaternion turns by the right hand rule: by +2 degrees about x is a pitch of -2 degrees. Throws InvalidInputError if its
+/// length is not 1
+RAYX_API Pose toPose(const glm::dvec3& position, const glm::dquat& rotation);
 
 }  // namespace rayx::model_api

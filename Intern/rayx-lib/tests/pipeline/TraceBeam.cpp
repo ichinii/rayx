@@ -212,7 +212,7 @@ TEST(Pipeline_TraceBeam, SameWayAsTheTracerThroughImportedBeamlines) {
 TEST(Pipeline_TraceBeam, SourceMirrorScreen) {
     auto b        = beamlineOf({divergentSource()});
     const auto m1 = addToBeam(b, flatMirror(), {.distance = 10000, .direction = BeamDirection::Up, .grazing = 2 * DEGREE});
-    const auto s  = addToBeam(b, screen(), {.distance = 2000});
+    const auto s  = addToBeam(b, screen(), {.distance = 2000, .grazing = PI / 2});
 
     const auto path = traceBeam(b);
     EXPECT_EQ(namesOf(path), (Names{m1, s}));
@@ -244,9 +244,9 @@ TEST(Pipeline_TraceBeam, TheAxesTurnAboutTheBeam) {
 TEST(Pipeline_TraceBeam, ChoosingAnOrder) {
     auto b          = beamlineOf({divergentSource(400)});
     const auto g    = addToBeam(b, grating(), {.distance = 10000, .grazing = 2 * DEGREE});
-    const auto s    = addToBeam(b, screen(), {.distance = 1000});
+    const auto s    = addToBeam(b, screen(), {.distance = 1000, .grazing = PI / 2});
     const auto zero = BeamParams{.choose = {{g, 0}}};
-    const auto stop = add(b, screen(RectArea{20, 20}), traceBeam(b, zero)[g].after(500));
+    const auto stop = add(b, screen(RectArea{20, 20}), traceBeam(b, zero)[g].after(500, BeamDirection::Up, PI / 2));
 
     EXPECT_EQ(namesOf(traceBeam(b)), (Names{g, s}));
     EXPECT_EQ(namesOf(traceBeam(b, zero)), (Names{g, stop, s}));
@@ -261,7 +261,7 @@ TEST(Pipeline_TraceBeam, ChoosingAnOrder) {
 TEST(Pipeline_TraceBeam, TwoSources) {
     auto b = beamlineOf({divergentSource(400)});
     addToBeam(b, flatMirror(), {.distance = 5000, .grazing = 1 * DEGREE});
-    const auto sample = addToBeam(b, screen(RectArea{50, 50}), {.distance = 5000});
+    const auto sample = addToBeam(b, screen(RectArea{50, 50}), {.distance = 5000, .grazing = PI / 2});
 
     const std::string laser = "laser";
     b.add(laser, divergentSource(700), {.position = {500, 0, 0}});
@@ -319,8 +319,8 @@ TEST(Pipeline_TraceBeam, WithoutASource) {
 /// elements at the same place are all hit, each once
 TEST(Pipeline_TraceBeam, AtTheSamePlace) {
     auto b          = beamlineOf({divergentSource()});
-    const auto s1   = addToBeam(b, screen(), {.distance = 1000});
-    const auto s2   = addToBeam(b, screen(), {.distance = 0});
+    const auto s1   = addToBeam(b, screen(), {.distance = 1000, .grazing = PI / 2});
+    const auto s2   = addToBeam(b, screen(), {.distance = 0, .grazing = PI / 2});
     const auto m    = addToBeam(b, flatMirror(), {.distance = 0, .grazing = 2 * DEGREE});
     const auto path = traceBeam(b);
     ASSERT_EQ(path.hits.size(), 3u) << path;
@@ -333,7 +333,7 @@ TEST(Pipeline_TraceBeam, PlannedAndActual) {
     b.add("m1", flatMirror(), traceBeam(b)["o0"].after(1000, BeamDirection::Up, 2 * DEGREE));
     b["m1"].offset       = {.pitch = 1 * DEGREE};
     b["m1"].misalignment = {.position = {0, 0.1, 0}, .pitch = 0.5 * DEGREE};
-    b.add("screen", screen(RectArea{20, 20}), traceBeam(b)["m1"].after(1000));
+    b.add("screen", screen(RectArea{20, 20}), traceBeam(b)["m1"].after(1000, BeamDirection::Up, PI / 2));
 
     EXPECT_NEAR(traceBeam(b)["screen"].coordinates.hitZ, 0, 1e-9);
     EXPECT_NEAR(traceBeam(b)["m1"].coordinates.grazing, 2 * DEGREE, 1e-12);
@@ -357,6 +357,58 @@ TEST(Pipeline_TraceBeam, AfterAnElementThatIsNotHit) {
     EXPECT_THROW(traceBeam(b)["o0"].poseWith({.grazing = 0.1}), InvalidInputError) << "the source is not hit";
 }
 
+/// Without angles an object has the axes of the beam: a source emits along it, and a screen has its edge to it. Across, it needs 90 degrees
+TEST(Pipeline_TraceBeam, SourceAndScreenOnTheBeam) {
+    auto b = beamlineOf({divergentSource()});
+    b.add("m1", flatMirror(), traceBeam(b)["o0"].after(1000, 30 * DEGREE, 2 * DEGREE));
+    b.add("screen", screen(), traceBeam(b)["m1"].after(2000, BeamDirection::Up, PI / 2));
+    b.add("laser", divergentSource(), traceBeam(b)["m1"].after(500));
+
+    const auto path = traceBeam(b, {.source = "o0"});
+    EXPECT_NEAR(path["screen"].coordinates.distance, 2000, 1e-9);
+    EXPECT_NEAR(path["screen"].coordinates.grazing, PI / 2, 1e-7);
+    EXPECT_NEAR(path["screen"].coordinates.spin, 0, 1e-12) << "its z is up";
+
+    // the source does not stand in the way, and its light goes the same way
+    const auto laser = traceBeam(b, {.source = "laser"});
+    EXPECT_NEAR(glm::length(laser["laser"].outgoing.forward - path["m1"].outgoing.forward), 0, 1e-12);
+    EXPECT_NEAR(glm::length(laser["laser"].outgoing.right - path["m1"].outgoing.right), 0, 1e-12);
+    EXPECT_NEAR(laser["screen"].coordinates.distance, 1500, 1e-9);
+
+    // moved later
+    b["screen"].pose = path["m1"].after(3000, BeamDirection::Up, PI / 2);
+    b["laser"].pose  = path["m1"].after(100);
+    EXPECT_NEAR(traceBeam(b, {.source = "laser"})["screen"].coordinates.distance, 2900, 1e-9);
+
+    // the beam passes a screen that is seen from its edge
+    b["screen"].pose = path["m1"].after(3000);
+    EXPECT_TRUE(traceBeam(b, {.source = "o0"}).hitsOn("screen").empty());
+}
+
+/// a quaternion turns against the axes of the beam: without a turn an element lies along it
+TEST(Pipeline_TraceBeam, TurnedByAQuaternion) {
+    auto b = beamlineOf({divergentSource()});
+    b.add("m1", flatMirror(), traceBeam(b)["o0"].after(1000, BeamDirection::Right, 3 * DEGREE));
+    const auto m1 = traceBeam(b)["m1"];
+
+    const auto x = glm::dvec3(1, 0, 0), y = glm::dvec3(0, 1, 0), z = glm::dvec3(0, 0, 1);
+    const auto expectSamePose = [](const Pose& a, const Pose& e) {
+        for (int i = 0; i < 4; ++i) EXPECT_NEAR(glm::length(toTransform(a)[i] - toTransform(e)[i]), 0, 1e-11);
+    };
+    // lifted by 2 degrees, which is against the right hand rule, and then turned about the beam
+    const auto lift = glm::angleAxis(-2 * DEGREE, x), turn = glm::angleAxis(30 * DEGREE, z);
+    expectSamePose(m1.after(500, lift), m1.after(500, BeamDirection::Up, 2 * DEGREE));
+    expectSamePose(m1.after(500, turn * lift), m1.after(500, BeamDirection::Up + 30 * DEGREE, 2 * DEGREE));
+    // the spin comes first, about the normal, and clockwise seen from the front: against the right hand rule, too
+    const auto spin = glm::angleAxis(-10 * DEGREE, y);
+    expectSamePose(m1.after(500, lift * spin), m1.after(500, BeamDirection::Up, 2 * DEGREE, 10 * DEGREE));
+    expectSamePose(m1.after(500, turn * lift * spin), m1.after(500, 30 * DEGREE, 2 * DEGREE, 10 * DEGREE));
+    expectSamePose(m1.after(500, glm::dquat(1, 0, 0, 0)), m1.after(500));
+
+    EXPECT_THROW(m1.after(500, 2.0 * lift), InvalidInputError) << "no rotation";
+    EXPECT_THROW(m1.after(std::nullopt, lift), InvalidInputError);
+}
+
 //////////////////////////////////////////////////////////////
 // where no light goes on
 //////////////////////////////////////////////////////////////
@@ -366,10 +418,10 @@ TEST(Pipeline_TraceBeam, GoesOnBlocked) {
     for (const bool back : {false, true}) {
         SCOPED_TRACE(back ? "the back of a mirror" : "the blade of a slit");
         auto b        = beamlineOf({divergentSource()});
-        const auto s1 = addToBeam(b, screen(), {.distance = 1000});
+        const auto s1 = addToBeam(b, screen(), {.distance = 1000, .grazing = PI / 2});
         const auto in = back ? add(b, flatMirror(), {.position = {0, 0, 1500}, .pitch = -10 * DEGREE})
-                             : addToBeam(b, element(SlitBehavior{RectArea{1, 1}, std::nullopt}), {.distance = 500, .hitZ = 3});
-        const auto s2 = addToBeam(b, screen(), {.distance = 500});
+                             : addToBeam(b, element(SlitBehavior{RectArea{1, 1}, std::nullopt}), {.distance = 500, .grazing = PI / 2, .hitZ = 3});
+        const auto s2 = addToBeam(b, screen(), {.distance = 500, .grazing = PI / 2});
 
         const auto path = traceBeam(b);
         EXPECT_EQ(namesOf(path), (Names{s1, in, s2}));
@@ -397,7 +449,7 @@ TEST(Pipeline_TraceBeam, MissedAndTheSequentialEnd) {
     auto b = beamlineOf({divergentSource()});
     addToBeam(b, flatMirror(), {.distance = 1000, .grazing = 2 * DEGREE});
     const auto camera = add(b, screen(RectArea{50, 50}), {.position = {300, 0, 1500}, .pitch = PI / 2});
-    const auto sample = addToBeam(b, screen(), {.distance = 1000});
+    const auto sample = addToBeam(b, screen(), {.distance = 1000, .grazing = PI / 2});
     const auto path  = traceBeam(b);
     EXPECT_EQ(path.missed, Names{camera});
     EXPECT_EQ(path.sequentialEnd, camera);

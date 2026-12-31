@@ -62,20 +62,27 @@ TEST(Component_BeamCoordinates, AMirrorDeflectsToItsDirection) {
     }
 }
 
-/// an element that nothing is said about stands perpendicular to the beam, its front to it, and its local z along `direction`
+/// at 90 degrees an element stands perpendicular to the beam, its front to it, and its local z along `direction`
 TEST(Component_BeamCoordinates, HeadOn) {
-    const auto up = toTransform(ALONG_Z.after({.distance = 100}));
+    const auto up = toTransform(ALONG_Z.after({.distance = 100, .grazing = PI / 2}));
     EXPECT_NEAR(glm::length(glm::dvec3(up[1]) - glm::dvec3(0, 0, -1)), 0, 1e-15) << "normal";
     EXPECT_NEAR(glm::length(glm::dvec3(up[2]) - glm::dvec3(0, 1, 0)), 0, 1e-15) << "local z";
     EXPECT_NEAR(glm::length(glm::dvec3(up[3]) - glm::dvec3(0, 0, 100)), 0, 1e-15) << "position";
 
     for (const double a : {0.0, 0.5, 2.0, -1.0}) {
-        const auto byDirection = toTransform(ALONG_Z.after({.direction = a}));
-        const auto bySpin      = toTransform(ALONG_Z.after({.spin = a}));
+        const auto byDirection = toTransform(ALONG_Z.after({.direction = a, .grazing = PI / 2}));
+        const auto bySpin      = toTransform(ALONG_Z.after({.grazing = PI / 2, .spin = a}));
         for (int col = 0; col < 4; ++col)
             EXPECT_NEAR(glm::length(byDirection[col] - bySpin[col]), 0, 1e-15) << "head on, direction and spin are the same";
         EXPECT_NEAR(glm::length(glm::dvec3(bySpin[2]) - ALONG_Z.across(a)), 0, 1e-15);
     }
+}
+
+/// without angles an object has the axes of the beam
+TEST(Component_BeamCoordinates, NotTurned) {
+    const auto pose = ALONG_Z.after({.distance = 100});
+    EXPECT_EQ(pose.position, glm::dvec3(0, 0, 100));
+    EXPECT_EQ(glm::dvec3(pose.roll, pose.pitch, pose.yaw), glm::dvec3(0, 0, 0));
 }
 
 /// placed by six coordinates and hit, an element has these coordinates: on flat and curved surfaces, off the centre and spun
