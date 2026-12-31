@@ -2629,10 +2629,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#variable-objectid" class="md-nav__link">
+  <a href="#variable-idbyname" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable objectId
+        variable idByName
       
     </span>
   </a>
@@ -2640,10 +2640,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#variable-objectnames" class="md-nav__link">
+  <a href="#variable-objectid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        variable objectNames
+        variable objectId
       
     </span>
   </a>
@@ -2789,17 +2789,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#function-operator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        function operator[]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#function-size" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2896,12 +2885,12 @@
 <td style="text-align: left;"><a href="#variable-eventtype"><strong>eventType</strong></a>  <br><em>what happened, see EventType</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">std::vector&lt; int32_t &gt;</td>
-<td style="text-align: left;"><a href="#variable-objectid"><strong>objectId</strong></a>  <br><em>the object the event happened at, as an index into objectNames and Beamline::objects; at the emission, the source</em></td>
+<td style="text-align: right;">std::map&lt; std::string, int &gt;</td>
+<td style="text-align: left;"><a href="#variable-idbyname"><strong>idByName</strong></a>  <br><em>the</em> <code>objectId</code> <em>of every object of the beamline, by its name. Empty if not known, as from a csv file</em></td>
 </tr>
 <tr>
-<td style="text-align: right;">std::vector&lt; std::string &gt;</td>
-<td style="text-align: left;"><a href="#variable-objectnames"><strong>objectNames</strong></a>  <br><em>the names of the beamline's objects, in its order: event i happened at</em> <code>objectNames [ objectId [i]]</code> <em>. Empty if not known, as from a csv file</em></td>
+<td style="text-align: right;">std::vector&lt; int32_t &gt;</td>
+<td style="text-align: left;"><a href="#variable-objectid"><strong>objectId</strong></a>  <br><em>the object the event happened at, as an index into Beamline::objects, see also idByName; at the emission, the source</em></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::vector&lt; double &gt;</td>
@@ -2937,7 +2926,7 @@
 </tr>
 <tr>
 <td style="text-align: right;">std::vector&lt; int32_t &gt;</td>
-<td style="text-align: left;"><a href="#variable-sourceid"><strong>sourceId</strong></a>  <br><em>the source that emitted the ray, as an index into objectNames and Beamline::objects</em></td>
+<td style="text-align: left;"><a href="#variable-sourceid"><strong>sourceId</strong></a>  <br><em>the source that emitted the ray, as an index into Beamline::objects, see also idByName</em></td>
 </tr>
 </tbody>
 </table>
@@ -2959,10 +2948,6 @@
 <td style="text-align: left;"><a href="#function-isvalid"><strong>isValid</strong></a> () const<br><em>whether every column that holds data has the same length</em></td>
 </tr>
 <tr>
-<td style="text-align: right;"><a href="./"><strong>Rays</strong></a></td>
-<td style="text-align: left;"><a href="#function-operator"><strong>operator[]</strong></a> (std::string_view name) const<br></td>
-</tr>
-<tr>
 <td style="text-align: right;">int</td>
 <td style="text-align: left;"><a href="#function-size"><strong>size</strong></a> () const<br><em>the number of events: the length of the first column that holds data, 0 if none does</em></td>
 </tr>
@@ -2970,7 +2955,7 @@
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
 <p>The events of a trace, one column per attribute; an attribute that was not recorded has an empty column.</p>
-<p><code>rays["m1"]</code> are the events at the object m1.</p>
+<p>The events at the object m1 are those whose <code>objectId</code> is <code>idByName.at("m1")</code>.</p>
 <p>The order of the events is not specified. It depends on <a href="../structrayx_1_1TraceParams/#variable-maxbatchsize"><strong>TraceParams::maxBatchSize</strong></a>: select and sort events by their columns, never by their position.</p>
 <p>If the source is recorded, a ray's event 0 is its emission there (EventType::Emitted). Then follows one event per element hit. A ray ends when it hits no more element: in sequential tracing at the first element it misses, in non-sequential tracing when no element is ahead of it. Nothing is recorded for the miss. Absorbed ends a path, and so does BeyondHorizon: at a grating, zone plate or asymmetrically cut crystal, where the diffracted wave does not exist for the ray.</p>
 <p>|E|^2 never increases along a path, since no element amplifies. </p>
@@ -3023,15 +3008,15 @@
 </span></code></pre></div></p>
 <hr>
 
-<h3 id="variable-objectid">variable objectId<a class="headerlink" href="#variable-objectid" title="Permanent link">&para;</a></h3>
-<p><em>the object the event happened at, as an index into objectNames and Beamline::objects; at the emission, the source</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">objectId</span><span class="p">;</span>
+<h3 id="variable-idbyname">variable idByName<a class="headerlink" href="#variable-idbyname" title="Permanent link">&para;</a></h3>
+<p><em>the</em> <code>objectId</code> <em>of every object of the beamline, by its name. Empty if not known, as from a csv file</em>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">idByName</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
-<h3 id="variable-objectnames">variable objectNames<a class="headerlink" href="#variable-objectnames" title="Permanent link">&para;</a></h3>
-<p><em>the names of the beamline's objects, in its order: event i happened at</em> <code>objectNames [ objectId [i]]</code> <em>. Empty if not known, as from a csv file</em>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">objectNames</span><span class="p">;</span>
+<h3 id="variable-objectid">variable objectId<a class="headerlink" href="#variable-objectid" title="Permanent link">&para;</a></h3>
+<p><em>the object the event happened at, as an index into Beamline::objects, see also idByName; at the emission, the source</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">objectId</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
@@ -3084,7 +3069,7 @@
 <hr>
 
 <h3 id="variable-sourceid">variable sourceId<a class="headerlink" href="#variable-sourceid" title="Permanent link">&para;</a></h3>
-<p><em>the source that emitted the ray, as an index into objectNames and Beamline::objects</em> 
+<p><em>the source that emitted the ray, as an index into Beamline::objects, see also idByName</em> 
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">sourceId</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
@@ -3101,17 +3086,9 @@
 </span></code></pre></div></p>
 <hr>
 
-<h3 id="function-operator">function operator[]<a class="headerlink" href="#function-operator" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">Rays</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="k">operator</span><span class="p">[]</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span>
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="p">)</span><span class="w"> </span><span class="k">const</span>
-</span></code></pre></div>
-<p>the events at the object <code>name</code>, in the order they have here. Throws <a href="../structrayx_1_1InvalidInputError/"><strong>InvalidInputError</strong></a> if there is no such object, or if OBJECT_ID is not recorded </p>
-<hr>
-
 <h3 id="function-size">function size<a class="headerlink" href="#function-size" title="Permanent link">&para;</a></h3>
 <p><em>the number of events: the length of the first column that holds data, 0 if none does</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">size</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="o">::</span><span class="n">size</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
 </span></code></pre></div></p>
 <hr>
 
