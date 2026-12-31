@@ -18,29 +18,30 @@ rayx is used from source, in three officially supported ways: as a git submodule
 
 * One header, `#include <rayx/rayx.h>`. A beamline is plain data: `rayx::Beamline` holds a flat list of sources and
   elements, each with a name and a place. There is no tree of nodes and groups and no string keyed design values
-  anymore. A new system for grouping will be introduced soon.
-* An object's place stands beside it: `pose` is where it is planned to be, a position and three angles, `offset` a deliberate deviation
-  from it, and `misalignment` a flaw. `rayx::toTransform` and `rayx::toPose` convert a pose to a matrix and back, and a quaternion to a pose
-* Names instead of indices: `beamline["m1"]` is the object, `rays["m1"]` are the events there, and `TraceParams::recordedObjects` names
-  the objects to record. `rayx::Rays` keeps the names, and `writeH5` writes them
-* Types instead of parameters: every element is a `SurfaceElement` composed of an area, a curvature, a slope error and
-  a behavior, the sources are `PointSource`, `ProductSource`, `SimpleUndulatorSource` and `DipoleSource`, and each
-  choice is a `std::variant`, so the compiler checks what fits together. Every field documents its unit, its valid
-  range and its rules
+  anymore. A new system for grouping will be introduced later.
+* An object's place stands beside it: `pose` is where it is planned to be, a position and three angles, `offset` a
+  deliberate deviation from it, and `misalignment` a flaw. `rayx::toTransform` and `rayx::toPose` convert a pose to a
+  matrix and back, and a quaternion to a pose
+* Names instead of indices: `beamline["m1"]` is the object, and `TraceParams::recordedObjects` names the objects to
+  record. `rayx::Rays::idByName` maps a name to the `objectId` of its events, and `writeH5` writes the names
+* Types instead of parameters: every element is a `SurfaceElement` composed of an area, a curvature, a slope error and a
+  behavior, the sources are `PointSource`, `ProductSource`, `SimpleUndulatorSource` and `DipoleSource`, and each choice
+  is a `std::variant`, so the compiler checks what fits together. Every field documents its unit, its valid range and
+  its rules
 * Every curvature can be given in the ways it is used: by its radii, its half axes, or the arms and the grazing angle it
   images at. A beamline keeps the one it was given, and `rayx::convert` turns one into another. New are the hyperboloid,
   the cylinders with an elliptic, parabolic or hyperbolic section, and the ellipsoid of three half axes
 * `rayx::Tracer` traces a beamline on a device chosen with `rayx::DeviceConfig`, with `TraceParams`: the seed,
-  sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one
-  column per attribute, which `writeCsv` and `writeH5` write to files
+  sequential or non-sequential tracing, and which objects and attributes to record. It returns `rayx::Rays`, one column
+  per attribute, which `writeCsv` and `writeH5` write to files
 * `rayx::traceBeam` follows one ideal ray through a beamline, to see where the beam runs and to place elements on it.
-  `traceBeam(beamline)["m1"].after(2000, direction, grazing)` is the pose 2 m behind m1, turned by these angles against the
-  axes of the beam, and an error if the beam misses m1 or hits it several times. It reads a placed element back in the
-  same coordinates, distance, direction and grazing angle, and `poseWith` changes some of them. It gives the focus
+  `traceBeam(beamline)["m1"].after(2000, direction, grazing)` is the pose 2 m behind m1, turned by these angles against
+  the axes of the beam, and an error if the beam misses m1 or hits it several times. It reads a placed element back in
+  the same coordinates, distance, direction and grazing angle, and `poseWith` changes some of them. It gives the focus
   behind any element, follows a chosen order of a grating, and tells what the beam misses, where it is blocked, and
   where sequential tracing would end. It follows the plan, or the objects where they actually are
-* `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips. Alignment errors become the objects'
-  `misalignment`
+* `rayx::importRml` reads a RAY-UI beamline into this model and logs whatever it skips. Alignment errors become the
+  objects' `misalignment`
 
 ### New
 
@@ -48,8 +49,41 @@ rayx is used from source, in three officially supported ways: as a git submodule
   RAY-UI's matrix source is imported as one
 * `LinSpaceDistribution`, and `WeightedValuesDistribution`s that are smooth, drawn from a linear density between their
   values
-* Elements may stand at the same place, a detector in the plane of a slit or on a mirror, or the two sides of a mirror. A ray hits them
-  one after the other, as they are listed, where round-off used to decide which of them it hits. List a detector before its mirror
+* RML files: an energy spread can be gaussian (soft edge) or a number of separate energies, and be given in percent
+* A material is a chemical formula with a density, or a constant refractive index. `rayx::materials` has the common
+  ones, and `IdealConductor` and `Vacuum` for mirrors and foils without loss
+* Mirrors and foils take a coating of any number of layers. Before, it was up to 1000 for mirrors and none for foils
+* A closed convex surface without an area is a whole body, a ball or a rod, which rays hit from every side
+* New documentation: the sources, the elements, placing them, tracing and evaluating the results, with examples and
+  figures that are computed with rayx
+
+### Fixed
+
+These change results.
+
+* Every element absorbs the rays that hit it from behind, with the event `Absorbed`. In v1.1.0, mirrors reflected them,
+  and gratings and zone plates let them pass
+* Where two elements cross, as two mirrors that form a corner, rays that hit right at the edge no longer slip through
+* Gratings, zone plates and slits turn the electric field along with the ray. It kept its old direction, so that part of
+  it pointed along the ray
+* Dipole source: `verticalElectronBeamDivergence` had practically no effect. The bound for drawing the vertical angles
+  was too low, which distorted their distribution. Every ray has the intensity 1 now, as the radiation's intensity was
+  counted twice, in the number of rays and in their fields. The spectrum is right below 1e-4 and above 10 critical
+  energies
+* Crystals with an asymmetric cut deflect a ray by the direction of their lattice planes, so it leaves at another angle
+  to the surface than it arrives. Before, both were the same
+* The lines of a zone plate follow from its design order, and only that order is focused onto the design's image point.
+  Before, they changed with the order traced, so that every order was
+* Slits: a circular opening diffracts more, by a factor of sqrt(2), as its Airy pattern says. A tilted slit deflects by
+  the right amount
+* Foils count the phase of their thickness once instead of twice
+* Cones focus at their exit arm, not behind it: 0.3 % too far at 50 mrad, 6 % at 10 degrees. RAY-UI has the same error,
+  so rayx differs from it here
+* Toroids: rays near normal incidence hit them, and rays beyond the short radius miss them
+* RML files: spheres with a negative radius are convex, cylinders without a radius image their arms onto each other, and
+  so do ellipsoids without a design angle. Cubic surfaces are traced as such, not as planes
+* A ray parallel to a flat surface misses it. Before, it was recorded there with a position of infinity or NaN
+* `BeyondHorizon` events record the direction the ray arrives with, on curved surfaces too
 
 ### Removed
 
@@ -63,8 +97,8 @@ rayx is used from source, in three officially supported ways: as a git submodule
   leaves the project's cmake cache alone, and takes the project's `glm::glm` if it has one
 * rayx finds its material data next to the library, in an install, next to the executable, or in directories added with
   `rayx::addDataDirectory`; `rayx_copy_data(target)` copies the data next to a program linking rayx statically
-* The library target is `rayx::lib` (was rayx-core), the option `RAYX_BUILD_RAYX_TESTS` is `RAYX_BUILD_TESTS`, and
-  rayx needs C++20 instead of C++23
+* The library target is `rayx::lib` (was rayx-core), the option `RAYX_BUILD_RAYX_TESTS` is `RAYX_BUILD_TESTS`, and rayx
+  needs C++20 instead of C++23
 * The nix package builds with CUDA by default, replacing `rayx-cuda`, and there are dev shells for GCC 14 and Clang 21
 
 ### Tests and CI
