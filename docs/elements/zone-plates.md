@@ -159,13 +159,12 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                recordedObjects=None,
+                recordedObjects=["detector"],
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
         )
-        image = rays["detector"]
-        print(image.position_x.std(), image.position_z.std())
+        print(rays.position_x.std(), rays.position_z.std())
         ```
 
     === "C++"
@@ -209,11 +208,11 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
         const auto params   = rayx::TraceParams{
               .seed            = 1,
               .traceMode       = rayx::TraceModeSequential{},
-              .recordedObjects = std::nullopt,
+              .recordedObjects = {{"detector"}},
               .attrRecordMask  = rayx::RayAttrMask::All,
               .maxBatchSize    = std::nullopt,
         };
-        const auto rays = rayx::Tracer().trace(beamline, params)["detector"];
+        const auto rays = rayx::Tracer().trace(beamline, params);
 
         double n = 0, xx = 0, zz = 0;
         for (int i = 0; i < rays.size(); ++i) {

@@ -89,7 +89,7 @@ source to 1 m behind itself at 2° grazing. They are placed [along the beam](bea
         def arrived(rays, name):
             """the events of the rays that hit an object and go on"""
             hit = rays.event_type == rayx.EventType.HitElement
-            return hit & (rays.object_id == rays.object_names.index(name))
+            return hit & (rays.object_id == rays.id_by_name[name])
         ```
 
     === "C++"
@@ -167,10 +167,9 @@ source to 1 m behind itself at 2° grazing. They are placed [along the beam](bea
         };
         auto tracer = rayx::Tracer();
 
-        // whether event i is a ray that hits an object and goes on
-        const auto arrived = [](const rayx::Rays& rays, int i, std::string_view name) {
-            return rays.objectNames[rays.objectId[i]] == name &&
-                   rays.eventType[i] == rayx::EventType::HitElement;
+        // whether event i is a ray that hits the object `id` and goes on
+        const auto arrived = [](const rayx::Rays& rays, int i, int id) {
+            return rays.objectId[i] == id && rays.eventType[i] == rayx::EventType::HitElement;
         };
         ```
 
@@ -217,12 +216,13 @@ The part of the emitted intensity that arrives at an object: the mean of $I / I_
         return result;
     };
 
-    const auto transmission = [&](const rayx::Rays& rays, std::string_view name) {
+    const auto transmission = [&](const rayx::Rays& rays, const std::string& name) {
         const auto weight = weights(rays);
+        const int id      = rays.idByName.at(name);
         double sum = 0, numEmitted = 0;
         for (int i = 0; i < rays.size(); ++i) {
             if (rays.eventType[i] == rayx::EventType::Emitted) numEmitted += 1;
-            if (arrived(rays, i, name)) sum += weight[i];
+            if (arrived(rays, i, id)) sum += weight[i];
         }
         return sum / numEmitted;
     };
@@ -263,11 +263,12 @@ The product of both is the [transmission](#transmission). Here the toroid is hit
 
     ```cpp
     const auto rays   = tracer.trace(makeBeamline({.grazing = 0.5 * DEG}), params);
+    const int id = rays.idByName.at("detector");
     const auto weight = weights(rays);
     double numEmitted = 0, numArrived = 0, sum = 0;
     for (int i = 0; i < rays.size(); ++i) {
         if (rays.eventType[i] == rayx::EventType::Emitted) numEmitted += 1;
-        if (arrived(rays, i, "detector")) numArrived += 1, sum += weight[i];
+        if (arrived(rays, i, id)) numArrived += 1, sum += weight[i];
     }
     const double geometry = numArrived / numEmitted;
     const double material = sum / numArrived;
@@ -306,12 +307,13 @@ The image is in the detector's local x and z, y is 0 for every hit.
 
     ```cpp
     const auto rays   = tracer.trace(makeBeamline({.numRays = 100000}), params);
+    const int id = rays.idByName.at("detector");
     const auto weight = weights(rays);
 
     const auto rms = [&](const std::vector<double>& position) {
         double n = 0, sum = 0, sum2 = 0;
         for (int i = 0; i < rays.size(); ++i) {
-            if (!arrived(rays, i, "detector")) continue;
+            if (!arrived(rays, i, id)) continue;
             n += weight[i];
             sum += weight[i] * position[i];
             sum2 += weight[i] * position[i] * position[i];
@@ -324,7 +326,7 @@ The image is in the detector's local x and z, y is 0 for every hit.
     // 100 x 100 bins from -0.05 mm to 0.05 mm
     auto image = std::vector<double>(100 * 100);
     for (int i = 0; i < rays.size(); ++i) {
-        if (!arrived(rays, i, "detector")) continue;
+        if (!arrived(rays, i, id)) continue;
         const int x = static_cast<int>(std::floor((rays.positionX[i] + 0.05) / 0.001));
         const int z = static_cast<int>(std::floor((rays.positionZ[i] + 0.05) / 0.001));
         if (x >= 0 && x < 100 && z >= 0 && z < 100) image[z * 100 + x] += weight[i];
@@ -335,7 +337,7 @@ This prints 3.6 µm × 5.1 µm. For a Gaussian beam, the fwhm is 2.355 × rms.
 
 !!! note "The beam in front of a slit"
     A slit records the rays it lets through as `HitElement` and those it stops as `Absorbed`, both where they meet its
-    plane. For the size of the beam that arrives, take both: `rays["slit"]`.
+    plane. For the size of the beam that arrives, take both.
 
 ## Follow one ray
 
@@ -345,24 +347,26 @@ The rows of a ray are [not next to each other](results.md#order-of-the-rows). Se
 
     ```python
     # preview, not released yet
-    rays = tracer.trace(make_beamline(), params)
+    beamline = make_beamline()
+    rays = tracer.trace(beamline, params)
     path = np.flatnonzero(rays.path_id == 7)
     for i in path[np.argsort(rays.path_event_id[path])]:
-        name = rays.object_names[rays.object_id[i]]
+        name = beamline.objects[rays.object_id[i]].name
         print(name, rays.event_type[i], f"{rays.optical_path_length[i]:.1f} mm")
     ```
 
 === "C++"
 
     ```cpp
-    const auto rays = tracer.trace(makeBeamline({}), params);
-    auto path       = std::vector<int>();
+    const auto beamline = makeBeamline({});
+    const auto rays     = tracer.trace(beamline, params);
+    auto path           = std::vector<int>();
     for (int i = 0; i < rays.size(); ++i)
         if (rays.pathId[i] == 7) path.push_back(i);
     std::ranges::sort(path, {}, [&](int i) { return rays.pathEventId[i]; });
 
     for (const int i : path)
-        std::cout << rays.objectNames[rays.objectId[i]] << " " << rays.eventType[i] << " "
+        std::cout << beamline.objects[rays.objectId[i]].name << " " << rays.eventType[i] << " "
                   << rays.opticalPathLength[i] << " mm\n";
     ```
 
@@ -540,6 +544,7 @@ Traced with this recipe, set to 400 eV
 
         for (const double energy : {250.0, 400.0, 600.0, 800.0}) {
             const auto rays    = tracer.trace(makeMonochromator(energy, 0.05), params);
+            const int id = rays.idByName.at("exit_slit");
             const auto weight  = weights(rays);
             const double width = 2.5e-3 * energy;
 
@@ -548,7 +553,7 @@ Traced with this recipe, set to 400 eV
                 const double t = (rays.energy[i] - energy) / width + 0.5;
                 const int bin  = std::clamp(static_cast<int>(t * 100), 0, 99);
                 if (rays.eventType[i] == rayx::EventType::Emitted) numbers[bin] += 1;
-                if (arrived(rays, i, "exit_slit")) bandpass[bin] += weight[i];
+                if (arrived(rays, i, id)) bandpass[bin] += weight[i];
             }
             for (int bin = 0; bin < 100; ++bin) bandpass[bin] /= numbers[bin];
             const double peak = std::ranges::max(bandpass);
@@ -696,10 +701,11 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
 
         const auto printSpot = [&](const rayx::Beamline& beamline) {
             const auto rays = tracer.trace(beamline, params);
+            const int id = rays.idByName.at("detector");
             const auto rms  = [&](const std::vector<double>& position) {
                 double n = 0, sum = 0, sum2 = 0;
                 for (int i = 0; i < rays.size(); ++i) {
-                    if (!arrived(rays, i, "detector")) continue;
+                    if (!arrived(rays, i, id)) continue;
                     n += 1, sum += position[i], sum2 += position[i] * position[i];
                 }
                 return std::sqrt(sum2 / n - sum * sum / n / n);
@@ -749,12 +755,13 @@ element is in between. The rays reach the detector along its local −y.
     ```cpp
     const auto rays = tracer.trace(
         makeBeamline({.grazing = 2.1 * DEG, .numRays = 100000}), params);
+    const int id = rays.idByName.at("detector");
 
     const auto printFocus = [&](const char* axis, const std::vector<double>& position,
                                 const std::vector<double>& direction) {
         double n = 0, x = 0, s = 0, xx = 0, xs = 0, ss = 0;  // sums over the rays
         for (int i = 0; i < rays.size(); ++i) {
-            if (!arrived(rays, i, "detector")) continue;
+            if (!arrived(rays, i, id)) continue;
             const double slope = direction[i] / -rays.directionY[i];
             n += 1, x += position[i], s += slope;
             xx += position[i] * position[i], xs += position[i] * slope, ss += slope * slope;
@@ -900,9 +907,10 @@ you can compare ray by ray, here with and without a slope error of 1 arcsec.
     // z at the detector by path_id, nan for a ray that does not arrive
     const auto hits = [&](double slopeError) {
         const auto rays = tracer.trace(makeBeamline({.slopeError = slopeError}), params);
+        const int id = rays.idByName.at("detector");
         auto z          = std::vector<double>(10000, std::nan(""));
         for (int i = 0; i < rays.size(); ++i)
-            if (arrived(rays, i, "detector")) z[rays.pathId[i]] = rays.positionZ[i];
+            if (arrived(rays, i, id)) z[rays.pathId[i]] = rays.positionZ[i];
         return z;
     };
 

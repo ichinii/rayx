@@ -157,7 +157,7 @@ The field after each mirror, light coming towards you, scaled to the same intens
         I = np.abs(E1) ** 2 + np.abs(E2) ** 2
         V = 2 * (np.conj(E1) * E2).imag
         for object_id, i, v in zip(rays.object_id, I, V):
-            print(f"{rays.object_names[object_id]}: I = {i:.3f}, V/I = {v / i:.2f}")
+            print(f"{beamline.objects[object_id].name}: I = {i:.3f}, V/I = {v / i:.2f}")
         ```
 
     === "C++"
@@ -221,7 +221,7 @@ The field after each mirror, light coming towards you, scaled to the same intens
             const auto E2  = along(e2);
             const double I = std::norm(E1) + std::norm(E2);
             const double V = 2 * (std::conj(E1) * E2).imag();
-            const auto& name = rays.objectNames[rays.objectId[i]];
+            const auto& name = beamline.objects[rays.objectId[i]].name;
             std::printf("%s: I = %.3f, V/I = %.2f\n", name.c_str(), I, V / I);
         }
         ```

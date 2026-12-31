@@ -103,9 +103,9 @@ This page builds a beamline, traces it, and reads the result: a point source, a 
     )
 
     # the part of the light that arrives: each ray starts with the intensity 1
-    image = rays["detector"]
-    field = np.stack([image.electric_field_x, image.electric_field_y, image.electric_field_z])
-    arrived = (np.abs(field) ** 2).sum() / source.numRays
+    at = rays.object_id == rays.id_by_name["detector"]
+    field = np.stack([rays.electric_field_x, rays.electric_field_y, rays.electric_field_z])
+    arrived = (np.abs(field[:, at]) ** 2).sum() / source.numRays
     print(f"{len(rays.path_id)} events, {100 * arrived:.1f} % of the light reaches the detector")
 
     rayx.write_csv("events.csv", rays)
@@ -170,11 +170,12 @@ This page builds a beamline, traces it, and reads the result: a point source, a 
         const auto rays = rayx::Tracer().trace(beamline, params);
 
         // the part of the light that arrives: each ray starts with the intensity 1
-        const auto image = rays["detector"];
-        double arrived   = 0;
-        for (int i = 0; i < image.size(); ++i)
-            arrived += std::norm(image.electricFieldX[i]) + std::norm(image.electricFieldY[i])
-                     + std::norm(image.electricFieldZ[i]);
+        const int detectorId = rays.idByName.at("detector");
+        double arrived       = 0;
+        for (int i = 0; i < rays.size(); ++i)
+            if (rays.objectId[i] == detectorId)
+                arrived += std::norm(rays.electricFieldX[i]) + std::norm(rays.electricFieldY[i])
+                         + std::norm(rays.electricFieldZ[i]);
         arrived /= source.numRays;
         std::printf("%d events, %.1f %% of the light reaches the detector\n", rays.size(),
                     100 * arrived);

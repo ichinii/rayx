@@ -18,7 +18,7 @@ event.
 | `optical_path_length` | mm | 8 | distance travelled since the source |
 | `energy` | eV | 8 | photon energy, the same for all events of a ray |
 | `order` | | 4 | diffraction order at a grating or zone plate, otherwise 0 |
-| `object_id` | | 4 | the object, as an index into `object_names` |
+| `object_id` | | 4 | the object, as an index into the `objects` of the beamline |
 | `source_id` | | 4 | the source the ray came from, likewise |
 | `event_type` | | 4 | see [Event types](#event-types) |
 | `rng_ctr` | | 8 | state of the ray's random numbers, for debugging |
@@ -35,8 +35,27 @@ Global coordinates need the transform of the object, see [From local to global](
 
 ### The events of one object
 
-`rays["detector"]` returns the events at this object, again as `Rays`. `rays.object_names` lists the names in the order of the beamline.
-The names belong to the result, so they stay right if you change the beamline afterwards.
+`id_by_name` holds the `object_id` of each object. Select the rows with it:
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    at = rays.object_id == rays.id_by_name["detector"]
+    print(rays.position_x[at].mean())
+    ```
+
+=== "C++"
+
+    <!-- no-check -->
+
+    ```cpp
+    const int id = rays.idByName.at("detector");
+    for (int i = 0; i < rays.size(); ++i)
+        if (rays.objectId[i] == id) std::cout << rays.positionX[i] << "\n";
+    ```
+
+If you need the events of a few objects only, [record only those](tracing.md#what-is-recorded): it saves memory and time.
 
 ### Order of the rows
 
@@ -56,7 +75,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 `Uninitialized` (0) and `FatalError` (3) are reserved; a trace does not produce them. The numbers are those of hdf5 files, csv
 files hold the names.
 
-Select the rays that arrive at an object and go on with `rays["slit"]` and `event_type == rayx.EventType.HitElement`.
+Select the rays that arrive at an object and go on by its `object_id` and `event_type == rayx.EventType.HitElement`.
 
 ### How a path ends
 

@@ -131,14 +131,13 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                recordedObjects=None,
+                recordedObjects=["grating"],
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
         )
 
-        at_grating = rays["grating"]
-        beta = np.arctan2(at_grating.direction_y, at_grating.direction_z)
+        beta = np.arctan2(rays.direction_y, rays.direction_z)
         print(np.degrees(alpha), np.degrees(beta))  # 1.982 [4.018]
         ```
 
@@ -169,11 +168,11 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
         const auto params = rayx::TraceParams{
             .seed            = 1,
             .traceMode       = rayx::TraceModeSequential{},
-            .recordedObjects = std::nullopt,
+            .recordedObjects = {{"grating"}},
             .attrRecordMask  = rayx::RayAttrMask::All,
             .maxBatchSize    = std::nullopt,
         };
-        const auto rays = rayx::Tracer().trace(beamline, params)["grating"];
+        const auto rays = rayx::Tracer().trace(beamline, params);
 
         for (int i = 0; i < rays.size(); ++i) {
             const double beta = std::atan2(rays.directionY[i], rays.directionZ[i]);

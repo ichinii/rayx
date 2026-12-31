@@ -29,7 +29,7 @@ The rows of this ray, with some of the columns:
 
 - **Every object has a name and a [place](placement.md)**, and its own coordinate system. Positions and directions in the
   result are relative to the object of the event. A flat element lies in its local xz plane, so its hits have y = 0.
-- **`rays["mirror"]`** are the events at the mirror.
+- **`rays.id_by_name["mirror"]`** is the `object_id` of the events at the mirror.
 - **An event shows the ray as it leaves**: behind a mirror with the new direction and the electric field after the
   reflection.
 - **Elements lower a ray's intensity**, they do not remove rays at random. A ray ends where a slit stops it, where it
