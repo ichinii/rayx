@@ -12,7 +12,6 @@ int main() {
     constexpr double arcsec = std::numbers::pi / 180 / 3600;
 
     const auto source = rayx::PointSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRays                   = 300,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -31,21 +30,20 @@ int main() {
     auto tracer = rayx::Tracer();
     int panel   = 0;
     for (const auto& slopeError : slopeErrors) {
-        const double c = std::cos(theta), s = std::sin(theta);
         const auto mirror = rayx::SurfaceElement{
-            .globalTransform = glm::dmat4(glm::dvec4(1, 0, 0, 0), glm::dvec4(0, c, -s, 0), glm::dvec4(0, s, c, 0), glm::dvec4(0, 0, 1000, 1)),
-            .area            = rayx::UnlimitedArea{},
-            .curvature       = rayx::FlatCurvature{},
-            .slopeError      = slopeError,
-            .behavior        = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}},
+            .area       = rayx::UnlimitedArea{},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = slopeError,
+            .behavior   = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}},
         };
-        const auto rays = tracer.trace(rayx::Beamline{{source, mirror}}, rayx::TraceParams{
-                                                                             .seed             = 1,
-                                                                             .traceMode        = rayx::TraceModeSequential{},
-                                                                             .objectRecordMask = {false, true},
-                                                                             .attrRecordMask   = rayx::RayAttrMask::Direction,
-                                                                             .maxBatchSize     = std::nullopt,
-                                                                         });
+        const auto beamline = rayx::Beamline{{{"source", source}, {"mirror", mirror, {.position = {0, 0, 1000}, .pitch = theta}}}};
+        const auto rays     = tracer.trace(beamline, rayx::TraceParams{
+                                                         .seed            = 1,
+                                                         .traceMode       = rayx::TraceModeSequential{},
+                                                         .recordedObjects = {{"mirror"}},
+                                                         .attrRecordMask  = rayx::RayAttrMask::Direction,
+                                                         .maxBatchSize    = std::nullopt,
+                                                     });
         for (int i = 0; i < rays.size(); ++i) {
             const double horizontal = std::asin(rays.directionX[i]) / arcsec;
             const double vertical   = (std::atan2(rays.directionY[i], rays.directionZ[i]) - theta) / arcsec;

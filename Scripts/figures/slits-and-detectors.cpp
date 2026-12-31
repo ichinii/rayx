@@ -6,7 +6,7 @@
 
 static rayx::Rays behind(const rayx::DiffractiveArea& opening, const int numRays) {
     const auto slit = rayx::SlitBehavior{.slitArea = opening, .beamstopArea = std::nullopt};
-    return trace({{pointSource(numRays, 100.0), element(place({0, 0, 1000}, FORWARD, UP, PI / 2), slit)}});
+    return trace({{{"source", pointSource(numRays, 100.0)}, {"slit", element(slit), {.position = {0, 0, 1000}, .pitch = PI / 2}}}});
 }
 
 int main() {

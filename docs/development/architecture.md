@@ -40,7 +40,7 @@ Below `Intern/rayx-lib/src/rayx/detail/`:
 | `Material/` | constants like `materials::bulk::Au`; the nff tables and how they become refractive indices |
 | `Io/` | csv and hdf5 writers, errors, logging, finding `Data/` |
 | `Io/Rml/` | the import of RAY-UI files. Produces a `model_api::Beamline`, nothing else knows about RML |
-| `Tracer/` | `Tracer`, `DeviceConfig`, `model_core.h`, `model_ir_to_core.h`, the list of backends |
+| `Tracer/` | `Tracer`, `DeviceConfig`, `traceBeam`, which follows one ray on the host with the geometry of the kernel, `model_core.h`, `model_ir_to_core.h`, the list of backends |
 | `Tracer/Pipeline/` | batches, device buffers, launching kernels |
 | `Tracer/Kernel/` | what one ray does: random numbers, field, `Sources/`, `Elements/` |
 
@@ -77,7 +77,7 @@ Where to start reading, below `Tracer/Kernel/`:
 
 - **Almost no input validation.** The rules are in the comments of `model_api.h`, keeping them is up to the user. The planned
   validation is already specified in `tests/validation/InvalidInput.cpp`.
-- **No tree of objects.** A beamline is a flat list, each object with its own [`globalTransform`](../guide/placement.md).
+- **No tree of objects.** A beamline is a flat list, each object with its own [pose](../guide/poses.md).
 - **No message from kernel to host**, except through the events. A ray that goes wrong says so in its
   [event type](../guide/results.md#event-types).
 - **No strings as keys, no parameter maps.** What fits together is a type, see [the three models](model-layers.md).
@@ -91,7 +91,7 @@ Git submodules in `Extern/`, built with RAYX.
 
 | Library | Used for | Visible to users |
 |---|---|---|
-| [glm](https://github.com/g-truc/glm) | vectors and matrices, on host and device | yes, `globalTransform` is a `glm::dmat4` |
+| [glm](https://github.com/g-truc/glm) | vectors and matrices, on host and device | yes, the position of a `Pose` is a `glm::dvec3` |
 | [alpaka](https://github.com/alpaka-group/alpaka) 2.1 | one kernel source for the serial, OpenMP and CUDA backends; complex numbers that work on a GPU | no |
 | [HighFive](https://github.com/highfive-devs/highfive) | hdf5 files; needs an installed HDF5, optional | no |
 | [RapidXML](https://github.com/Ext3h/rapidxml) | parsing RML files | no |

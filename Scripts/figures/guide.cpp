@@ -11,16 +11,15 @@
 
 namespace {
 
-using ::element;  // next to the one below, for flat elements without bounds
+using ::element;  // next to the one below, for flat elements
+using rayx::BeamDirection, rayx::traceBeam;
 
 constexpr double DEG = PI / 180;
 const auto GOLD      = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}};
 const auto DETECTOR  = rayx::DetectorBehavior{};
 
-rayx::SurfaceElement element(const glm::dmat4& transform, const rayx::Behavior& behavior, const rayx::Area& area,
-                             const rayx::Curvature& curvature = rayx::FlatCurvature{}) {
-    auto result      = ::element(transform, behavior);
-    result.area      = area;
+rayx::SurfaceElement element(const rayx::Behavior& behavior, const rayx::Area& area, const rayx::Curvature& curvature) {
+    auto result      = ::element(behavior, area);
     result.curvature = curvature;
     return result;
 }
@@ -33,7 +32,7 @@ rayx::ToroidArms toroid(const rayx::ArmLength& p, const rayx::ArmLength& q, cons
 /// every event in global coordinates
 void printPaths(const char* figure, const rayx::Beamline& beamline, const rayx::Rays& rays) {
     for (int i = 0; i < rays.size(); ++i) {
-        const auto transform = std::visit([](const auto& object) { return object.globalTransform; }, beamline.objects[rays.objectId[i]]);
+        const auto transform = rayx::globalTransform(beamline.objects[rays.objectId[i]]);
         const auto position  = transform * glm::dvec4(rays.positionX[i], rays.positionY[i], rays.positionZ[i], 1);
         const auto direction = transform * glm::dvec4(rays.directionX[i], rays.directionY[i], rays.directionZ[i], 0);
         std::printf("%s,%d,%d,%d,%.3f,%.3f,%.3f,%.4f,%.4f\n", figure, rays.pathId[i], rays.objectId[i], static_cast<int>(rays.eventType[i]),
@@ -43,19 +42,20 @@ void printPaths(const char* figure, const rayx::Beamline& beamline, const rayx::
 
 /// a small beamline and one ray through it; docs/guide/index.md states its numbers
 void index() {
-    auto source         = pointSource(1, 100.0);
-    source.rayAngle     = {0.04, 0.03};
-    const auto mirror   = place({0, 0, 200}, FORWARD, UP, 20 * DEG);
-    const auto beam     = outgoing(mirror, 20 * DEG);
-    const auto detector = place(dvec3(0, 0, 200) + 190.0 * beam, beam, UP, 90 * DEG);
-    const auto beamline = rayx::Beamline{{source, element(mirror, GOLD, rayx::RectArea{60, 120}), element(detector, DETECTOR, rayx::RectArea{80, 80})}};
+    auto source   = pointSource(1, 100.0);
+    auto beamline = rayx::Beamline{};
+    beamline.add("source", source);
+    beamline.add("mirror", element(GOLD, rayx::RectArea{60, 120}), traceBeam(beamline)["source"].after(200, BeamDirection::Up, 20 * DEG));
+    beamline.add("detector", element(DETECTOR, rayx::RectArea{80, 80}), traceBeam(beamline)["mirror"].after(190, BeamDirection::Up, 90 * DEG));
+    // the ray of the figure leaves beside the axis
+    source.rayAngle           = {0.04, 0.03};
+    beamline["source"].object = source;
     printPaths("index", beamline, trace(beamline));
 }
 
 /// four rays through two mirrors that face each other, in both modes
 void modes() {
     const auto source = rayx::ProductSource{
-        .globalTransform           = place({0, 0, -20}, FORWARD, UP, 0.0),
         .numRaysPerCombination     = 1,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -64,14 +64,15 @@ void modes() {
         .polarization = {1.0, 0.0},
     };
     const auto area     = rayx::RectArea{.width = 20, .height = 100};
-    const auto beamline = rayx::Beamline{{source, element(place({0, -10, 50}, FORWARD, UP, 0.0), GOLD, area),
-                                          element(place({0, 10, 50}, FORWARD, -UP, 0.0), GOLD, area),
-                                          element(place({0, 0, 150}, FORWARD, UP, 90 * DEG), DETECTOR, rayx::RectArea{20, 90})}};
+    const auto beamline = rayx::Beamline{{{"source", source, {.position = {0, 0, -20}}},
+                                          {"m1", element(GOLD, area), {.position = {0, -10, 50}}},
+                                          {"m2", element(GOLD, area), {.position = {0, 10, 50}, .roll = 180 * DEG}},
+                                          {"detector", element(DETECTOR, rayx::RectArea{20, 90}), {.position = {0, 0, 150}, .pitch = 90 * DEG}}}};
     printPaths("sequential", beamline, trace(beamline));
     printPaths("nonsequential", beamline,
                rayx::Tracer().trace(beamline, {.seed             = 1,
                                                .traceMode        = rayx::TraceModeNonSequential{},
-                                               .objectRecordMask = {},
+                                               .recordedObjects  = std::nullopt,
                                                .attrRecordMask   = rayx::RayAttrMask::All,
                                                .maxBatchSize     = std::nullopt}));
 }
@@ -80,7 +81,7 @@ void modes() {
 void detector() {
     auto source     = pointSource(400, 1000.0);
     source.rayAngle = {rayx::GaussianDistribution{0.0, 4e-4}, rayx::GaussianDistribution{0.0, 2e-4}};
-    const auto rays = trace({{source, element(place({0, 0, 1000}, FORWARD, UP, 90 * DEG), DETECTOR)}});
+    const auto rays = trace({{{"source", source}, {"detector", element(DETECTOR), {.position = {0, 0, 1000}, .pitch = 90 * DEG}}}});
     for (int i = 0; i < rays.size(); ++i)
         if (rays.objectId[i] == 1) std::printf("detector,%.4f,%.4f\n", rays.positionX[i], rays.positionZ[i]);
 }
@@ -96,25 +97,19 @@ void monochromator() {
     source.rayEnergy = rayx::UniformDistribution{.center = ENERGY, .width = WIDTH};
 
     const double half  = std::asin(1e-6 * HC_EV_NM / ENERGY * LINES / (2 * std::sin(D / 2)));
-    const double alpha = D / 2 - half, beta = D / 2 + half;
-    const auto side     = dvec3(1, 0, 0);
+    const double alpha  = D / 2 - half;
     const auto parallel = toroid(ARM, rayx::Parallel{}, ANGLE);
     const auto area     = rayx::RectArea{.width = 50.0, .height = 400.0};
 
-    auto position = dvec3(0, 0, ARM), beam = FORWARD;
-    const auto mirror1 = place(position, beam, side, ANGLE);
-    beam               = outgoing(mirror1, ANGLE);
-    position += 1000.0 * beam;
-    const auto grating = place(position, beam, UP, alpha);
-    beam               = outgoing(grating, beta);
-    position += 1000.0 * beam;
-    const auto mirror2 = place(position, beam, -side, ANGLE);
-    beam               = outgoing(mirror2, ANGLE);
-    const auto exit    = place(position + ARM * beam, beam, UP, 90 * DEG);
-
     for (const double slit : {0.02, 0.1}) {
-        const auto rays = trace({{source, element(mirror1, GOLD, area, parallel), element(grating, rayx::GratingBehavior{1, LINES, {}}, area),
-                                  element(mirror2, GOLD, area, parallel), element(exit, rayx::SlitBehavior{rayx::RectArea{2.0, slit}, std::nullopt})}});
+        auto beamline = rayx::Beamline{};
+        beamline.add("source", source);
+        beamline.add("m1", element(GOLD, area, parallel), traceBeam(beamline)["source"].after(ARM, BeamDirection::Right, ANGLE));
+        beamline.add("grating", element(rayx::GratingBehavior{1, LINES, {}}, area), traceBeam(beamline)["m1"].after(1000, BeamDirection::Up, alpha));
+        beamline.add("m2", element(GOLD, area, parallel), traceBeam(beamline)["grating"].after(1000, BeamDirection::Left, ANGLE));
+        beamline.add("exit_slit", element(rayx::SlitBehavior{rayx::RectArea{2.0, slit}, std::nullopt}),
+                     traceBeam(beamline)["m2"].after(ARM, BeamDirection::Up, 90 * DEG));
+        const auto rays = trace(beamline);
         auto numbers = std::vector<double>(BINS), passed = std::vector<double>(BINS);
         for (int i = 0; i < rays.size(); ++i) {
             const int bin = std::clamp(static_cast<int>(((rays.energy[i] - ENERGY) / WIDTH + 0.5) * BINS), 0, BINS - 1);
@@ -132,12 +127,14 @@ void focus() {
     constexpr double P = 2000.0, Q = 1000.0, DESIGN = 2.0 * DEG;
 
     for (const double degrees : {2.0, 2.1}) {
-        auto source       = pointSource(100000, 1000.0);
-        source.rayAngle   = {rayx::UniformDistribution{0.0, 1e-3}, rayx::UniformDistribution{0.0, 1e-3}};
-        const auto mirror = place({0, 0, P}, FORWARD, UP, degrees * DEG);
-        const auto beam   = outgoing(mirror, degrees * DEG);
-        const auto rays   = trace({{source, element(mirror, GOLD, rayx::RectArea{50, 200}, toroid(P, Q, DESIGN)),
-                                    element(place(dvec3(0, 0, P) + Q * beam, beam, UP, 90 * DEG), DETECTOR)}});
+        auto source     = pointSource(100000, 1000.0);
+        source.rayAngle = {rayx::UniformDistribution{0.0, 1e-3}, rayx::UniformDistribution{0.0, 1e-3}};
+        auto beamline   = rayx::Beamline{};
+        beamline.add("source", source);
+        beamline.add("mirror", element(GOLD, rayx::RectArea{50, 200}, toroid(P, Q, DESIGN)),
+                     traceBeam(beamline)["source"].after(P, BeamDirection::Up, degrees * DEG));
+        beamline.add("detector", element(DETECTOR), traceBeam(beamline)["mirror"].after(Q, BeamDirection::Up, 90 * DEG));
+        const auto rays = trace(beamline);
         const auto rms = [&](double distance, const std::vector<double>& position, const std::vector<double>& direction) {
             double n = 0, sum = 0, sum2 = 0;
             for (int i = 0; i < rays.size(); ++i) {
@@ -167,7 +164,6 @@ void kbPair() {
         psi.push_back(0.06 * std::sin(2 * PI * (i + 0.5) / NUM_RAYS));
     }
     const auto source = rayx::ProductSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRaysPerCombination     = 1,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -175,17 +171,13 @@ void kbPair() {
         .rayEnergy                 = 100.0,
         .polarization              = {1.0, 0.0},
     };
-    const auto area = rayx::UnlimitedArea{};
+    const auto area = rayx::RectArea{.width = 200, .height = 200};
 
-    auto position = dvec3(0, 0, P), beam = FORWARD;
-    const auto first = place(position, beam, UP, GRAZING);
-    beam             = outgoing(first, GRAZING);
-    position += GAP * beam;
-    const auto second   = place(position, beam, {-1, 0, 0}, GRAZING);
-    beam                = outgoing(second, GRAZING);
-    const auto detector = place(position + Q * beam, beam, UP, 90 * DEG);
-    const auto beamline = rayx::Beamline{{source, element(first, GOLD, area, ellipse(P, GAP + Q)), element(second, GOLD, area, ellipse(P + GAP, Q)),
-                                          element(detector, DETECTOR)}};
+    auto beamline = rayx::Beamline{};
+    beamline.add("source", source);
+    beamline.add("first", element(GOLD, area, ellipse(P, GAP + Q)), traceBeam(beamline)["source"].after(P, BeamDirection::Up, GRAZING));
+    beamline.add("second", element(GOLD, area, ellipse(P + GAP, Q)), traceBeam(beamline)["first"].after(GAP, BeamDirection::Left, GRAZING));
+    beamline.add("detector", element(DETECTOR), traceBeam(beamline)["second"].after(Q, BeamDirection::Up, 90 * DEG));
     printPaths("kb", beamline, trace(beamline));
 }
 

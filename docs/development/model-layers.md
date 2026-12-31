@@ -15,6 +15,7 @@ one, the kernel would need `std::vector`.
 
 **`toIr`**, in `Model/model_api_to_ir.cpp`:
 
+- turns the [pose](../guide/poses.md) of each object, with its offset and misalignment, into the `globalTransform`
 - turns every [curvature](../elements/curvatures.md) but flat, toroid and cubic into a quadric. 27 structs become four. Each shape is lowered from
   one of its structs, which [`convert`](../elements/curvatures.md#converting) gives, so its equation is written once
 - collects the [materials](../guide/materials.md), each once, and computes a table of refractive indices for each. A constant

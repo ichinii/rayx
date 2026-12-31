@@ -68,7 +68,7 @@ The beamline keeps the struct you give it. [`convert`](#converting) turns it int
 | `grazingAngle` θ | between the beam and the surface at the origin |
 
 - All lengths are in mm, all angles in rad.
-- θ belongs to the shape. It does not place the element, its [transform](../guide/placement.md) does.
+- θ belongs to the shape. It does not [place](../guide/placement.md#mirrors) the element: give its `grazing` there again.
 - An arm below 0 is **virtual**: the beam arrives converging towards a source beyond the mirror, or leaves as if it came from an image
   there. Arms are never 0.
 - For a parallel beam, give a sphere, cylinder, toroid or cone `Parallel` instead of a length. The ellipsoid becomes a

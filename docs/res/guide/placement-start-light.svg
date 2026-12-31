@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 232" width="480" height="232" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>left, a source: it emits along its z axis. Right, an element: its surface is its xz plane, its normal is y, so the beam along z runs along the surface</title>
+<text x="120.0" y="20.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">source</text>
+<text x="120.0" y="222.0" fill="#5c636e" text-anchor="middle" font-size="14">emits along its z</text>
+<text x="360.0" y="20.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">element</text>
+<text x="360.0" y="222.0" fill="#5c636e" text-anchor="middle" font-size="14">its surface is its xz plane</text>
+<path d="M189.9 137.0L181.1 138.4L183.5 130.8Z" fill="#1f2328"/>
+<path d="M130.0 118.0L185.1 135.5" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="198.9" y="145.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M130.0 54.1L134.0 62.1L126.0 62.1Z" fill="#1f2328"/>
+<path d="M130.0 118.0L130.0 59.1" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="142.0" y="60.1" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">y</text>
+<path d="M54.2 144.5L60.4 138.1L63.0 145.7Z" fill="#257de0"/>
+<path d="M130.0 118.0L58.9 142.9" stroke="#257de0" stroke-width="1.6" fill="none"/>
+<path d="M85.1 154.3L88.8 146.2L93.8 152.4Z" fill="#257de0"/>
+<path d="M130.0 118.0L89.0 151.2" stroke="#257de0" stroke-width="1.6" fill="none"/>
+<path d="M69.6 167.3L73.3 159.2L78.4 165.4Z" fill="#257de0"/>
+<path d="M130.0 118.0L73.5 164.2" stroke="#257de0" stroke-width="1.6" fill="none"/>
+<path d="M69.6 131.5L76.6 125.9L78.3 133.7Z" fill="#257de0"/>
+<path d="M130.0 118.0L74.5 130.4" stroke="#257de0" stroke-width="1.6" fill="none"/>
+<path d="M54.9 157.1L60.1 149.9L63.8 157.0Z" fill="#257de0"/>
+<path d="M130.0 118.0L59.3 154.8" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<text x="40.9" y="171.1" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<circle cx="130.0" cy="118.0" r="6" fill="#1f2328"/>
+<path d="M435.7 82.7L404.9 98.8" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<path d="M375.0 89.3L434.9 108.3L361.0 146.7L301.1 127.7Z" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round" fill="#d5d8de" fill-opacity="0.6"/>
+<path d="M292.9 157.1L298.1 149.9L301.8 157.0Z" fill="#257de0"/>
+<path d="M404.9 98.8L297.3 154.8" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<path d="M427.9 137.0L419.1 138.4L421.5 130.8Z" fill="#1f2328"/>
+<path d="M368.0 118.0L423.1 135.5" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="436.9" y="145.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M368.0 54.1L372.0 62.1L364.0 62.1Z" fill="#1f2328"/>
+<path d="M368.0 118.0L368.0 59.1" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="380.0" y="60.1" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">y</text>
+<text x="278.9" y="171.1" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<text x="358.0" y="62.1" fill="#5c636e" text-anchor="end" font-size="14">normal</text>
+<text x="435.7" y="74.7" fill="#257de0" text-anchor="middle" font-size="15" font-weight="600">beam</text>
+</svg>

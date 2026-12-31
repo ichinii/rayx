@@ -12,59 +12,46 @@
 #include <string>
 #include <vector>
 
-/// a surface that a beam at `elevation` in the yz plane meets at the grazing angle, facing up
-glm::dmat4 facingUp(const glm::dvec3 position, const double elevation, const double grazing) {
-    const double c = std::cos(elevation + grazing), s = std::sin(elevation + grazing);
-    return glm::dmat4(glm::dvec4(1, 0, 0, 0), glm::dvec4(0, c, -s, 0), glm::dvec4(0, s, c, 0), glm::dvec4(position, 1));
-}
-
-rayx::SurfaceElement element(const glm::dmat4& transform, const rayx::Area& area, const rayx::Behavior& behavior) {
+rayx::SurfaceElement element(const rayx::Area& area, const rayx::Behavior& behavior) {
     return rayx::SurfaceElement{
-        .globalTransform = transform,
-        .area            = area,
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = behavior,
+        .area       = area,
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = behavior,
     };
 }
 
 rayx::Rays trace(const rayx::Beamline& beamline, const rayx::TraceMode& mode) {
     return rayx::Tracer().trace(beamline, rayx::TraceParams{
-                                              .seed             = 1,
-                                              .traceMode        = mode,
-                                              .objectRecordMask = {},
-                                              .attrRecordMask   = rayx::RayAttrMask::All,
-                                              .maxBatchSize     = std::nullopt,
+                                              .seed            = 1,
+                                              .traceMode       = mode,
+                                              .recordedObjects = std::nullopt,
+                                              .attrRecordMask  = rayx::RayAttrMask::All,
+                                              .maxBatchSize    = std::nullopt,
                                           });
-}
-
-/// the same surface turned over: the beam meets it from below. `elevation` is above the horizontal
-glm::dmat4 facingDown(const glm::dvec3 position, const double elevation, const double grazing) {
-    const double c = std::cos(elevation - grazing), s = std::sin(elevation - grazing);
-    return glm::dmat4(glm::dvec4(-1, 0, 0, 0), glm::dvec4(0, -c, s, 0), glm::dvec4(0, s, c, 0), glm::dvec4(position, 1));
 }
 
 /// the beamline of docs/guide/polarization.md; writes E1 and E2 per event
 void shifter(const std::string& file) {
     const double theta = 18.0 * std::numbers::pi / 180.0;
 
-    auto beamline = rayx::Beamline{.objects = {rayx::PointSource{
-                                       .globalTransform           = glm::dmat4(1.0),
-                                       .numRays                   = 1,
-                                       .originShiftAlongDirection = 0.0,
-                                       .rayOrigin                 = {0.0, 0.0, 0.0},
-                                       .rayAngle                  = {0.0, 0.0},
-                                       .rayEnergy                 = 60.0,
-                                       .polarization              = {0.6, 0.8},
-                                   }}};
-    auto position = glm::dvec3(0, 0, 100);
-    for (int i = 0; i < 4; ++i) {
-        // parallel mirrors: the beam goes up by 2 theta, meets the next one from below, and is horizontal again
-        const auto molybdenum = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Mo, .coating = {}};
-        const auto transform  = i % 2 == 0 ? facingUp(position, 0.0, theta) : facingDown(position, 2 * theta, theta);
-        beamline.objects.push_back(element(transform, rayx::UnlimitedArea{}, molybdenum));
-        const double elevation = i % 2 == 0 ? 2 * theta : 0.0;
-        position += 100.0 * glm::dvec3(0, std::sin(elevation), std::cos(elevation));
+    auto beamline = rayx::Beamline{};
+    beamline.add("source", rayx::PointSource{
+                               .numRays                   = 1,
+                               .originShiftAlongDirection = 0.0,
+                               .rayOrigin                 = {0.0, 0.0, 0.0},
+                               .rayAngle                  = {0.0, 0.0},
+                               .rayEnergy                 = 60.0,
+                               .polarization              = {0.6, 0.8},
+                           });
+    // parallel mirrors: the beam goes up by 2 theta, meets the next one from below, and is horizontal again
+    const auto mirror = element(rayx::RectArea{50, 100}, rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Mo, .coating = {}});
+    auto last         = std::string("source");
+    for (const auto& name : {"m1", "m2", "m3", "m4"}) {
+        const bool up = beamline.objects.size() % 2 == 1;
+        beamline.add(name, mirror,
+                     rayx::traceBeam(beamline)[last].after(100, up ? rayx::BeamDirection::Up : rayx::BeamDirection::Down, theta));
+        last = name;
     }
     const auto rays = trace(beamline, rayx::TraceModeSequential{});
 
@@ -86,7 +73,6 @@ void coherent(const std::string& file) {
     constexpr double distance = 10000.0, height = 0.05;                      // mm
 
     const auto source = rayx::PointSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRays                   = 1'000'000,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, height, 0.0},
@@ -95,10 +81,12 @@ void coherent(const std::string& file) {
         .polarization              = {1.0, 0.0},
     };
     const auto silicon = rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Si, .coating = {}};
-    const auto mirror  = element(facingUp({0, 0, distance / 2 - 1}, 0, 0), rayx::RectArea{.width = 10.0, .height = distance - 10.0}, silicon);
-    const auto screen =
-        element(facingUp({0, 0, distance}, 0, std::numbers::pi / 2), rayx::RectArea{.width = 10.0, .height = 10.0}, rayx::DetectorBehavior{});
-    const auto rays = trace({.objects = {source, mirror, screen}}, rayx::TraceModeNonSequential{.maxEvents = std::nullopt});
+    const auto mirror  = element(rayx::RectArea{.width = 10.0, .height = distance - 10.0}, silicon);
+    const auto screen  = element(rayx::RectArea{.width = 10.0, .height = 10.0}, rayx::DetectorBehavior{});
+    const auto rays    = trace({{{"source", source},
+                                 {"mirror", mirror, {.position = {0, 0, distance / 2 - 1}}},
+                                 {"screen", screen, {.position = {0, 0, distance}, .pitch = std::numbers::pi / 2}}}},
+                               rayx::TraceModeNonSequential{.maxEvents = std::nullopt});
 
     constexpr int pixels   = 267;  // up to 0.4 mm, where both paths arrive
     constexpr double pixel = 0.0015;

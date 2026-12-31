@@ -40,7 +40,6 @@ The radiation of a 3 m undulator, without the electron beam
 | `depth` | mm | full width of the start along z, uniform |
 | `photonEnergy` | eV | energy of every ray |
 | `polarization` | | see [Polarization](index.md#polarization) |
-| `globalTransform` | | places the source |
 
 ## Example
 
@@ -52,7 +51,6 @@ The radiation of a 3 m undulator, without the electron beam
     import rayx
 
     source = rayx.SimpleUndulatorSource(
-        globalTransform=np.eye(4),
         numRays=10000,
         undulatorSigmaType=rayx.UndulatorSigmaType.Standard,
         undulatorLength=3.0,
@@ -70,7 +68,6 @@ The radiation of a 3 m undulator, without the electron beam
 
     ```cpp
     const auto source = rayx::SimpleUndulatorSource{
-        .globalTransform    = glm::dmat4(1.0),
         .numRays            = 10000,
         .undulatorSigmaType = rayx::UndulatorSigmaType::Standard,
         .undulatorLength    = 3.0,

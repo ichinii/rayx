@@ -80,7 +80,7 @@ Si(111) at 10 keV, hit at the centre of the rocking curve. The structure factors
     const double grazing = bragg + 25e-6;
     ```
 
-[Place](../guide/placement.md#along-the-beam) the crystal at this `grazing` angle, as a mirror.
+[Place](../guide/placement.md#mirrors) the crystal at this `grazing` angle, as a mirror.
 
 ## Asymmetric cut
 

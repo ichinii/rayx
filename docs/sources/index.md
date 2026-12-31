@@ -14,7 +14,7 @@ A source emits the rays of a beamline.
 ### Coordinate system and direction
 
 Every source has its own right-handed coordinate system: x to the right, y up, z towards you.
-Rays travel along z, so you look against the beam. Looking downstream, +x is to the left. Two
+Rays travel along z, so you look against the beam. Two
 angles tilt a ray away from it, φ towards +x and ψ towards −y:
 
 ![the axes of a source with rays along z, and a ray tilted by phi and psi](../res/sources/frame-light.svg#only-light)
@@ -24,7 +24,8 @@ $$
 \text{direction} = (\cos\psi \sin\varphi,\; -\sin\psi,\; \cos\psi \cos\varphi)
 $$
 
-`globalTransform` places the source in the beamline and turns its +z into the beam's direction.
+A source that stands nowhere in particular is at the origin and emits along +z. [Placing objects](../guide/placement.md#sources) shows
+how to put it elsewhere.
 
 ### Polarization
 

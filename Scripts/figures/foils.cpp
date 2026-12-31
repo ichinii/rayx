@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <fstream>
+#include <numbers>
 #include <string>
 #include <vector>
 
@@ -14,7 +15,6 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 900; ++i) energies.push_back(30.0 * std::pow(5000.0 / 30.0, i / 899.0));
 
     const auto source = rayx::ProductSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRaysPerCombination     = 1,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -23,26 +23,25 @@ int main(int argc, char** argv) {
         .polarization              = {1.0, 0.0},
     };
 
-    // perpendicular to the beam, 100 mm behind the source
-    auto transform  = glm::dmat4(1.0);
-    transform[1]    = {0, 0, -1, 0};
-    transform[2]    = {0, 1, 0, 0};
-    transform[3]    = {0, 0, 100, 1};
     const auto foil = rayx::SurfaceElement{
-        .globalTransform = transform,
-        .area            = rayx::UnlimitedArea{},
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = rayx::FoilBehavior{.substrate = rayx::materials::bulk::Al, .substrateThickness = 1000.0, .coating = {}},
+        .area       = rayx::UnlimitedArea{},
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = rayx::FoilBehavior{.substrate = rayx::materials::bulk::Al, .substrateThickness = 1000.0, .coating = {}},
     };
 
-    const auto rays = rayx::Tracer().trace(rayx::Beamline{.objects = {source, foil}}, rayx::TraceParams{
-                                                                                          .seed             = 1,
-                                                                                          .traceMode        = rayx::TraceModeSequential{},
-                                                                                          .objectRecordMask = {false, true},
-                                                                                          .attrRecordMask   = rayx::RayAttrMask::All,
-                                                                                          .maxBatchSize     = std::nullopt,
-                                                                                      });
+    // across the beam, 100 mm behind the source
+    auto beamline = rayx::Beamline{};
+    beamline.add("source", source);
+    beamline.add("foil", foil, rayx::traceBeam(beamline)["source"].after(100, rayx::BeamDirection::Up, std::numbers::pi / 2));
+
+    const auto rays = rayx::Tracer().trace(beamline, rayx::TraceParams{
+                                                         .seed            = 1,
+                                                         .traceMode       = rayx::TraceModeSequential{},
+                                                         .recordedObjects = {{"foil"}},
+                                                         .attrRecordMask  = rayx::RayAttrMask::All,
+                                                         .maxBatchSize    = std::nullopt,
+                                                     });
 
     auto out = std::ofstream(std::string(argv[1]) + "/aluminium.txt");
     for (int i = 0; i < rays.size(); ++i)

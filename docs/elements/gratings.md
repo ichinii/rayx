@@ -99,14 +99,13 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
 
 ??? example "The whole program"
 
-    Continues the code above. `place` is the function from [Placing objects](../guide/placement.md#along-the-beam).
+    Continues the code above.
 
     === "Python"
 
         ```python
         # preview, not released yet
         source = rayx.PointSource(
-            globalTransform=np.eye(4),
             numRays=1,
             originShiftAlongDirection=0.0,
             rayOrigin=(0.0, 0.0, 0.0),
@@ -115,26 +114,31 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
             polarization=(1.0, 0.0),
         )
         grating = rayx.SurfaceElement(
-            globalTransform=place((0, 0, 1000), (0, 0, 1), (0, 1, 0), alpha),
             area=rayx.RectArea(width=20.0, height=100.0),
             curvature=rayx.FlatCurvature(),
             slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
             behavior=behavior,
         )
 
+        beamline = rayx.Beamline()
+        beamline.add("source", source)
+        beam = rayx.trace_beam(beamline)
+        beamline.add("grating", grating,
+                     beam["source"].after(1000, rayx.BeamDirection.Up, alpha))
+
         rays = rayx.Tracer().trace(
-            rayx.Beamline(objects=[source, grating]),
+            beamline,
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                objectRecordMask=[],
+                recordedObjects=None,
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
         )
 
-        at_grating = rays.object_id == 1
-        beta = np.arctan2(rays.direction_y[at_grating], rays.direction_z[at_grating])
+        at_grating = rays["grating"]
+        beta = np.arctan2(at_grating.direction_y, at_grating.direction_z)
         print(np.degrees(alpha), np.degrees(beta))  # 1.982 [4.018]
         ```
 
@@ -142,7 +146,6 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
 
         ```cpp
         const auto source = rayx::PointSource{
-            .globalTransform           = glm::dmat4(1.0),
             .numRays                   = 1,
             .originShiftAlongDirection = 0.0,
             .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -151,25 +154,28 @@ For 400 eV, 600 lines/mm, order 1 and $D$ = 6°, this is α = 1.982°, β = 4.01
             .polarization              = {1.0, 0.0},
         };
         const auto grating = rayx::SurfaceElement{
-            .globalTransform = place({0, 0, 1000}, {0, 0, 1}, {0, 1, 0}, alpha),
-            .area            = rayx::RectArea{.width = 20.0, .height = 100.0},
-            .curvature       = rayx::FlatCurvature{},
-            .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-            .behavior        = behavior,
+            .area       = rayx::RectArea{.width = 20.0, .height = 100.0},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+            .behavior   = behavior,
         };
+
+        auto beamline = rayx::Beamline{};
+        beamline.add("source", source);
+        const auto beam = rayx::traceBeam(beamline);
+        beamline.add("grating", grating,
+                     beam["source"].after(1000, rayx::BeamDirection::Up, alpha));
 
         const auto params = rayx::TraceParams{
-            .seed             = 1,
-            .traceMode        = rayx::TraceModeSequential{},
-            .objectRecordMask = {},
-            .attrRecordMask   = rayx::RayAttrMask::All,
-            .maxBatchSize     = std::nullopt,
+            .seed            = 1,
+            .traceMode       = rayx::TraceModeSequential{},
+            .recordedObjects = std::nullopt,
+            .attrRecordMask  = rayx::RayAttrMask::All,
+            .maxBatchSize    = std::nullopt,
         };
-        const auto rays =
-            rayx::Tracer().trace(rayx::Beamline{{source, grating}}, params);
+        const auto rays = rayx::Tracer().trace(beamline, params)["grating"];
 
         for (int i = 0; i < rays.size(); ++i) {
-            if (rays.objectId[i] != 1) continue;
             const double beta = std::atan2(rays.directionY[i], rays.directionZ[i]);
             // 1.982 4.018
             std::cout << alpha * 180 / std::numbers::pi << " "

@@ -101,8 +101,6 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
 
 ??? example "The whole program"
 
-    `place` is the function from [Placing objects](../guide/placement.md#along-the-beam).
-
     === "Python"
 
         ```python
@@ -112,7 +110,6 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
 
         # one ray for each energy, along +z
         source = rayx.ProductSource(
-            globalTransform=np.eye(4),
             numRaysPerCombination=1,
             originShiftAlongDirection=0.0,
             rayOrigin=(0.0, 0.0, 0.0),
@@ -124,15 +121,9 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
             polarization=(1.0, 0.0),
         )
 
-        # 30 nm of rhodium on silicon, hit at 1 degree
+        # 30 nm of rhodium on silicon
         mirror = rayx.SurfaceElement(
-            globalTransform=place(
-                position=(0, 0, 1000),
-                direction=(0, 0, 1),
-                toward=(0, 1, 0),
-                grazing=np.radians(1),
-            ),
-            area=rayx.UnlimitedArea(),
+            area=rayx.RectArea(width=50.0, height=200.0),
             curvature=rayx.FlatCurvature(),
             slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
             behavior=rayx.MirrorBehavior(
@@ -143,12 +134,19 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
             ),
         )
 
+        # hit at 1 degree
+        beamline = rayx.Beamline()
+        beamline.add("source", source)
+        beam = rayx.trace_beam(beamline)
+        beamline.add("mirror", mirror,
+                     beam["source"].after(1000, rayx.BeamDirection.Up, np.radians(1)))
+
         rays = rayx.Tracer().trace(
-            rayx.Beamline(objects=[source, mirror]),
+            beamline,
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                objectRecordMask=[False, True],
+                recordedObjects=["mirror"],
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
@@ -168,7 +166,6 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
         ```cpp
         // one ray for each energy, along +z
         const auto source = rayx::ProductSource{
-            .globalTransform           = glm::dmat4(1.0),
             .numRaysPerCombination     = 1,
             .originShiftAlongDirection = 0.0,
             .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -183,26 +180,31 @@ records only the mirror, so $|E|^2$ is the reflectivity itself.
             .polarization = {1.0, 0.0},
         };
 
-        // 30 nm of rhodium on silicon, hit at 1 degree
-        const double theta = std::numbers::pi / 180.0;
-        const auto mirror  = rayx::SurfaceElement{
-            .globalTransform = place({0, 0, 1000}, {0, 0, 1}, {0, 1, 0}, theta),
-            .area            = rayx::UnlimitedArea{},
-            .curvature       = rayx::FlatCurvature{},
-            .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-            .behavior        = rayx::MirrorBehavior{
+        // 30 nm of rhodium on silicon
+        const auto mirror = rayx::SurfaceElement{
+            .area       = rayx::RectArea{.width = 50.0, .height = 200.0},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+            .behavior   = rayx::MirrorBehavior{
                 .substrate = rayx::materials::bulk::Si,
                 .coating   = {{.material = rayx::materials::thin::Rh, .thickness = 30.0}},
             },
         };
 
-        const auto beamline = rayx::Beamline{.objects = {source, mirror}};
-        const auto params   = rayx::TraceParams{
-            .seed             = 1,
-            .traceMode        = rayx::TraceModeSequential{},
-            .objectRecordMask = {false, true},
-            .attrRecordMask   = rayx::RayAttrMask::All,
-            .maxBatchSize     = std::nullopt,
+        // hit at 1 degree
+        const double theta = std::numbers::pi / 180.0;
+        auto beamline      = rayx::Beamline{};
+        beamline.add("source", source);
+        const auto beam = rayx::traceBeam(beamline);
+        beamline.add("mirror", mirror,
+                     beam["source"].after(1000, rayx::BeamDirection::Up, theta));
+
+        const auto params = rayx::TraceParams{
+            .seed            = 1,
+            .traceMode       = rayx::TraceModeSequential{},
+            .recordedObjects = {{"mirror"}},
+            .attrRecordMask  = rayx::RayAttrMask::All,
+            .maxBatchSize    = std::nullopt,
         };
         const auto rays = rayx::Tracer().trace(beamline, params);
 

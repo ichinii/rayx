@@ -110,14 +110,12 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
 ??? example "The whole program"
 
     Images a source of 5 µm (standard deviation) onto a detector and prints the size of the image. Continues the code above.
-    `place` and `outgoing` are the functions from [Placing objects](../guide/placement.md#along-the-beam).
 
     === "Python"
 
         ```python
         # preview, not released yet
         source = rayx.PointSource(
-            globalTransform=np.eye(4),
             numRays=20000,
             originShiftAlongDirection=0.0,
             rayOrigin=(
@@ -133,37 +131,41 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
             polarization=(1.0, 0.0),
         )
 
-        position, up = np.array([0.0, 0.0, entrance_arm]), (0, 1, 0)
         zone_plate = rayx.SurfaceElement(
-            globalTransform=place(position, (0, 0, 1), up, alpha),
             area=rayx.RectArea(width=4.0, height=80.0),
             curvature=rayx.FlatCurvature(),
             slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
             behavior=behavior,
         )
 
-        # in the image, perpendicular to the diffracted beam
-        beam = outgoing(zone_plate.globalTransform, beta)
         detector = rayx.SurfaceElement(
-            globalTransform=place(position + exit_arm * beam, beam, up, np.pi / 2),
             area=rayx.UnlimitedArea(),
             curvature=rayx.FlatCurvature(),
             slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
             behavior=rayx.DetectorBehavior(),
         )
 
+        up = rayx.BeamDirection.Up
+        beamline = rayx.Beamline()
+        beamline.add("source", source)
+        beam = rayx.trace_beam(beamline)
+        beamline.add("zone_plate", zone_plate, beam["source"].after(entrance_arm, up, alpha))
+        # in the image, across the diffracted beam
+        beam = rayx.trace_beam(beamline)
+        beamline.add("detector", detector, beam["zone_plate"].after(exit_arm, up, np.pi / 2))
+
         rays = rayx.Tracer().trace(
-            rayx.Beamline(objects=[source, zone_plate, detector]),
+            beamline,
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                objectRecordMask=[],
+                recordedObjects=None,
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
         )
-        arrived = rays.object_id == 2
-        print(rays.position_x[arrived].std(), rays.position_z[arrived].std())
+        image = rays["detector"]
+        print(image.position_x.std(), image.position_z.std())
         ```
 
     === "C++"
@@ -173,7 +175,6 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
             rayx::GaussianDistribution{.mean = 0.0, .standardDeviation = 0.005};
         const auto fan    = rayx::UniformDistribution{.center = 0.0, .width = 2e-3};
         const auto source = rayx::PointSource{
-            .globalTransform           = glm::dmat4(1.0),
             .numRays                   = 20000,
             .originShiftAlongDirection = 0.0,
             .rayOrigin                 = {spread, spread, 0.0},
@@ -182,39 +183,40 @@ A plate for 640 eV, 90 mm behind the source and 400 mm before the image:
             .polarization              = {1.0, 0.0},
         };
 
-        const auto position = glm::dvec3(0, 0, entranceArm), up = glm::dvec3(0, 1, 0);
         const auto zonePlate = rayx::SurfaceElement{
-            .globalTransform = place(position, {0, 0, 1}, up, alpha),
-            .area            = rayx::RectArea{.width = 4.0, .height = 80.0},
-            .curvature       = rayx::FlatCurvature{},
-            .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-            .behavior        = behavior,
+            .area       = rayx::RectArea{.width = 4.0, .height = 80.0},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+            .behavior   = behavior,
         };
-
-        // in the image, perpendicular to the diffracted beam
-        const auto beam     = outgoing(zonePlate.globalTransform, beta);
         const auto detector = rayx::SurfaceElement{
-            .globalTransform =
-                place(position + exitArm * beam, beam, up, std::numbers::pi / 2),
             .area       = rayx::UnlimitedArea{},
             .curvature  = rayx::FlatCurvature{},
             .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
             .behavior   = rayx::DetectorBehavior{},
         };
 
-        const auto beamline = rayx::Beamline{{source, zonePlate, detector}};
+        const double up = rayx::BeamDirection::Up;
+        auto beamline   = rayx::Beamline{};
+        beamline.add("source", source);
+        auto beam = rayx::traceBeam(beamline);
+        beamline.add("zone_plate", zonePlate, beam["source"].after(entranceArm, up, alpha));
+        // in the image, across the diffracted beam
+        beam = rayx::traceBeam(beamline);
+        beamline.add("detector", detector,
+                     beam["zone_plate"].after(exitArm, up, std::numbers::pi / 2));
+
         const auto params   = rayx::TraceParams{
-              .seed             = 1,
-              .traceMode        = rayx::TraceModeSequential{},
-              .objectRecordMask = {},
-              .attrRecordMask   = rayx::RayAttrMask::All,
-              .maxBatchSize     = std::nullopt,
+              .seed            = 1,
+              .traceMode       = rayx::TraceModeSequential{},
+              .recordedObjects = std::nullopt,
+              .attrRecordMask  = rayx::RayAttrMask::All,
+              .maxBatchSize    = std::nullopt,
         };
-        const auto rays = rayx::Tracer().trace(beamline, params);
+        const auto rays = rayx::Tracer().trace(beamline, params)["detector"];
 
         double n = 0, xx = 0, zz = 0;
         for (int i = 0; i < rays.size(); ++i) {
-            if (rays.objectId[i] != 2) continue;
             n += 1;
             xx += rays.positionX[i] * rays.positionX[i];
             zz += rays.positionZ[i] * rays.positionZ[i];

@@ -95,8 +95,6 @@ The field after each mirror, light coming towards you, scaled to the same intens
 
 ??? example "The whole program"
 
-    `place` and `outgoing` are the functions from [Placing objects](placement.md#along-the-beam).
-
     === "Python"
 
         ```python
@@ -105,7 +103,6 @@ The field after each mirror, light coming towards you, scaled to the same intens
         import rayx
 
         source = rayx.PointSource(
-            globalTransform=np.eye(4),
             numRays=1,
             originShiftAlongDirection=0.0,
             rayOrigin=(0.0, 0.0, 0.0),
@@ -116,32 +113,29 @@ The field after each mirror, light coming towards you, scaled to the same intens
         )
 
         # four mirrors, 100 mm apart, that deflect up, down, up, down
+        mirror = rayx.SurfaceElement(
+            area=rayx.RectArea(width=50.0, height=100.0),
+            curvature=rayx.FlatCurvature(),
+            slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
+            behavior=rayx.MirrorBehavior(substrate=rayx.materials.bulk.Mo, coating=[]),
+        )
         theta = np.radians(18)
-        objects = [source]
-        direction = np.array([0.0, 0.0, 1.0])
-        position = 100 * direction
-        for up in (1, -1, 1, -1):
-            transform = place(position, direction, toward=(0, up, 0), grazing=theta)
-            objects.append(
-                rayx.SurfaceElement(
-                    globalTransform=transform,
-                    area=rayx.UnlimitedArea(),
-                    curvature=rayx.FlatCurvature(),
-                    slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
-                    behavior=rayx.MirrorBehavior(
-                        substrate=rayx.materials.bulk.Mo, coating=[]
-                    ),
-                )
-            )
-            direction = outgoing(transform, theta)
-            position = position + 100 * direction
+        up, down = rayx.BeamDirection.Up, rayx.BeamDirection.Down
+
+        beamline = rayx.Beamline()
+        beamline.add("source", source)
+        last = "source"
+        for name, direction in (("m1", up), ("m2", down), ("m3", up), ("m4", down)):
+            beam = rayx.trace_beam(beamline)
+            beamline.add(name, mirror, beam[last].after(100, direction, theta))
+            last = name
 
         rays = rayx.Tracer().trace(
-            rayx.Beamline(objects=objects),
+            beamline,
             rayx.TraceParams(
                 seed=1,
                 traceMode=rayx.TraceModeSequential(),
-                objectRecordMask=[],
+                recordedObjects=None,
                 attrRecordMask=rayx.RayAttrMask.All,
                 maxBatchSize=None,
             ),
@@ -163,14 +157,13 @@ The field after each mirror, light coming towards you, scaled to the same intens
         I = np.abs(E1) ** 2 + np.abs(E2) ** 2
         V = 2 * (np.conj(E1) * E2).imag
         for object_id, i, v in zip(rays.object_id, I, V):
-            print(f"object {object_id}: I = {i:.3f}, V/I = {v / i:.2f}")
+            print(f"{rays.object_names[object_id]}: I = {i:.3f}, V/I = {v / i:.2f}")
         ```
 
     === "C++"
 
         ```cpp
         const auto source = rayx::PointSource{
-            .globalTransform           = glm::dmat4(1.0),
             .numRays                   = 1,
             .originShiftAlongDirection = 0.0,
             .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -181,32 +174,34 @@ The field after each mirror, light coming towards you, scaled to the same intens
         };
 
         // four mirrors, 100 mm apart, that deflect up, down, up, down
+        const auto mirror = rayx::SurfaceElement{
+            .area       = rayx::RectArea{.width = 50.0, .height = 100.0},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+            .behavior   = rayx::MirrorBehavior{
+                .substrate = rayx::materials::bulk::Mo,
+                .coating   = {},
+            },
+        };
         const double theta = 18.0 * std::numbers::pi / 180.0;
-        auto beamline      = rayx::Beamline{.objects = {source}};
-        auto direction     = glm::dvec3(0, 0, 1);
-        auto position      = 100.0 * direction;
-        for (const double up : {1.0, -1.0, 1.0, -1.0}) {
-            const auto transform = place(position, direction, {0, up, 0}, theta);
-            beamline.objects.push_back(rayx::SurfaceElement{
-                .globalTransform = transform,
-                .area            = rayx::UnlimitedArea{},
-                .curvature       = rayx::FlatCurvature{},
-                .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-                .behavior        = rayx::MirrorBehavior{
-                    .substrate = rayx::materials::bulk::Mo,
-                    .coating   = {},
-                },
-            });
-            direction = outgoing(transform, theta);
-            position += 100.0 * direction;
+        const double up = rayx::BeamDirection::Up, down = rayx::BeamDirection::Down;
+
+        auto beamline = rayx::Beamline{};
+        beamline.add("source", source);
+        auto last = std::string("source");
+        for (const auto& [name, direction] : std::vector<std::pair<std::string, double>>{
+                 {"m1", up}, {"m2", down}, {"m3", up}, {"m4", down}}) {
+            const auto beam = rayx::traceBeam(beamline);
+            beamline.add(name, mirror, beam[last].after(100, direction, theta));
+            last = name;
         }
 
         const auto params = rayx::TraceParams{
-            .seed             = 1,
-            .traceMode        = rayx::TraceModeSequential{},
-            .objectRecordMask = {},
-            .attrRecordMask   = rayx::RayAttrMask::All,
-            .maxBatchSize     = std::nullopt,
+            .seed            = 1,
+            .traceMode       = rayx::TraceModeSequential{},
+            .recordedObjects = std::nullopt,
+            .attrRecordMask  = rayx::RayAttrMask::All,
+            .maxBatchSize    = std::nullopt,
         };
         const auto rays = rayx::Tracer().trace(beamline, params);
 
@@ -226,7 +221,8 @@ The field after each mirror, light coming towards you, scaled to the same intens
             const auto E2  = along(e2);
             const double I = std::norm(E1) + std::norm(E2);
             const double V = 2 * (std::conj(E1) * E2).imag();
-            std::printf("object %d: I = %.3f, V/I = %.2f\n", rays.objectId[i], I, V / I);
+            const auto& name = rays.objectNames[rays.objectId[i]];
+            std::printf("%s: I = %.3f, V/I = %.2f\n", name.c_str(), I, V / I);
         }
         ```
 

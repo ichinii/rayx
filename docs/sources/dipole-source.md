@@ -33,7 +33,6 @@ graph TD
 | `energySpread` | eV | full width of the energy band, 0 for a single energy |
 | `horizontalDivergence` | rad | full width of φ |
 | `verticalElectronBeamDivergence` | **µrad** | vertical divergence of the electron beam, standard deviation, cut off at 4.5 of them |
-| `globalTransform` | | places the source |
 
 RAYX does not derive the critical energy, so compute it:
 
@@ -79,7 +78,6 @@ Traced with 1.7 GeV and R = 4.35 m
     bendingRadius = 4.35  # m
 
     source = rayx.DipoleSource(
-        globalTransform=np.eye(4),
         numRays=10000,
         bendingRadius=bendingRadius,
         electronEnergyOrientation=rayx.ElectronEnergyOrientation.Clockwise,
@@ -101,7 +99,6 @@ Traced with 1.7 GeV and R = 4.35 m
     const double bendingRadius  = 4.35;  // m
 
     const auto source = rayx::DipoleSource{
-        .globalTransform                = glm::dmat4(1.0),
         .numRays                        = 10000,
         .bendingRadius                  = bendingRadius,
         .electronEnergyOrientation      = rayx::ElectronEnergyOrientation::Clockwise,

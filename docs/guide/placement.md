@@ -1,67 +1,160 @@
 # Placing objects
 
-Every source and element has a `globalTransform`: a 4×4 matrix that maps its local frame to the global frame of the
-beamline. There are no distances to the previous element and no groups: each object is placed on its own.
-
-![the columns of globalTransform are the local axes and the position of the element in the global frame](../res/guide/placement-columns-light.svg#only-light)
-![the columns of globalTransform are the local axes and the position of the element in the global frame](../res/guide/placement-columns-dark.svg#only-dark)
-
-| Column | Holds, in global coordinates | Source | Element |
-|---|---|---|---|
-| 0 | local x | perpendicular to the beam | across the surface |
-| 1 | local y | perpendicular to the beam | surface normal |
-| 2 | local z | the beam's direction | along the surface |
-| 3 | position, mm | where it emits | centre of the surface |
-
-- The axes are unit vectors, perpendicular to each other and right-handed, $x = y \times z$. The last row is (0, 0, 0, 1).
-  A scale or a mirror image gives wrong results, and RAYX does not check it.
-- The identity matrix is a source at the origin, emitting along global +z.
-- **numpy** indexes `m[row, column]`, so local y is `m[:3, 1]`. **glm** indexes `m[column][row]`, so local y is `m[1]`, and
-  the constructor takes columns.
-
-## Axes
-
-With y up and the beam along +z, **+x is to the left** when you look downstream. Figures in these docs show x to the right,
-because you look against the beam. Other programs use other axes:
-
-| | RAYX | [SHADOW](https://goldberg.lbl.gov/papers/SanchezdelRio_srXiv2406.04079v1.pdf) | [xrt](https://xrt.readthedocs.io/raycing-intro.html) |
-|---|---|---|---|
-| along the beam | z | y | y |
-| up, surface normal | y | z | z |
-
-xrt's x is to the right, so its $(x, y, z)$ is $(-x, z, y)$ in RAYX.
-
-## Along the beam
-
-RAYX has no function to place objects yet, one is planned. Copy this one. A beam that arrives at `position` along `direction`
-meets a surface at the [grazing angle](../reference/glossary.md#grazing-angle) θ, `toward` is the side the mirror deflects
-it to:
-
-![the mirror is tilted by theta and turns the beam by two theta towards toward](../res/guide/placement-toward-light.svg#only-light)
-![the mirror is tilted by theta and turns the beam by two theta towards toward](../res/guide/placement-toward-dark.svg#only-dark)
+You place objects along the beam: *2 m after `m1`, at 2° to the beam, deflecting up*. RAYX follows the beam and computes where that is.
 
 === "Python"
 
     ```python
     # preview, not released yet
-    import numpy as np
+    Up, Right = rayx.BeamDirection.Up, rayx.BeamDirection.Right
 
-    def place(position, direction, toward, grazing):
-        """the transform of a surface that the beam meets at a grazing angle"""
-        d = np.asarray(direction) / np.linalg.norm(direction)
-        # the part of `toward` perpendicular to the beam
-        u = np.asarray(toward) - np.dot(toward, d) * d
-        u /= np.linalg.norm(u)
-        y = np.cos(grazing) * u - np.sin(grazing) * d
-        z = np.cos(grazing) * d + np.sin(grazing) * u
-        m = np.eye(4)
-        m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = np.cross(y, z), y, z, position
-        return m
+    beam = rayx.trace_beam(beamline)
+    pose = beam["m1"].after(2000, Up, np.radians(2))
+    beamline.add("m2", mirror, pose)
+    ```
 
-    def outgoing(transform, exit_angle):
-        """the direction of the beam that leaves the surface at `exit_angle`"""
-        y, z = transform[:3, 1], transform[:3, 2]
-        return np.cos(exit_angle) * z + np.sin(exit_angle) * y
+=== "C++"
+
+    ```cpp
+    using rayx::BeamDirection;
+
+    const auto beam = rayx::traceBeam(beamline);
+    const auto pose = beam["m1"].after(2000, BeamDirection::Up, 2 * DEG);
+    beamline.add("m2", mirror, pose);
+    ```
+
+| Page | Answers |
+|---|---|
+| This one | Which coordinates are there, and which angles does an object need? |
+| [Building along the beam](beam.md) | How do I build a whole beamline, step by step? |
+| [Poses](poses.md) | What is stored in the end? How do I place something without the beam, or misalign it? |
+
+## Coordinates
+
+**The beam travels along +z, y is up and x is to the right**, as you see it when the beam comes towards you. All figures are drawn this way.
+Distances are in mm, angles in rad.
+
+The beam carries these axes along: when a mirror deflects it, they turn with it. So *up* and *right* have a meaning everywhere on the beam.
+
+## Sources and elements { #start }
+
+An object that you do not turn has the axes of the beam. What that means depends on the object:
+
+![left, a source: it emits along its z axis. Right, an element: its surface is its xz plane, its normal is y, so the beam along z runs along the surface](../res/guide/placement-start-light.svg#only-light)
+![left, a source: it emits along its z axis. Right, an element: its surface is its xz plane, its normal is y, so the beam along z runs along the surface](../res/guide/placement-start-dark.svg#only-dark)
+
+- **A source is ready.** It emits along its z, so along the beam.
+- **An element lies flat along the beam**, with its edge to it. It always has to be turned, also a detector or a slit.
+
+## The three angles { #angles }
+
+`after(distance, direction, grazing, spin)` turns the object, in this order. Each angle is 0 if you leave it out:
+
+![an element without angles, then turned about the beam by direction, about its own x axis by grazing, and about its own y axis by spin](../res/guide/placement-angles-light.svg#only-light)
+![an element without angles, then turned about the beam by direction, about its own x axis by grazing, and about its own y axis by spin](../res/guide/placement-angles-dark.svg#only-dark)
+/// caption
+Orange: the axis it turns about. Dashed: the element before the turn. Here `direction` = −40°, `grazing` = 25°, `spin` = 40°
+///
+
+| | Angle | For |
+|---|---|---|
+| 1 | `direction` | the side: where a mirror deflects the beam to, where the z axis of a slit or detector points to |
+| 2 | `grazing` | the [angle](../reference/glossary.md#grazing-angle) between the beam and the surface, from 0 to 90° |
+| 3 | `spin` | rarely needed: turns an element within its surface, such as the lines of a grating. Clockwise if you look at its front |
+
+`direction` counts from up towards the left. `BeamDirection` has names for the four sides, any angle between them works too:
+
+![seen against the beam, which comes out of the page: up is 0 degrees, left 90, down 180 and right minus 90](../res/guide/placement-directions-light.svg#only-light)
+![seen against the beam, which comes out of the page: up is 0 degrees, left 90, down 180 and right minus 90](../res/guide/placement-directions-dark.svg#only-dark)
+
+## Mirrors
+
+`direction` is the side they deflect to, `grazing` the angle θ of the beam to the surface. The beam turns by 2θ:
+
+![a mirror that deflects the beam up, and one that deflects it to the right, both at the grazing angle theta](../res/guide/placement-mirror-light.svg#only-light)
+![a mirror that deflects the beam up, and one that deflects it to the right, both at the grazing angle theta](../res/guide/placement-mirror-dark.svg#only-dark)
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    beam["m1"].after(2000, Up, np.radians(2))
+    beam["m1"].after(2000, Right, np.radians(2))
+    ```
+
+=== "C++"
+
+    ```cpp
+    beam["m1"].after(2000, BeamDirection::Up, 2 * DEG);
+    beam["m1"].after(2000, BeamDirection::Right, 2 * DEG);
+    ```
+
+[Gratings](../elements/gratings.md), [zone plates](../elements/zone-plates.md) and [crystals](../elements/crystals.md) are placed the same
+way. `grazing` is the angle at which the beam arrives, the element decides at which one it leaves.
+
+!!! note "Sideways, local x is vertical"
+    Light that is polarized horizontally is s-polarized on a mirror that deflects up or down, but p-polarized on one that deflects left or
+    right.
+
+## Detectors and foils
+
+They stand across the beam, so they need 90°. Without it, the beam passes along their edge and never hits them:
+
+![without angles a detector lies along the beam, which passes its edge; at 90 degrees it stands across the beam and is hit](../res/guide/placement-detector-light.svg#only-light)
+![without angles a detector lies along the beam, which passes its edge; at 90 degrees it stands across the beam and is hit](../res/guide/placement-detector-dark.svg#only-dark)
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    beam["m1"].after(2000, Up, np.pi / 2)
+    ```
+
+=== "C++"
+
+    ```cpp
+    beam["m1"].after(2000, BeamDirection::Up, 90 * DEG);
+    ```
+
+With `Up`, x of the detector is to the right and its z is up. So `position_x` and `position_z` of the [result](results.md) are the image as
+you see it. Its y points against the beam.
+
+## Slits
+
+Like detectors. The `width` of the opening is along x, its `height` along z. `direction` turns the slit about the beam:
+
+![a slit across the beam, and one that is turned about the beam by 30 degrees to the left](../res/guide/placement-slit-light.svg#only-light)
+![a slit across the beam, and one that is turned about the beam by 30 degrees to the left](../res/guide/placement-slit-dark.svg#only-dark)
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    beam["m1"].after(2000, Up, np.pi / 2)
+    beam["m1"].after(2000, np.radians(30), np.pi / 2)
+    ```
+
+=== "C++"
+
+    ```cpp
+    beam["m1"].after(2000, BeamDirection::Up, 90 * DEG);
+    beam["m1"].after(2000, 30 * DEG, 90 * DEG);
+    ```
+
+## Sources
+
+The first source needs no place: it stands at the origin and emits along +z. Another one on the beam, such as a laser for the alignment,
+needs only the distance. With angles it is tilted:
+
+![a source without angles emits along the beam, one at 30 degrees is tilted up](../res/guide/placement-source-light.svg#only-light)
+![a source without angles emits along the beam, one at 30 degrees is tilted up](../res/guide/placement-source-dark.svg#only-dark)
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    beamline.add("source", source)
+    beamline.add("laser", laser, beam["m1"].after(500))
     ```
 
 === "C++"
@@ -69,120 +162,10 @@ it to:
     <!-- no-check -->
 
     ```cpp
-    // the transform of a surface that the beam meets at a grazing angle
-    glm::dmat4 place(glm::dvec3 position, glm::dvec3 direction, glm::dvec3 toward,
-                     double grazing) {
-        const auto d = glm::normalize(direction);
-        // the part of `toward` perpendicular to the beam
-        const auto u = glm::normalize(toward - glm::dot(toward, d) * d);
-        const auto y = std::cos(grazing) * u - std::sin(grazing) * d;
-        const auto z = std::cos(grazing) * d + std::sin(grazing) * u;
-        return glm::dmat4(glm::dvec4(glm::cross(y, z), 0), glm::dvec4(y, 0),
-                          glm::dvec4(z, 0), glm::dvec4(position, 1));
-    }
-
-    // the direction of the beam that leaves the surface at `exitAngle`
-    glm::dvec3 outgoing(const glm::dmat4& transform, double exitAngle) {
-        const auto y = glm::dvec3(transform[1]), z = glm::dvec3(transform[2]);
-        return std::cos(exitAngle) * z + std::sin(exitAngle) * y;
-    }
+    beamline.add("source", source);
+    beamline.add("laser", laser, beam["m1"].after(500));
     ```
 
-| To | Call |
-|---|---|
-| deflect up, down | `toward` = (0, 1, 0), (0, −1, 0) |
-| deflect sideways | `toward` = (1, 0, 0), (−1, 0, 0) |
-| place a detector, slit or foil perpendicular to the beam | `grazing` = π/2; local z then points to `toward` |
-| place a source | `grazing` = 0; local y then points to `toward` |
-| continue after a mirror | `outgoing(transform, grazing)` |
-| continue after a [grating](../elements/gratings.md) | `outgoing(transform, beta)`, $\cos\beta = \cos\theta - m N \lambda$ |
+Several sources need [non-sequential tracing](tracing.md#non-sequential).
 
-$m$ is `diffractionOrder`, $N$ `lineDensity` in 1/mm, λ the wavelength in mm. `toward` must not be parallel to the
-beam.
-
-!!! note "Sideways, local x is vertical"
-    A mirror that deflects towards ±x has its local x along ∓y. Light that is polarized horizontally is s-polarized on a mirror
-    that deflects up or down, but p-polarized on this one.
-
-## Example
-
-One mirror deflects upwards, the next one towards +x, then a detector
-perpendicular to the beam:
-
-=== "Python"
-
-    ```python
-    # preview, not released yet
-    position = np.array([0.0, 0.0, 0.0])
-    direction = np.array([0.0, 0.0, 1.0])
-
-    position = position + 10000.0 * direction
-    mirror1 = place(position, direction, toward=(0, 1, 0), grazing=0.02)
-    direction = outgoing(mirror1, 0.02)
-
-    position = position + 3000.0 * direction
-    mirror2 = place(position, direction, toward=(1, 0, 0), grazing=0.03)
-    direction = outgoing(mirror2, 0.03)
-
-    position = position + 5000.0 * direction
-    detector = place(position, direction, toward=(0, 1, 0), grazing=np.pi / 2)
-    ```
-
-=== "C++"
-
-    ```cpp
-    auto position  = glm::dvec3(0, 0, 0);
-    auto direction = glm::dvec3(0, 0, 1);
-
-    position += 10000.0 * direction;
-    const auto mirror1 = place(position, direction, {0, 1, 0}, 0.02);
-    direction          = outgoing(mirror1, 0.02);
-
-    position += 3000.0 * direction;
-    const auto mirror2 = place(position, direction, {1, 0, 0}, 0.03);
-    direction          = outgoing(mirror2, 0.03);
-
-    position += 5000.0 * direction;
-    const auto detector =
-        place(position, direction, {0, 1, 0}, std::numbers::pi / 2);
-    ```
-
-Check a beamline by tracing a single ray along the axis: it must hit every element at the local position (0, 0, 0).
-
-## Moving and misaligning
-
-Multiply with another transform $T$. The side decides the frame it acts in:
-
-| | $T$ acts in |
-|---|---|
-| `globalTransform` · $T$ | the object's own frame: misalign one element |
-| $T$ · `globalTransform` | the global frame: move or turn a whole beamline, object by object |
-
-=== "Python"
-
-    ```python
-    # preview, not released yet
-    offset = np.eye(4)
-    # 0.1 mm along the mirror's normal
-    offset[:3, 3] = (0.0, 0.1, 0.0)
-    misaligned = mirror1 @ offset
-    ```
-
-=== "C++"
-
-    ```cpp
-    auto offset = glm::dmat4(1.0);
-    // 0.1 mm along the mirror's normal
-    offset[3] = glm::dvec4(0.0, 0.1, 0.0, 1.0);
-    const auto misaligned = mirror1 * offset;
-    ```
-
-## From local to global
-
-[Recorded events](results.md) are in the frame of the object they happened at. `globalTransform` brings them to the
-global frame: multiply it with $(x, y, z, 1)$ for a position, with $(x, y, z, 0)$ for a direction.
-
-## Coming from RAY-UI
-
-[`import_rml`](ray-ui.md) computes the transforms for you. By hand, for a beam along +z, RAY-UI's azimuthal angle χ is
-`toward` = (−sin χ, cos χ, 0).
+Reference: [`BeamHit::after`](../rayxLib/structrayx_1_1BeamHit.md), [`BeamDirection`](../rayxLib/structrayx_1_1BeamDirection.md)

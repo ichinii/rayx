@@ -21,7 +21,6 @@ Both share these fields:
 | `rayEnergy` | eV | photon energy |
 | `originShiftAlongDirection` | mm | moves each start along its ray, see [Coherent waves](#coherent-waves) |
 | `polarization` | | see [Polarization](index.md#polarization) |
-| `globalTransform` | | places the source |
 
 Each origin coordinate, each angle and the energy has a distribution of its own. A plain number is a fixed value.
 
@@ -48,7 +47,6 @@ Draws every value independently, for each ray:
 
     # 1 keV, from one point into 1 mrad x 1 mrad
     source = rayx.PointSource(
-        globalTransform=np.eye(4),
         numRays=10000,
         originShiftAlongDirection=0.0,
         rayOrigin=(0.0, 0.0, 0.0),
@@ -66,7 +64,6 @@ Draws every value independently, for each ray:
     ```cpp
     // 1 keV, from one point into 1 mrad x 1 mrad
     const auto source = rayx::PointSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRays                   = 10000,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -105,7 +102,6 @@ slope errors.
 
     # 100 x 100 directions x 3 energies
     source = rayx.ProductSource(
-        globalTransform=np.eye(4),
         numRaysPerCombination=1,
         originShiftAlongDirection=0.0,
         rayOrigin=(0.0, 0.0, 0.0),
@@ -128,7 +124,6 @@ slope errors.
         .couplingId = std::nullopt, .values = {800.0, 900.0, 1000.0}};
 
     const auto source = rayx::ProductSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRaysPerCombination     = 1,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -154,7 +149,7 @@ All rays start with the same phase. If they also belong to one wave, the source 
 
 The energy must be fixed too. `isCoherent()` checks these rules on either source.
 
-To tilt a plane wave, use `globalTransform`. Angles other than 0 tilt the rays but not the wavefront, so the source is not coherent
+To tilt a plane wave, [turn the source](../guide/placement.md#sources). Angles other than 0 tilt the rays but not the wavefront, so the source is not coherent
 any more.
 
 Reference: [`PointSource`](../rayxLib/structrayx_1_1model__api_1_1PointSource.md),

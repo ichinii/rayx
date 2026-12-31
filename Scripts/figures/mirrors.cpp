@@ -15,7 +15,6 @@ void scan(const std::string& file, const rayx::MirrorBehavior& behavior, const s
     for (const double d : degrees) psi.push_back(d * degree);
 
     const auto source = rayx::ProductSource{
-        .globalTransform           = glm::dmat4(1.0),
         .numRaysPerCombination     = 1,
         .originShiftAlongDirection = 0.0,
         .rayOrigin                 = {0.0, 0.0, 0.0},
@@ -24,23 +23,22 @@ void scan(const std::string& file, const rayx::MirrorBehavior& behavior, const s
         .polarization              = {1.0, 0.0},
     };
 
-    auto transform    = glm::dmat4(1.0);
-    transform[3]      = {0, -1, 0, 1};
     const auto mirror = rayx::SurfaceElement{
-        .globalTransform = transform,
-        .area            = rayx::UnlimitedArea{},
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = {.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = behavior,
+        .area       = rayx::UnlimitedArea{},
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = behavior,
     };
 
-    const auto rays = rayx::Tracer().trace(rayx::Beamline{.objects = {source, mirror}}, rayx::TraceParams{
-                                                                                            .seed             = 1,
-                                                                                            .traceMode        = rayx::TraceModeSequential{},
-                                                                                            .objectRecordMask = {false, true},
-                                                                                            .attrRecordMask   = rayx::RayAttrMask::All,
-                                                                                            .maxBatchSize     = std::nullopt,
-                                                                                        });
+    const auto beamline = rayx::Beamline{{{"source", source}, {"mirror", mirror, {.position = {0, -1, 0}}}}};
+
+    const auto rays = rayx::Tracer().trace(beamline, rayx::TraceParams{
+                                                         .seed            = 1,
+                                                         .traceMode       = rayx::TraceModeSequential{},
+                                                         .recordedObjects = {{"mirror"}},
+                                                         .attrRecordMask  = rayx::RayAttrMask::All,
+                                                         .maxBatchSize    = std::nullopt,
+                                                     });
 
     auto out = std::ofstream(file);
     for (int i = 0; i < rays.size(); ++i) {

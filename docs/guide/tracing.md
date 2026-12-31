@@ -5,8 +5,6 @@ what is recorded.
 
 ??? example "The beamline of the examples on this page"
 
-    `place` is the function from [Placing objects](placement.md).
-
     === "Python"
 
         ```python
@@ -14,54 +12,53 @@ what is recorded.
         import numpy as np
         import rayx
 
-        # perpendicular to the beam, 1 m behind the source
-        detector = place((0, 0, 1000), direction=(0, 0, 1), toward=(0, 1, 0), grazing=np.pi / 2)
+        source = rayx.PointSource(
+            numRays=10000,
+            originShiftAlongDirection=0.0,
+            rayOrigin=(0.0, 0.0, 0.0),
+            rayAngle=(rayx.UniformDistribution(center=0.0, width=1e-3), 0.0),
+            rayEnergy=1000.0,
+            polarization=(1.0, 0.0),
+        )
+        detector = rayx.SurfaceElement(
+            area=rayx.UnlimitedArea(),
+            curvature=rayx.FlatCurvature(),
+            slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
+            behavior=rayx.DetectorBehavior(),
+        )
 
-        beamline = rayx.Beamline(objects=[
-            rayx.PointSource(
-                globalTransform=np.eye(4),
-                numRays=10000,
-                originShiftAlongDirection=0.0,
-                rayOrigin=(0.0, 0.0, 0.0),
-                rayAngle=(rayx.UniformDistribution(center=0.0, width=1e-3), 0.0),
-                rayEnergy=1000.0,
-                polarization=(1.0, 0.0),
-            ),
-            rayx.SurfaceElement(
-                globalTransform=detector,
-                area=rayx.UnlimitedArea(),
-                curvature=rayx.FlatCurvature(),
-                slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
-                behavior=rayx.DetectorBehavior(),
-            ),
-        ])
+        beamline = rayx.Beamline()
+        beamline.add("source", source)
+        # across the beam, 1 m behind the source
+        beam = rayx.trace_beam(beamline)
+        beamline.add("detector", detector,
+                     beam["source"].after(1000, rayx.BeamDirection.Up, np.pi / 2))
         ```
 
     === "C++"
 
         ```cpp
-        // perpendicular to the beam, 1 m behind the source
-        const auto detector =
-            place({0, 0, 1000}, {0, 0, 1}, {0, 1, 0}, std::numbers::pi / 2);
+        const auto source = rayx::PointSource{
+            .numRays                   = 10000,
+            .originShiftAlongDirection = 0.0,
+            .rayOrigin                 = {0.0, 0.0, 0.0},
+            .rayAngle                  = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3}, 0.0},
+            .rayEnergy                 = 1000.0,
+            .polarization              = {1.0, 0.0},
+        };
+        const auto detector = rayx::SurfaceElement{
+            .area       = rayx::UnlimitedArea{},
+            .curvature  = rayx::FlatCurvature{},
+            .slopeError = {.saggitalRms = 0.0, .meridionalRms = 0.0},
+            .behavior   = rayx::DetectorBehavior{},
+        };
 
-        const auto beamline = rayx::Beamline{{
-            rayx::PointSource{
-                .globalTransform           = glm::dmat4(1.0),
-                .numRays                   = 10000,
-                .originShiftAlongDirection = 0.0,
-                .rayOrigin                 = {0.0, 0.0, 0.0},
-                .rayAngle                  = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3}, 0.0},
-                .rayEnergy                 = 1000.0,
-                .polarization              = {1.0, 0.0},
-            },
-            rayx::SurfaceElement{
-                .globalTransform = detector,
-                .area            = rayx::UnlimitedArea{},
-                .curvature       = rayx::FlatCurvature{},
-                .slopeError      = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
-                .behavior        = rayx::DetectorBehavior{},
-            },
-        }};
+        auto beamline = rayx::Beamline{};
+        beamline.add("source", source);
+        // across the beam, 1 m behind the source
+        const auto beam = rayx::traceBeam(beamline);
+        beamline.add("detector", detector,
+                     beam["source"].after(1000, rayx::BeamDirection::Up, std::numbers::pi / 2));
         ```
 
 === "Python"
@@ -71,7 +68,7 @@ what is recorded.
     params = rayx.TraceParams(
         seed=42,
         traceMode=rayx.TraceModeSequential(),
-        objectRecordMask=[],
+        recordedObjects=None,
         attrRecordMask=rayx.RayAttrMask.All,
         maxBatchSize=None,
     )
@@ -83,11 +80,11 @@ what is recorded.
 
     ```cpp
     const auto params = rayx::TraceParams{
-        .seed             = 42,
-        .traceMode        = rayx::TraceModeSequential{},
-        .objectRecordMask = {},
-        .attrRecordMask   = rayx::RayAttrMask::All,
-        .maxBatchSize     = std::nullopt,
+        .seed            = 42,
+        .traceMode       = rayx::TraceModeSequential{},
+        .recordedObjects = std::nullopt,
+        .attrRecordMask  = rayx::RayAttrMask::All,
+        .maxBatchSize    = std::nullopt,
     };
     auto tracer     = rayx::Tracer();
     const auto rays = tracer.trace(beamline, params);
@@ -97,7 +94,7 @@ what is recorded.
 |---|---|
 | `seed` | start of the random numbers, see [Seed](#seed) |
 | `traceMode` | [`TraceModeSequential`](#sequential) or [`TraceModeNonSequential`](#non-sequential) |
-| `objectRecordMask` | one bool per object: record its events? Empty records all, see [What is recorded](#what-is-recorded) |
+| `recordedObjects` | the names of the objects whose events are recorded. `None`, in C++ `std::nullopt`, records all, see [What is recorded](#what-is-recorded) |
 | `attrRecordMask` | the columns to record. There is no default: left out in C++, nothing is recorded and the result is empty |
 | `maxBatchSize` | rays per batch, see [Batches](#batches) |
 
@@ -227,9 +224,9 @@ give the same rays.
 
 ## What is recorded
 
-The masks reduce what is returned, not what is traced.
+Both fields reduce what is returned, not what is traced.
 
-- `objectRecordMask` needs exactly one entry per object, sources included. RAYX does not check it.
+- `recordedObjects` lists objects by name, sources too. A name that does not exist is an error.
 - `attrRecordMask` combines columns with `|`. `Position`, `Direction` and `ElectricField` stand for three columns each.
   Columns left out are empty.
 
@@ -238,17 +235,17 @@ The masks reduce what is returned, not what is traced.
     ```python
     # preview, not released yet
     # only the detector
-    params.objectRecordMask = [False, True]
+    params.recordedObjects = ["detector"]
     params.attrRecordMask = rayx.RayAttrMask.Position | rayx.RayAttrMask.EventType
     ```
 
 === "C++"
 
     ```cpp
-    auto lean             = params;
+    auto lean            = params;
     // only the detector
-    lean.objectRecordMask = {false, true};
-    lean.attrRecordMask   = rayx::RayAttrMask::Position | rayx::RayAttrMask::EventType;
+    lean.recordedObjects = {{"detector"}};
+    lean.attrRecordMask  = rayx::RayAttrMask::Position | rayx::RayAttrMask::EventType;
     ```
 
 An event takes 144 bytes with all columns, 28 with these four ([sizes](results.md#columns)). For 10⁶ rays through 5 objects

@@ -14,12 +14,12 @@ your own objects.
     rayx.set_log_verbose_enabled(False)
 
     # a Point Source, Simple Undulator or Dipole Source
-    beamline.objects[0].numRays = 100000
+    beamline.objects[0].object.numRays = 100000
 
     rays = rayx.Tracer().trace(beamline, rayx.TraceParams(
         seed=1,
         traceMode=rayx.TraceModeSequential(),
-        objectRecordMask=[],
+        recordedObjects=None,
         attrRecordMask=rayx.RayAttrMask.All,
         maxBatchSize=None,
     ))
@@ -35,15 +35,15 @@ your own objects.
     rayx::setLogVerboseEnabled(false);
 
     // the type of the source depends on the file
-    if (auto* source = std::get_if<rayx::PointSource>(&beamline.objects[0]))
+    if (auto* source = std::get_if<rayx::PointSource>(&beamline.objects[0].object))
         source->numRays = 100000;
 
     const auto params = rayx::TraceParams{
-        .seed             = 1,
-        .traceMode        = rayx::TraceModeSequential{},
-        .objectRecordMask = {},
-        .attrRecordMask   = rayx::RayAttrMask::All,
-        .maxBatchSize     = std::nullopt,
+        .seed            = 1,
+        .traceMode       = rayx::TraceModeSequential{},
+        .recordedObjects = std::nullopt,
+        .attrRecordMask  = rayx::RayAttrMask::All,
+        .maxBatchSize    = std::nullopt,
     };
     const auto rays = rayx::Tracer().trace(beamline, params);
     ```
@@ -52,20 +52,20 @@ A Matrix Source becomes a [`ProductSource`](../sources/point-and-product-source.
 their number, set `numSamples` to n in all four distributions of `rayOrigin` and `rayAngle`.
 
 !!! warning "Read the log on the first import"
-    What RAYX does not support is skipped, and only the verbose log says so. A skipped element also moves the indices of
-    the elements after it.
+    What RAYX does not support is skipped, and only the verbose log says so.
 
-- **Order:** sources first, then the elements in the order of the file. The names of the objects are not kept.
+- **Order:** sources first, then the elements in the order of the file. Their names are kept, in small letters: `Plane Mirror`
+  becomes `plane_mirror`, a second one `plane_mirror_2`.
 - **Several sources:** [sequential tracing](tracing.md#sequential) needs exactly one. Remove the others, or trace
   [non-sequentially](tracing.md#non-sequential).
-- **Placement** comes only from `worldPosition` and `worldXdirection`, `Y` and `Z`, which RAY-UI computes when it saves,
-  misalignment included. Change angles and distances in RAY-UI, not in the file: there, `distancePreceding` moves
+- **Placement** comes only from `worldPosition` and `worldXdirection`, `Y` and `Z`, which RAY-UI computes when it saves.
+  Alignment errors are taken out of it again, and become the [`misalignment`](poses.md#offset-and-misalignment) of the object. Change angles and distances in RAY-UI, not in the file: there, `distancePreceding` moves
   nothing, and `grazingIncAngle` does not turn the element.
 - **Curvatures** come from what RAY-UI writes out: the radii, or an ellipsoid's or paraboloid's arms. If an ellipsoid's design angle does
   not belong to its arms, it gets the arms that belong to its half axes.
 - **Figure rotation** of an ellipsoid or paraboloid: "Yes" gives the shape itself, "plane" its
   [cylinder](../elements/curvatures.md#ellipsoid-paraboloid-hyperboloid), and "a11" an ellipsoid of three half axes or a quadric.
-- **Groups** are resolved: their placement is applied to the objects in them.
+- **Groups** are resolved: the objects in them stand where they belong, one by one.
 
 ## Objects
 

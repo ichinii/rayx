@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 226" width="480" height="226" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>a mirror that deflects the beam up, and one that deflects it to the right, both at the grazing angle theta</title>
+<text x="120.0" y="20.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">after(d, Up, θ)</text>
+<text x="120.0" y="38.0" fill="#a4a9b5" text-anchor="middle" font-size="14">deflects up</text>
+<path d="M124.0 139.0L51.4 176.8" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+<path d="M137.3 126.9L176.7 139.4L110.7 151.1L71.3 138.6Z" stroke="#e4e6eb" stroke-width="1.8" stroke-linejoin="round" fill="#3d424e" fill-opacity="0.6"/>
+<path d="M204.0 97.3L124.0 139.0" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M58.7 125.7L67.3 123.4L65.7 131.2Z" fill="#338ced"/>
+<path d="M124.0 139.0L63.6 126.7" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M132.6 79.3L135.4 87.8L127.5 86.7Z" fill="#e4e6eb"/>
+<path d="M124.0 139.0L131.9 84.3" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="142.6" y="81.3" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M67.4 168.5L67.4 166.9L67.4 165.3L67.4 163.7L67.5 162.1L67.6 160.4L67.7 158.8L67.9 157.1L68.0 155.5L68.2 153.8L68.4 152.1L68.6 150.5L68.8 148.8" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="56.4" y="167.4" fill="#e76624" text-anchor="middle" font-size="15" font-weight="600">θ</text>
+<circle cx="124.0" cy="139.0" r="3.5" fill="#e4e6eb"/>
+<text x="360.0" y="20.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">after(d, Right, θ)</text>
+<text x="360.0" y="38.0" fill="#a4a9b5" text-anchor="middle" font-size="14">deflects right</text>
+<path d="M364.0 139.0L291.4 176.8" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+<path d="M387.2 95.9L387.2 141.6L340.8 182.1L340.8 136.4Z" stroke="#e4e6eb" stroke-width="1.8" stroke-linejoin="round" fill="#3d424e" fill-opacity="0.6"/>
+<path d="M444.0 97.3L364.0 139.0" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M339.5 185.9L339.6 177.0L346.7 180.7Z" fill="#338ced"/>
+<path d="M364.0 139.0L341.8 181.5" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<path d="M420.2 149.7L411.6 152.1L413.1 144.2Z" fill="#e4e6eb"/>
+<path d="M364.0 139.0L415.3 148.7" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="432.2" y="155.7" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M307.4 168.5L308.7 168.9L310.1 169.3L311.5 169.7L313.0 170.1L314.5 170.5L315.9 170.9L317.4 171.3L318.9 171.6L320.5 172.0L322.0 172.3L323.6 172.6L325.1 172.9" stroke="#e76624" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="303.7" y="193.1" fill="#e76624" text-anchor="middle" font-size="15" font-weight="600">θ</text>
+<circle cx="364.0" cy="139.0" r="3.5" fill="#e4e6eb"/>
+</svg>

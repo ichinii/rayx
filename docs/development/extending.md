@@ -164,8 +164,8 @@ To allow the area as a [slit](../elements/slits-and-detectors.md#slits)'s openin
 
 The example is a parallel beam from a rectangle.
 
-1. **`Model/model_api.h`**: the struct, with `globalTransform` and `numRays` like the others. Add it to `SourceTypes`.
-2. **`Model/model_ir.h`**: the same. `numRays` must exist here, `toCore` reads it.
+1. **`Model/model_api.h`**: the struct, with `numRays` like the others. Where the source stands is not part of it. Add it to `SourceTypes`.
+2. **`Model/model_ir.h`**: the same, and `globalTransform`. `numRays` must exist here, `toCore` reads it.
 3. **`Model/model_api_to_ir.cpp`**: a `toIr` overload above the one for `Object`, and the number in that function's `static_assert`.
 4. **`Tracer/model_core.h`**: a struct with only what a ray needs, without `globalTransform` and `numRays`. Add it to `Source`.
 5. **`Tracer/model_ir_to_core.h`**: a `toCore` overload. Compute here what is the same for all rays.

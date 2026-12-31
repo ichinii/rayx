@@ -21,16 +21,15 @@ detector 190 mm behind it
 
 The rows of this ray, with some of the columns:
 
-| `path_event_id` | `event_type` | `object_id` | `position_x`, `_y`, `_z` [mm] |
+| `path_event_id` | `event_type` | object | `position_x`, `_y`, `_z` [mm] |
 |---|---|---|---|
-| 0 | `Emitted` | 0 | 0.0, 0.0, 0.0 |
-| 1 | `HitElement` | 1 | 7.4, 0.0, −16.2 |
-| 2 | `HitElement` | 2 | 15.6, 0.0, 11.7 |
+| 0 | `Emitted` | source | 0.0, 0.0, 0.0 |
+| 1 | `HitElement` | mirror | 7.4, 0.0, −16.2 |
+| 2 | `HitElement` | detector | 15.6, 0.0, 11.7 |
 
-- **Every object has its own coordinate system.** Its `globalTransform` places it in the beamline; positions and
-  directions in the result are relative to the object of the event. A flat element lies in its local xz plane, so its
-  hits have y = 0.
-- **`object_id`** is the object's index in the beamline, sources included.
+- **Every object has a name and a [place](placement.md)**, and its own coordinate system. Positions and directions in the
+  result are relative to the object of the event. A flat element lies in its local xz plane, so its hits have y = 0.
+- **`rays["mirror"]`** are the events at the mirror.
 - **An event shows the ray as it leaves**: behind a mirror with the new direction and the electric field after the
   reflection.
 - **Elements lower a ray's intensity**, they do not remove rays at random. A ray ends where a slit stops it, where it
@@ -59,7 +58,9 @@ the Python names.
 
 | Page | Answers |
 |---|---|
-| [Placing objects](placement.md) | How do I put a source, a mirror or a detector where I want it? |
+| [Placing objects](placement.md) | Which coordinates and angles are there? |
+| [Building along the beam](beam.md) | How do I put one object after the other? |
+| [Poses](poses.md) | How do I place something by hand, or misalign it? |
 | [Tracing](tracing.md) | Which mode, device and seed? What is recorded? |
 | [Results](results.md) | What do the columns mean? How do I get a transmission or an image? |
 | [Electric field and polarization](polarization.md) | What are the intensity, phase and polarization of a ray? |

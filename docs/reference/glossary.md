@@ -25,6 +25,10 @@ The rays traced at once. Its size limits the memory. It changes the order of the
 
 The list of [objects](#object) that light passes, in RAYX and in a synchrotron. [How RAYX works](../guide/index.md)
 
+### Beam
+
+The ideal ray through a beamline that objects are placed on. [Building along the beam](../guide/beam.md)
+
 ### Behavior
 
 What an [element](#element) does to a ray: reflect, diffract, transmit, absorb, record. [Elements](../elements/index.md)
@@ -67,7 +71,7 @@ A ray emitted at a source or hitting an element, one row of the result. [Event t
 
 ### Global frame
 
-The coordinate system all objects are placed in. [Placing objects](../guide/placement.md)
+The coordinate system all objects are placed in. [Placing objects](../guide/placement.md#coordinates)
 
 ### Grazing angle
 
@@ -104,7 +108,7 @@ The files with the atomic scattering factors of the chemical elements. RAYX comp
 
 ### Object
 
-A source or an element of a [beamline](#beamline). Its index in the list is the `object_id` of its events.
+A source or an element of a [beamline](#beamline). It has a name and a [pose](#pose).
 
 ### Optical path length
 
@@ -117,6 +121,10 @@ The diffraction order of a [grating](../elements/gratings.md) or a [zone plate](
 ### Path
 
 A ray from its emission to its last event. All its events share a `path_id`.
+
+### Pose
+
+Where an [object](#object) is and how it is turned: a position and three angles. [Poses](../guide/poses.md)
 
 ### RML
 

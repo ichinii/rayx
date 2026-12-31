@@ -21,7 +21,7 @@ the body of `main`, one recipe after the setup.
 ## Setup
 
 A point source, a gold toroid 2 m downstream and a detector perpendicular to the reflected beam. The toroid images the
-source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained in [Placing objects](placement.md).
+source to 1 m behind itself at 2° grazing. They are placed [along the beam](beam.md).
 
 ??? example "The setup: source, gold toroid, detector"
 
@@ -32,25 +32,12 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
         import numpy as np
         import rayx
 
-        def place(position, direction, toward, grazing):
-            """a surface that the beam meets at a grazing angle, facing `toward`"""
-            d = np.asarray(direction) / np.linalg.norm(direction)
-            u = np.asarray(toward) - np.dot(toward, d) * d
-            u /= np.linalg.norm(u)
-            y = np.cos(grazing) * u - np.sin(grazing) * d
-            z = np.cos(grazing) * d + np.sin(grazing) * u
-            m = np.eye(4)
-            m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = np.cross(y, z), y, z, position
-            return m
+        from rayx import BeamDirection, trace_beam
 
-        def outgoing(transform, exit_angle):
-            """direction of the beam that leaves the surface at `exit_angle`"""
-            y, z = transform[:3, 1], transform[:3, 2]
-            return np.cos(exit_angle) * z + np.sin(exit_angle) * y
+        ACROSS = np.pi / 2  # the angle of a detector or slit to the beam
 
-        def element(transform, area, curvature, behavior, slope_error=0.0):
+        def element(area, curvature, behavior, slope_error=0.0):
             return rayx.SurfaceElement(
-                globalTransform=transform,
                 area=area,
                 curvature=curvature,
                 slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=slope_error),
@@ -62,12 +49,12 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
             return rayx.ToroidArms(entranceArmLength=p, exitArmLength=q, grazingAngle=grazing)
 
         gold = rayx.MirrorBehavior(substrate=rayx.materials.bulk.Au, coating=[])
+        detector = element(rayx.UnlimitedArea(), rayx.FlatCurvature(), rayx.DetectorBehavior())
         P, Q = 2000.0, 1000.0  # source to mirror, mirror to focus [mm]
         DESIGN = np.radians(2.0)  # the grazing angle the toroid is made for
 
         def make_beamline(energy=1000.0, grazing=DESIGN, slope_error=0.0, num_rays=10000):
             source = rayx.PointSource(
-                globalTransform=np.eye(4),
                 numRays=num_rays,
                 originShiftAlongDirection=0.0,
                 rayOrigin=(0.0, 0.0, 0.0),
@@ -79,33 +66,30 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
                 polarization=(1.0, 0.0),
             )
 
-            up = np.array([0.0, 1.0, 0.0])
-            position, beam = np.array([0.0, 0.0, P]), np.array([0.0, 0.0, 1.0])
-            mirror = place(position, beam, up, grazing)
-            beam = outgoing(mirror, grazing)
-            detector = place(position + Q * beam, beam, up, np.pi / 2)
+            mirror = element(rayx.RectArea(width=50.0, height=200.0),
+                             toroid(P, Q, DESIGN), gold, slope_error)
 
-            return rayx.Beamline(objects=[
-                source,
-                element(mirror, rayx.RectArea(width=50.0, height=200.0),
-                        toroid(P, Q, DESIGN), gold, slope_error),
-                element(detector, rayx.UnlimitedArea(),
-                        rayx.FlatCurvature(), rayx.DetectorBehavior()),
-            ])
+            beamline = rayx.Beamline()
+            beamline.add("source", source)
+            beam = trace_beam(beamline)
+            beamline.add("mirror", mirror, beam["source"].after(P, BeamDirection.Up, grazing))
+            beam = trace_beam(beamline)
+            beamline.add("detector", detector, beam["mirror"].after(Q, BeamDirection.Up, ACROSS))
+            return beamline
 
         params = rayx.TraceParams(
             seed=1,
             traceMode=rayx.TraceModeSequential(),
-            objectRecordMask=[],
+            recordedObjects=None,
             attrRecordMask=rayx.RayAttrMask.All,
             maxBatchSize=None,
         )
         tracer = rayx.Tracer()
 
-        def arrived(rays, object_id):
+        def arrived(rays, name):
             """the events of the rays that hit an object and go on"""
             hit = rays.event_type == rayx.EventType.HitElement
-            return hit & (rays.object_id == object_id)
+            return hit & (rays.object_id == rays.object_names.index(name))
         ```
 
     === "C++"
@@ -113,32 +97,19 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
         ```cpp
         #include <rayx/rayx.h>
 
-        // a surface that the beam meets at a grazing angle, facing `toward`
-        const auto place = [](glm::dvec3 position, glm::dvec3 direction, glm::dvec3 toward,
-                              double grazing) {
-            const auto d = glm::normalize(direction);
-            const auto u = glm::normalize(toward - glm::dot(toward, d) * d);
-            const auto y = std::cos(grazing) * u - std::sin(grazing) * d;
-            const auto z = std::cos(grazing) * d + std::sin(grazing) * u;
-            return glm::dmat4(glm::dvec4(glm::cross(y, z), 0), glm::dvec4(y, 0),
-                              glm::dvec4(z, 0), glm::dvec4(position, 1));
-        };
+        using rayx::BeamDirection, rayx::traceBeam;
 
-        // direction of the beam that leaves the surface at `exitAngle`
-        const auto outgoing = [](const glm::dmat4& transform, double exitAngle) {
-            const auto y = glm::dvec3(transform[1]), z = glm::dvec3(transform[2]);
-            return std::cos(exitAngle) * z + std::sin(exitAngle) * y;
-        };
+        constexpr double DEG = std::numbers::pi / 180;
+        // the angle of a detector or slit to the beam
+        constexpr double ACROSS = 90 * DEG;
 
-        const auto element = [](glm::dmat4 transform, rayx::Area area,
-                                rayx::Curvature curvature, rayx::Behavior behavior,
-                                double slopeError = 0.0) {
+        const auto element = [](rayx::Area area, rayx::Curvature curvature,
+                                rayx::Behavior behavior, double slopeError = 0.0) {
             return rayx::SurfaceElement{
-                .globalTransform = transform,
-                .area            = area,
-                .curvature       = curvature,
-                .slopeError      = {.saggitalRms = 0.0, .meridionalRms = slopeError},
-                .behavior        = behavior,
+                .area       = area,
+                .curvature  = curvature,
+                .slopeError = {.saggitalRms = 0.0, .meridionalRms = slopeError},
+                .behavior   = behavior,
             };
         };
 
@@ -150,7 +121,8 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
 
         const auto gold =
             rayx::MirrorBehavior{.substrate = rayx::materials::bulk::Au, .coating = {}};
-        constexpr double DEG = std::numbers::pi / 180;
+        const auto detector =
+            element(rayx::UnlimitedArea{}, rayx::FlatCurvature{}, rayx::DetectorBehavior{});
         // source to mirror, mirror to focus [mm]
         constexpr double P = 2000.0, Q = 1000.0;
         // the grazing angle the toroid is made for
@@ -163,43 +135,41 @@ source to 1 m behind itself at 2° grazing. `place` and `outgoing` are explained
 
         const auto makeBeamline = [&](const Setup& setup) {
             const auto source = rayx::PointSource{
-                .globalTransform           = glm::dmat4(1.0),
                 .numRays                   = setup.numRays,
                 .originShiftAlongDirection = 0.0,
                 .rayOrigin                 = {0.0, 0.0, 0.0},
-                .rayAngle     = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3},
+                .rayAngle                  = {rayx::UniformDistribution{.center = 0.0, .width = 1e-3},
                                  rayx::UniformDistribution{.center = 0.0, .width = 1e-3}},
                 .rayEnergy    = setup.energy,
                 .polarization = {1.0, 0.0},
             };
 
-            const auto up       = glm::dvec3(0, 1, 0);
-            const auto position = glm::dvec3(0, 0, P);
-            const auto mirror   = place(position, {0, 0, 1}, up, setup.grazing);
-            const auto beam     = outgoing(mirror, setup.grazing);
-            const auto detector = place(position + Q * beam, beam, up, 90 * DEG);
+            const auto mirror = element(rayx::RectArea{.width = 50.0, .height = 200.0},
+                                        toroid(P, Q, DESIGN), gold, setup.slopeError);
 
-            return rayx::Beamline{{
-                source,
-                element(mirror, rayx::RectArea{.width = 50.0, .height = 200.0},
-                        toroid(P, Q, DESIGN), gold, setup.slopeError),
-                element(detector, rayx::UnlimitedArea{}, rayx::FlatCurvature{},
-                        rayx::DetectorBehavior{}),
-            }};
+            auto beamline = rayx::Beamline{};
+            beamline.add("source", source);
+            auto beam = traceBeam(beamline);
+            beamline.add("mirror", mirror,
+                         beam["source"].after(P, BeamDirection::Up, setup.grazing));
+            beam = traceBeam(beamline);
+            beamline.add("detector", detector,
+                         beam["mirror"].after(Q, BeamDirection::Up, ACROSS));
+            return beamline;
         };
 
         const auto params = rayx::TraceParams{
-            .seed             = 1,
-            .traceMode        = rayx::TraceModeSequential{},
-            .objectRecordMask = {},
-            .attrRecordMask   = rayx::RayAttrMask::All,
-            .maxBatchSize     = std::nullopt,
+            .seed            = 1,
+            .traceMode       = rayx::TraceModeSequential{},
+            .recordedObjects = std::nullopt,
+            .attrRecordMask  = rayx::RayAttrMask::All,
+            .maxBatchSize    = std::nullopt,
         };
         auto tracer = rayx::Tracer();
 
         // whether event i is a ray that hits an object and goes on
-        const auto arrived = [](const rayx::Rays& rays, int i, int objectId) {
-            return rays.objectId[i] == objectId &&
+        const auto arrived = [](const rayx::Rays& rays, int i, std::string_view name) {
+            return rays.objectNames[rays.objectId[i]] == name &&
                    rays.eventType[i] == rayx::EventType::HitElement;
         };
         ```
@@ -222,12 +192,12 @@ The part of the emitted intensity that arrives at an object: the mean of $I / I_
         intensity0[rays.path_id[emitted]] = intensity[emitted]
         return intensity / intensity0[rays.path_id]
 
-    def transmission(rays, object_id):
+    def transmission(rays, name):
         num_emitted = np.sum(rays.event_type == rayx.EventType.Emitted)
-        return weights(rays)[arrived(rays, object_id)].sum() / num_emitted
+        return weights(rays)[arrived(rays, name)].sum() / num_emitted
 
     rays = tracer.trace(make_beamline(), params)
-    print(f"{transmission(rays, 2):.3f}")
+    print(f"{transmission(rays, "detector"):.3f}")
     ```
 
 === "C++"
@@ -247,18 +217,18 @@ The part of the emitted intensity that arrives at an object: the mean of $I / I_
         return result;
     };
 
-    const auto transmission = [&](const rayx::Rays& rays, int objectId) {
+    const auto transmission = [&](const rayx::Rays& rays, std::string_view name) {
         const auto weight = weights(rays);
         double sum = 0, numEmitted = 0;
         for (int i = 0; i < rays.size(); ++i) {
             if (rays.eventType[i] == rayx::EventType::Emitted) numEmitted += 1;
-            if (arrived(rays, i, objectId)) sum += weight[i];
+            if (arrived(rays, i, name)) sum += weight[i];
         }
         return sum / numEmitted;
     };
 
     const auto rays = tracer.trace(makeBeamline({}), params);
-    std::printf("%.3f\n", transmission(rays, 2));
+    std::printf("%.3f\n", transmission(rays, "detector"));
     ```
 
 This prints 0.591. The source must be [recorded](tracing.md#what-is-recorded). In non-sequential tracing a ray that hits
@@ -283,10 +253,10 @@ The product of both is the [transmission](#transmission). Here the toroid is hit
     ```python
     # preview, not released yet
     rays = tracer.trace(make_beamline(grazing=np.radians(0.5)), params)
-    at = arrived(rays, 2)
+    at = arrived(rays, "detector")
     geometry = np.sum(at) / np.sum(rays.event_type == rayx.EventType.Emitted)
     material = weights(rays)[at].mean()
-    print(f"{geometry:.3f} x {material:.3f} = {transmission(rays, 2):.3f}")
+    print(f"{geometry:.3f} x {material:.3f} = {transmission(rays, "detector"):.3f}")
     ```
 
 === "C++"
@@ -297,11 +267,11 @@ The product of both is the [transmission](#transmission). Here the toroid is hit
     double numEmitted = 0, numArrived = 0, sum = 0;
     for (int i = 0; i < rays.size(); ++i) {
         if (rays.eventType[i] == rayx::EventType::Emitted) numEmitted += 1;
-        if (arrived(rays, i, 2)) numArrived += 1, sum += weight[i];
+        if (arrived(rays, i, "detector")) numArrived += 1, sum += weight[i];
     }
     const double geometry = numArrived / numEmitted;
     const double material = sum / numArrived;
-    std::printf("%.3f x %.3f = %.3f\n", geometry, material, transmission(rays, 2));
+    std::printf("%.3f x %.3f = %.3f\n", geometry, material, transmission(rays, "detector"));
     ```
 
 This prints 0.868 × 0.889 = 0.772: 13 % of the rays miss the mirror, and the gold absorbs 11 % of the rest.
@@ -317,7 +287,7 @@ The image is in the detector's local x and z, y is 0 for every hit.
     import matplotlib.pyplot as plt
 
     rays = tracer.trace(make_beamline(num_rays=100000), params)
-    at = arrived(rays, 2)
+    at = arrived(rays, "detector")
     x, z, weight = rays.position_x[at], rays.position_z[at], weights(rays)[at]
 
     def rms(values):
@@ -341,7 +311,7 @@ The image is in the detector's local x and z, y is 0 for every hit.
     const auto rms = [&](const std::vector<double>& position) {
         double n = 0, sum = 0, sum2 = 0;
         for (int i = 0; i < rays.size(); ++i) {
-            if (!arrived(rays, i, 2)) continue;
+            if (!arrived(rays, i, "detector")) continue;
             n += weight[i];
             sum += weight[i] * position[i];
             sum2 += weight[i] * position[i] * position[i];
@@ -354,7 +324,7 @@ The image is in the detector's local x and z, y is 0 for every hit.
     // 100 x 100 bins from -0.05 mm to 0.05 mm
     auto image = std::vector<double>(100 * 100);
     for (int i = 0; i < rays.size(); ++i) {
-        if (!arrived(rays, i, 2)) continue;
+        if (!arrived(rays, i, "detector")) continue;
         const int x = static_cast<int>(std::floor((rays.positionX[i] + 0.05) / 0.001));
         const int z = static_cast<int>(std::floor((rays.positionZ[i] + 0.05) / 0.001));
         if (x >= 0 && x < 100 && z >= 0 && z < 100) image[z * 100 + x] += weight[i];
@@ -365,7 +335,7 @@ This prints 3.6 µm × 5.1 µm. For a Gaussian beam, the fwhm is 2.355 × rms.
 
 !!! note "The beam in front of a slit"
     A slit records the rays it lets through as `HitElement` and those it stops as `Absorbed`, both where they meet its
-    plane. For the size of the beam that arrives, take both: `rays.object_id == slit`.
+    plane. For the size of the beam that arrives, take both: `rays["slit"]`.
 
 ## Follow one ray
 
@@ -378,7 +348,8 @@ The rows of a ray are [not next to each other](results.md#order-of-the-rows). Se
     rays = tracer.trace(make_beamline(), params)
     path = np.flatnonzero(rays.path_id == 7)
     for i in path[np.argsort(rays.path_event_id[path])]:
-        print(rays.object_id[i], rays.event_type[i], f"{rays.optical_path_length[i]:.1f} mm")
+        name = rays.object_names[rays.object_id[i]]
+        print(name, rays.event_type[i], f"{rays.optical_path_length[i]:.1f} mm")
     ```
 
 === "C++"
@@ -391,7 +362,7 @@ The rows of a ray are [not next to each other](results.md#order-of-the-rows). Se
     std::ranges::sort(path, {}, [&](int i) { return rays.pathEventId[i]; });
 
     for (const int i : path)
-        std::cout << rays.objectId[i] << " " << rays.eventType[i] << " "
+        std::cout << rays.objectNames[rays.objectId[i]] << " " << rays.eventType[i] << " "
                   << rays.opticalPathLength[i] << " mm\n";
     ```
 
@@ -405,7 +376,7 @@ One trace per energy. With the same seed every trace uses the same rays, so the 
     # preview, not released yet
     for energy in np.arange(500.0, 3001.0, 500.0):
         rays = tracer.trace(make_beamline(energy=energy), params)
-        print(f"{energy:.0f} eV: {transmission(rays, 2):.3f}")
+        print(f"{energy:.0f} eV: {transmission(rays, "detector"):.3f}")
     ```
 
 === "C++"
@@ -413,7 +384,7 @@ One trace per energy. With the same seed every trace uses the same rays, so the 
     ```cpp
     for (double energy = 500; energy <= 3000; energy += 500) {
         const auto rays = tracer.trace(makeBeamline({.energy = energy}), params);
-        std::printf("%.0f eV: %.3f\n", energy, transmission(rays, 2));
+        std::printf("%.0f eV: %.3f\n", energy, transmission(rays, "detector"));
     }
     ```
 
@@ -426,7 +397,7 @@ Each energy must lie within the [tables of the materials](materials.md#energy-ra
 ## Scan an angle
 
 Turning a mirror by an angle turns the reflected beam by twice as much. Everything behind the mirror has to follow, so
-compute its placement from the angle, as `make_beamline` does.
+build the beamline again for each angle, as `make_beamline` does.
 
 === "Python"
 
@@ -434,7 +405,7 @@ compute its placement from the angle, as `make_beamline` does.
     # preview, not released yet
     for degrees in (1.0, 2.0, 3.0, 4.0):
         rays = tracer.trace(make_beamline(grazing=np.radians(degrees)), params)
-        print(f"{degrees:.0f} deg: {transmission(rays, 2):.3f}")
+        print(f"{degrees:.0f} deg: {transmission(rays, "detector"):.3f}")
     ```
 
 === "C++"
@@ -442,7 +413,7 @@ compute its placement from the angle, as `make_beamline` does.
     ```cpp
     for (const double degrees : {1.0, 2.0, 3.0, 4.0}) {
         const auto rays = tracer.trace(makeBeamline({.grazing = degrees * DEG}), params);
-        std::printf("%.0f deg: %.3f\n", degrees, transmission(rays, 2));
+        std::printf("%.0f deg: %.3f\n", degrees, transmission(rays, "detector"));
     }
     ```
 
@@ -472,7 +443,6 @@ Traced with this recipe, set to 400 eV
 
         def make_monochromator(energy, slit, num_rays=200000):
             source = rayx.PointSource(
-                globalTransform=np.eye(4),
                 numRays=num_rays,
                 originShiftAlongDirection=0.0,
                 rayOrigin=(
@@ -489,35 +459,31 @@ Traced with this recipe, set to 400 eV
             )
 
             half = np.arcsin(1.23984e-3 / energy * LINES / (2 * np.sin(D / 2)))
-            alpha, beta = D / 2 - half, D / 2 + half
-            side, up = np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
-            parallel = toroid(ARM, rayx.Parallel(), ANGLE)  # the same radii for both
-
-            position, beam = np.array([0.0, 0.0, ARM]), np.array([0.0, 0.0, 1.0])
-            mirror1 = place(position, beam, side, ANGLE)
-            beam = outgoing(mirror1, ANGLE)
-            position = position + 1000.0 * beam
-            grating = place(position, beam, up, alpha)
-            beam = outgoing(grating, beta)
-            position = position + 1000.0 * beam
-            mirror2 = place(position, beam, -side, ANGLE)
-            beam = outgoing(mirror2, ANGLE)
-            exit_slit = place(position + ARM * beam, beam, up, np.pi / 2)
-
+            alpha = D / 2 - half
             area = rayx.RectArea(width=50.0, height=400.0)
-            return rayx.Beamline(objects=[
-                source,
-                element(mirror1, area, parallel, gold),
-                element(grating, area, rayx.FlatCurvature(), rayx.GratingBehavior(
-                    diffractionOrder=1, lineDensity=LINES, vls=[0.0] * 6)),
-                element(mirror2, area, parallel, gold),
-                element(exit_slit, rayx.UnlimitedArea(), rayx.FlatCurvature(), rayx.SlitBehavior(
-                    slitArea=rayx.RectArea(width=2.0, height=slit), beamstopArea=None)),
-            ])
+            mirror = element(area, toroid(ARM, rayx.Parallel(), ANGLE), gold)
+            grating = element(area, rayx.FlatCurvature(), rayx.GratingBehavior(
+                diffractionOrder=1, lineDensity=LINES, vls=[0.0] * 6))
+            exit_slit = element(rayx.UnlimitedArea(), rayx.FlatCurvature(), rayx.SlitBehavior(
+                slitArea=rayx.RectArea(width=2.0, height=slit), beamstopArea=None))
+
+            beamline = rayx.Beamline()
+            beamline.add("source", source)
+            beam = trace_beam(beamline)
+            beamline.add("m1", mirror, beam["source"].after(ARM, BeamDirection.Right, ANGLE))
+            beam = trace_beam(beamline)
+            beamline.add("grating", grating, beam["m1"].after(1000, BeamDirection.Up, alpha))
+            # leaves the grating in the order and at the energy that are set
+            beam = trace_beam(beamline)
+            beamline.add("m2", mirror, beam["grating"].after(1000, BeamDirection.Left, ANGLE))
+            beam = trace_beam(beamline)
+            beamline.add("exit_slit", exit_slit, beam["m2"].after(ARM, BeamDirection.Up, ACROSS))
+            return beamline
 
         for energy in (250.0, 400.0, 600.0, 800.0):
             rays = tracer.trace(make_monochromator(energy, slit=0.05), params)
-            emitted, passed = rays.event_type == rayx.EventType.Emitted, arrived(rays, 4)
+            emitted = rays.event_type == rayx.EventType.Emitted
+            passed = arrived(rays, "exit_slit")
             numbers, edges = np.histogram(rays.energy[emitted], bins=100)
             bandpass = np.histogram(rays.energy[passed], edges, weights=weights(rays)[passed])[0]
             bandpass /= numbers
@@ -536,45 +502,40 @@ Traced with this recipe, set to 400 eV
                 return rayx::GaussianDistribution{.mean = 0.0, .standardDeviation = sigma};
             };
             const auto source = rayx::PointSource{
-                .globalTransform           = glm::dmat4(1.0),
                 .numRays                   = numRays,
                 .originShiftAlongDirection = 0.0,
                 .rayOrigin                 = {normal(0.02), normal(0.01), 0.0},
                 .rayAngle                  = {normal(1e-4), normal(1e-4)},
-                .rayEnergy    = rayx::UniformDistribution{.center = energy,
+                .rayEnergy                 = rayx::UniformDistribution{.center = energy,
                                                           .width  = 2.5e-3 * energy},
                 .polarization = {1.0, 0.0},
             };
 
             const double half  = std::asin(1.23984e-3 / energy * LINES / (2 * std::sin(D / 2)));
-            const double alpha = D / 2 - half, beta = D / 2 + half;
-            const auto side = glm::dvec3(1, 0, 0), up = glm::dvec3(0, 1, 0);
-            const auto parallel = toroid(ARM, rayx::Parallel{}, ANGLE);  // the same radii for both
+            const double alpha = D / 2 - half;
 
-            auto position = glm::dvec3(0, 0, ARM), beam = glm::dvec3(0, 0, 1);
-            const auto mirror1 = place(position, beam, side, ANGLE);
-            beam               = outgoing(mirror1, ANGLE);
-            position += 1000.0 * beam;
-            const auto grating = place(position, beam, up, alpha);
-            beam               = outgoing(grating, beta);
-            position += 1000.0 * beam;
-            const auto mirror2 = place(position, beam, -side, ANGLE);
-            beam               = outgoing(mirror2, ANGLE);
-            const auto exitSlit = place(position + ARM * beam, beam, up, 90 * DEG);
+            const auto area    = rayx::RectArea{.width = 50.0, .height = 400.0};
+            const auto mirror  = element(area, toroid(ARM, rayx::Parallel{}, ANGLE), gold);
+            const auto grating = element(
+                area, rayx::FlatCurvature{},
+                rayx::GratingBehavior{.diffractionOrder = 1, .lineDensity = LINES, .vls = {}});
+            const auto exitSlit = element(
+                rayx::UnlimitedArea{}, rayx::FlatCurvature{},
+                rayx::SlitBehavior{.slitArea     = rayx::RectArea{.width = 2.0, .height = slit},
+                                   .beamstopArea = std::nullopt});
 
-            const auto area = rayx::RectArea{.width = 50.0, .height = 400.0};
-            return rayx::Beamline{{
-                source,
-                element(mirror1, area, parallel, gold),
-                element(grating, area, rayx::FlatCurvature{},
-                        rayx::GratingBehavior{
-                            .diffractionOrder = 1, .lineDensity = LINES, .vls = {}}),
-                element(mirror2, area, parallel, gold),
-                element(exitSlit, rayx::UnlimitedArea{}, rayx::FlatCurvature{},
-                        rayx::SlitBehavior{
-                            .slitArea     = rayx::RectArea{.width = 2.0, .height = slit},
-                            .beamstopArea = std::nullopt}),
-            }};
+            auto beamline = rayx::Beamline{};
+            beamline.add("source", source);
+            auto beam = traceBeam(beamline);
+            beamline.add("m1", mirror, beam["source"].after(ARM, BeamDirection::Right, ANGLE));
+            beam = traceBeam(beamline);
+            beamline.add("grating", grating, beam["m1"].after(1000, BeamDirection::Up, alpha));
+            // leaves the grating in the order and at the energy that are set
+            beam = traceBeam(beamline);
+            beamline.add("m2", mirror, beam["grating"].after(1000, BeamDirection::Left, ANGLE));
+            beam = traceBeam(beamline);
+            beamline.add("exit_slit", exitSlit, beam["m2"].after(ARM, BeamDirection::Up, ACROSS));
+            return beamline;
         };
 
         for (const double energy : {250.0, 400.0, 600.0, 800.0}) {
@@ -587,7 +548,7 @@ Traced with this recipe, set to 400 eV
                 const double t = (rays.energy[i] - energy) / width + 0.5;
                 const int bin  = std::clamp(static_cast<int>(t * 100), 0, 99);
                 if (rays.eventType[i] == rayx::EventType::Emitted) numbers[bin] += 1;
-                if (arrived(rays, i, 4)) bandpass[bin] += weight[i];
+                if (arrived(rays, i, "exit_slit")) bandpass[bin] += weight[i];
             }
             for (int bin = 0; bin < 100; ++bin) bandpass[bin] /= numbers[bin];
             const double peak = std::ranges::max(bandpass);
@@ -646,7 +607,6 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
 
         def make_kb_pair(profile):
             source = rayx.PointSource(
-                globalTransform=np.eye(4),
                 numRays=100000,
                 originShiftAlongDirection=0.0,
                 # 50 um x 10 um, 20 urad, standard deviations
@@ -663,27 +623,23 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
                 polarization=(1.0, 0.0),
             )
 
-            up, side = np.array([0.0, 1.0, 0.0]), np.array([-1.0, 0.0, 0.0])
-            position, beam = np.array([0.0, 0.0, ENTRANCE]), np.array([0.0, 0.0, 1.0])
-            first = place(position, beam, up, KB_ANGLE)
-            beam = outgoing(first, KB_ANGLE)
-            position = position + GAP * beam
-            second = place(position, beam, side, KB_ANGLE)
-            beam = outgoing(second, KB_ANGLE)
-            detector = place(position + EXIT * beam, beam, up, np.pi / 2)
-
             area = rayx.RectArea(width=50.0, height=200.0)
-            return rayx.Beamline(objects=[
-                source,
-                element(first, area, profile(ENTRANCE, GAP + EXIT), gold),
-                element(second, area, profile(ENTRANCE + GAP, EXIT), gold),
-                element(detector, rayx.UnlimitedArea(),
-                        rayx.FlatCurvature(), rayx.DetectorBehavior()),
-            ])
+            first = element(area, profile(ENTRANCE, GAP + EXIT), gold)
+            second = element(area, profile(ENTRANCE + GAP, EXIT), gold)
+
+            beamline = rayx.Beamline()
+            beamline.add("source", source)
+            beam = trace_beam(beamline)
+            beamline.add("first", first, beam["source"].after(ENTRANCE, BeamDirection.Up, KB_ANGLE))
+            beam = trace_beam(beamline)
+            beamline.add("second", second, beam["first"].after(GAP, BeamDirection.Left, KB_ANGLE))
+            beam = trace_beam(beamline)
+            beamline.add("detector", detector, beam["second"].after(EXIT, BeamDirection.Up, ACROSS))
+            return beamline
 
         for profile in (elliptic, circular):
             rays = tracer.trace(make_kb_pair(profile), params)
-            at = arrived(rays, 3)
+            at = arrived(rays, "detector")
             x, z = rays.position_x[at].std(), rays.position_z[at].std()
             print(f"{x * 1e3:.2f} um x {z * 1e3:.2f} um rms")
         ```
@@ -711,7 +667,6 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
                 return rayx::GaussianDistribution{.mean = 0.0, .standardDeviation = sigma};
             };
             const auto source = rayx::PointSource{
-                .globalTransform           = glm::dmat4(1.0),
                 .numRays                   = 100000,
                 .originShiftAlongDirection = 0.0,
                 // 50 um x 10 um, 20 urad, standard deviations
@@ -721,23 +676,22 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
                 .polarization = {1.0, 0.0},
             };
 
-            const auto up = glm::dvec3(0, 1, 0), side = glm::dvec3(-1, 0, 0);
-            auto position = glm::dvec3(0, 0, ENTRANCE), beam = glm::dvec3(0, 0, 1);
-            const auto first = place(position, beam, up, KB_ANGLE);
-            beam             = outgoing(first, KB_ANGLE);
-            position += GAP * beam;
-            const auto second   = place(position, beam, side, KB_ANGLE);
-            beam                = outgoing(second, KB_ANGLE);
-            const auto detector = place(position + EXIT * beam, beam, up, 90 * DEG);
+            const auto area   = rayx::RectArea{.width = 50.0, .height = 200.0};
+            const auto first  = element(area, profile(ENTRANCE, GAP + EXIT), gold);
+            const auto second = element(area, profile(ENTRANCE + GAP, EXIT), gold);
 
-            const auto area = rayx::RectArea{.width = 50.0, .height = 200.0};
-            return rayx::Beamline{{
-                source,
-                element(first, area, profile(ENTRANCE, GAP + EXIT), gold),
-                element(second, area, profile(ENTRANCE + GAP, EXIT), gold),
-                element(detector, rayx::UnlimitedArea{}, rayx::FlatCurvature{},
-                        rayx::DetectorBehavior{}),
-            }};
+            auto beamline = rayx::Beamline{};
+            beamline.add("source", source);
+            auto beam = traceBeam(beamline);
+            beamline.add("first", first,
+                         beam["source"].after(ENTRANCE, BeamDirection::Up, KB_ANGLE));
+            beam = traceBeam(beamline);
+            beamline.add("second", second,
+                         beam["first"].after(GAP, BeamDirection::Left, KB_ANGLE));
+            beam = traceBeam(beamline);
+            beamline.add("detector", detector,
+                         beam["second"].after(EXIT, BeamDirection::Up, ACROSS));
+            return beamline;
         };
 
         const auto printSpot = [&](const rayx::Beamline& beamline) {
@@ -745,7 +699,7 @@ Each mirror has [arms](../elements/curvatures.md#arms) of its own: from the sour
             const auto rms  = [&](const std::vector<double>& position) {
                 double n = 0, sum = 0, sum2 = 0;
                 for (int i = 0; i < rays.size(); ++i) {
-                    if (!arrived(rays, i, 3)) continue;
+                    if (!arrived(rays, i, "detector")) continue;
                     n += 1, sum += position[i], sum2 += position[i] * position[i];
                 }
                 return std::sqrt(sum2 / n - sum * sum / n / n);
@@ -778,7 +732,7 @@ element is in between. The rays reach the detector along its local −y.
     ```python
     # preview, not released yet
     rays = tracer.trace(make_beamline(grazing=np.radians(2.1), num_rays=100000), params)
-    at = arrived(rays, 2)
+    at = arrived(rays, "detector")
 
     for axis, position, direction in (
         ("x", rays.position_x, rays.direction_x),
@@ -800,7 +754,7 @@ element is in between. The rays reach the detector along its local −y.
                                 const std::vector<double>& direction) {
         double n = 0, x = 0, s = 0, xx = 0, xs = 0, ss = 0;  // sums over the rays
         for (int i = 0; i < rays.size(); ++i) {
-            if (!arrived(rays, i, 2)) continue;
+            if (!arrived(rays, i, "detector")) continue;
             const double slope = direction[i] / -rays.directionY[i];
             n += 1, x += position[i], s += slope;
             xx += position[i] * position[i], xs += position[i] * slope, ss += slope * slope;
@@ -847,8 +801,7 @@ seeds, and add up the images. A slit also records the rays it absorbs, so keep `
     lean = rayx.TraceParams(
         seed=0,
         traceMode=rayx.TraceModeSequential(),
-        # one entry per object: only the detector
-        objectRecordMask=[False, False, True],
+        recordedObjects=["detector"],
         attrRecordMask=rayx.RayAttrMask.PositionX | rayx.RayAttrMask.PositionZ,
         maxBatchSize=None,
     )
@@ -866,10 +819,9 @@ seeds, and add up the images. A slit also records the rays it absorbs, so keep `
 === "C++"
 
     ```cpp
-    auto lean             = params;
-    // one entry per object: only the detector
-    lean.objectRecordMask = {false, false, true};
-    lean.attrRecordMask   = rayx::RayAttrMask::PositionX | rayx::RayAttrMask::PositionZ;
+    auto lean            = params;
+    lean.recordedObjects = {{"detector"}};
+    lean.attrRecordMask  = rayx::RayAttrMask::PositionX | rayx::RayAttrMask::PositionZ;
 
     const auto beamline = makeBeamline({.numRays = 100000});
     auto image          = std::vector<double>(100 * 100);  // from -0.1 mm to 0.1 mm
@@ -885,7 +837,7 @@ seeds, and add up the images. A slit also records the rays it absorbs, so keep `
     std::printf("%d rays, 16 bytes each instead of 432\n", inside);
     ```
 
-[What is recorded](tracing.md#what-is-recorded) has the rules of both masks.
+[What is recorded](tracing.md#what-is-recorded) has the rules of both fields.
 
 ## Trace in parallel
 
@@ -900,7 +852,7 @@ process, each on the serial CPU device. A `Tracer` must not be shared between th
 
     def trace_energy(energy):
         tracer = rayx.Tracer(rayx.DeviceConfig(rayx.DeviceType.CpuSerial))
-        return transmission(tracer.trace(make_beamline(energy=energy), params), 2)
+        return transmission(tracer.trace(make_beamline(energy=energy), params), "detector")
 
     if __name__ == "__main__":
         energies = np.arange(500.0, 3001.0, 500.0)
@@ -917,7 +869,7 @@ process, each on the serial CPU device. A `Tracer` must not be shared between th
     for (double energy = 500; energy <= 3000; energy += 500)
         results.push_back(std::async(std::launch::async, [&, energy] {
             auto tracer = rayx::Tracer(rayx::DeviceConfig(rayx::DeviceType::CpuSerial));
-            return transmission(tracer.trace(makeBeamline({.energy = energy}), params), 2);
+            return transmission(tracer.trace(makeBeamline({.energy = energy}), params), "detector");
         }));
     for (auto& result : results) std::printf("%.3f\n", result.get());
     ```
@@ -933,7 +885,7 @@ you can compare ray by ray, here with and without a slope error of 1 arcsec.
     # preview, not released yet
     def hits(slope_error):
         rays = tracer.trace(make_beamline(slope_error=slope_error), params)
-        at = arrived(rays, 2)
+        at = arrived(rays, "detector")
         return rays.path_id[at], rays.position_z[at]
 
     (id_a, z_a), (id_b, z_b) = hits(0.0), hits(1.0)
@@ -950,7 +902,7 @@ you can compare ray by ray, here with and without a slope error of 1 arcsec.
         const auto rays = tracer.trace(makeBeamline({.slopeError = slopeError}), params);
         auto z          = std::vector<double>(10000, std::nan(""));
         for (int i = 0; i < rays.size(); ++i)
-            if (arrived(rays, i, 2)) z[rays.pathId[i]] = rays.positionZ[i];
+            if (arrived(rays, i, "detector")) z[rays.pathId[i]] = rays.positionZ[i];
         return z;
     };
 
@@ -980,8 +932,7 @@ RAYX is [built with it](../installation.md#requirements). [Results](results.md#c
     rayx.write_csv("rays.csv", rays)
     rays = rayx.read_csv("rays.csv")
 
-    # names of the objects in the order of the beamline, and the attributes to write
-    rayx.write_h5("rays.h5", ["source", "mirror", "detector"], rays, rays.attr_mask())
+    rayx.write_h5("rays.h5", rays, rays.attr_mask())
     ```
 
 === "C++"
@@ -994,8 +945,7 @@ RAYX is [built with it](../installation.md#requirements). [Results](results.md#c
     std::printf("%d events\n", loaded.size());
 
     #ifdef RAYX_H5_ENABLED
-    // names of the objects in the order of the beamline, and the attributes to write
-    rayx::writeH5("rays.h5", {"source", "mirror", "detector"}, rays, rays.attrMask());
+    rayx::writeH5("rays.h5", rays, rays.attrMask());
 
     auto fromH5 = rayx::Rays();
     rayx::readH5Rays("rays.h5", fromH5);

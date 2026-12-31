@@ -42,8 +42,7 @@ A 20 µm × 50 µm opening:
     };
     ```
 
-[Place](../guide/placement.md#along-the-beam) a slit perpendicular to the beam. Local x is then the width of the opening and local z its
-height.
+[Place](../guide/placement.md#slits) a slit across the beam. Local x is then the width of the opening and local z its height.
 
 ### Diffraction
 
@@ -101,7 +100,7 @@ To only cut the beam:
 Every element [records its hits](../guide/tracing.md#what-is-recorded), so you need no detector to see the beam on a mirror. Use one where there is
 no other element: in a focus, behind the last element, or between two elements. Several in a row show how the beam develops.
 
-Place it [perpendicular to the beam](../guide/placement.md#along-the-beam), usually with an `UnlimitedArea`: in sequential tracing,
+Place it [across the beam](../guide/placement.md#detectors-and-foils), usually with an `UnlimitedArea`: in sequential tracing,
 rays that [miss the area](areas.md#rays-outside-the-area) do not reach the elements behind it.
 
 Positions are in the detector's frame: x and z on its surface, y = 0. A detector has no pixels and no efficiency.

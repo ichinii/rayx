@@ -22,7 +22,7 @@ int main() {
         for (const int p : {0, 1}) {
             auto source         = pointSource(1, energy);
             source.polarization = {1.0 - p, 0.0 + p};  // horizontal is s, vertical is p
-            const auto rays     = trace({{source, element(place({0, 0, 1000}, FORWARD, UP, bragg + 1e-6 * offset), si111)}});
+            const auto rays     = trace({{{"source", source}, {"crystal", element(si111), {.position = {0, 0, 1000}, .pitch = bragg + 1e-6 * offset}}}});
             intensity[p] = std::norm(rays.electricFieldX[1]) + std::norm(rays.electricFieldY[1]) + std::norm(rays.electricFieldZ[1]);
         }
         std::printf("%.1f,%.5f,%.5f\n", offset, intensity[0], intensity[1]);

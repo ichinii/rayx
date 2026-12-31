@@ -43,19 +43,19 @@ with theory by hand. What did not agree is in the next section.
 
 These mistakes are easy to make, and give a wrong result without a message:
 
-- a [`globalTransform`](guide/placement.md) that is scaled, mirrored or not orthogonal
+- a detector or slit without its [90°](guide/placement.md#detectors-and-foils): the beam passes along its edge
 - an energy outside the [tables of a material](guide/materials.md#energy-range)
-- an [`objectRecordMask`](guide/tracing.md#what-is-recorded) of the wrong length, or an `attrRecordMask` left out
+- an [`attrRecordMask`](guide/tracing.md#what-is-recorded) left out in C++: nothing is recorded
 - a source that does not come first in [sequential](guide/tracing.md#sequential) tracing
 - negative lengths and counts
 - objects of a RAY-UI file that are [skipped on import](guide/ray-ui.md#what-is-skipped): only the verbose log names them
 
-A cheap check of any beamline: trace a single ray along the axis, and see that it
-[hits the centre of every element](guide/placement.md#example).
+A cheap check of any beamline: `print(rayx.trace_beam(beamline))` lists what the beam hits, and
+[what it misses](guide/beam.md#if-an-object-is-missed).
 
 ## The api is not stable yet
 
-It was rewritten after version 1.1, and placement will change again.
+It was rewritten after version 1.1. Groups of objects and scans are still to come.
 
 The bugs behind this page, with their places in the code, are listed in
 [`bugs.md`](https://github.com/ichinii/rayx/blob/statically_typed_api_doc/bugs.md).

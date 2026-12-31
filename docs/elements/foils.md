@@ -65,7 +65,7 @@ A 200 nm aluminium filter:
     };
     ```
 
-[Placing objects](../guide/placement.md#along-the-beam) shows how to place it perpendicular to the beam. The transmission is
+Place it [across the beam](../guide/placement.md#detectors-and-foils). The transmission is
 $|E|^2$ at the foil over that at the event before, read off as [for a mirror](mirrors.md#reading-the-reflectivity-off-a-trace).
 
 ## Limitations

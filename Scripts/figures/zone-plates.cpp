@@ -20,14 +20,17 @@ int main() {
         .designAlphaAngle                  = alpha,
         .designBetaAngle                   = beta,
     };
-    const auto plate = place({0, 0, entrance}, FORWARD, UP, alpha);
-    const auto beam  = outgoing(plate, beta);
 
     for (const double energy : {630.0, 640.0, 650.0}) {
-        auto source         = pointSource(300, energy);
-        source.rayAngle     = {rayx::UniformDistribution{0, 0.02}, rayx::UniformDistribution{0, 0.02}};
-        const auto detector = element(place(dvec3(0, 0, entrance) + exit * beam, beam, UP, PI / 2), rayx::DetectorBehavior{});
-        const auto rays     = trace({{source, element(plate, behavior), detector}});
+        auto source     = pointSource(300, energy);
+        source.rayAngle = {rayx::UniformDistribution{0, 0.02}, rayx::UniformDistribution{0, 0.02}};
+        auto beamline   = rayx::Beamline{};
+        beamline.add("source", source);
+        beamline.add("plate", element(behavior, rayx::RectArea{20, 200}), {.position = {0, 0, entrance}, .pitch = alpha});
+        // where the design energy is focused
+        const auto beam = rayx::traceBeam(beamline, {.energy = 640.0});
+        beamline.add("detector", element(rayx::DetectorBehavior{}), beam["plate"].after(exit, rayx::BeamDirection::Up, PI / 2));
+        const auto rays = trace(beamline);
         for (int i = 0; i < rays.size(); ++i)
             if (rays.objectId[i] == 2) std::printf("%.0f,%.5f,%.5f\n", energy, rays.positionX[i], rays.positionZ[i]);
     }

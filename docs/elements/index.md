@@ -1,15 +1,16 @@
 # Elements
 
-Everything a ray can hit is a `SurfaceElement`: a mirror, a grating, a slit, a detector. It has five fields, which
+Everything a ray can hit is a `SurfaceElement`: a mirror, a grating, a slit, a detector. It has four fields, which
 you choose independently:
 
 | Field | Answers | Page |
 |---|---|---|
-| `globalTransform` | where is it, how is it turned? | [Placing objects](../guide/placement.md) |
 | `area` | how large is it? | [Areas](areas.md) |
 | `curvature` | what shape is its surface? | [Curvatures](curvatures.md) |
 | `slopeError` | how imperfect is the surface? | [Slope errors](slope-errors.md) |
 | `behavior` | what does it do to a ray? | [below](#behaviors) |
+
+Where it is and how it is turned stands beside it in the beamline, see [Placing objects](../guide/placement.md).
 
 ## Local frame
 
@@ -41,8 +42,7 @@ Every element can have any area, curvature and behavior: a spherical grating is 
 
 ## Example
 
-A flat gold mirror, 1 m downstream, that deflects the beam upwards. `place` is the function from
-[Placing objects](../guide/placement.md#along-the-beam).
+A flat gold mirror, 1 m behind the source, hit at 0.05 rad. It deflects the beam up:
 
 === "Python"
 
@@ -51,29 +51,31 @@ A flat gold mirror, 1 m downstream, that deflects the beam upwards. `place` is t
     import rayx
 
     mirror = rayx.SurfaceElement(
-        # position, direction of the beam, side it is deflected to, grazing angle
-        globalTransform=place((0, 0, 1000), (0, 0, 1), (0, 1, 0), 0.05),
         area=rayx.RectArea(width=50.0, height=200.0),
         curvature=rayx.FlatCurvature(),
         slopeError=rayx.SlopeError(saggitalRms=0.0, meridionalRms=0.0),
         behavior=rayx.MirrorBehavior(substrate=rayx.materials.bulk.Au, coating=[]),
     )
+
+    beam = rayx.trace_beam(beamline)
+    beamline.add("mirror", mirror, beam["source"].after(1000, rayx.BeamDirection.Up, 0.05))
     ```
 
 === "C++"
 
     ```cpp
     const auto mirror = rayx::SurfaceElement{
-        // position, direction of the beam, side it is deflected to, grazing angle
-        .globalTransform = place({0, 0, 1000}, {0, 0, 1}, {0, 1, 0}, 0.05),
-        .area            = rayx::RectArea{.width = 50.0, .height = 200.0},
-        .curvature       = rayx::FlatCurvature{},
-        .slopeError      = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
-        .behavior        = rayx::MirrorBehavior{
+        .area       = rayx::RectArea{.width = 50.0, .height = 200.0},
+        .curvature  = rayx::FlatCurvature{},
+        .slopeError = rayx::SlopeError{.saggitalRms = 0.0, .meridionalRms = 0.0},
+        .behavior   = rayx::MirrorBehavior{
             .substrate = rayx::materials::bulk::Au,
             .coating   = {},
         },
     };
+
+    const auto beam = rayx::traceBeam(beamline);
+    beamline.add("mirror", mirror, beam["source"].after(1000, rayx::BeamDirection::Up, 0.05));
     ```
 
 ## Front and back

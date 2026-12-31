@@ -18,8 +18,8 @@ event.
 | `optical_path_length` | mm | 8 | distance travelled since the source |
 | `energy` | eV | 8 | photon energy, the same for all events of a ray |
 | `order` | | 4 | diffraction order at a grating or zone plate, otherwise 0 |
-| `object_id` | | 4 | index of the object in the beamline, sources included |
-| `source_id` | | 4 | index of the source the ray came from |
+| `object_id` | | 4 | the object, as an index into `object_names` |
+| `source_id` | | 4 | the source the ray came from, likewise |
 | `event_type` | | 4 | see [Event types](#event-types) |
 | `rng_ctr` | | 8 | state of the ray's random numbers, for debugging |
 
@@ -31,7 +31,12 @@ Position, direction and field are in the coordinate system of the event's object
 400 traced rays on a detector perpendicular to the beam
 ///
 
-To get global coordinates, multiply with the object's `globalTransform`, see [Placing objects](placement.md).
+Global coordinates need the transform of the object, see [From local to global](poses.md#local-to-global).
+
+### The events of one object
+
+`rays["detector"]` returns the events at this object, again as `Rays`. `rays.object_names` lists the names in the order of the beamline.
+The names belong to the result, so they stay right if you change the beamline afterwards.
 
 ### Order of the rows
 
@@ -51,8 +56,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 `Uninitialized` (0) and `FatalError` (3) are reserved; a trace does not produce them. The numbers are those of hdf5 files, csv
 files hold the names.
 
-Select the rays that arrive at an object and go on with
-`(rays.object_id == i) & (rays.event_type == rayx.EventType.HitElement)`.
+Select the rays that arrive at an object and go on with `rays["slit"]` and `event_type == rayx.EventType.HitElement`.
 
 ### How a path ends
 
@@ -89,14 +93,14 @@ two columns, `electric_field_x (real)` and `electric_field_x (imag)`. The cells 
 
 ## hdf5
 
-Available if RAYX is [built with HDF5](../installation.md). `write_h5(path, object_names, rays, mask)` writes, `read_h5_rays`
+Available if RAYX is [built with HDF5](../installation.md). `write_h5(path, rays, mask)` writes, `read_h5_rays`
 reads. The layout is kept stable, so files stay readable in later versions:
 
 | Dataset | Content |
 |---|---|
 | `rayx/events/<column>` | one per written attribute; complex values as a compound `{r, i}`, the event type as an enum |
 | `rayx/num_events` | the number of events |
-| `rayx/object_names` | the names you pass, one per object, indexed by `object_id` |
+| `rayx/object_names` | the names of the objects, indexed by `object_id` |
 
 To read a column without RAYX:
 

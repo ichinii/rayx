@@ -15,7 +15,7 @@ RAYX is a library, so you debug a program that uses it: your own or `rayx-lib-te
     ```
 
 2. **Look at the events.** Follow one `pathId` through its events. Where does its position, direction or field go wrong? Remember that they
-   are in the [frame of the element](../guide/placement.md).
+   are in the [frame of the element](../guide/poses.md#local-to-global).
 3. **Trace on `DeviceType::CpuSerial`.** It runs the same kernel as the GPU, one ray after the other, and any debugger can step
    through it.
 

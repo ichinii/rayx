@@ -47,8 +47,8 @@ reference. [Dipole source](../sources/dipole-source.md) is a good model.
 In Python first, then C++, in tabs. A choice of language holds for all pages. Pages for developers show C++ only. Compile and run each
 C++ example. Lines have about 90 characters at most, comments a line of their own.
 
-Show openly only what the page is about. The rest of a program goes into a collapsed `??? example "The whole program"`. Place objects with
-the function `place` from [Placing objects](../guide/placement.md), not with a matrix written by hand.
+Show openly only what the page is about. The rest of a program goes into a collapsed `??? example "The whole program"`. Place objects [along the
+beam](../guide/beam.md), not with poses written by hand.
 
 The Python api is not released yet, so its examples begin with `# preview, not released yet`.
 
@@ -104,8 +104,8 @@ Traced with 1 keV
 ```
 
 - 480 px wide, text of at least 13 px. Look at both versions, and at the page on a phone.
-- Draw x to the right, y up and z towards the viewer. The beam travels along z. In a side view, name the axes. Write +x and -x in the
-  text, because "left" depends on where one stands.
+- Draw x to the right, y up and z towards the viewer. The beam travels along z. In a side view, name the axes. Right is +x and left
+  is -x, as seen by someone the beam travels towards.
 - A plot shows data of a real trace or formula, and its caption says which.
 
 ### Units

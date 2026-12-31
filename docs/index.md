@@ -32,7 +32,7 @@ A small monochromator, traced with RAYX: the grating splits the energies, the sl
         rayx.TraceParams(
             seed=1,
             traceMode=rayx.TraceModeSequential(),
-            objectRecordMask=[],
+            recordedObjects=None,
             attrRecordMask=rayx.RayAttrMask.All,
             maxBatchSize=None,
         ),
@@ -51,11 +51,11 @@ A small monochromator, traced with RAYX: the grating splits the energies, the sl
         const auto beamline = rayx::importRml("my_beamline.rml");
 
         const auto params = rayx::TraceParams{
-            .seed             = 1,
-            .traceMode        = rayx::TraceModeSequential{},
-            .objectRecordMask = {},
-            .attrRecordMask   = rayx::RayAttrMask::All,
-            .maxBatchSize     = std::nullopt,
+            .seed            = 1,
+            .traceMode       = rayx::TraceModeSequential{},
+            .recordedObjects = std::nullopt,
+            .attrRecordMask  = rayx::RayAttrMask::All,
+            .maxBatchSize    = std::nullopt,
         };
         const auto rays = rayx::Tracer().trace(beamline, params);
 
