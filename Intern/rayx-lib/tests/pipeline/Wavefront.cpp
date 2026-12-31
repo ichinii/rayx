@@ -326,6 +326,36 @@ TEST_P(Pipeline_Wavefront, DifferentCurvaturesAtTheSamePlace) {
     }
 }
 
+/**
+ *  The two sides of a mirror, and a detector on it, of different curvatures. A ray that the front has sent off is not absorbed by the back
+ *  of what else is there, and of a front and a back at the same place it hits the front, whichever is searched first.
+ */
+TEST_P(Pipeline_Wavefront, SidesOfAMirror) {
+    const auto front                                              = toTransform({.position = {0, 0, 1000}, .pitch = GRAZING});
+    const auto back                                               = toTransform({.position = {0, 0, 1000}, .roll = PI, .pitch = -GRAZING});
+    const auto area                                               = RectArea{50, 200};
+    const std::vector<std::pair<Curvature, Curvature>> curvatures = {{FlatCurvature{}, flatQuadric()}, {flatQuadric(), FlatCurvature{}}};
+    for (const auto& [a, b] : curvatures) {
+        SCOPED_TRACE("curvature " + std::to_string(a.index()) + " before " + std::to_string(b.index()));
+        const auto beam = randomPointSource(500);
+
+        const auto detectorBehind =
+            expectAgree(beamlineOf({beam, placed(front, element(gold(), area, a)), placed(front, element(DetectorBehavior{}, area, b))}));
+        EXPECT_GT(eventsAt(detectorBehind, 1).size(), 250u);
+        EXPECT_EQ(eventsAt(detectorBehind, 2).size(), 0u);
+
+        const auto frontFirst = expectAgree(beamlineOf({beam, placed(front, element(gold(), area, a)), placed(back, element(gold(), area, b))}));
+        EXPECT_EQ(std::ranges::count(frontFirst.eventType, EventType::Absorbed), 0);
+        EXPECT_EQ(eventsAt(frontFirst, 2).size(), 0u);
+
+        const auto backFirst = expectAgree(beamlineOf({beam, placed(back, element(gold(), area, a)), placed(front, element(gold(), area, b))}));
+        if (!std::get<1>(GetParam())) {  // sequentially, the back is hit first, as it is listed first
+            EXPECT_EQ(std::ranges::count(backFirst.eventType, EventType::Absorbed), 0);
+            EXPECT_EQ(eventsAt(backFirst, 1).size(), 0u);
+        }
+    }
+}
+
 /// without any element there is only the emission
 TEST_P(Pipeline_Wavefront, NoElements) { EXPECT_EQ(expectAgree(beamlineOf({pointSource(10)})).size(), 10); }
 
