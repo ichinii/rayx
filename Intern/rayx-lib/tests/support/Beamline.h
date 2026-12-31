@@ -145,6 +145,7 @@ inline std::vector<int> eventsAt(const Rays& rays, const int objectId) {
         if (rays.objectId[i] == objectId) result.push_back(i);
     return result;
 }
+inline std::vector<int> eventsAt(const Rays& rays, const std::string& name) { return eventsAt(rays, rays.idByName.at(name)); }
 
 inline glm::dvec3 position(const Rays& rays, const int i) { return {rays.positionX[i], rays.positionY[i], rays.positionZ[i]}; }
 inline glm::dvec3 direction(const Rays& rays, const int i) { return {rays.directionX[i], rays.directionY[i], rays.directionZ[i]}; }

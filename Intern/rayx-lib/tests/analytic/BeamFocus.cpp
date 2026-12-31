@@ -196,16 +196,17 @@ TEST(Analytic_BeamFocus, SmallestSpotOfTheTracer) {
     b.add("screen", screen(), traceBeam(b)[m].after(100, BeamDirection::Up, PI / 2));
 
     // the mean square distance from the middle, a parabola along the beam: from the positions and directions at the screen
-    const auto rays = trace(b, DeviceType::CpuSerial)["screen"];
-    ASSERT_GT(rays.size(), 10000);
+    const auto rays   = trace(b, DeviceType::CpuSerial);
+    const auto events = eventsAt(rays, "screen");
+    ASSERT_GT(events.size(), 10000u);
     double x = 0, z = 0, sx = 0, sz = 0;
-    const auto n = static_cast<double>(rays.size());
-    for (int i = 0; i < rays.size(); ++i) {
+    const auto n = static_cast<double>(events.size());
+    for (const int i : events) {
         const double down = -rays.directionY[i];
         x += rays.positionX[i] / n, z += rays.positionZ[i] / n, sx += rays.directionX[i] / down / n, sz += rays.directionZ[i] / down / n;
     }
     double mixed = 0, slopes = 0;
-    for (int i = 0; i < rays.size(); ++i) {
+    for (const int i : events) {
         const double down = -rays.directionY[i], ax = rays.directionX[i] / down - sx, az = rays.directionZ[i] / down - sz;
         mixed += (rays.positionX[i] - x) * ax + (rays.positionZ[i] - z) * az;
         slopes += ax * ax + az * az;
@@ -265,11 +266,12 @@ TEST(Analytic_BeamFocus, SpreadOfEverySource) {
     };
     for (const auto& source : std::vector<Object>{uniform, values, product, undulator, dipole(20, 0), dipole(1473, 50), dipole(6000, 200)}) {
         const auto b      = beamlineOf({source, detector(screenAt({0, 0, 1000}))});
-        const auto rays   = trace(b, DeviceType::CpuSerial)["o0"];
+        const auto rays   = trace(b, DeviceType::CpuSerial);
+        const auto events = eventsAt(rays, "o0");
         const auto spread = 1e-6 * *traceBeam(b)["o0"].focus().spread;
         double phi = 0, psi = 0, phi2 = 0, psi2 = 0;
-        const auto count = static_cast<double>(rays.size());
-        for (int i = 0; i < rays.size(); ++i) {
+        const auto count = static_cast<double>(events.size());
+        for (const int i : events) {
             const double h = std::atan2(rays.directionX[i], rays.directionZ[i]), v = std::asin(rays.directionY[i]);
             phi += h / count, psi += v / count, phi2 += h * h / count, psi2 += v * v / count;
         }

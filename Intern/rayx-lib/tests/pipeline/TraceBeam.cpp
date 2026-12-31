@@ -57,7 +57,7 @@ void expectSameWay(const Beamline& beamline, const BeamPath& path, const double 
     for (std::size_t k = 0; k + 1 < events.size(); ++k) {
         const auto& hit = path.hits[k];
         const int e     = events[k + 1];
-        ASSERT_EQ(rays.objectNames[rays.objectId[e]], hit.name) << "hit " << k << "\n" << path;
+        ASSERT_EQ(rays.objectId[e], rays.idByName.at(hit.name)) << "hit " << k << "\n" << path;
         ASSERT_NEAR(glm::length(position(rays, e) - hit.localPosition), 0, tolerance) << "hit " << k << "\n" << path;
         if (k == reached) {
             const bool noOrder = path.ending == BeamEnding::NoSuchOrder && k + 1 == path.hits.size();
@@ -343,7 +343,7 @@ TEST(Pipeline_TraceBeam, PlannedAndActual) {
     EXPECT_NEAR(actual["m1"].coordinates.grazing, 3.5 * DEGREE, 1e-12);
     EXPECT_NEAR(glm::length(actual["m1"].outgoing.forward - beamDirection(7 * DEGREE)), 0, 1e-12);
     // rays of a Tracer go the actual way
-    EXPECT_EQ(trace(b, DeviceType::CpuSerial)["screen"].size(), 0);
+    EXPECT_TRUE(eventsAt(trace(b, DeviceType::CpuSerial), "screen").empty());
 }
 
 /// `after` asks for the name of the element before, so an element beside the beam is noticed at the next one
@@ -398,7 +398,7 @@ TEST(Pipeline_TraceBeam, ScreenAlongTheBeam) {
         const auto alongIt = add(b, screen(), traceBeam(b)[last].after(1000 + 2000 * unit(rng)));
 
         ASSERT_EQ(traceBeam(b).hits.back().name, last);
-        ASSERT_EQ(trace(b, DeviceType::CpuSerial)[alongIt].size(), 0);
+        ASSERT_TRUE(eventsAt(trace(b, DeviceType::CpuSerial), alongIt).empty());
     }
 }
 
@@ -475,8 +475,8 @@ TEST(Pipeline_TraceBeam, MissedAndTheSequentialEnd) {
 
     // sequential tracing agrees
     const auto rays = trace(b, DeviceType::CpuSerial);
-    EXPECT_EQ(rays[camera].size(), 0);
-    EXPECT_EQ(rays[sample].size(), 0);
+    EXPECT_TRUE(eventsAt(rays, camera).empty());
+    EXPECT_TRUE(eventsAt(rays, sample).empty());
 }
 
 /// without end, a mirror crosses the beam somewhere else. A whole ball has an end

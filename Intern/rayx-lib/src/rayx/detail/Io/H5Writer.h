@@ -6,7 +6,7 @@
  *  - `rayx/events/<attribute>`: one dataset per written attribute, named in snake case (`position_x`).
  *    Complex attributes are compounds `{r, i}`, event types an enum of their names.
  *  - `rayx/num_events`: the number of events.
- *  - `rayx/object_names`: `Rays::objectNames`, if there are any.
+ *  - `rayx/object_names`: the names in `Rays::idByName`, ordered by id, if there are any.
  *
  *  Only available when rayx is built with HDF5, i.e. when `RAYX_H5_ENABLED` is defined.
  */

@@ -3,6 +3,8 @@
 #include "rayx/detail/Io/H5Writer.h"
 
 #include <highfive/highfive.hpp>
+#include <string>
+#include <vector>
 
 #include "rayx/detail/Io/Error.h"
 #include "rayx/detail/Io/Logging.h"
@@ -43,7 +45,11 @@ RayAttrMask readH5Rays(const std::filesystem::path& filepath, Rays& rays, const 
 
         RAYX_RAY_ATTRS(X)
 #undef X
-        if (file.exist("rayx/object_names")) file.getDataSet("rayx/object_names").read(rays.objectNames);
+        if (file.exist("rayx/object_names")) {
+            std::vector<std::string> names;
+            file.getDataSet("rayx/object_names").read(names);
+            for (int id = 0; id < static_cast<int>(names.size()); ++id) rays.idByName[names[id]] = id;
+        }
     } catch (const HighFive::Exception& e) { throw InvalidInputError() << "cannot read rays from h5 " << filepath << ": " << e.what(); }
 
     if (!rays.isValid()) throw InvalidInputError() << "h5 " << filepath << ": the ray attributes in the file have different lengths";
@@ -79,7 +85,11 @@ void writeH5(const std::filesystem::path& filepath, const Rays& rays, const RayA
 
         // TODO: store RayAttrMask
         file.createDataSet("rayx/num_events", rays.size());
-        if (!rays.objectNames.empty()) file.createDataSet("rayx/object_names", rays.objectNames);
+        if (!rays.idByName.empty()) {
+            std::vector<std::string> names(rays.idByName.size());
+            for (const auto& [name, id] : rays.idByName) names.at(id) = name;
+            file.createDataSet("rayx/object_names", names);
+        }
     } catch (const HighFive::Exception& e) { throw InvalidInputError() << "cannot write rays to h5 " << filepath << ": " << e.what(); }
 }
 

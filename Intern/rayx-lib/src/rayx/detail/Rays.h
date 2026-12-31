@@ -3,6 +3,7 @@
 #include <array>
 #include <complex>
 #include <cstdint>
+#include <map>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -64,8 +65,8 @@ inline std::ostream& operator<<(std::ostream& os, const EventType eventType) {
     X(optical_path_length, OPTICAL_PATH_LENGTH, opticalPathLength, OpticalPathLength, double,               "the distance travelled since the source [mm]") \
     X(energy,              ENERGY,              energy,            Energy,            double,               "the photon energy [eV]. The same for every event of a ray") \
     X(order,               ORDER,               order,             Order,             int32_t,              "the diffraction order at a grating or zone plate, otherwise 0") \
-    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t,              "the object the event happened at, as an index into objectNames and Beamline::objects; at the emission, the source") \
-    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t,              "the source that emitted the ray, as an index into objectNames and Beamline::objects") \
+    X(object_id,           OBJECT_ID,           objectId,          ObjectId,          int32_t,              "the object the event happened at, as an index into Beamline::objects, see also idByName; at the emission, the source") \
+    X(source_id,           SOURCE_ID,           sourceId,          SourceId,          int32_t,              "the source that emitted the ray, as an index into Beamline::objects, see also idByName") \
     X(event_type,          EVENT_TYPE,          eventType,         EventType,         rayx::EventType,      "what happened, see EventType") \
     X(rng_ctr,             RNG_CTR,             rngCtr,            RngCtr,            rayx::RngCtr,         "the state of the ray's random numbers, for debugging")
 // clang-format on
@@ -149,7 +150,7 @@ inline std::ostream& operator<<(std::ostream& os, const RayAttrMask mask) {
 /**
  *  The events of a trace, one column per attribute; an attribute that was not recorded has an empty column.
  *
- *  `rays["m1"]` are the events at the object m1.
+ *  The events at the object m1 are those whose `objectId` is `idByName.at("m1")`.
  *
  *  The order of the events is not specified. It depends on TraceParams::maxBatchSize: select and sort events by their
  *  columns, never by their position.
@@ -169,12 +170,8 @@ struct Rays {
     RAYX_RAY_ATTRS(X)
 #undef X
 
-    /// the names of the beamline's objects, in its order: event i happened at `objectNames[objectId[i]]`. Empty if not known, as from a csv file
-    std::vector<std::string> objectNames;
-
-    /// the events at the object `name`, in the order they have here. Throws InvalidInputError if there is no such object, or if OBJECT_ID is not
-    /// recorded
-    RAYX_API Rays operator[](std::string_view name) const;
+    /// the `objectId` of every object of the beamline, by its name. Empty if not known, as from a csv file
+    std::map<std::string, int> idByName;
 
     /// the attributes that hold data, i.e. whose column is not empty
     RayAttrMask attrMask() const {

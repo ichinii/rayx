@@ -67,19 +67,3 @@ TEST(Component_Beamline, PlannedAndActualPlace) {
     // 5 up, and after the quarter turn about the normal, local z is the old local x
     EXPECT_NEAR(glm::length(glm::dvec3(globalTransform(child)[3]) - glm::dvec3(1, 5, 1000)), 0, 1e-12);
 }
-
-TEST(Component_Beamline, EventsByName) {
-    Rays rays;
-    rays.objectNames = {"source", "m1", "screen"};
-    rays.objectId    = {0, 1, 0, 2, 1};
-    rays.positionX   = {1, 2, 3, 4, 5};
-    const auto m1    = rays["m1"];
-    EXPECT_EQ(m1.positionX, (std::vector<double>{2, 5}));
-    EXPECT_EQ(m1.objectId, (std::vector<int>{1, 1}));
-    EXPECT_EQ(m1.objectNames, rays.objectNames);
-    EXPECT_TRUE(m1.positionY.empty()) << "what was not recorded still is not";
-    EXPECT_THROW(rays["m2"], InvalidInputError);
-
-    rays.objectId.clear();
-    EXPECT_THROW(rays["m1"], InvalidInputError) << "OBJECT_ID was not recorded";
-}
