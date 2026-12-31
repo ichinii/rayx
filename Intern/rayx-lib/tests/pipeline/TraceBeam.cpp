@@ -385,6 +385,23 @@ TEST(Pipeline_TraceBeam, SourceAndScreenOnTheBeam) {
     EXPECT_TRUE(traceBeam(b, {.source = "o0"}).hitsOn("screen").empty());
 }
 
+/// Behind any mirrors the beam misses a screen whose angle was forgotten, also one without end: round-off must not let it cross the screen far
+/// away. It can cross such a screen before the last mirror, though
+TEST(Pipeline_TraceBeam, ScreenAlongTheBeam) {
+    std::mt19937 rng(7);
+    std::uniform_real_distribution<double> unit(0, 1);
+    for (int run = 0; run < 300; ++run) {
+        auto b    = beamlineOf({pointSource(1)});
+        auto last = b.objects.back().name;
+        for (int i = 0; i <= run % 4; ++i)
+            last = add(b, flatMirror(), traceBeam(b)[last].after(500 + 3000 * unit(rng), 2 * PI * unit(rng), 0.01 + 0.05 * unit(rng)));
+        const auto alongIt = add(b, screen(), traceBeam(b)[last].after(1000 + 2000 * unit(rng)));
+
+        ASSERT_EQ(traceBeam(b).hits.back().name, last);
+        ASSERT_EQ(trace(b, DeviceType::CpuSerial)[alongIt].size(), 0);
+    }
+}
+
 /// a quaternion turns against the axes of the beam: without a turn an element lies along it
 TEST(Pipeline_TraceBeam, TurnedByAQuaternion) {
     auto b = beamlineOf({divergentSource()});

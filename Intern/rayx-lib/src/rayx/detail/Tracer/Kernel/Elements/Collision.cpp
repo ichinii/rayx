@@ -219,8 +219,10 @@ OptCollisionPoint getToroidCollision(const glm::dvec3& __restrict rayPosition, c
 
 ALPAKA_FN_ACC
 OptCollisionPoint getPlaneCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection) {
-    // a ray parallel to the plane never crosses it, and one that runs in it has no single hit point
-    if (rayDirection.y == 0) return std::nullopt;
+    // A ray parallel to the plane never crosses it, and one that runs in it has no single hit point. Within round-off: below this slope, it
+    // leaves the plane by less than SAME_PLACE over 1 km, and where it crosses is chance
+    constexpr double PARALLEL = 1e-12;
+    if (glm::abs(rayDirection.y) < PARALLEL) return std::nullopt;
 
     // the `time` that it takes for the ray to hit the plane (if we understand the rays direction as its velocity).
     // velocity = distance/time <-> time = distance/velocity from school physics.
