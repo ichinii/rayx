@@ -83,7 +83,7 @@ Both are poses along the axes of the object itself: `position.y` of an element m
     ```
 
 The rays of a [`Tracer`](tracing.md) see both. `trace_beam` follows the plan, so what you place behind a misaligned mirror stands where it was
-planned. `BeamParams(actual=True)` follows the objects where they really are.
+planned. `trace_beam(beamline, actual=True)` follows the objects where they really are.
 
 ## From local to global { #local-to-global }
 

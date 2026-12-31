@@ -199,8 +199,8 @@ are several. To follow another order or energy:
 
     ```python
     # preview, not released yet
-    zero = trace_beam(beamline, rayx.BeamParams(choose={"grating": 0}))
-    soft = trace_beam(beamline, rayx.BeamParams(energy=200.0))
+    zero = trace_beam(beamline, choose={"grating": 0})
+    soft = trace_beam(beamline, energy=200.0)
     ```
 
 === "C++"
@@ -221,7 +221,7 @@ are several. To follow another order or energy:
     ```python
     # preview, not released yet
     m2 = trace_beam(beamline)["m2"]
-    beamline["m2"].pose = m2.pose_with(rayx.BeamChange(grazing=np.radians(1)))
+    beamline["m2"].pose = m2.pose_with(grazing=np.radians(1))
 
     m2 = trace_beam(beamline)["m2"]
     beamline["detector"].pose = m2.after(5000, BeamDirection.Up, np.pi / 2)
@@ -244,7 +244,7 @@ An object in between is added with the name of the one before it, so that the or
     ```python
     # preview, not released yet
     pose = trace_beam(beamline)["m1"].after(1000, BeamDirection.Up, np.pi / 2)
-    beamline.add("monitor", detector, pose, rayx.AddParams(after="m1"))
+    beamline.add("monitor", detector, pose, after="m1")
     ```
 
 === "C++"
