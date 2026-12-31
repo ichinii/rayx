@@ -561,8 +561,8 @@ TEST_P(Pipeline_NonSequential, MaxEventsBelowOneThrows) {
 }
 
 /**
- *  A batch has room for maxEvents events of each of its rays. A number of slots beyond 2^30 is rejected instead of overflowing,
- *  however it comes about; with a smaller batch the same trace runs.
+ *  A batch whose rays could have more than 2^30 events together, each of them maxEvents, is rejected instead of overflowing, however
+ *  it comes about; with a smaller batch the same trace runs.
  */
 TEST_P(Pipeline_NonSequential, TooManyEventSlotsThrow) {
     const auto beamline = beamlineOf({lineSource(1000), detector(screenAt({0, 0, 100}))});

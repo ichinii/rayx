@@ -92,6 +92,9 @@ namespace rayx::detail::kernel {
 /// what a sequential bounce writes. The other attributes are the same for the whole row, or for all rows
 constexpr RayAttrMask SEQUENTIAL_STATE_ATTRS = RayAttrMask::Position | RayAttrMask::Direction | RayAttrMask::ElectricField |
                                                RayAttrMask::OpticalPathLength | RayAttrMask::Order | RayAttrMask::EventType | RayAttrMask::RngCtr;
+static_assert((SEQUENTIAL_STATE_ATTRS | RayAttrMask::PathId | RayAttrMask::PathEventId | RayAttrMask::ObjectId | RayAttrMask::SourceId |
+               RayAttrMask::Energy) == RayAttrMask::All,
+              "a new ray attribute belongs into SEQUENTIAL_STATE_ATTRS: without it, a row has no buffer for the attribute");
 
 /// what the state of a non-sequential trace holds. All rays of a batch are from the same source, so that is left out
 constexpr RayAttrMask STATE_ATTRS = RayAttrMask::All & ~RayAttrMask::SourceId;

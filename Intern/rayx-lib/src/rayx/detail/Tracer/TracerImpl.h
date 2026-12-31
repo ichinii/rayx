@@ -81,8 +81,7 @@ class TracerImpl : public ITracerImpl {
             reserveEvents(core, batchIn, batchIndex, numRaysTotal, numEventsTotal, events);
 
             RAYX_VERB << "batch " << (batchIndex + 1) << "/" << batches.size() << ": ray " << batchIn.startIndexSource << " to "
-                      << (batchIn.startIndexSource + batchIn.numRays - 1) << " of source object " << batchIn.sourceObjectId << ", room for "
-                      << batchIn.eventsCapacity << " event(s)";
+                      << (batchIn.startIndexSource + batchIn.numRays - 1) << " of source object " << batchIn.sourceObjectId;
 
             // generate rays from source
             const auto rays = rayGenerator->generate(core, batchIn, numRaysTotal);

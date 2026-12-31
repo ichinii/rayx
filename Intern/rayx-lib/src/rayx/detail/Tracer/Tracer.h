@@ -47,8 +47,7 @@ struct TraceParams {
     std::optional<std::vector<std::string>> recordedObjects;
     RayAttrMask attrRecordMask;  ///< the attributes to record; exactly these columns of the result are filled
     /// rays per batch, a memory knob only: the events are bit identical for any batch size, their order is not (see Rays).
-    /// >= 1; nullopt chooses one. A batch reserves memory for every event its rays could record, the number of rays times
-    /// the most events per path, which must be at most 2^30
+    /// >= 1; nullopt chooses one. The number of rays of a batch times the most events per path must be at most 2^30
     std::optional<int> maxBatchSize;
 };
 
