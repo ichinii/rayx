@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://hz-b.github.io/rayx/latest/development/extending/">
       
       
-        <link rel="prev" href="../pipeline/">
+        <link rel="prev" href="../wavefront/">
       
       
         <link rel="next" href="../building/">
@@ -1750,6 +1750,8 @@
       
         
       
+        
+      
     
     
     
@@ -1869,6 +1871,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2759,16 +2789,21 @@ an undefined reference.</p>
 </li>
 <li><strong><code>Tracer/model_ir_to_core.h</code></strong>: nothing, unless the struct holds a <code>std::vector</code>. Then it needs a struct of its
    own in <code>model_core.h</code> and a <code>toCore</code> overload above the one for <code>Behavior</code>, as <code>MirrorBehavior</code> has.</li>
+<li><strong><code>Tracer/Kernel/Elements/Collision.h</code></strong>: the number in the <code>static_assert</code> of <code>deflects</code>. Add the behavior there if rays go straight on, as
+   behind this filter.</li>
+<li><strong><code>Tracer/TraceBeam.cpp</code></strong>: how the ideal ray goes on, a lambda next to those of the other behaviors:
+   <code>[](const model_ir::GrayFilterBehavior&amp;) { return Leaving{}; }</code>.</li>
 <li>
-<p><strong><code>Tracer/Kernel/Elements/Behave.h</code>, <code>Behave.cpp</code></strong>: the physics, a branch in <code>behave</code>, and the number in its <code>static_assert</code>.</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">ALPAKA_FN_ACC</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kt">void</span><span class="w"> </span><span class="n">behaveGrayFilter</span><span class="p">(</span><span class="n">Ray</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">ray</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">GrayFilterBehavior</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">filter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="n">ray</span><span class="p">.</span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">rng</span><span class="p">.</span><span class="n">nextDouble</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">filter</span><span class="p">.</span><span class="n">transmission</span><span class="p">)</span><span class="w"> </span><span class="n">terminateRay</span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">event_type</span><span class="p">,</span><span class="w"> </span><span class="n">EventType</span><span class="o">::</span><span class="n">Absorbed</span><span class="p">);</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
+<p><strong><code>Tracer/Kernel/Elements/Behave.h</code></strong>: the physics, and a branch in both versions of <code>behave</code>: the template for one behavior, and the one for
+   the variant, with the number in its <code>static_assert</code>.</p>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">ALPAKA_FN_ACC</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">behaveGrayFilter</span><span class="p">(</span><span class="n">Ray</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">ray</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">GrayFilterBehavior</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">filter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">ray</span><span class="p">.</span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">rng</span><span class="p">.</span><span class="n">nextDouble</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">filter</span><span class="p">.</span><span class="n">transmission</span><span class="p">)</span><span class="w"> </span><span class="n">terminateRay</span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">event_type</span><span class="p">,</span><span class="w"> </span><span class="n">EventType</span><span class="o">::</span><span class="n">Absorbed</span><span class="p">);</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
 </span></code></pre></div>
 </li>
 </ol>
+<p>The <a href="../wavefront/">wavefront</a> then has a kernel of its own for the behavior.</p>
 <p>The ray arrives in the element's frame, already moved to the hit. A function that needs the normal takes <code>col</code> and reads <code>col.normal</code>: a unit
 vector on the side the ray comes from, slope error included. The function sets</p>
 <ul>
@@ -2802,17 +2837,26 @@ the next element and end, so trace non-sequentially.</p>
 <td><code>use of deleted function 'toCore(Ctx&amp;, const T&amp;)'</code></td>
 </tr>
 <tr>
-<td>the branch in <code>behave</code></td>
+<td><code>deflects</code></td>
+<td><code>static assertion failed: deflects knows every Behavior alternative</code></td>
+</tr>
+<tr>
+<td><code>TraceBeam.cpp</code></td>
+<td><code>no matching function for call to '__invoke(rayx::detail::overload&lt;...Scene::behind...</code></td>
+</tr>
+<tr>
+<td>a branch in <code>behave</code></td>
 <td><code>static assertion failed: behave handles every Behavior alternative</code></td>
 </tr>
 <tr>
-<td>the branch, but you raised the number</td>
-<td><strong>nothing.</strong> The kernel prints <code>invalid behavior type!</code> for each ray</td>
+<td>the branch for the variant, but you raised the number</td>
+<td><strong>nothing.</strong> The <code>Pipeline_Wavefront</code> tests print <code>invalid behavior type!</code> for each ray</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Tests.</strong> Add an element with it to <code>mixedBeamline</code> in <code>tests/invariant/RayState.cpp</code>. This checks directions, fields, energies and
-intensities. Extend the list <code>names</code> there. Add a case to <code>Pipeline_NonSequentialEquivalence</code>. Compare with a closed form in <code>tests/analytic/</code>: here, that the passed
+intensities. Extend the list <code>names</code> there. Add a case to <code>Pipeline_NonSequentialEquivalence</code>, and the behavior to
+<code>Pipeline_Wavefront.EveryBehavior</code>. Compare with a closed form in <code>tests/analytic/</code>: here, that the passed
 fraction equals <code>transmission</code> within <code>K_SIGMA</code> standard errors.</p>
 <p><strong>Also</strong>: a page and a row in the table of <a href="../../elements/#behaviors">Elements</a>, the changelog, and <code>translateElement</code> in <code>Io/Rml/RmlElements.cpp</code> if
 RAY-UI has such an element.</p>
@@ -2852,13 +2896,13 @@ from these lists.</p>
 <li><strong>The models</strong>, as for a behavior: the struct in <code>model_api.h</code> and <code>model_ir.h</code>, <code>toIr</code> with both numbers in the <code>static_assert</code>, a <code>using</code>
    in <code>model_core.h</code>.</li>
 <li>
-<p><strong><code>Tracer/Kernel/Elements/Collision.h</code>, <code>Collision.cpp</code></strong>: a function that finds the hit, a branch in
-   <code>findCollisionInElementCoordsWithoutSlopeError</code>, and the number in its <code>static_assert</code>.</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">ALPAKA_FN_ACC</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">OptCollisionPoint</span><span class="w"> </span><span class="n">getSagittalParabolaCollision</span><span class="p">(</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayPosition</span><span class="p">,</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayDirection</span><span class="p">,</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">SagittalParabolaCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">curvature</span><span class="p">);</span>
+<p><strong><code>Tracer/Kernel/Elements/Collision.h</code></strong>: an overload of <code>getCollision</code> that finds the hit, and a branch in the <code>findCollision</code> for the
+   variant, with the number in its <code>static_assert</code>. The <a href="../wavefront/">wavefront</a> then has a kernel of its own for the curvature.</p>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">ALPAKA_FN_ACC</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">OptCollisionPoint</span><span class="w"> </span><span class="n">getCollision</span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayPosition</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rayDirection</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">SagittalParabolaCurvature</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">curvature</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">Area</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span></code></pre></div>
 </li>
 </ol>
@@ -2876,7 +2920,7 @@ from these lists.</p>
 </tr>
 <tr>
 <td>returns the hit and the unit normal, of either sign</td>
-<td>turns the normal against the ray, adds the slope error</td>
+<td>takes +y for the front, turns the normal against the ray, adds the slope error</td>
 </tr>
 <tr>
 <td>returns <code>std::nullopt</code> for a miss and for a hit behind the ray</td>
@@ -2890,7 +2934,8 @@ from these lists.</p>
 </table>
 <p>An iteration needs a limit on its steps. Return <code>std::nullopt</code> when it is reached.</p>
 <p><strong>Tests.</strong> <code>Invariant_Mirror</code>: the hits lie on the surface, and the rays reflect about its normal. <code>Analytic_Curvatures</code>: the focus is where
-theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. Document it in <a href="../../elements/curvatures/">Curvatures</a>.</p>
+theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. <code>Pipeline_Wavefront.EveryCurvature</code>: add it. Document it in
+<a href="../../elements/curvatures/">Curvatures</a>.</p>
 <h2 id="an-area">An area<a class="headerlink" href="#an-area" title="Permanent link">&para;</a></h2>
 <p>The example is a ring between two circles.</p>
 <ol>
@@ -2898,7 +2943,7 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 <li><strong><code>Model/model_api_to_ir.cpp</code></strong>: a <code>toIr</code> overload above the one for <code>Area</code>, and the number in its <code>static_assert</code>.</li>
 <li><strong><code>Tracer/model_core.h</code></strong>: only a <code>using</code> for the struct. <code>Area</code> itself is the one of <code>model_ir</code>.</li>
 <li>
-<p><strong><code>Tracer/Kernel/Elements/AreaFns.cpp</code></strong>: branches in <code>inArea</code> and <code>keyAreaPoints</code>, and the number in the <code>static_assert</code> at the top.</p>
+<p><strong><code>Tracer/Kernel/Elements/AreaFns.h</code></strong>: branches in <code>inArea</code> and <code>areaBoundingBox</code>, and the number in the <code>static_assert</code> at the top.</p>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">ring</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">get_if</span><span class="o">&lt;</span><span class="n">model_core</span><span class="o">::</span><span class="n">RingArea</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">area</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">4.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">z</span><span class="p">);</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ring</span><span class="o">-&gt;</span><span class="n">innerDiameter</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ring</span><span class="o">-&gt;</span><span class="n">innerDiameter</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">ring</span><span class="o">-&gt;</span><span class="n">outerDiameter</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ring</span><span class="o">-&gt;</span><span class="n">outerDiameter</span><span class="p">;</span>
@@ -2906,7 +2951,7 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 </span></code></pre></div>
 </li>
 </ol>
-<p>The <code>static_assert</code> in <code>AreaFns.cpp</code> fails until you have looked at it. It cannot tell whether you extended both functions.</p>
+<p>The <code>static_assert</code> in <code>AreaFns.h</code> fails until you have looked at it. It cannot tell whether you extended both functions.</p>
 <p>To allow the area as a <a href="../../elements/slits-and-detectors/#slits">slit</a>'s opening, add it to <code>DiffractiveArea</code> as well. Then
 <code>behaveSlit</code> needs a law of diffraction for it.</p>
 <p><strong>Tests.</strong> <code>Invariant_Area</code> in <code>tests/invariant/Geometry.cpp</code> checks that hits lie inside, and that rays outside miss. Document it in
@@ -2920,9 +2965,9 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 <li><strong><code>Tracer/model_core.h</code></strong>: a struct with only what a ray needs, without <code>globalTransform</code> and <code>numRays</code>. Add it to <code>Source</code>.</li>
 <li><strong><code>Tracer/model_ir_to_core.h</code></strong>: a <code>toCore</code> overload. Compute here what is the same for all rays.</li>
 <li>
-<p><strong><code>Tracer/Kernel/Sources/ParallelSource.h</code>, <code>.cpp</code></strong>: <code>genRay</code>, which makes one ray in the source's frame.</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">ALPAKA_FN_ACC</span><span class="w"> </span><span class="n">Ray</span><span class="w"> </span><span class="n">genRay</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rayPathIndex</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">objectId</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">ParallelSource</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">source</span><span class="p">,</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">                         </span><span class="n">Rng</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rng</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<p><strong><code>Tracer/Kernel/Sources/ParallelSource.h</code></strong>: <code>genRay</code>, which makes one ray in the source's frame.</p>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">ALPAKA_FN_ACC</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">Ray</span><span class="w"> </span><span class="n">genRay</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rayPathIndex</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">objectId</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">ParallelSource</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">source</span><span class="p">,</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">                                </span><span class="n">Rng</span><span class="o">&amp;</span><span class="w"> </span><span class="k">__restrict</span><span class="w"> </span><span class="n">rng</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">rng</span><span class="p">.</span><span class="n">nextDouble</span><span class="p">(</span><span class="mf">-0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">source</span><span class="p">.</span><span class="n">width</span><span class="p">;</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">y</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">rng</span><span class="p">.</span><span class="n">nextDouble</span><span class="p">(</span><span class="mf">-0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">source</span><span class="p">.</span><span class="n">height</span><span class="p">;</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameFromAngles</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span><span class="w">  </span><span class="c1">// phi, psi. The ray's axes as columns, frame[2] is its direction</span>
@@ -2933,7 +2978,7 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 </span></code></pre></div>
 </li>
 <li>
-<p><strong><code>Tracer/Kernel/Sources/Source.cpp</code></strong>: a branch in <code>genRay</code>, and the number in its <code>static_assert</code>.</p>
+<p><strong><code>Tracer/Kernel/Sources/Source.h</code></strong>: a branch in <code>genRay</code>, and the number in its <code>static_assert</code>.</p>
 </li>
 </ol>
 <p>The compiler reports the same mistakes as for a behavior: a missing <code>toIr</code> or <code>toCore</code> calls a deleted function, a missing branch
@@ -2952,17 +2997,19 @@ RAY-UI's counterpart belongs in <code>translateSource</code> in <code>Io/Rml/Rml
 <li>
 <p><strong><code>Tracer/Kernel/Ray.h</code></strong>: a member at the end of <code>Ray</code>, and its line in <code>mapRayAttr</code>.</p>
 </li>
-<li><strong><code>Tracer/Kernel/Sources/*.cpp</code></strong>: the value at the emission, at the end of each <code>return Ray{...}</code>.</li>
+<li><strong><code>Tracer/Kernel/Sources/*.h</code></strong>: the value at the emission, at the end of each <code>return Ray{...}</code>.</li>
 <li>
-<p><strong><code>Tracer/Kernel/Elements/Trace.cpp</code></strong>: set it in both <code>traceSequential</code> and <code>traceNonSequential</code>, or in the <code>behave*</code> functions if it
+<p><strong><code>Tracer/Kernel/Elements/Bounce.h</code></strong>: add it to <code>SEQUENTIAL_STATE_ATTRS</code>, and set it in <code>applyHit</code>, or in the <code>behave*</code> functions if it
    depends on the behavior.</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">ray</span><span class="p">.</span><span class="n">grazing_angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">asin</span><span class="p">(</span><span class="n">glm</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">glm</span><span class="o">::</span><span class="n">dot</span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">direction</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="o">-&gt;</span><span class="n">normal</span><span class="p">)));</span><span class="w">  </span><span class="c1">// before behave turns the ray</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">ray</span><span class="p">.</span><span class="n">grazing_angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">asin</span><span class="p">(</span><span class="n">glm</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">glm</span><span class="o">::</span><span class="n">dot</span><span class="p">(</span><span class="n">ray</span><span class="p">.</span><span class="n">direction</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="n">normal</span><span class="p">)));</span><span class="w">  </span><span class="c1">// before behave turns the ray</span>
 </span></code></pre></div>
-<p>In <code>traceNonSequential</code>, the normal is <code>col-&gt;point.normal</code>.</p>
+<p>If the new value needs the one before, load it in <code>shadeElement</code>: a sequential kernel reads only the attributes it uses.</p>
 </li>
 <li>
-<p><strong><code>Io/CsvWriter.cpp</code>, <code>Io/H5Writer.cpp</code></strong>: only for a type that no attribute has yet.</p>
+<p><strong><code>Tracer/Kernel/Elements/Trace.h</code></strong>: the same in <code>traceSequential</code> and <code>traceNonSequential</code>, the
+   <a href="../wavefront/#megakernel">megakernel</a> that the tests compare with. The normal there is <code>col-&gt;point.normal</code>.</p>
 </li>
+<li><strong><code>Io/CsvWriter.cpp</code>, <code>Io/H5Writer.cpp</code></strong>: only for a type that no attribute has yet.</li>
 </ol>
 <table>
 <thead>
@@ -2981,8 +3028,12 @@ RAY-UI's counterpart belongs in <code>translateSource</code> in <code>Io/Rml/Rml
 <td>warning: <code>missing initializer for member 'Ray::grazing_angle'</code>, the value is then 0</td>
 </tr>
 <tr>
-<td>one of the two trace functions</td>
-<td><strong>nothing.</strong> The attribute keeps the value from the emission</td>
+<td><code>SEQUENTIAL_STATE_ATTRS</code></td>
+<td><code>static assertion failed: a new ray attribute belongs into SEQUENTIAL_STATE_ATTRS</code></td>
+</tr>
+<tr>
+<td>setting it</td>
+<td><strong>nothing.</strong> The attribute keeps the value from the emission. If only the megakernel lacks it, the <code>Pipeline_Wavefront</code> tests fail</td>
 </tr>
 </tbody>
 </table>
@@ -3032,7 +3083,7 @@ values in <code>tests/invariant/</code>.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../pipeline/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The tracing pipeline">
+          <a href="../wavefront/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The wavefront">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3042,7 +3093,7 @@ values in <code>tests/invariant/</code>.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                The tracing pipeline
+                The wavefront
               </div>
             </div>
           </a>

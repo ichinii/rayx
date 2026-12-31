@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 272" width="480" height="272" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>ten numbered rays from a point source, between two facing mirrors, then a slit and a detector</title>
+<path d="M62.0 132.0L381.0 114.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M381.0 114.0L436.0 110.9" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L162.0 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M162.0 194.0L381.0 58.2" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L110.9 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M110.9 194.0L208.7 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M208.7 70.0L306.4 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M306.4 194.0L381.0 99.4" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L245.3 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M245.3 194.0L381.0 148.1" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M381.0 148.1L436.0 129.5" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L117.0 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M117.0 70.0L227.0 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L135.3 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M135.3 194.0L282.0 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M282.0 70.0L381.0 153.7" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M381.0 153.7L436.0 200.2" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L199.5 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M199.5 70.0L381.0 151.8" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M381.0 151.8L436.0 176.6" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L123.1 194.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M123.1 194.0L245.3 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M245.3 70.0L381.0 207.6" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L282.0 70.0" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M282.0 70.0L381.0 97.9" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M381.0 97.9L436.0 113.4" stroke="#5c636e" stroke-width="1" fill="none"/>
+<path d="M62.0 132.0L135.3 70.0" stroke="#1f2328" stroke-width="2.6" fill="none"/>
+<path d="M135.3 70.0L282.0 194.0" stroke="#1f2328" stroke-width="2.6" fill="none"/>
+<path d="M282.0 194.0L381.0 110.3" stroke="#1f2328" stroke-width="2.6" fill="none"/>
+<path d="M381.0 110.3L436.0 63.8" stroke="#1f2328" stroke-width="2.6" fill="none"/>
+<path d="M106.0 194.0L326.0 194.0" stroke="#257de0" stroke-width="4" fill="none"/>
+<text x="308.4" y="230.0" fill="#257de0" text-anchor="middle" font-size="15" font-weight="600">M1</text>
+<path d="M106.0 70.0L326.0 70.0" stroke="#257de0" stroke-width="4" fill="none"/>
+<text x="308.4" y="44.0" fill="#257de0" text-anchor="middle" font-size="15" font-weight="600">M2</text>
+<path d="M381.0 225.0L381.0 169.2" stroke="#f47230" stroke-width="4" fill="none"/>
+<path d="M381.0 94.8L381.0 39.0" stroke="#f47230" stroke-width="4" fill="none"/>
+<path d="M436.0 218.8L436.0 45.2" stroke="#00b894" stroke-width="4" fill="none"/>
+<text x="385.0" y="29.0" fill="#f47230" text-anchor="end" font-size="15" font-weight="600">slit</text>
+<text x="412.0" y="29.0" fill="#00b894" text-anchor="start" font-size="15" font-weight="600">detector</text>
+<circle cx="381.0" cy="114.0" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="110.9" r="4" fill="#00b894"/>
+<circle cx="162.0" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="58.2" r="4" fill="#f47230"/>
+<circle cx="135.3" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="282.0" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="110.3" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="63.8" r="4" fill="#00b894"/>
+<circle cx="110.9" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="208.7" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="306.4" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="99.4" r="4" fill="#f47230"/>
+<circle cx="245.3" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="148.1" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="129.5" r="4" fill="#00b894"/>
+<circle cx="117.0" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="227.0" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="135.3" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="282.0" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="153.7" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="200.2" r="4" fill="#00b894"/>
+<circle cx="199.5" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="151.8" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="176.6" r="4" fill="#00b894"/>
+<circle cx="123.1" cy="194.0" r="4" fill="#257de0"/>
+<circle cx="245.3" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="207.6" r="4" fill="#f47230"/>
+<circle cx="282.0" cy="70.0" r="4" fill="#257de0"/>
+<circle cx="381.0" cy="97.9" r="4" fill="#f47230"/>
+<circle cx="436.0" cy="113.4" r="4" fill="#00b894"/>
+<text x="367.0" y="108.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">0</text>
+<text x="162.0" y="213.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">1</text>
+<text x="110.9" y="213.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">3</text>
+<text x="245.3" y="213.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">4</text>
+<text x="135.3" y="213.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">6</text>
+<text x="123.1" y="213.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">8</text>
+<text x="135.3" y="61.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">2</text>
+<text x="117.0" y="61.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">5</text>
+<text x="199.5" y="61.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">7</text>
+<text x="282.0" y="61.0" fill="#1f2328" text-anchor="middle" font-size="14" font-weight="600">9</text>
+<circle cx="62.0" cy="132.0" r="6" fill="#1f2328"/>
+<text x="52.0" y="137.0" fill="#1f2328" text-anchor="end" font-size="15" font-weight="600">source</text>
+<text x="14.0" y="262.0" fill="#5c636e" text-anchor="start" font-size="13">numbered at their first hit; ray 2 is highlighted</text>
+</svg>

@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2562,6 +2592,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#define-x_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        define X
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#define-x_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        define X
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2653,6 +2705,14 @@
 </tr>
 <tr>
 <td style="text-align: right;">define</td>
+<td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>if constexpr (containsAnyOf(Mask, RayAttrMask::pascal)) mapRayAttr&amp;lt;RayAttr::pascal&amp;gt;(ray) = rays.camel[i];</code><br></td>
+</tr>
+<tr>
+<td style="text-align: right;">define</td>
+<td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>if constexpr (containsAnyOf(Mask, RayAttrMask::pascal)) rays.camel[i] = mapRayAttr&amp;lt;RayAttr::pascal&amp;gt;(ray);</code><br></td>
+</tr>
+<tr>
+<td style="text-align: right;">define</td>
 <td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>if (containsAnyOf(attrRecordMask, RayAttrMask::pascal)) rays.camel[i] = mapRayAttr&amp;lt;RayAttr::pascal&amp;gt;(ray);</code><br></td>
 </tr>
 </tbody>
@@ -2690,7 +2750,31 @@
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="n">doc</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">attrRecordMask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">camel</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapRayAttr</span><span class="o">&lt;</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">pascal</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ray</span><span class="p">);</span><span class="err">`</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">Mask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">mapRayAttr</span><span class="o">&lt;</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">pascal</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ray</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">camel</span><span class="p">[</span><span class="n">i</span><span class="p">];</span><span class="err">`</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="define-x_3">define X<a class="headerlink" href="#define-x_3" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">#define X (</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="n">snake</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="n">upper_snake</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">camel</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="n">doc</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">Mask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">camel</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapRayAttr</span><span class="o">&lt;</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">pascal</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ray</span><span class="p">);</span><span class="err">`</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="define-x_4">define X<a class="headerlink" href="#define-x_4" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="cp">#define X (</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="n">snake</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="n">upper_snake</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="n">camel</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="n">doc</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">attrRecordMask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">camel</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapRayAttr</span><span class="o">&lt;</span><span class="n">RayAttr</span><span class="o">::</span><span class="n">pascal</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ray</span><span class="p">);</span><span class="err">`</span>
 </span></code></pre></div>
 <hr>
 

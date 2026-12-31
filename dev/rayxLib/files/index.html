@@ -1741,6 +1741,8 @@
       
         
       
+        
+      
     
     
     
@@ -1857,6 +1859,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2597,8 +2627,9 @@
 <li><strong>dir</strong> <a href="../dir_e28382fdd200c14ee2593b88ce9158ed/"><strong>Elements</strong></a>     <ul>
 <li><strong>file</strong> <a href="../ApplySlopeError_8h/"><strong>ApplySlopeError.h</strong></a> <em>Perturbing a surface normal by its slope error.</em>     </li>
 <li><strong>file</strong> <a href="../Approx_8h/"><strong>Approx.h</strong></a> <em>Fast approximations of elementary functions.</em>     </li>
-<li><strong>file</strong> <a href="../AreaFns_8h/"><strong>AreaFns.h</strong></a> <em>Predicates and key points of an element's area.</em>     </li>
+<li><strong>file</strong> <a href="../AreaFns_8h/"><strong>AreaFns.h</strong></a> <em>Predicates and bounding box of an element's area.</em>     </li>
 <li><strong>file</strong> <a href="../Behave_8h/"><strong>Behave.h</strong></a> <em>What happens to a ray at the element it hit, one function per behavior.</em>     </li>
+<li><strong>file</strong> <a href="../Bounce_8h/"><strong>Bounce.h</strong></a> <em>The two halves of a bounce as wavefront kernels run them: finding a ray's hit, and what the hit does to the ray.</em>     </li>
 <li><strong>file</strong> <a href="../Collision_8h/"><strong>Collision.h</strong></a> <em>Finding where a ray meets an element's surface.</em>     </li>
 <li><strong>file</strong> <a href="../Crystal_8h/"><strong>Crystal.h</strong></a> <em>Dynamical X-ray diffraction at a crystal, after Batterman &amp; Cole (1964).</em>     </li>
 <li><strong>file</strong> <a href="../Cubic_8h/"><strong>Cubic.h</strong></a> <em>Rotation into the frame of a cubic surface.</em>     </li>
@@ -2634,7 +2665,12 @@
 <li><strong>file</strong> <a href="../BatchTracer_8h/"><strong>BatchTracer.h</strong></a> <em>Stage 2 of the pipeline: tracing the rays of one batch through the elements and recording their events.</em>     </li>
 <li><strong>file</strong> <a href="../Device_8h/"><strong>Device.h</strong></a> <em>The device plumbing every stage of the pipeline shares: the queue, reusable buffers and launching a kernel.</em>     </li>
 <li><strong>file</strong> <a href="../EventCompactor_8h/"><strong>EventCompactor.h</strong></a> <em>Stage 3 of the pipeline: moving the events of one batch to the front of a buffer, so they can be copied out in one piece.</em>     </li>
+<li><strong>file</strong> <a href="../ExclusiveScan_8h/"><strong>ExclusiveScan.h</strong></a> <em>An exclusive prefix sum on the device, without atomics.</em>     </li>
+<li><strong>file</strong> <a href="../HitGrouper_8h/"><strong>HitGrouper.h</strong></a> <em>Deciding where the event of each hit goes: grouped by element, without gaps.</em>     </li>
+<li><strong>file</strong> <a href="../NonSequentialWavefrontTracer_8h/"><strong>NonSequentialWavefrontTracer.h</strong></a> <em>Non-sequential tracing as a wavefront: bounce by bounce, all rays of a batch at once.</em>     </li>
 <li><strong>file</strong> <a href="../RayGenerator_8h/"><strong>RayGenerator.h</strong></a> <em>Stage 1 of the pipeline: generating the rays of one batch from its source.</em>     </li>
+<li><strong>file</strong> <a href="../RowCollector_8h/"><strong>RowCollector.h</strong></a> <em>Copying one row of events, the events all rays of a batch have at one object, from the device to the result.</em>     </li>
+<li><strong>file</strong> <a href="../SequentialWavefrontTracer_8h/"><strong>SequentialWavefrontTracer.h</strong></a> <em>Sequential tracing as a wavefront: element by element, all rays of a batch at once.</em>     </li>
 </ul>
 </li>
 <li><strong>file</strong> <a href="../TraceBeam_8h/"><strong>TraceBeam.h</strong></a> <em>Following one ideal ray through a beamline, to see where the beam runs and to place elements on it.</em>     </li>

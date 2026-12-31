@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2506,6 +2536,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#macros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Macros
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#macro-definition-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Macro Definition Documentation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Macro Definition Documentation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#define-rayx_detail_assert_object_id_in_bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        define RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2545,7 +2614,15 @@
 <p><em>Tracing one ray through the beamline.</em> </p>
 <ul>
 <li><code>#include &lt;alpaka/core/Common.hpp&gt;</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/ElectricField.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Elements/ApplySlopeError.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Elements/Behave.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Elements/Collision.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Kernel/Elements/InvocationState.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/EventType.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/RecordEvent.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Throw.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Utils.h"</code></li>
 </ul>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>
 <table>
@@ -2570,6 +2647,30 @@
 </tr>
 </tbody>
 </table>
+<h2 id="macros">Macros<a class="headerlink" href="#macros" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Type</th>
+<th style="text-align: left;">Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">define</td>
+<td style="text-align: left;"><a href="./#define-rayx_detail_assert_object_id_in_bounds"><strong>RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS</strong></a> (object_id, numObjects) <code>/* multi line expression */</code><br></td>
+</tr>
+</tbody>
+</table>
+<h2 id="macro-definition-documentation">Macro Definition Documentation<a class="headerlink" href="#macro-definition-documentation" title="Permanent link">&para;</a></h2>
+<h3 id="define-rayx_detail_assert_object_id_in_bounds">define RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS<a class="headerlink" href="#define-rayx_detail_assert_object_id_in_bounds" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#define RAYX_DETAIL_ASSERT_OBJECT_ID_IN_BOUNDS (</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="n">object_id</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">numObjects</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="cm">/* multi line expression */</span><span class="err">`</span>
+</span></code></pre></div>
+<hr>
+
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Tracer/Kernel/Elements/Trace.h</code></p>
 

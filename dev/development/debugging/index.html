@@ -1748,6 +1748,8 @@
       
         
       
+        
+      
     
     
     
@@ -1867,6 +1869,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2699,8 +2729,8 @@
 <p><strong>Look at the events.</strong> Follow one <code>pathId</code> through its events. Where does its position, direction or field go wrong? Remember that they
    are in the <a href="../../guide/poses/#local-to-global">frame of the element</a>.</p>
 </li>
-<li><strong>Trace on <code>DeviceType::CpuSerial</code>.</strong> It runs the same kernel as the GPU, one ray after the other, and any debugger can step
-   through it.</li>
+<li><strong>Trace on <code>DeviceType::CpuSerial</code>.</strong> It runs the same kernels as the GPU, one ray after the other, and any debugger can step
+   through them.</li>
 </ol>
 <h2 id="stop-at-one-ray">Stop at one ray<a class="headerlink" href="#stop-at-one-ray" title="Permanent link">&para;</a></h2>
 <p>With a Debug build of RAYX and <code>CpuSerial</code>, stop at the ray whose <code>pathId</code> is wrong:</p>
@@ -2710,15 +2740,46 @@
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>run
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>print<span class="w"> </span>ray.position
 </span></code></pre></div>
-<p>Good places to stop: <code>traceSequential</code> and <code>traceNonSequential</code> (there the ray index is <code>gid</code>), <code>behave</code>, and <code>genRay</code> for a source.</p>
+<p>In sequential tracing, the kernels do not load the <code>path_id</code>, and this breakpoint never stops. Stop by the ray's slot instead, its number within the
+<a href="../pipeline/#batches">batch</a>, and from there go on to <code>behaveMirror</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span><span class="k">break</span><span class="w"> </span>rayx::detail::kernel::shadeElement<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nv">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">42</span>
+</span></code></pre></div>
+<p>Good places to stop, in <code>rayx::detail::kernel</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sequential</th>
+<th>Non-sequential</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>finding the hit</td>
+<td><code>intersectElement</code></td>
+<td><code>intersectNearest</code></td>
+</tr>
+<tr>
+<td>what it does to the ray</td>
+<td><code>shadeElement</code></td>
+<td><code>shadeInto</code></td>
+</tr>
+<tr>
+<td>the ray in question</td>
+<td><code>i</code>, the same slot at every element</td>
+<td><code>i</code>, or <code>src</code> and <code>dst</code>: a <a href="../wavefront/#one-bounce">new slot</a> after every hit</td>
+</tr>
+</tbody>
+</table>
+<p>The rays leave their source in <code>genRay</code>.</p>
 <p>For one test: <code>gdb --args build/bin/debug/rayx-lib-tests --gtest_filter=Analytic_Foil*</code>. In VS Code, use the same two values in a
 <a href="https://code.visualstudio.com/docs/cpp/launch-json-reference">launch configuration</a>:</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">"program"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${workspaceFolder}/build/bin/debug/rayx-lib-tests"</span><span class="p">,</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"--gtest_filter=Analytic_Foil*"</span><span class="p">]</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">"program"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${workspaceFolder}/build/bin/debug/rayx-lib-tests"</span><span class="p">,</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"--gtest_filter=Analytic_Foil*"</span><span class="p">]</span>
 </span></code></pre></div>
 <h2 id="checks-inside-a-kernel">Checks inside a kernel<a class="headerlink" href="#checks-inside-a-kernel" title="Permanent link">&para;</a></h2>
 <p>A kernel can neither throw nor log. <code>Kernel/Throw.h</code> has macros that print instead. They take a <code>printf</code> format:</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">RAYX_DETAIL_KERNEL_DEBUG_ASSERT</span><span class="p">(</span><span class="n">min</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">max</span><span class="p">,</span><span class="w"> </span><span class="s">"min %f must not exceed max %f"</span><span class="p">,</span><span class="w"> </span><span class="n">min</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">);</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">RAYX_DETAIL_KERNEL_DEBUG_ASSERT</span><span class="p">(</span><span class="n">min</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">max</span><span class="p">,</span><span class="w"> </span><span class="s">"min %f must not exceed max %f"</span><span class="p">,</span><span class="w"> </span><span class="n">min</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="p">);</span>
 </span></code></pre></div>
 <table>
 <thead>

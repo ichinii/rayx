@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2530,10 +2560,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#variable-behaviorranges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable behaviorRanges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#variable-coatings" class="md-nav__link">
     <span class="md-ellipsis">
       
         variable coatings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-curvatureranges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable curvatureRanges
       
     </span>
   </a>
@@ -2567,6 +2619,39 @@
     <span class="md-ellipsis">
       
         variable distributionWeights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-elementgroups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable elementGroups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-elementsbycurvature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable elementsByCurvature
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-groupobjectids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable groupObjectIds
       
     </span>
   </a>
@@ -2673,10 +2758,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#variable-objectelements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable objectElements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#variable-objectrecordmask" class="md-nav__link">
     <span class="md-ellipsis">
       
         variable objectRecordMask
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variable-objectrecordmaskhost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable objectRecordMaskHost
       
     </span>
   </a>
@@ -2761,6 +2868,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#variable-surfaceelementinfos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variable surfaceElementInfos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#variable-surfaceelementobjectids" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2837,8 +2955,16 @@
 <td style="text-align: left;"><a href="#variable-attrrecordmask"><strong>attrRecordMask</strong></a>  <br></td>
 </tr>
 <tr>
+<td style="text-align: right;">std::vector&lt; <a href="../structrayx_1_1detail_1_1model__core_1_1ElementRange/"><strong>ElementRange</strong></a> &gt;</td>
+<td style="text-align: left;"><a href="#variable-behaviorranges"><strong>behaviorRanges</strong></a>  <br></td>
+</tr>
+<tr>
 <td style="text-align: right;">std::vector&lt; Buf&lt; Acc, CoatingLayer &gt; &gt;</td>
 <td style="text-align: left;"><a href="#variable-coatings"><strong>coatings</strong></a>  <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">std::vector&lt; <a href="../structrayx_1_1detail_1_1model__core_1_1ElementRange/"><strong>ElementRange</strong></a> &gt;</td>
+<td style="text-align: left;"><a href="#variable-curvatureranges"><strong>curvatureRanges</strong></a>  <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::vector&lt; Buf&lt; Acc, double &gt; &gt;</td>
@@ -2851,6 +2977,18 @@
 <tr>
 <td style="text-align: right;">std::vector&lt; Buf&lt; Acc, double &gt; &gt;</td>
 <td style="text-align: left;"><a href="#variable-distributionweights"><strong>distributionWeights</strong></a>  <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">Buf&lt; Acc, int &gt;</td>
+<td style="text-align: left;"><a href="#variable-elementgroups"><strong>elementGroups</strong></a>  <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">Buf&lt; Acc, int &gt;</td>
+<td style="text-align: left;"><a href="#variable-elementsbycurvature"><strong>elementsByCurvature</strong></a>  <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">std::vector&lt; int &gt;</td>
+<td style="text-align: left;"><a href="#variable-groupobjectids"><strong>groupObjectIds</strong></a>  <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">Buf&lt; Acc, double &gt;</td>
@@ -2889,8 +3027,16 @@
 <td style="text-align: left;"><a href="#variable-numsurfaceelements"><strong>numSurfaceElements</strong></a>  <br></td>
 </tr>
 <tr>
+<td style="text-align: right;">Buf&lt; Acc, int &gt;</td>
+<td style="text-align: left;"><a href="#variable-objectelements"><strong>objectElements</strong></a>  <br></td>
+</tr>
+<tr>
 <td style="text-align: right;">Buf&lt; Acc, bool &gt;</td>
 <td style="text-align: left;"><a href="#variable-objectrecordmask"><strong>objectRecordMask</strong></a>  <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">std::vector&lt; bool &gt;</td>
+<td style="text-align: left;"><a href="#variable-objectrecordmaskhost"><strong>objectRecordMaskHost</strong></a>  <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">uint64_t</td>
@@ -2921,6 +3067,10 @@
 <td style="text-align: left;"><a href="#variable-surfaceelementgeometries"><strong>surfaceElementGeometries</strong></a>  <br></td>
 </tr>
 <tr>
+<td style="text-align: right;">std::vector&lt; <a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementInfo/"><strong>SurfaceElementInfo</strong></a> &gt;</td>
+<td style="text-align: left;"><a href="#variable-surfaceelementinfos"><strong>surfaceElementInfos</strong></a>  <br></td>
+</tr>
+<tr>
 <td style="text-align: right;">Buf&lt; Acc, int &gt;</td>
 <td style="text-align: left;"><a href="#variable-surfaceelementobjectids"><strong>surfaceElementObjectIds</strong></a>  <br></td>
 </tr>
@@ -2936,118 +3086,158 @@
 </span></code></pre></div>
 <hr>
 
+<h3 id="variable-behaviorranges">variable behaviorRanges<a class="headerlink" href="#variable-behaviorranges" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">ElementRange</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">behaviorRanges</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
 <h3 id="variable-coatings">variable coatings<a class="headerlink" href="#variable-coatings" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">CoatingLayer</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">coatings</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">CoatingLayer</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">coatings</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-curvatureranges">variable curvatureRanges<a class="headerlink" href="#variable-curvatureranges" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">ElementRange</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">curvatureRanges</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-distributionprefixweights">variable distributionPrefixWeights<a class="headerlink" href="#variable-distributionprefixweights" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionPrefixWeights</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionPrefixWeights</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-distributionvalues">variable distributionValues<a class="headerlink" href="#variable-distributionvalues" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionValues</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionValues</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-distributionweights">variable distributionWeights<a class="headerlink" href="#variable-distributionweights" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionWeights</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">distributionWeights</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-elementgroups">variable elementGroups<a class="headerlink" href="#variable-elementgroups" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">elementGroups</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-elementsbycurvature">variable elementsByCurvature<a class="headerlink" href="#variable-elementsbycurvature" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">elementsByCurvature</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-groupobjectids">variable groupObjectIds<a class="headerlink" href="#variable-groupobjectids" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">groupObjectIds</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-materialenergies">variable materialEnergies<a class="headerlink" href="#variable-materialenergies" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialEnergies</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialEnergies</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-materialoffsets">variable materialOffsets<a class="headerlink" href="#variable-materialoffsets" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialOffsets</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialOffsets</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-materialrefractiveindices">variable materialRefractiveIndices<a class="headerlink" href="#variable-materialrefractiveindices" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">complex</span><span class="o">::</span><span class="n">Complex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialRefractiveIndices</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">complex</span><span class="o">::</span><span class="n">Complex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materialRefractiveIndices</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-materials">variable materials<a class="headerlink" href="#variable-materials" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">MaterialTable</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materials</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">MaterialTable</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">materials</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-maxbatchsize">variable maxBatchSize<a class="headerlink" href="#variable-maxbatchsize" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">maxBatchSize</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">maxBatchSize</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-maxevents">variable maxEvents<a class="headerlink" href="#variable-maxevents" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">maxEvents</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">maxEvents</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-numobjects">variable numObjects<a class="headerlink" href="#variable-numobjects" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numObjects</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numObjects</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-numsources">variable numSources<a class="headerlink" href="#variable-numsources" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numSources</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numSources</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-numsurfaceelements">variable numSurfaceElements<a class="headerlink" href="#variable-numsurfaceelements" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numSurfaceElements</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">numSurfaceElements</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-objectelements">variable objectElements<a class="headerlink" href="#variable-objectelements" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">objectElements</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-objectrecordmask">variable objectRecordMask<a class="headerlink" href="#variable-objectrecordmask" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">objectRecordMask</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">objectRecordMask</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-objectrecordmaskhost">variable objectRecordMaskHost<a class="headerlink" href="#variable-objectrecordmaskhost" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">objectRecordMaskHost</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-seed">variable seed<a class="headerlink" href="#variable-seed" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kt">uint64_t</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">seed</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kt">uint64_t</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">seed</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-sequential">variable sequential<a class="headerlink" href="#variable-sequential" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sequential</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sequential</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-sourcenumrays">variable sourceNumRays<a class="headerlink" href="#variable-sourcenumrays" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sourceNumRays</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sourceNumRays</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-sourceobjectids">variable sourceObjectIds<a class="headerlink" href="#variable-sourceobjectids" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sourceObjectIds</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sourceObjectIds</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-sources">variable sources<a class="headerlink" href="#variable-sources" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Source</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sources</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Source</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">sources</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-surfaceelementbehaviors">variable surfaceElementBehaviors<a class="headerlink" href="#variable-surfaceelementbehaviors" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Behavior</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementBehaviors</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Behavior</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementBehaviors</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-surfaceelementgeometries">variable surfaceElementGeometries<a class="headerlink" href="#variable-surfaceelementgeometries" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">SurfaceElementGeometry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementGeometries</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">SurfaceElementGeometry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementGeometries</span><span class="p">;</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="variable-surfaceelementinfos">variable surfaceElementInfos<a class="headerlink" href="#variable-surfaceelementinfos" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">SurfaceElementInfo</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementInfos</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-surfaceelementobjectids">variable surfaceElementObjectIds<a class="headerlink" href="#variable-surfaceelementobjectids" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementObjectIds</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">surfaceElementObjectIds</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="variable-transforms">variable transforms<a class="headerlink" href="#variable-transforms" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Transform</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">transforms</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">Buf</span><span class="o">&lt;</span><span class="n">Acc</span><span class="p">,</span><span class="w"> </span><span class="n">Transform</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="w"> </span><span class="n">Acc</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">transforms</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 

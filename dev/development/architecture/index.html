@@ -1750,6 +1750,8 @@
       
         
       
+        
+      
     
     
     
@@ -1971,6 +1973,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2727,7 +2757,7 @@ everywhere. Details are in the header comments.</p>
   P &lt;--&gt; K
   P --&gt;|events| R</code></pre>
 <p><code>Tracer::trace</code> runs this from top to bottom, once per call. <a href="../model-layers/">The three models</a> explains the first half,
-<a href="../pipeline/">the tracing pipeline</a> the second.</p>
+<a href="../pipeline/">the tracing pipeline</a> and <a href="../wavefront/">the wavefront</a> the second.</p>
 <h2 id="codemap">Codemap<a class="headerlink" href="#codemap" title="Permanent link">&para;</a></h2>
 <p>Below <code>Intern/rayx-lib/src/rayx/detail/</code>:</p>
 <table>
@@ -2764,7 +2794,7 @@ everywhere. Details are in the header comments.</p>
 </tr>
 <tr>
 <td><code>Tracer/Pipeline/</code></td>
-<td>batches, device buffers, launching kernels</td>
+<td>batches, device buffers, launching kernels, copying the events. <a href="../wavefront/#where-things-are">File by file</a></td>
 </tr>
 <tr>
 <td><code>Tracer/Kernel/</code></td>
@@ -2785,20 +2815,20 @@ dependencies, <code>Scripts/</code> the release script and what this documentati
 </thead>
 <tbody>
 <tr>
-<td>the way of a ray</td>
-<td><code>Elements/Trace.cpp</code></td>
+<td>the way of a ray from hit to hit</td>
+<td><code>Elements/Bounce.h</code></td>
 </tr>
 <tr>
 <td>where a ray meets a surface</td>
-<td><code>findCollisionInElementCoords</code> in <code>Elements/Collision.cpp</code></td>
+<td><code>findCollision</code> in <code>Elements/Collision.h</code></td>
 </tr>
 <tr>
 <td>what an element does to a ray that hits it</td>
-<td><code>behave</code> in <code>Elements/Behave.cpp</code></td>
+<td><code>behave</code> in <code>Elements/Behave.h</code></td>
 </tr>
 <tr>
 <td>how a source makes a ray</td>
-<td><code>genRay</code> in <code>Sources/Source.cpp</code></td>
+<td><code>genRay</code> in <code>Sources/Source.h</code></td>
 </tr>
 </tbody>
 </table>
@@ -2834,6 +2864,10 @@ dependencies, <code>Scripts/</code> the release script and what this documentati
 <tr>
 <td>The batch size changes no event, only their <a href="../pipeline/#events">order</a></td>
 <td>design of the <a href="../pipeline/#random-numbers">random numbers</a>, <code>Pipeline_Batching</code> tests</td>
+</tr>
+<tr>
+<td>The <a href="../wavefront/">wavefront</a> records the same events as a kernel that follows each ray to its end</td>
+<td><code>Pipeline_Wavefront</code> tests</td>
 </tr>
 <tr>
 <td>The same seed on the same device gives the same bits</td>

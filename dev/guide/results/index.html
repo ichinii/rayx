@@ -1898,6 +1898,8 @@
       
         
       
+        
+      
     
     
     
@@ -2014,6 +2016,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2909,8 +2939,9 @@ event.</p>
 </div>
 <p>If you need the events of a few objects only, <a href="../tracing/#what-is-recorded">record only those</a>: it saves memory and time.</p>
 <h3 id="order-of-the-rows">Order of the rows<a class="headerlink" href="#order-of-the-rows" title="Permanent link">&para;</a></h3>
-<p>Rows are not grouped by ray. Within a <a href="../tracing/#batches">batch</a>, all first events come first, then all second events, and
-so on; one batch follows the other. Select rows by the columns, never by their position.</p>
+<p>Rows are not grouped by ray. Within a <a href="../tracing/#batches">batch</a>, all emissions come first, then the first hits of all rays, then the
+second, and so on. Among these, the hits on one element stand together. One batch follows the other. This order can change with any version, so
+select rows by the columns, never by their position.</p>
 <h2 id="event-types">Event types<a class="headerlink" href="#event-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

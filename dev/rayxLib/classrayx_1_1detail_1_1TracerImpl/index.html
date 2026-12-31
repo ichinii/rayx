@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2679,7 +2709,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: right;">typedef alpaka::TagToAcc&lt; AccTag, alpaka::DimInt&lt; 1 &gt;, int32_t &gt;</td>
+<td style="text-align: right;">typedef TagToTraceAcc&lt; AccTag &gt;</td>
 <td style="text-align: left;"><a href="#typedef-acc"><strong>Acc</strong></a>  <br></td>
 </tr>
 <tr>
@@ -2691,7 +2721,7 @@
 <td style="text-align: left;"><a href="#typedef-devhost"><strong>DevHost</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">typedef TraceQueue&lt; Acc &gt;</td>
+<td style="text-align: right;">typedef <a href="../namespacerayx_1_1detail/#typedef-tracequeue"><strong>TraceQueue</strong></a>&lt; Acc &gt;</td>
 <td style="text-align: left;"><a href="#typedef-queue"><strong>Queue</strong></a>  <br></td>
 </tr>
 </tbody>
@@ -2707,7 +2737,7 @@
 <tbody>
 <tr>
 <td style="text-align: right;"></td>
-<td style="text-align: left;"><a href="#function-tracerimpl"><strong>TracerImpl</strong></a> (int deviceIndex) <br></td>
+<td style="text-align: left;"><a href="#function-tracerimpl"><strong>TracerImpl</strong></a> (int deviceIndex, <a href="../namespacerayx_1_1detail/#enum-tracealgorithm"><strong>TraceAlgorithm</strong></a> algorithm=TraceAlgorithm::Wavefront) <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">virtual <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a></td>
@@ -2737,7 +2767,7 @@
 </table>
 <h2 id="public-types-documentation">Public Types Documentation<a class="headerlink" href="#public-types-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="typedef-acc">typedef Acc<a class="headerlink" href="#typedef-acc" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">TracerImpl</span><span class="o">&lt;</span><span class="w"> </span><span class="n">AccTag</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">Acc</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">alpaka</span><span class="o">::</span><span class="n">TagToAcc</span><span class="o">&lt;</span><span class="n">AccTag</span><span class="p">,</span><span class="w"> </span><span class="n">alpaka</span><span class="o">::</span><span class="n">DimInt</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">using</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">TracerImpl</span><span class="o">&lt;</span><span class="w"> </span><span class="n">AccTag</span><span class="w"> </span><span class="o">&gt;::</span><span class="n">Acc</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">TagToTraceAcc</span><span class="o">&lt;</span><span class="n">AccTag</span><span class="o">&gt;</span><span class="p">;</span>
 </span></code></pre></div>
 <hr>
 
@@ -2757,9 +2787,10 @@
 <hr>
 <h2 id="public-functions-documentation">Public Functions Documentation<a class="headerlink" href="#public-functions-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="function-tracerimpl">function TracerImpl<a class="headerlink" href="#function-tracerimpl" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">TracerImpl</span><span class="o">::</span><span class="n">TracerImpl</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">deviceIndex</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">inline</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">TracerImpl</span><span class="o">::</span><span class="n">TracerImpl</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">deviceIndex</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="n">TraceAlgorithm</span><span class="w"> </span><span class="n">algorithm</span><span class="o">=</span><span class="n">TraceAlgorithm</span><span class="o">::</span><span class="n">Wavefront</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 

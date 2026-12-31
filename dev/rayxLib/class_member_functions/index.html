@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2507,17 +2537,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#b" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        b
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#c" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2588,17 +2607,6 @@
     <span class="md-ellipsis">
       
         i
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#k" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        k
       
     </span>
   </a>
@@ -2767,16 +2775,15 @@
 <li><strong>across</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>append</strong> (<a href="../classrayx_1_1Error/"><strong>rayx::Error</strong></a>)</li>
 <li><strong>attrMask</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>)</li>
+<li><strong>appendColumn</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
 <li><strong>add</strong> (<a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a>)</li>
-</ul>
-<h2 id="b">b<a class="headerlink" href="#b" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>BatchTracer</strong> (<a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>)</li>
 </ul>
 <h2 id="c">c<a class="headerlink" href="#c" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>compiledDeviceTypes</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>compact</strong> (<a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a>)</li>
+<li><strong>collect</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
+<li><strong>copyToHost</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
 <li><strong>collectEvents</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 </ul>
 <h2 id="d">d<a class="headerlink" href="#d" title="Permanent link">&para;</a></h2>
@@ -2793,12 +2800,14 @@
 <h2 id="e">e<a class="headerlink" href="#e" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Error</strong> (<a href="../classrayx_1_1Error/"><strong>rayx::Error</strong></a>)</li>
-<li><strong>EventCompactor</strong> (<a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a>)</li>
+<li><strong>ExclusiveScan</strong> (<a href="../classrayx_1_1detail_1_1ExclusiveScan/"><strong>rayx::detail::ExclusiveScan</strong></a>)</li>
 </ul>
 <h2 id="f">f<a class="headerlink" href="#f" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>focus</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>fetchMask</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
+<li><strong>findEvents</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
+<li><strong>finish</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
 <li><strong>fail</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>failObject</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>find</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2813,6 +2822,7 @@
 <ul>
 <li><strong>horizontal</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>hitsOn</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
+<li><strong>HitGrouper</strong> (<a href="../classrayx_1_1detail_1_1HitGrouper/"><strong>rayx::detail::HitGrouper</strong></a>)</li>
 <li><strong>hasMaterial</strong> (<a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a>)</li>
 <li><strong>has</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 </ul>
@@ -2823,10 +2833,6 @@
 <li><strong>ignore</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>integer</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>isCoherent</strong> (<a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a>, <a href="../structrayx_1_1model__api_1_1ProductSource/"><strong>rayx::model_api::ProductSource</strong></a>)</li>
-</ul>
-<h2 id="k">k<a class="headerlink" href="#k" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>kernelConstState</strong> (<a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>)</li>
 </ul>
 <h2 id="l">l<a class="headerlink" href="#l" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2853,7 +2859,7 @@
 <ul>
 <li><strong>operator[]</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>, <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a>)</li>
 <li><strong>operator==</strong> (<a href="../structrayx_1_1ChemicalMaterial/"><strong>rayx::ChemicalMaterial</strong></a>, <a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>rayx::ConstantRefractiveIndex</strong></a>)</li>
-<li><strong>operator()</strong> (<a href="../structrayx_1_1detail_1_1GenerateRaysKernel/"><strong>rayx::detail::GenerateRaysKernel</strong></a>, <a href="../structrayx_1_1detail_1_1ScatterCompactKernel/"><strong>rayx::detail::ScatterCompactKernel</strong></a>, <a href="../structrayx_1_1detail_1_1TraceNonSequentialKernel/"><strong>rayx::detail::TraceNonSequentialKernel</strong></a>, <a href="../structrayx_1_1detail_1_1TraceSequentialKernel/"><strong>rayx::detail::TraceSequentialKernel</strong></a>)</li>
+<li><strong>operator()</strong> (<a href="../structrayx_1_1detail_1_1CountHitsKernel/"><strong>rayx::detail::CountHitsKernel</strong></a>, <a href="../structrayx_1_1detail_1_1EnterSourceSlotsKernel/"><strong>rayx::detail::EnterSourceSlotsKernel</strong></a>, <a href="../structrayx_1_1detail_1_1ForEachIndexKernel/"><strong>rayx::detail::ForEachIndexKernel</strong></a>, <a href="../structrayx_1_1detail_1_1GatherGroupStartsKernel/"><strong>rayx::detail::GatherGroupStartsKernel</strong></a>, <a href="../structrayx_1_1detail_1_1ScanBlocksKernel/"><strong>rayx::detail::ScanBlocksKernel</strong></a>, <a href="../structrayx_1_1detail_1_1SumBlocksKernel/"><strong>rayx::detail::SumBlocksKernel</strong></a>)</li>
 <li><strong>operator&lt;&lt;</strong> (<a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a>)</li>
 <li><strong>operator=</strong> (<a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a>, <a href="../structrayx_1_1detail_1_1Rng/"><strong>rayx::detail::Rng</strong></a>, <a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a>)</li>
 <li><strong>ObjectReader</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2870,8 +2876,10 @@
 <ul>
 <li><strong>round</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>reserve</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
-<li><strong>RayGenerator</strong> (<a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a>)</li>
 <li><strong>Rng</strong> (<a href="../structrayx_1_1detail_1_1Rng/"><strong>rayx::detail::Rng</strong></a>)</li>
+<li><strong>RowCollector</strong> (<a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a>)</li>
+<li><strong>RowEvents</strong> (<a href="../structrayx_1_1detail_1_1RowEvents/"><strong>rayx::detail::RowEvents</strong></a>)</li>
+<li><strong>reserveEvents</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 <li><strong>reportUnused</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>require</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>rmlFile</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2884,6 +2892,9 @@
 <li><strong>selectedDevice</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>selectedDeviceIndex</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>size</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>)</li>
+<li><strong>scan</strong> (<a href="../classrayx_1_1detail_1_1ExclusiveScan/"><strong>rayx::detail::ExclusiveScan</strong></a>)</li>
+<li><strong>scanLevel</strong> (<a href="../classrayx_1_1detail_1_1ExclusiveScan/"><strong>rayx::detail::ExclusiveScan</strong></a>)</li>
+<li><strong>start</strong> (<a href="../classrayx_1_1detail_1_1HitGrouper/"><strong>rayx::detail::HitGrouper</strong></a>)</li>
 <li><strong>ScatteringFactorDatabase</strong> (<a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a>)</li>
 <li><strong>skip</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>skipUnless</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2892,7 +2903,7 @@
 <ul>
 <li><strong>toward</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>Tracer</strong> (<a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a>)</li>
-<li><strong>trace</strong> (<a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a>, <a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>, <a href="../classrayx_1_1detail_1_1ITracerImpl/"><strong>rayx::detail::ITracerImpl</strong></a>, <a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
+<li><strong>trace</strong> (<a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a>, <a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>, <a href="../classrayx_1_1detail_1_1ITracerImpl/"><strong>rayx::detail::ITracerImpl</strong></a>, <a href="../classrayx_1_1detail_1_1NonSequentialWavefrontTracer/"><strong>rayx::detail::NonSequentialWavefrontTracer</strong></a>, <a href="../classrayx_1_1detail_1_1SequentialWavefrontTracer/"><strong>rayx::detail::SequentialWavefrontTracer</strong></a>, <a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 <li><strong>TracerImpl</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 <li><strong>text</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>type</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2912,12 +2923,19 @@
 <ul>
 <li><strong>what</strong> (<a href="../classrayx_1_1Error/"><strong>rayx::Error</strong></a>)</li>
 <li><strong>where</strong> (<a href="../classrayx_1_1InternalError/"><strong>rayx::InternalError</strong></a>)</li>
+<li><strong>waitForGroupStarts</strong> (<a href="../classrayx_1_1detail_1_1HitGrouper/"><strong>rayx::detail::HitGrouper</strong></a>)</li>
 </ul>
 <h2 id="_1">~<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>~BatchTracer</strong> (<a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>)</li>
 <li><strong>~Context</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
+<li><strong>~EventCompactor</strong> (<a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a>)</li>
 <li><strong>~ITracerImpl</strong> (<a href="../classrayx_1_1detail_1_1ITracerImpl/"><strong>rayx::detail::ITracerImpl</strong></a>)</li>
 <li><strong>~LogMsg</strong> (<a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a>)</li>
+<li><strong>~NonSequentialWavefrontTracer</strong> (<a href="../classrayx_1_1detail_1_1NonSequentialWavefrontTracer/"><strong>rayx::detail::NonSequentialWavefrontTracer</strong></a>)</li>
+<li><strong>~RayGenerator</strong> (<a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a>)</li>
+<li><strong>~SequentialWavefrontTracer</strong> (<a href="../classrayx_1_1detail_1_1SequentialWavefrontTracer/"><strong>rayx::detail::SequentialWavefrontTracer</strong></a>)</li>
+<li><strong>~WaitOnExit</strong> (<a href="../structrayx_1_1detail_1_1TracerImpl_1_1WaitOnExit/"><strong>rayx::detail::TracerImpl::WaitOnExit</strong></a>)</li>
 </ul>
 
 

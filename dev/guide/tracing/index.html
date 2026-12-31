@@ -1881,6 +1881,8 @@
       
         
       
+        
+      
     
     
     
@@ -1997,6 +1999,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -3088,8 +3118,8 @@ that is 720 MB for everything against 28 MB for the detector alone.</p>
 </div>
 <h2 id="batches">Batches<a class="headerlink" href="#batches" title="Permanent link">&para;</a></h2>
 <p>RAYX traces the rays in batches, by default 131072 at a time, so that the device's memory does not limit their number.
-If a GPU runs out of memory, lower <code>maxBatchSize</code> or, in non-sequential mode, <code>maxEvents</code>: a batch reserves room for that
-many events per ray. A batch with room for more than 2^30 events is an <code>InvalidInputError</code>. The batch size changes no event, only the <a href="../results/#order-of-the-rows">order of the rows</a>.</p>
+If a GPU runs out of memory, lower <code>maxBatchSize</code>. A batch whose rays could have more than 2^30 events, its size times <code>maxEvents</code>, is an
+<code>InvalidInputError</code>. The batch size changes no event, only the <a href="../results/#order-of-the-rows">order of the rows</a>.</p>
 <p>Reference: <a href="../../rayxLib/classrayx_1_1Tracer/"><code>Tracer</code></a>, <a href="../../rayxLib/structrayx_1_1TraceParams/"><code>TraceParams</code></a>,
 <a href="../../rayxLib/classrayx_1_1DeviceConfig/"><code>DeviceConfig</code></a></p>
 

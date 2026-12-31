@@ -18,7 +18,7 @@
         <link rel="prev" href="../model-layers/">
       
       
-        <link rel="next" href="../extending/">
+        <link rel="next" href="../wavefront/">
       
       
         
@@ -1750,6 +1750,8 @@
       
         
       
+        
+      
     
     
     
@@ -2012,6 +2014,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2774,24 +2804,30 @@
 <p>What happens between <code>Tracer::trace</code> and the returned <a href="../../guide/results/"><code>Rays</code></a>. The code is in <code>Tracer/TracerImpl.h</code>,
 <code>Tracer/Pipeline/</code> and <code>Tracer/Kernel/</code>.</p>
 <h2 id="batches">Batches<a class="headerlink" href="#batches" title="Permanent link">&para;</a></h2>
-<p>The rays of each source are cut into batches of at most <code>maxBatchSize</code> rays, 131072 by default. Every batch passes three stages:</p>
+<p>The rays of each source are cut into batches of at most <code>maxBatchSize</code> rays, 131072 by default. The rays of a batch are traced together, from
+one hit to the next:</p>
 <pre class="mermaid"><code>graph TD
-  B["createBatches&lt;br&gt;host"] --&gt; G["RayGenerator&lt;br&gt;kernel: one thread per ray"]
-  G --&gt;|rays| T["BatchTracer&lt;br&gt;kernel: one thread per ray"]
-  T --&gt;|events, with gaps| E["EventCompactor&lt;br&gt;kernel: one thread per slot"]
-  E --&gt;|events, dense| C["collectEvents&lt;br&gt;copy to Rays"]
-  C --&gt;|next batch| G</code></pre>
-<p>A stage owns the buffers it fills and keeps them for the next batch. It hands on a view, a struct of pointers. <code>Pipeline/Batch.h</code>
-declares what is passed between the stages.</p>
+  B["createBatches&lt;br&gt;host"] --&gt; G["RayGenerator&lt;br&gt;every ray leaves its source"]
+  G --&gt;|row 0| W["SequentialWavefrontTracer or&lt;br&gt;NonSequentialWavefrontTracer&lt;br&gt;every ray goes on to its next hit"]
+  W --&gt;|next row| W
+  W --&gt;|each row| C["RowCollector&lt;br&gt;copies its events to Rays"]
+  W --&gt;|"no ray left: next batch"| G</code></pre>
+<p>How the step in the middle is cut into kernels has a page of its own, <a href="../wavefront/">The wavefront</a>.</p>
+<p>A stage owns the buffers it fills and keeps them for the next batch. It hands on a view, a struct of pointers.</p>
 <h2 id="the-life-of-a-ray">The life of a ray<a class="headerlink" href="#the-life-of-a-ray" title="Permanent link">&para;</a></h2>
-<p><code>traceSequential</code> and <code>traceNonSequential</code> in <code>Kernel/Elements/Trace.cpp</code> differ only in how they find the next element:</p>
+<p>What a step does, seen from one ray:</p>
 <pre class="mermaid"><code>graph TD
-  A["store event 0, Emitted&lt;br&gt;source's frame"] --&gt; B[to the global frame]
-  B --&gt; F{"next hit?"}
+  A["event 0, Emitted&lt;br&gt;source's frame"] --&gt; B
+  subgraph search
+    B[to the global frame] --&gt; F{"next hit?"}
+  end
   F --&gt;|no| Z[ray ends]
-  F --&gt;|yes| M["move to the hit&lt;br&gt;element's frame&lt;br&gt;path length, phase"]
-  M --&gt; H["behave:&lt;br&gt;new direction and field"]
-  H --&gt; S[store event]
+  F --&gt;|yes| M
+  subgraph shade
+    M["move to the hit&lt;br&gt;element's frame&lt;br&gt;path length, phase"] --&gt; N["slope error:&lt;br&gt;tilt the normal"]
+    N --&gt; H["behave:&lt;br&gt;new direction and field"]
+  end
+  H --&gt; S[event]
   S --&gt; Q{absorbed,&lt;br&gt;beyond horizon,&lt;br&gt;too many events?}
   Q --&gt;|yes| Z
   Q --&gt;|no| B</code></pre>
@@ -2812,7 +2848,7 @@ declares what is passed between the stages.</p>
 <tr>
 <td>cost per hit</td>
 <td>one intersection</td>
-<td>one intersection per element</td>
+<td>one intersection per element. Curved ones that the ray passes above or below are skipped</td>
 </tr>
 <tr>
 <td>most events per ray</td>
@@ -2821,8 +2857,7 @@ declares what is passed between the stages.</p>
 </tr>
 </tbody>
 </table>
-<p><a href="../../elements/slope-errors/">Slope errors</a> tilt the normal after the hit is found and before <code>behave</code>. A miss is not recorded.
-Only non-sequential tracing can end with too many events, see <a href="../../guide/results/#event-types">Event types</a>.</p>
+<p>A miss is not recorded. Only non-sequential tracing can end with too many events, see <a href="../../guide/results/#event-types">Event types</a>.</p>
 <h2 id="precision">Precision<a class="headerlink" href="#precision" title="Permanent link">&para;</a></h2>
 <p>All numbers are <code>double</code>, the phase of the field included.</p>
 <table>
@@ -2847,17 +2882,13 @@ Only non-sequential tracing can end with too many events, see <a href="../../gui
 </tbody>
 </table>
 <p>Measured on a flat surface, a sphere and a toroid of 20 m radius, hit 1 m from the source: at most 6e-12 mm off the surface.</p>
-<p>A non-sequential ray starts each search 1e-6 mm ahead of its position (<code>COLLISION_EPSILON</code>), so as not to hit the same surface again.
-It therefore also passes through any other surface closer than that. Sequential tracing has no such gap.</p>
+<p>Two elements can be at the same place, such as a detector on a mirror. Round-off would then decide whether the second one is before or behind the
+ray. So each search starts 1e-6 mm behind the ray (<code>SAME_PLACE</code>), and as much ahead only for the element the ray is leaving. What holds
+for elements this close to each other, and what does not, is written at <code>findNearestCollision</code> in
+<a href="../../rayxLib/Collision_8h/"><code>Collision.h</code></a>.</p>
 <h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
-<p>The kernel cannot append to a list, as all rays run at once. So every ray gets a slot for each event it could record, and a flag per
-slot. <code>EventCompactor</code> turns the flags into positions with a prefix sum, computed on the host, and moves the events together.</p>
-<p><img alt="event slots with gaps become a dense list" src="../../res/development/pipeline-events-light.svg#only-light" />
-<img alt="event slots with gaps become a dense list" src="../../res/development/pipeline-events-dark.svg#only-dark" /></p>
-<p>The k-th events of all rays lie side by side, so that neighbouring GPU threads write to neighbouring addresses. Rows are padded to a
-multiple of 32 slots to start on a cache line.</p>
-<p>The rows of the result are therefore <a href="../../guide/results/#order-of-the-rows">ordered by batch, then by event</a>. The events themselves do
-not depend on the batches.</p>
+<p>The events come to the host <a href="../wavefront/#one-bounce">row by row</a>: the k-th hits of all rays of a batch, grouped by element. The result is
+these rows, one after the other, so its order depends on the batches. The events themselves do not.</p>
 <h2 id="random-numbers">Random numbers<a class="headerlink" href="#random-numbers" title="Permanent link">&para;</a></h2>
 <p><a href="../../rayxLib/structrayx_1_1detail_1_1Rng/"><code>Rng</code></a> is a 64 bit counter and nothing else. A draw computes a number from the counter
 with the function <a href="https://arxiv.org/abs/2004.06278">Squares</a> and adds one to it. There is no other state to share between threads.</p>
@@ -2883,43 +2914,57 @@ rays is part of the formula, so a trace with more rays does not continue a small
 <li>Integers and <code>nextDouble()</code> are the same on all <a href="#backends">backends</a>. Everything computed from them can differ in the last bits.</li>
 </ul>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
-<p>All 18 attributes of an event take 144 bytes. Bytes per batch, with S = rays in the batch × most events per ray, and each buffer rounded
-up to a power of two of elements:</p>
+<p>Bytes on the device per ray of a batch, each buffer rounded up to a power of two of elements:</p>
 <table>
 <thead>
 <tr>
 <th>Buffer</th>
-<th>Where</th>
-<th>Size</th>
+<th>Sequential</th>
+<th>Non-sequential</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>rays</td>
-<td>device</td>
-<td>144 × rays</td>
+<td>the emitted rays, which become <a href="../wavefront/#queues">state</a> A</td>
+<td>144</td>
+<td>144</td>
 </tr>
 <tr>
-<td>event slots, with gaps and dense</td>
-<td>device</td>
-<td>2 × recorded bytes × S</td>
+<td>state B</td>
+<td>120</td>
+<td>140</td>
 </tr>
 <tr>
-<td>flags and positions</td>
-<td>device and host</td>
-<td>5 × S each</td>
+<td>the hits, and which rays have one</td>
+<td>35</td>
+<td>61</td>
+</tr>
+<tr>
+<td>the <a href="../wavefront/#grouping">grouping</a></td>
+<td></td>
+<td>4 + elements / 16</td>
+</tr>
+<tr>
+<td><strong>together</strong></td>
+<td>299</td>
+<td>349 + elements / 16</td>
 </tr>
 </tbody>
 </table>
-<p>The result adds the recorded bytes per event, over all batches. Measured on the CPU, where host and device share the RAM: 131072 rays
-through 10 detectors, 1.44 million events, peak at 660 MB. Recording fewer
-<a href="../../guide/tracing/#what-is-recorded">attributes</a> helps most, a smaller <code>maxBatchSize</code> helps next.</p>
-<p>The slots are allocated for <code>maxEvents</code>, even if no ray gets that far. More than 2^30 of them are an <code>InvalidInputError</code>: a full batch of
-the default size reaches that with a <code>maxEvents</code> above 8192. Lower <code>maxBatchSize</code> along with it.</p>
+<p>That is about 40 to 50 MB for a batch of the default size, however many events its rays have. A smaller <code>maxBatchSize</code> lowers it.</p>
+<p>The result takes the recorded bytes per event on the host, at most 144. After the first batch, room for all others is reserved at once. Measured
+on the CPU, where host and device share the RAM: 131072 rays through 10 detectors, 1.44 million events of together 208 MB, peak at 240 MB. Recording
+<a href="../../guide/tracing/#what-is-recorded">less</a> helps most.</p>
+<p>A batch whose rays could have more than 2^30 events, its size times <code>maxEvents</code>, is an <code>InvalidInputError</code>. At the default size, that is a
+<code>maxEvents</code> above 8192. Only the <a href="../wavefront/#megakernel">megakernel</a> needs this limit.</p>
 <h2 id="backends">Backends<a class="headerlink" href="#backends" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/alpaka-group/alpaka">alpaka</a> compiles the same kernel for the serial CPU, OpenMP and CUDA. <code>Tracer/Backends.h</code> is the
-only list of them. A <code>Tracer</code> picks one, once, from its <a href="../../guide/tracing/#devices"><code>DeviceConfig</code></a>, and creates a <code>TracerImpl</code> for it.
-Queues are blocking: each step finishes before the next begins.</p>
+<p><a href="https://github.com/alpaka-group/alpaka">alpaka</a> compiles the same kernels for the serial CPU, OpenMP and CUDA. <code>Tracer/Backends.h</code> is the
+only list of them. A <code>Tracer</code> picks one, once, from its <a href="../../guide/tracing/#devices"><code>DeviceConfig</code></a>, and creates a <code>TracerImpl</code> for it.</p>
+<ul>
+<li><strong>Queues do not block</strong>, on any backend. The host only waits where it needs data, or reuses a buffer that is still read.</li>
+<li><strong>Threads:</strong> on a GPU one per ray. On a CPU, each takes up to 256 rays at a time and comes back for more, so that expensive rays do not hold up the
+  others.</li>
+</ul>
 <p>The backends give the same events up to round-off, with one exception. Slits, truncated normal distributions and the dipole source draw
 numbers until one is accepted. If a number lies within round-off of the limit, one backend accepts it and another does not. From then on,
 this ray draws other numbers. That is rare and correct: compare backends by many rays, not by each.</p>
@@ -2936,6 +2981,10 @@ this ray draws other numbers. That is rare and correct: compare backends by many
 <tr>
 <td>mark functions with <code>ALPAKA_FN_ACC</code></td>
 <td>without it they do not exist on the GPU</td>
+</tr>
+<tr>
+<td>define them in a header, <code>inline</code> or as a template</td>
+<td>a kernel cannot call into another <code>.cpp</code></td>
 </tr>
 <tr>
 <td>no exceptions, <code>std::vector</code>, <code>std::string</code></td>
@@ -3027,13 +3076,13 @@ this ray draws other numbers. That is rare and correct: compare backends by many
         
         
           
-          <a href="../extending/" class="md-footer__link md-footer__link--next" aria-label="Next: Extending RAYX">
+          <a href="../wavefront/" class="md-footer__link md-footer__link--next" aria-label="Next: The wavefront">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Extending RAYX
+                The wavefront
               </div>
             </div>
             <div class="md-footer__button md-icon">

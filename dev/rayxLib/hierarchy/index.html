@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2527,13 +2557,18 @@
 <li><strong>class</strong> <a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a> <em>traces the rays of one batch through the elements and records their events</em> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a> <em>moves the events of one batch to the front of a buffer, so they can be copied out in one piece</em> </li>
+<li><strong>class</strong> <a href="../classrayx_1_1detail_1_1ExclusiveScan/"><strong>rayx::detail::ExclusiveScan</strong></a> <em>scans buffers in place. Owns the buffers for the sums, which are reused</em> </li>
+<li><strong>class</strong> <a href="../classrayx_1_1detail_1_1HitGrouper/"><strong>rayx::detail::HitGrouper</strong></a> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1ITracerImpl/"><strong>rayx::detail::ITracerImpl</strong></a>     <ul>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a> <em>orchestrates the stages to trace a beamline and collect the events</em> </li>
 </ul>
 </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a> </li>
+<li><strong>class</strong> <a href="../classrayx_1_1detail_1_1NonSequentialWavefrontTracer/"><strong>rayx::detail::NonSequentialWavefrontTracer</strong></a> <em>traces the rays of one batch from element to element, and appends their events to the result</em> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a> <em>generates the rays of one batch from its source</em> </li>
+<li><strong>class</strong> <a href="../classrayx_1_1detail_1_1RowCollector/"><strong>rayx::detail::RowCollector</strong></a> <em>appends rows of events to a</em> <a href="../structrayx_1_1Rays/"><em><strong>rayx::Rays</strong></em></a> <em>, leaving out the slots without an event</em></li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a> </li>
+<li><strong>class</strong> <a href="../classrayx_1_1detail_1_1SequentialWavefrontTracer/"><strong>rayx::detail::SequentialWavefrontTracer</strong></a> <em>traces the rays of one batch through the elements in order, and appends their events to the result</em> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a> <em>Some of the</em> <a href="../structrayx_1_1BeamCoordinates/"><em><strong>BeamCoordinates</strong></em></a> <em>; the others stay as they are.</em></li>
 <li><strong>struct</strong> <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a> </li>
@@ -2552,33 +2587,45 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1CountHitsKernel/"><strong>rayx::detail::CountHitsKernel</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1DenseEvents/"><strong>rayx::detail::DenseEvents</strong></a> <em>the events of one batch, moved to the front of the buffer. only the first numEvents entries hold events</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1Device/"><strong>rayx::detail::Device</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1ElementScatteringFactors/"><strong>rayx::detail::ElementScatteringFactors</strong></a> <em>f1 and f2 of one element over energy, the raw content of an nff file.</em> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1GenerateRaysKernel/"><strong>rayx::detail::GenerateRaysKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1EnterSourceSlotsKernel/"><strong>rayx::detail::EnterSourceSlotsKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1EventRow/"><strong>rayx::detail::EventRow</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1ForEachIndexKernel/"><strong>rayx::detail::ForEachIndexKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1GatherGroupStartsKernel/"><strong>rayx::detail::GatherGroupStartsKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1HitsView/"><strong>rayx::detail::HitsView</strong></a> <em>where the rays hit, indexed by the slot of the ray: a CollisionWithElement in structure of arrays form</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1LastStateView/"><strong>rayx::detail::LastStateView</strong></a> <em>the state of a non-sequential trace before the current one. Nothing at the emission</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1MaterialRefractiveIndices/"><strong>rayx::detail::MaterialRefractiveIndices</strong></a> <em>n and k of one material over energy, sorted by energy ascending</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1NearestHitsView/"><strong>rayx::detail::NearestHitsView</strong></a> <em>the nearest hits of a non-sequential bounce, indexed by the slot of the ray</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1ProductDimensions/"><strong>rayx::detail::ProductDimensions</strong></a> <em>the dimensions of a product source, see</em> <a href="../structrayx_1_1model__api_1_1ProductSource/"><em><strong>model_api::ProductSource</strong></em></a> __</li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a> <em>one optional device buffer per ray attribute; only the recorded attributes are allocated</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1Rng/"><strong>rayx::detail::Rng</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1ScatterCompactKernel/"><strong>rayx::detail::ScatterCompactKernel</strong></a> <em>moves every flagged element of src to its dense position in dst, which is given by the prefix sum of the flags</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1RowEvents/"><strong>rayx::detail::RowEvents</strong></a> <em>order the queue that traces and the one that copies, for one buffer that holds a row</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1ScanBlocksKernel/"><strong>rayx::detail::ScanBlocksKernel</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SceneView/"><strong>rayx::detail::SceneView</strong></a> <em>the objects of a beamline as the kernels of a non-sequential bounce need them</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SequentialRowView/"><strong>rayx::detail::SequentialRowView</strong></a> <em>the events all rays of a batch have at one object of a sequential trace, each in the slot of its ray</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SequentialStep/"><strong>rayx::detail::SequentialStep</strong></a> <em>the element of a sequential bounce, and the objects the rays come from</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SlotRange/"><strong>rayx::detail::SlotRange</strong></a> <em>the slots [begin, end)</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SparseEvents/"><strong>rayx::detail::SparseEvents</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1SumBlocksKernel/"><strong>rayx::detail::SumBlocksKernel</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a> <em>stores all constant buffers</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceKernelMutableState/"><strong>rayx::detail::TraceKernelMutableState</strong></a> <em>stores all mutable buffers</em> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceNonSequentialKernel/"><strong>rayx::detail::TraceNonSequentialKernel</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TraceSequentialKernel/"><strong>rayx::detail::TraceSequentialKernel</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1as__tuple/"><strong>rayx::detail::as_tuple</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1as__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::as_tuple&lt; std::tuple&lt; Ts... &gt; &gt;</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1contains__type/"><strong>rayx::detail::contains_type</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionPoint/"><strong>rayx::detail::kernel::CollisionPoint</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1ComplexFresnelCoeffs/"><strong>rayx::detail::kernel::ComplexFresnelCoeffs</strong></a> </li>
-<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1FresnelCoeffs/"><strong>rayx::detail::kernel::FresnelCoeffs</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1LastHit/"><strong>rayx::detail::kernel::LastHit</strong></a> <em>how a ray got to where it is</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1PsiAndStokes/"><strong>rayx::detail::kernel::PsiAndStokes</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1StackAmplitudes/"><strong>rayx::detail::kernel::StackAmplitudes</strong></a> <em>the reflection and transmission amplitude of a stack, for a wave coming from above</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1Coating/"><strong>rayx::detail::model_core::Coating</strong></a> <em>points into one of Bufs::coatings</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a> <em>the parameters as the model gives them, plus what is derived from them on the host</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1ElementRange/"><strong>rayx::detail::model_core::ElementRange</strong></a> <em>consecutive entries of a list of surface elements that all hold the same variant alternative</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1FoilBehavior/"><strong>rayx::detail::model_core::FoilBehavior</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1LinSpaceDistribution/"><strong>rayx::detail::model_core::LinSpaceDistribution</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1MaterialTable/"><strong>rayx::detail::model_core::MaterialTable</strong></a> </li>
@@ -2588,6 +2635,7 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_core::SimpleUndulatorSource</strong></a> <em>the sizes are derived on the host, from the electron beam and the undulator's own radiation</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1SlitBehavior/"><strong>rayx::detail::model_core::SlitBehavior</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementGeometry/"><strong>rayx::detail::model_core::SurfaceElementGeometry</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementInfo/"><strong>rayx::detail::model_core::SurfaceElementInfo</strong></a> <em>what the host needs to know about a surface element to launch the right kernels for it</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1Transform/"><strong>rayx::detail::model_core::Transform</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1ValuesDistribution/"><strong>rayx::detail::model_core::ValuesDistribution</strong></a> </li>
@@ -2695,6 +2743,7 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1ValuesDistribution/"><strong>rayx::model_api::ValuesDistribution</strong></a> <em>the values in the order they are listed, one per sample</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1WeightedValuesDistribution/"><strong>rayx::model_api::WeightedValuesDistribution</strong></a> <em>draws from</em> <code>values</code> <em>, weighted by</em><code>weights</code> __</li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1WeightedValuesDistribution_1_1Weighted/"><strong>rayx::model_api::WeightedValuesDistribution::Weighted</strong></a> <em>the weights of the values, and how a value is drawn from them. Below,</em> <code>values</code> <em>is</em><code>WeightedValuesDistribution::values</code> __</li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1TracerImpl_1_1WaitOnExit/"><strong>rayx::detail::TracerImpl::WaitOnExit</strong></a> </li>
 <li><strong>class</strong> <strong>std::exception</strong>    <ul>
 <li><strong>class</strong> <a href="../classrayx_1_1Error/"><strong>rayx::Error</strong></a>     <ul>
 <li><strong>class</strong> <a href="../classrayx_1_1InternalError/"><strong>rayx::InternalError</strong></a> </li>

@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2545,8 +2575,15 @@
 <p><em>Generating rays from a source: sampling the distributions, and the point source.</em> </p>
 <ul>
 <li><code>#include &lt;alpaka/core/Common.hpp&gt;</code></li>
+<li><code>#include &lt;glm/glm.hpp&gt;</code></li>
+<li><code>#include &lt;utility&gt;</code></li>
+<li><code>#include &lt;variant&gt;</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/ElectricField.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/EventType.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Kernel/Ray.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Kernel/Rng.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Sources/Bits.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Kernel/Throw.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/model_core.h"</code></li>
 </ul>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>

@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2518,17 +2548,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#macros" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Macros
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#detailed-description" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2536,34 +2555,6 @@
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#macro-definition-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Macro Definition Documentation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Macro Definition Documentation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#define-x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        define X
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2606,9 +2597,7 @@
 <p><em>Stage 3 of the pipeline: moving the events of one batch to the front of a buffer, so they can be copied out in one piece.</em> <a href="#detailed-description">More...</a></p>
 <ul>
 <li><code>#include &lt;alpaka/alpaka.hpp&gt;</code></li>
-<li><code>#include &lt;numeric&gt;</code></li>
-<li><code>#include &lt;utility&gt;</code></li>
-<li><code>#include "rayx/detail/Io/Logging.h"</code></li>
+<li><code>#include &lt;memory&gt;</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/Batch.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/Device.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/model_core.h"</code></li>
@@ -2645,42 +2634,10 @@
 <td style="text-align: right;">class</td>
 <td style="text-align: left;"><a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>EventCompactor</strong></a> &lt;typename Acc&gt;<br><em>moves the events of one batch to the front of a buffer, so they can be copied out in one piece</em></td>
 </tr>
-<tr>
-<td style="text-align: right;">struct</td>
-<td style="text-align: left;"><a href="../structrayx_1_1detail_1_1ScatterCompactKernel/"><strong>ScatterCompactKernel</strong></a> <br><em>moves every flagged element of src to its dense position in dst, which is given by the prefix sum of the flags</em></td>
-</tr>
-</tbody>
-</table>
-<h2 id="macros">Macros<a class="headerlink" href="#macros" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: right;">Type</th>
-<th style="text-align: left;">Name</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">define</td>
-<td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) execKernel(compact.camel, events.events.camel);</code><br></td>
-</tr>
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
 <p>Owns its buffers like every stage, see <a href="../RayGenerator_8h/"><strong>RayGenerator.h</strong></a>. </p>
-<h2 id="macro-definition-documentation">Macro Definition Documentation<a class="headerlink" href="#macro-definition-documentation" title="Permanent link">&para;</a></h2>
-<h3 id="define-x">define X<a class="headerlink" href="#define-x" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#define X (</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="n">snake</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">upper_snake</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="n">camel</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">doc</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">core</span><span class="p">.</span><span class="n">attrRecordMask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">execKernel</span><span class="p">(</span><span class="n">compact</span><span class="p">.</span><span class="n">camel</span><span class="p">,</span><span class="w"> </span><span class="n">events</span><span class="p">.</span><span class="n">events</span><span class="p">.</span><span class="n">camel</span><span class="p">);</span><span class="err">`</span>
-</span></code></pre></div>
-<hr>
-
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/detail/Tracer/Pipeline/EventCompactor.h</code></p>
 

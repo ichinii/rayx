@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2562,6 +2592,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#define-x_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        define X
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2605,17 +2646,23 @@
 <p><a href="../TracerImpl_8h_source/">Go to the source code of this file</a></p>
 <p><em>The tracer for one backend: runs the pipeline in Tracer/Pipeline batch by batch and collects the events.</em> <a href="#detailed-description">More...</a></p>
 <ul>
+<li><code>#include &lt;algorithm&gt;</code></li>
 <li><code>#include &lt;alpaka/alpaka.hpp&gt;</code></li>
 <li><code>#include &lt;cstdint&gt;</code></li>
+<li><code>#include &lt;exception&gt;</code></li>
+<li><code>#include &lt;memory&gt;</code></li>
 <li><code>#include &lt;numeric&gt;</code></li>
 <li><code>#include &lt;vector&gt;</code></li>
 <li><code>#include "rayx/detail/Io/Logging.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Backends.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/ITracerImpl.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/Batch.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/BatchTracer.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/Device.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/EventCompactor.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Pipeline/NonSequentialWavefrontTracer.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Pipeline/RayGenerator.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/Pipeline/SequentialWavefrontTracer.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/model_ir_to_core.h"</code></li>
 </ul>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>
@@ -2663,12 +2710,16 @@
 <tbody>
 <tr>
 <td style="text-align: right;">define</td>
+<td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>if (containsAnyOf(core.attrRecordMask, RayAttrMask::pascal)) events.camel.reserve(static\_cast&amp;lt;size\_t&amp;gt;(numEventsGuessed));</code><br></td>
+</tr>
+<tr>
+<td style="text-align: right;">define</td>
 <td style="text-align: left;"><a href="./#define-x"><strong>X</strong></a> (snake, upper_snake, camel, pascal, type, doc) <code>/* multi line expression */</code><br></td>
 </tr>
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>Per batch: RayGenerator -&gt; BatchTracer -&gt; EventCompactor -&gt; collectEvents. The stages share the queue and nothing else; what one hands to the next is defined in <a href="../Batch_8h/"><strong>Pipeline/Batch.h</strong></a>. </p>
+<p>Per batch: RayGenerator -&gt; SequentialWavefrontTracer or NonSequentialWavefrontTracer, which collect the events themselves. With the megakernel: RayGenerator -&gt; BatchTracer -&gt; EventCompactor -&gt; collectEvents. The stages share the queues and nothing else; what one hands to the next is defined in <a href="../Batch_8h/"><strong>Pipeline/Batch.h</strong></a>. </p>
 <h2 id="macro-definition-documentation">Macro Definition Documentation<a class="headerlink" href="#macro-definition-documentation" title="Permanent link">&para;</a></h2>
 <h3 id="define-x">define X<a class="headerlink" href="#define-x" title="Permanent link">&para;</a></h3>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#define X (</span>
@@ -2678,7 +2729,19 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">doc</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="cm">/* multi line expression */</span><span class="err">`</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">containsAnyOf</span><span class="p">(</span><span class="n">core</span><span class="p">.</span><span class="n">attrRecordMask</span><span class="p">,</span><span class="w"> </span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">pascal</span><span class="p">))</span><span class="w"> </span><span class="n">events</span><span class="p">.</span><span class="n">camel</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">numEventsGuessed</span><span class="p">));</span><span class="err">`</span>
+</span></code></pre></div>
+<hr>
+
+<h3 id="define-x_1">define X<a class="headerlink" href="#define-x_1" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">#define X (</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="n">snake</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">upper_snake</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="n">camel</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="n">pascal</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="n">type</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="n">doc</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">)</span><span class="w"> </span><span class="err">`</span><span class="cm">/* multi line expression */</span><span class="err">`</span>
 </span></code></pre></div>
 <hr>
 

@@ -1737,6 +1737,8 @@
       
         
       
+        
+      
     
     
     
@@ -1853,6 +1855,34 @@
     
   
     The tracing pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/wavefront/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The wavefront
   
 
     
@@ -2616,10 +2646,13 @@
 <p><a href="../Device_8h_source/">Go to the source code of this file</a></p>
 <p><em>The device plumbing every stage of the pipeline shares: the queue, reusable buffers and launching a kernel.</em> </p>
 <ul>
+<li><code>#include &lt;algorithm&gt;</code></li>
 <li><code>#include &lt;alpaka/alpaka.hpp&gt;</code></li>
 <li><code>#include &lt;cstdint&gt;</code></li>
 <li><code>#include &lt;glm/glm.hpp&gt;</code></li>
 <li><code>#include &lt;optional&gt;</code></li>
+<li><code>#include &lt;thread&gt;</code></li>
+<li><code>#include &lt;type_traits&gt;</code></li>
 <li><code>#include &lt;utility&gt;</code></li>
 <li><code>#include "rayx/detail/Rays.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Kernel/RaysView.h"</code></li>
@@ -2652,6 +2685,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td style="text-align: right;">struct</td>
+<td style="text-align: left;"><a href="../structrayx_1_1detail_1_1ForEachIndexKernel/"><strong>ForEachIndexKernel</strong></a> <br></td>
+</tr>
 <tr>
 <td style="text-align: right;">struct</td>
 <td style="text-align: left;"><a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>RaysBuf</strong></a> &lt;typename Acc&gt;<br><em>one optional device buffer per ray attribute; only the recorded attributes are allocated</em></td>
