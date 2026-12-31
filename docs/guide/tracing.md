@@ -129,7 +129,8 @@ Each ray goes on to the nearest element ahead of it, any number of times, until 
 stray light, multiple reflections, several sources, or a beam of which parts hit different elements. RAYX never splits a
 ray.
 
-- The order of the objects does not matter, and there may be any number of sources.
+- There may be any number of sources. The order of the objects matters only for elements at the same place, such as a detector in the
+  plane of a slit: a ray hits them one after the other, as they are listed. List a detector on a mirror before the mirror.
 - `maxEvents` limits the events of a path, the emission included; it must be at least 1. By default it is 8 + 2 × the
   number of objects. A ray that would still hit something at the limit ends with the event `TooManyEvents`: if you see it,
   raise the limit.

@@ -37,7 +37,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
 # Fixed
 
-On the branch `statically_typed_api_fix`, each with a test unless noted.
+On the branch `statically_typed_api_fix`, 38 on `statically_typed_api_fix_curvatures_poseandgroup`, each with a test unless noted.
 
 | | Bug |
 |---|---|
@@ -77,6 +77,7 @@ On the branch `statically_typed_api_fix`, each with a test unless noted.
 | 35 | Rays miss large toroids at random |
 | 36 | A tilted slit deflects too little |
 | 37 | Gratings and zone plates send rays into the surface where it faces downwards, as on the lower half of a ball |
+| 38 | Of two elements at the same place, such as a detector in the plane of a slit, round-off decides which one a ray hits. It can fly through a mirror |
 
 # Cleanup
 
@@ -89,8 +90,8 @@ No bugs, but to be done before this branch is merged.
 - [ ] The docs point to `github.com/ichinii/rayx` as long as `hz-b/rayx` has the old api. After the merge, replace it by `hz-b/rayx`
   and the branches `statically_typed_api` and `statically_typed_api_doc` by `master`, later by a release: `grep -rn "ichinii\|statically_typed" docs`.
   `docs/getting-started.md` and `docs/installation.md` also mention the old api next to it
-- [ ] Until then: both pages check out `statically_typed_api`, which does not have the curvatures and materials these docs describe. They are on
-  `statically_typed_api_fix_curvatures`
+- [ ] Until then: both pages check out `statically_typed_api`, which does not have the curvatures, materials, names and poses these docs describe. They are on
+  `statically_typed_api_fix_curvatures_poseandgroup`
 
 # Ideas
 
