@@ -20,7 +20,7 @@ The name of each suite begins with its layer, such as `Invariant_Mirror`. The fi
 |---|---|
 | one building block against an independent truth: random numbers, a material table, reading back a file | `Component` |
 | a law that holds for any input: unit directions, the law of reflection | `Invariant` |
-| the logic of tracing: batches, seeds, masks, order of events | `Pipeline` |
+| the logic of tracing: batches, seeds, masks, order of events, the [wavefront](wavefront.md) against the megakernel | `Pipeline` |
 | a small beamline against a closed formula: Fresnel, the grating equation | `Analytic` |
 | an import, or numbers, against RAY-UI | `Reference` |
 | that wrong input is rejected | `Validation`, disabled until RAYX validates its input |

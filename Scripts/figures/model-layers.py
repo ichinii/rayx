@@ -1,10 +1,6 @@
 """Figure of docs/development/model-layers.md: model-layers-buffers. A drawing, no data needed."""
 from figlib import *
 
-def box(f, x, y, w, h, c, fill='none'):
-    f.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], c, 1.3, close=True, fill=fill)
-
-
 # how behaviors, coatings and materials point to each other on the device
 f=F('development/model-layers-buffers',480,258,'One behavior per element lies in one device buffer. A coated mirror points to a second buffer with its layers, and the layers index the material table.')
 f.text(14,22,'surfaceElementBehaviors',b=True)

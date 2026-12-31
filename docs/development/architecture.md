@@ -27,7 +27,7 @@ graph TD
 ```
 
 `Tracer::trace` runs this from top to bottom, once per call. [The three models](model-layers.md) explains the first half,
-[the tracing pipeline](pipeline.md) the second.
+[the tracing pipeline](pipeline.md) and [the wavefront](wavefront.md) the second.
 
 ## Codemap
 
@@ -41,7 +41,7 @@ Below `Intern/rayx-lib/src/rayx/detail/`:
 | `Io/` | csv and hdf5 writers, errors, logging, finding `Data/` |
 | `Io/Rml/` | the import of RAY-UI files. Produces a `model_api::Beamline`, nothing else knows about RML |
 | `Tracer/` | `Tracer`, `DeviceConfig`, `traceBeam`, which follows one ray on the host with the geometry of the kernel, `model_core.h`, `model_ir_to_core.h`, the list of backends |
-| `Tracer/Pipeline/` | batches, device buffers, launching kernels |
+| `Tracer/Pipeline/` | batches, device buffers, launching kernels, copying the events. [File by file](wavefront.md#where-things-are) |
 | `Tracer/Kernel/` | what one ray does: random numbers, field, `Sources/`, `Elements/` |
 
 The public header `rayx.h` is one level above. It includes the public parts of `detail/` and flattens `model_api` into `rayx`. The
@@ -52,10 +52,10 @@ Where to start reading, below `Tracer/Kernel/`:
 
 | You look for | Start at |
 |---|---|
-| the way of a ray | `Elements/Trace.cpp` |
-| where a ray meets a surface | `findCollisionInElementCoords` in `Elements/Collision.cpp` |
-| what an element does to a ray that hits it | `behave` in `Elements/Behave.cpp` |
-| how a source makes a ray | `genRay` in `Sources/Source.cpp` |
+| the way of a ray from hit to hit | `Elements/Bounce.h` |
+| where a ray meets a surface | `findCollision` in `Elements/Collision.h` |
+| what an element does to a ray that hits it | `behave` in `Elements/Behave.h` |
+| how a source makes a ray | `genRay` in `Sources/Source.h` |
 
 ## Invariants
 
@@ -67,6 +67,7 @@ Where to start reading, below `Tracer/Kernel/`:
 | What is copied to the device is trivially copyable | `static_assert` in `model_core.h` |
 | A `Ray` and its `Rng` are never copied: a copy would draw the same random numbers again | deleted copy constructors |
 | The batch size changes no event, only their [order](pipeline.md#events) | design of the [random numbers](pipeline.md#random-numbers), `Pipeline_Batching` tests |
+| The [wavefront](wavefront.md) records the same events as a kernel that follows each ray to its end | `Pipeline_Wavefront` tests |
 | The same seed on the same device gives the same bits | `Pipeline_Determinism` tests |
 | Backends agree up to round-off, [a few rays excepted](pipeline.md#backends) | `Pipeline_Backends` tests, within 1e-9, the phase of the field more loosely. **The CI has no GPU: run them on one** |
 | A `Tracer` carries nothing from one trace to the next | `TracerReuseGivesSameRays` test |

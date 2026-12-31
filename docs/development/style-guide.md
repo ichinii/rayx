@@ -25,7 +25,7 @@ With another version, format only your own changes: `git clang-format`.
 | types, enumerators | PascalCase | `SurfaceElement`, `EventType::Absorbed` |
 | functions, variables, fields | camelCase | `importRml`, `lineDensity` |
 | private members of a class | `m_` in front, but not in `Tracer/Pipeline/` | `m_selectedDevice` |
-| constants | UPPER_CASE | `COLLISION_EPSILON` |
+| constants | UPPER_CASE | `SAME_PLACE` |
 | device and host buffers | `d_` and `h_` in front | `d_transforms`, `h_transforms` |
 | macros | `RAYX_`, internal ones `RAYX_DETAIL_` | `RAYX_WARN` |
 
@@ -39,6 +39,7 @@ Older parts of the kernel, taken over from RAY-UI, still differ. Adapt them when
 ## Files and namespaces
 
 - `#pragma once`. Includes in quotes for RAYX with the full path, `"rayx/detail/Rays.h"`, in angle brackets for everything else.
+- [Kernel functions](pipeline.md#kernel-rules) are only in headers. A longer one lists first what it offers, then comes the implementation.
 - `rayx` is the public api and `rayx::detail` everything internal. Kernel functions are in `rayx::detail::kernel`. What only one `.cpp`
   needs goes into an unnamed namespace there.
 - Export with `RAYX_API` what a user calls and that is not defined in a header. Nothing else.
@@ -59,7 +60,7 @@ struct RectArea {
 - Api fields: what it is, the unit in `[ ]`, then the valid range. The [reference](../reference/index.md) is generated from this.
 - A header with more than one obvious purpose begins with `@file` and `@brief`.
 - Cite the source of a formula: paper, author, year.
-- Say so if something looks wrong but is intended, such as the `float` casts in `Collision.cpp`.
+- Say so if something looks wrong but is intended, such as `complex::sqrt` instead of `sqrt` in `Crystal.h`.
 
 ## Code
 

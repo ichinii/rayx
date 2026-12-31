@@ -5,32 +5,39 @@ What happens between `Tracer::trace` and the returned [`Rays`](../guide/results.
 
 ## Batches
 
-The rays of each source are cut into batches of at most `maxBatchSize` rays, 131072 by default. Every batch passes three stages:
+The rays of each source are cut into batches of at most `maxBatchSize` rays, 131072 by default. The rays of a batch are traced together, from
+one hit to the next:
 
 ```mermaid
 graph TD
-  B["createBatches<br>host"] --> G["RayGenerator<br>kernel: one thread per ray"]
-  G -->|rays| T["BatchTracer<br>kernel: one thread per ray"]
-  T -->|events, with gaps| E["EventCompactor<br>kernel: one thread per slot"]
-  E -->|events, dense| C["collectEvents<br>copy to Rays"]
-  C -->|next batch| G
+  B["createBatches<br>host"] --> G["RayGenerator<br>every ray leaves its source"]
+  G -->|row 0| W["SequentialWavefrontTracer or<br>NonSequentialWavefrontTracer<br>every ray goes on to its next hit"]
+  W -->|next row| W
+  W -->|each row| C["RowCollector<br>copies its events to Rays"]
+  W -->|"no ray left: next batch"| G
 ```
 
-A stage owns the buffers it fills and keeps them for the next batch. It hands on a view, a struct of pointers. `Pipeline/Batch.h`
-declares what is passed between the stages.
+How the step in the middle is cut into kernels has a page of its own, [The wavefront](wavefront.md).
 
-## The life of a ray
+A stage owns the buffers it fills and keeps them for the next batch. It hands on a view, a struct of pointers.
 
-`traceSequential` and `traceNonSequential` in `Kernel/Elements/Trace.cpp` differ only in how they find the next element:
+## The life of a ray { #the-life-of-a-ray }
+
+What a step does, seen from one ray:
 
 ```mermaid
 graph TD
-  A["store event 0, Emitted<br>source's frame"] --> B[to the global frame]
-  B --> F{"next hit?"}
+  A["event 0, Emitted<br>source's frame"] --> B
+  subgraph search
+    B[to the global frame] --> F{"next hit?"}
+  end
   F -->|no| Z[ray ends]
-  F -->|yes| M["move to the hit<br>element's frame<br>path length, phase"]
-  M --> H["behave:<br>new direction and field"]
-  H --> S[store event]
+  F -->|yes| M
+  subgraph shade
+    M["move to the hit<br>element's frame<br>path length, phase"] --> N["slope error:<br>tilt the normal"]
+    N --> H["behave:<br>new direction and field"]
+  end
+  H --> S[event]
   S --> Q{absorbed,<br>beyond horizon,<br>too many events?}
   Q -->|yes| Z
   Q -->|no| B
@@ -39,11 +46,10 @@ graph TD
 | | [Sequential](../guide/tracing.md#sequential) | [Non-sequential](../guide/tracing.md#non-sequential) |
 |---|---|---|
 | next hit | on the next element of the list, or none | the nearest on any element |
-| cost per hit | one intersection | one intersection per element |
+| cost per hit | one intersection | one intersection per element. Curved ones that the ray passes above or below are skipped |
 | most events per ray | number of objects | `maxEvents`, by default 8 + 2 × number of objects |
 
-[Slope errors](../elements/slope-errors.md) tilt the normal after the hit is found and before `behave`. A miss is not recorded.
-Only non-sequential tracing can end with too many events, see [Event types](../guide/results.md#event-types).
+A miss is not recorded. Only non-sequential tracing can end with too many events, see [Event types](../guide/results.md#event-types).
 
 ## Precision
 
@@ -56,22 +62,15 @@ All numbers are `double`, the phase of the field included.
 
 Measured on a flat surface, a sphere and a toroid of 20 m radius, hit 1 m from the source: at most 6e-12 mm off the surface.
 
-A non-sequential ray starts each search 1e-6 mm ahead of its position (`COLLISION_EPSILON`), so as not to hit the same surface again.
-It therefore also passes through any other surface closer than that. Sequential tracing has no such gap.
+Two elements can be at the same place, such as a detector on a mirror. Round-off would then decide whether the second one is before or behind the
+ray. So each search starts 1e-6 mm behind the ray (`SAME_PLACE`), and as much ahead only for the element the ray is leaving. What holds
+for elements this close to each other, and what does not, is written at `findNearestCollision` in
+[`Collision.h`](../rayxLib/Collision_8h.md).
 
-## Events
+## Events { #events }
 
-The kernel cannot append to a list, as all rays run at once. So every ray gets a slot for each event it could record, and a flag per
-slot. `EventCompactor` turns the flags into positions with a prefix sum, computed on the host, and moves the events together.
-
-![event slots with gaps become a dense list](../res/development/pipeline-events-light.svg#only-light)
-![event slots with gaps become a dense list](../res/development/pipeline-events-dark.svg#only-dark)
-
-The k-th events of all rays lie side by side, so that neighbouring GPU threads write to neighbouring addresses. Rows are padded to a
-multiple of 32 slots to start on a cache line.
-
-The rows of the result are therefore [ordered by batch, then by event](../guide/results.md#order-of-the-rows). The events themselves do
-not depend on the batches.
+The events come to the host [row by row](wavefront.md#one-bounce): the k-th hits of all rays of a batch, grouped by element. The result is
+these rows, one after the other, so its order depends on the batches. The events themselves do not.
 
 ## Random numbers { #random-numbers }
 
@@ -107,27 +106,33 @@ ray.rng.nextInt32(0, 9);             // 0 to 9, both included
 
 ## Memory
 
-All 18 attributes of an event take 144 bytes. Bytes per batch, with S = rays in the batch × most events per ray, and each buffer rounded
-up to a power of two of elements:
+Bytes on the device per ray of a batch, each buffer rounded up to a power of two of elements:
 
-| Buffer | Where | Size |
+| Buffer | Sequential | Non-sequential |
 |---|---|---|
-| rays | device | 144 × rays |
-| event slots, with gaps and dense | device | 2 × recorded bytes × S |
-| flags and positions | device and host | 5 × S each |
+| the emitted rays, which become [state](wavefront.md#queues) A | 144 | 144 |
+| state B | 120 | 140 |
+| the hits, and which rays have one | 35 | 61 |
+| the [grouping](wavefront.md#grouping) | | 4 + elements / 16 |
+| **together** | 299 | 349 + elements / 16 |
 
-The result adds the recorded bytes per event, over all batches. Measured on the CPU, where host and device share the RAM: 131072 rays
-through 10 detectors, 1.44 million events, peak at 660 MB. Recording fewer
-[attributes](../guide/tracing.md#what-is-recorded) helps most, a smaller `maxBatchSize` helps next.
+That is about 40 to 50 MB for a batch of the default size, however many events its rays have. A smaller `maxBatchSize` lowers it.
 
-The slots are allocated for `maxEvents`, even if no ray gets that far. More than 2^30 of them are an `InvalidInputError`: a full batch of
-the default size reaches that with a `maxEvents` above 8192. Lower `maxBatchSize` along with it.
+The result takes the recorded bytes per event on the host, at most 144. After the first batch, room for all others is reserved at once. Measured
+on the CPU, where host and device share the RAM: 131072 rays through 10 detectors, 1.44 million events of together 208 MB, peak at 240 MB. Recording
+[less](../guide/tracing.md#what-is-recorded) helps most.
+
+A batch whose rays could have more than 2^30 events, its size times `maxEvents`, is an `InvalidInputError`. At the default size, that is a
+`maxEvents` above 8192. Only the [megakernel](wavefront.md#megakernel) needs this limit.
 
 ## Backends
 
-[alpaka](https://github.com/alpaka-group/alpaka) compiles the same kernel for the serial CPU, OpenMP and CUDA. `Tracer/Backends.h` is the
+[alpaka](https://github.com/alpaka-group/alpaka) compiles the same kernels for the serial CPU, OpenMP and CUDA. `Tracer/Backends.h` is the
 only list of them. A `Tracer` picks one, once, from its [`DeviceConfig`](../guide/tracing.md#devices), and creates a `TracerImpl` for it.
-Queues are blocking: each step finishes before the next begins.
+
+- **Queues do not block**, on any backend. The host only waits where it needs data, or reuses a buffer that is still read.
+- **Threads:** on a GPU one per ray. On a CPU, each takes up to 256 rays at a time and comes back for more, so that expensive rays do not hold up the
+  others.
 
 The backends give the same events up to round-off, with one exception. Slits, truncated normal distributions and the dipole source draw
 numbers until one is accepted. If a number lies within round-off of the limit, one backend accepts it and another does not. From then on,
@@ -140,6 +145,7 @@ In a CUDA build, nvcc compiles all of `Tracer/`, also for the CPU backends. So t
 | Rule | Why |
 |---|---|
 | mark functions with `ALPAKA_FN_ACC` | without it they do not exist on the GPU |
+| define them in a header, `inline` or as a template | a kernel cannot call into another `.cpp` |
 | no exceptions, `std::vector`, `std::string` | not available on a GPU. [Report](style-guide.md#errors-and-logging) with an event type or the macros in `Throw.h` |
 | no `std::visit`, `std::get`, `optional::value()` | they can throw. Use `std::get_if`, `std::holds_alternative`, `if (opt)` and `*opt` |
 | a `static_assert` on the number of alternatives next to each chain of `std::get_if` | nothing else checks that it is complete |

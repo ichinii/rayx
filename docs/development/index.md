@@ -8,7 +8,7 @@ For everybody who changes RAYX itself. To use it in a program, see [Installation
 2. **Write a small program** against the library, as in [Your first beamline](../getting-started.md). Know what a
    [beamline, a trace and an event](../guide/index.md) are before you read the code behind them.
 3. **Read the [architecture](architecture.md)**: what is where, and the rules that hold everywhere. Then
-   [the three models](model-layers.md) and [the tracing pipeline](pipeline.md).
+   [the three models](model-layers.md), [the tracing pipeline](pipeline.md) and [the wavefront](wavefront.md).
 4. **Follow one ray in the [debugger](debugging.md)** through a mirror.
 5. **Make a first change.** [Adding a behavior](extending.md#a-behavior) touches every layer once and is a good exercise, even if
    you throw the result away.

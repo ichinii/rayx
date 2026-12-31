@@ -31,6 +31,7 @@ class F:
             b='\n'.join(s.e)
             for k,v in t.items(): b=b.replace('{'+k+'}',v)
             open(_p(f'{OUT}{s.n}-{m}.svg'),'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>{s.alt}</title>\n{b}\n</svg>\n')
+def box(f,x,y,w,h,c,fill='none'): f.poly([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],c,1.3,close=True,fill=fill)
 def arc(cx,cy,r,a0,a1,n=40): return [(cx+r*math.cos(math.radians(a0+(a1-a0)*k/n)),cy-r*math.sin(math.radians(a0+(a1-a0)*k/n))) for k in range(n+1)]
 
 YAW,PIT=math.radians(38),math.radians(24)
