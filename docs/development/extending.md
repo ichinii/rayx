@@ -33,15 +33,21 @@ The example is a gray filter that lets a ray pass with a given probability.
 4. **`Tracer/model_core.h`**: `using GrayFilterBehavior = model_ir::GrayFilterBehavior;`. Add it to `Behavior`.
 5. **`Tracer/model_ir_to_core.h`**: nothing, unless the struct holds a `std::vector`. Then it needs a struct of its
    own in `model_core.h` and a `toCore` overload above the one for `Behavior`, as `MirrorBehavior` has.
-6. **`Tracer/Kernel/Elements/Behave.h`, `Behave.cpp`**: the physics, a branch in `behave`, and the number in its `static_assert`.
+6. **`Tracer/Kernel/Elements/Collision.h`**: the number in the `static_assert` of `deflects`. Add the behavior there if rays go straight on, as
+   behind this filter.
+7. **`Tracer/TraceBeam.cpp`**: how the ideal ray goes on, a lambda next to those of the other behaviors:
+   `[](const model_ir::GrayFilterBehavior&) { return Leaving{}; }`.
+8. **`Tracer/Kernel/Elements/Behave.h`**: the physics, and a branch in both versions of `behave`: the template for one behavior, and the one for
+   the variant, with the number in its `static_assert`.
 
     ```cpp
-    ALPAKA_FN_ACC
-    void behaveGrayFilter(Ray& __restrict ray, const model_core::GrayFilterBehavior& __restrict filter) {
+    ALPAKA_FN_ACC inline void behaveGrayFilter(Ray& __restrict ray, const model_core::GrayFilterBehavior& __restrict filter) {
         ray.order = 0;
         if (ray.rng.nextDouble() >= filter.transmission) terminateRay(ray.event_type, EventType::Absorbed);
     }
     ```
+
+The [wavefront](wavefront.md) then has a kernel of its own for the behavior.
 
 The ray arrives in the element's frame, already moved to the hit. A function that needs the normal takes `col` and reads `col.normal`: a unit
 vector on the side the ray comes from, slope error included. The function sets
@@ -64,11 +70,14 @@ the next element and end, so trace non-sequentially.
 |---|---|
 | the `toIr` overload | `use of deleted function 'toIr(Context&, const T&) [with T = ...GrayFilterBehavior]'` |
 | `model_core::Behavior` | `use of deleted function 'toCore(Ctx&, const T&)'` |
-| the branch in `behave` | `static assertion failed: behave handles every Behavior alternative` |
-| the branch, but you raised the number | **nothing.** The kernel prints `invalid behavior type!` for each ray |
+| `deflects` | `static assertion failed: deflects knows every Behavior alternative` |
+| `TraceBeam.cpp` | `no matching function for call to '__invoke(rayx::detail::overload<...Scene::behind...` |
+| a branch in `behave` | `static assertion failed: behave handles every Behavior alternative` |
+| the branch for the variant, but you raised the number | **nothing.** The `Pipeline_Wavefront` tests print `invalid behavior type!` for each ray |
 
 **Tests.** Add an element with it to `mixedBeamline` in `tests/invariant/RayState.cpp`. This checks directions, fields, energies and
-intensities. Extend the list `names` there. Add a case to `Pipeline_NonSequentialEquivalence`. Compare with a closed form in `tests/analytic/`: here, that the passed
+intensities. Extend the list `names` there. Add a case to `Pipeline_NonSequentialEquivalence`, and the behavior to
+`Pipeline_Wavefront.EveryBehavior`. Compare with a closed form in `tests/analytic/`: here, that the passed
 fraction equals `transmission` within `K_SIGMA` standard errors.
 
 **Also**: a page and a row in the table of [Elements](../elements/index.md#behaviors), the changelog, and `translateElement` in `Io/Rml/RmlElements.cpp` if
@@ -113,28 +122,29 @@ For $a_{24} < 0$ the front is `Negative`, see [Quadric](../elements/curvatures.m
 
 1. **The models**, as for a behavior: the struct in `model_api.h` and `model_ir.h`, `toIr` with both numbers in the `static_assert`, a `using`
    in `model_core.h`.
-2. **`Tracer/Kernel/Elements/Collision.h`, `Collision.cpp`**: a function that finds the hit, a branch in
-   `findCollisionInElementCoordsWithoutSlopeError`, and the number in its `static_assert`.
+2. **`Tracer/Kernel/Elements/Collision.h`**: an overload of `getCollision` that finds the hit, and a branch in the `findCollision` for the
+   variant, with the number in its `static_assert`. The [wavefront](wavefront.md) then has a kernel of its own for the curvature.
 
     ```cpp
-    ALPAKA_FN_ACC
-    OptCollisionPoint getSagittalParabolaCollision(
+    ALPAKA_FN_ACC inline OptCollisionPoint getCollision(
         const glm::dvec3& __restrict rayPosition,
         const glm::dvec3& __restrict rayDirection,
-        const model_core::SagittalParabolaCurvature& __restrict curvature);
+        const model_core::SagittalParabolaCurvature& __restrict curvature,
+        const model_core::Area&) {
     ```
 
 | Your function | Its caller |
 |---|---|
 | works in the element's frame | brings the ray there |
-| returns the hit and the unit normal, of either sign | turns the normal against the ray, adds the slope error |
+| returns the hit and the unit normal, of either sign | takes +y for the front, turns the normal against the ray, adds the slope error |
 | returns `std::nullopt` for a miss and for a hit behind the ray | ends the ray, or tries the next element |
 | picks one hit if there are several | checks the area. A second hit inside the area is not tried |
 
 An iteration needs a limit on its steps. Return `std::nullopt` when it is reached.
 
 **Tests.** `Invariant_Mirror`: the hits lie on the surface, and the rays reflect about its normal. `Analytic_Curvatures`: the focus is where
-theory says. `Pipeline_NonSequentialEquivalence`: both modes agree. Document it in [Curvatures](../elements/curvatures.md).
+theory says. `Pipeline_NonSequentialEquivalence`: both modes agree. `Pipeline_Wavefront.EveryCurvature`: add it. Document it in
+[Curvatures](../elements/curvatures.md).
 
 ## An area
 
@@ -169,11 +179,11 @@ The example is a parallel beam from a rectangle.
 3. **`Model/model_api_to_ir.cpp`**: a `toIr` overload above the one for `Object`, and the number in that function's `static_assert`.
 4. **`Tracer/model_core.h`**: a struct with only what a ray needs, without `globalTransform` and `numRays`. Add it to `Source`.
 5. **`Tracer/model_ir_to_core.h`**: a `toCore` overload. Compute here what is the same for all rays.
-6. **`Tracer/Kernel/Sources/ParallelSource.h`, `.cpp`**: `genRay`, which makes one ray in the source's frame.
+6. **`Tracer/Kernel/Sources/ParallelSource.h`**: `genRay`, which makes one ray in the source's frame.
 
     ```cpp
-    ALPAKA_FN_ACC Ray genRay(const int rayPathIndex, const int objectId, const model_core::ParallelSource& __restrict source,
-                             Rng& __restrict rng) {
+    ALPAKA_FN_ACC inline Ray genRay(const int rayPathIndex, const int objectId, const model_core::ParallelSource& __restrict source,
+                                    Rng& __restrict rng) {
         const auto x     = rng.nextDouble(-0.5, 0.5) * source.width;
         const auto y     = rng.nextDouble(-0.5, 0.5) * source.height;
         const auto frame = frameFromAngles(0.0, 0.0);  // phi, psi. The ray's axes as columns, frame[2] is its direction
@@ -183,7 +193,7 @@ The example is a parallel beam from a rectangle.
     }
     ```
 
-7. **`Tracer/Kernel/Sources/Source.cpp`**: a branch in `genRay`, and the number in its `static_assert`.
+7. **`Tracer/Kernel/Sources/Source.h`**: a branch in `genRay`, and the number in its `static_assert`.
 
 The compiler reports the same mistakes as for a behavior: a missing `toIr` or `toCore` calls a deleted function, a missing branch
 fails the `static_assert`.
@@ -203,23 +213,26 @@ The example is the grazing angle at a hit.
     ```
 
 2. **`Tracer/Kernel/Ray.h`**: a member at the end of `Ray`, and its line in `mapRayAttr`.
-3. **`Tracer/Kernel/Sources/*.cpp`**: the value at the emission, at the end of each `return Ray{...}`.
-4. **`Tracer/Kernel/Elements/Trace.cpp`**: set it in both `traceSequential` and `traceNonSequential`, or in the `behave*` functions if it
+3. **`Tracer/Kernel/Sources/*.h`**: the value at the emission, at the end of each `return Ray{...}`.
+4. **`Tracer/Kernel/Elements/Bounce.h`**: add it to `SEQUENTIAL_STATE_ATTRS`, and set it in `applyHit`, or in the `behave*` functions if it
    depends on the behavior.
 
     ```cpp
-    ray.grazing_angle = glm::asin(glm::abs(glm::dot(ray.direction, col->normal)));  // before behave turns the ray
+    ray.grazing_angle = glm::asin(glm::abs(glm::dot(ray.direction, col.normal)));  // before behave turns the ray
     ```
 
-    In `traceNonSequential`, the normal is `col->point.normal`.
+    If the new value needs the one before, load it in `shadeElement`: a sequential kernel reads only the attributes it uses.
 
-5. **`Io/CsvWriter.cpp`, `Io/H5Writer.cpp`**: only for a type that no attribute has yet.
+5. **`Tracer/Kernel/Elements/Trace.h`**: the same in `traceSequential` and `traceNonSequential`, the
+   [megakernel](wavefront.md#megakernel) that the tests compare with. The normal there is `col->point.normal`.
+6. **`Io/CsvWriter.cpp`, `Io/H5Writer.cpp`**: only for a type that no attribute has yet.
 
 | You forgot | The compiler says |
 |---|---|
 | the line in `mapRayAttr` | `static assertion failed: missing mapping of ray attribute to Ray member` |
 | a source | warning: `missing initializer for member 'Ray::grazing_angle'`, the value is then 0 |
-| one of the two trace functions | **nothing.** The attribute keeps the value from the emission |
+| `SEQUENTIAL_STATE_ATTRS` | `static assertion failed: a new ray attribute belongs into SEQUENTIAL_STATE_ATTRS` |
+| setting it | **nothing.** The attribute keeps the value from the emission. If only the megakernel lacks it, the `Pipeline_Wavefront` tests fail |
 
 Each attribute costs memory in every ray, even if it is [not recorded](pipeline.md#memory). The mask has 32 bits, 18 are used.
 

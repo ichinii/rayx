@@ -16,8 +16,8 @@ RAYX is a library, so you debug a program that uses it: your own or `rayx-lib-te
 
 2. **Look at the events.** Follow one `pathId` through its events. Where does its position, direction or field go wrong? Remember that they
    are in the [frame of the element](../guide/poses.md#local-to-global).
-3. **Trace on `DeviceType::CpuSerial`.** It runs the same kernel as the GPU, one ray after the other, and any debugger can step
-   through it.
+3. **Trace on `DeviceType::CpuSerial`.** It runs the same kernels as the GPU, one ray after the other, and any debugger can step
+   through them.
 
 ## Stop at one ray
 
@@ -31,7 +31,22 @@ gdb ./my_program
 (gdb) print ray.position
 ```
 
-Good places to stop: `traceSequential` and `traceNonSequential` (there the ray index is `gid`), `behave`, and `genRay` for a source.
+In sequential tracing, the kernels do not load the `path_id`, and this breakpoint never stops. Stop by the ray's slot instead, its number within the
+[batch](pipeline.md#batches), and from there go on to `behaveMirror`:
+
+```bash
+(gdb) break rayx::detail::kernel::shadeElement if i == 42
+```
+
+Good places to stop, in `rayx::detail::kernel`:
+
+| | Sequential | Non-sequential |
+|---|---|---|
+| finding the hit | `intersectElement` | `intersectNearest` |
+| what it does to the ray | `shadeElement` | `shadeInto` |
+| the ray in question | `i`, the same slot at every element | `i`, or `src` and `dst`: a [new slot](wavefront.md#one-bounce) after every hit |
+
+The rays leave their source in `genRay`.
 
 For one test: `gdb --args build/bin/debug/rayx-lib-tests --gtest_filter=Analytic_Foil*`. In VS Code, use the same two values in a
 [launch configuration](https://code.visualstudio.com/docs/cpp/launch-json-reference):
