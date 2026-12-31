@@ -32,13 +32,13 @@ With `FetchContent`, which downloads RAYX and its submodules at configure time:
 include(FetchContent)
 FetchContent_Declare(rayx
     GIT_REPOSITORY https://github.com/ichinii/rayx.git
-    GIT_TAG        statically_typed_api)  # hz-b/rayx still has the old api
+    GIT_TAG        statically_typed_api_fix_curvatures_poseandgroup)  # hz-b/rayx still has the old api
 FetchContent_MakeAvailable(rayx)
 
 target_link_libraries(my_program PRIVATE rayx::lib)
 ```
 
-Or as a git submodule (`git submodule add -b statically_typed_api https://github.com/ichinii/rayx.git`, then `git submodule update --init
+Or as a git submodule (`git submodule add -b statically_typed_api_fix_curvatures_poseandgroup https://github.com/ichinii/rayx.git`, then `git submodule update --init
 --recursive`) with `add_subdirectory(rayx)` in place of the FetchContent lines.
 
 Linking `rayx::lib` gives your target RAYX's headers, `#include <rayx/rayx.h>`, and glm, whose vector and matrix types
@@ -87,5 +87,5 @@ If no directory holds the data, the first trace throws `rayx::InvalidInputError`
 
 ## nix
 
-The repository's flake builds the library: `nix build "git+https://github.com/ichinii/rayx?ref=statically_typed_api"` (built with CUDA) gives
+The repository's flake builds the library: `nix build "git+https://github.com/ichinii/rayx?ref=statically_typed_api_fix_curvatures_poseandgroup"` (built with CUDA) gives
 `lib/librayx.so` and `share/RAYX/Data`.

@@ -3,7 +3,7 @@
 For working on RAYX itself. To use RAYX in your own program, see [Installation](../installation.md).
 
 ```bash
-git clone --recurse-submodules -b statically_typed_api https://github.com/ichinii/rayx.git
+git clone --recurse-submodules -b statically_typed_api_fix_curvatures_poseandgroup https://github.com/ichinii/rayx.git
 cd rayx
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAYX_BUILD_TESTS=ON
 cmake --build build

@@ -25,7 +25,7 @@ This page builds a beamline, traces it, and reads the result: a point source, a 
     include(FetchContent)
     FetchContent_Declare(rayx
         GIT_REPOSITORY https://github.com/ichinii/rayx.git
-        GIT_TAG        statically_typed_api)  # hz-b/rayx still has the old api
+        GIT_TAG        statically_typed_api_fix_curvatures_poseandgroup)  # hz-b/rayx still has the old api
     FetchContent_MakeAvailable(rayx)
 
     add_executable(my_beamline main.cpp)
