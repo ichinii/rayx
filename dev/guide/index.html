@@ -703,9 +703,36 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
   
   
   <span class="md-ellipsis">
@@ -719,7 +746,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2470,7 +2597,7 @@ detector 190 mm behind it</p>
 <tr>
 <th><code>path_event_id</code></th>
 <th><code>event_type</code></th>
-<th><code>object_id</code></th>
+<th>object</th>
 <th><code>position_x</code>, <code>_y</code>, <code>_z</code> [mm]</th>
 </tr>
 </thead>
@@ -2478,28 +2605,27 @@ detector 190 mm behind it</p>
 <tr>
 <td>0</td>
 <td><code>Emitted</code></td>
-<td>0</td>
+<td>source</td>
 <td>0.0, 0.0, 0.0</td>
 </tr>
 <tr>
 <td>1</td>
 <td><code>HitElement</code></td>
-<td>1</td>
+<td>mirror</td>
 <td>7.4, 0.0, −16.2</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>HitElement</code></td>
-<td>2</td>
+<td>detector</td>
 <td>15.6, 0.0, 11.7</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Every object has its own coordinate system.</strong> Its <code>globalTransform</code> places it in the beamline; positions and
-  directions in the result are relative to the object of the event. A flat element lies in its local xz plane, so its
-  hits have y = 0.</li>
-<li><strong><code>object_id</code></strong> is the object's index in the beamline, sources included.</li>
+<li><strong>Every object has a name and a <a href="placement/">place</a></strong>, and its own coordinate system. Positions and directions in the
+  result are relative to the object of the event. A flat element lies in its local xz plane, so its hits have y = 0.</li>
+<li><strong><code>rays["mirror"]</code></strong> are the events at the mirror.</li>
 <li><strong>An event shows the ray as it leaves</strong>: behind a mirror with the new direction and the electric field after the
   reflection.</li>
 <li><strong>Elements lower a ray's intensity</strong>, they do not remove rays at random. A ray ends where a slit stops it, where it
@@ -2553,7 +2679,15 @@ the Python names.</p>
 <tbody>
 <tr>
 <td><a href="placement/">Placing objects</a></td>
-<td>How do I put a source, a mirror or a detector where I want it?</td>
+<td>Which coordinates and angles are there?</td>
+</tr>
+<tr>
+<td><a href="beam/">Building along the beam</a></td>
+<td>How do I put one object after the other?</td>
+</tr>
+<tr>
+<td><a href="poses/">Poses</a></td>
+<td>How do I place something by hand, or misalign it?</td>
 </tr>
 <tr>
 <td><a href="tracing/">Tracing</a></td>
@@ -2639,13 +2773,13 @@ the Python names.</p>
         
         
           
-          <a href="placement/" class="md-footer__link md-footer__link--next" aria-label="Next: Placing objects">
+          <a href="placement/" class="md-footer__link md-footer__link--next" aria-label="Next: Coordinates and angles">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Placing objects
+                Coordinates and angles
               </div>
             </div>
             <div class="md-footer__button md-icon">

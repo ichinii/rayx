@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2695,6 +2819,7 @@
 </ul>
 <h2 id="b">b<a class="headerlink" href="#b" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>BeamEnding</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
 <li><strong>behave</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>behaveCrystal</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>behaveDetector</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
@@ -2718,6 +2843,7 @@
 <li><strong>containsAnyOf</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
 <li><strong>ConeTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>CylinderTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
+<li><strong>checkNames</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>cmat3</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>collect</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>conicQuadric</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
@@ -2758,6 +2884,7 @@
 <li><strong>DeviceType</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
 <li><strong>dataDirectory</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>dependent_false_v</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
+<li><strong>deflects</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>dpow</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>DetectorBehavior</strong> (<a href="../namespacerayx_1_1detail_1_1model__core/"><strong>rayx::detail::model_core</strong></a>)</li>
 <li><strong>DiffractiveArea</strong> (<a href="../namespacerayx_1_1detail_1_1model__core/"><strong>rayx::detail::model_core</strong></a>, <a href="../namespacerayx_1_1detail_1_1model__ir/"><strong>rayx::detail::model_ir</strong></a>, <a href="../namespacerayx_1_1model__api/"><strong>rayx::model_api</strong></a>)</li>
@@ -2794,12 +2921,13 @@
 <li><strong>FINE_STRUCTURE_CONSTANT</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>fromMain</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>fact</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
-<li><strong>findCollisionInElementCoords</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
+<li><strong>findCollisionAhead</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>findCollisionInElementCoordsWithoutSlopeError</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
-<li><strong>findCollisionWithElements</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
+<li><strong>findNearestCollision</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>frameFromAngles</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>fraun_diff</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>FlatCurvature</strong> (<a href="../namespacerayx_1_1detail_1_1model__core/"><strong>rayx::detail::model_core</strong></a>)</li>
+<li><strong>frameInRayUi</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
 <li><strong>Fe</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 <li><strong>FusedSilica</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 </ul>
@@ -2826,18 +2954,19 @@
 <li><strong>Ge</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 <li><strong>GlassyCarbon</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 <li><strong>Graphite</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
+<li><strong>globalTransform</strong> (<a href="../namespacerayx_1_1model__api/"><strong>rayx::model_api</strong></a>)</li>
 </ul>
 <h2 id="h">h<a class="headerlink" href="#h" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>HyperbolicCylinderTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>HyperboloidTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
-<li><strong>hitsAnyElement</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>Hf</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 </ul>
 <h2 id="i">i<a class="headerlink" href="#i" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>importRml</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
 <li><strong>INV_NM_TO_EVOLT</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
+<li><strong>isValidName</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>imag</strong> (<a href="../namespacerayx_1_1detail_1_1complex/"><strong>rayx::detail::complex</strong></a>)</li>
 <li><strong>IT_ASTIGMATIC2ASTIGMATIC</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>IT_POINT2HORIZONTAL_DIVERGENT_LINE</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
@@ -2961,6 +3090,7 @@
 <li><strong>RzpBehavior</strong> (<a href="../namespacerayx_1_1detail_1_1model__core/"><strong>rayx::detail::model_core</strong></a>)</li>
 <li><strong>RAY_UI_DENSITIES</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
 <li><strong>rayUiDensity</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
+<li><strong>readMisalignment</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
 <li><strong>readPlacement</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
 <li><strong>Re</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
 <li><strong>Rh</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>, <a href="../namespacerayx_1_1materials_1_1thin/"><strong>rayx::materials::thin</strong></a>)</li>
@@ -2973,6 +3103,7 @@
 <li><strong>SPEED_OF_LIGHT</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>SourceTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>, <a href="../namespacerayx_1_1detail_1_1model__ir/"><strong>rayx::detail::model_ir</strong></a>)</li>
 <li><strong>SphereTypes</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
+<li><strong>SAME_PLACE</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>SOURCE_PATH_EVENT_ID</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>SlopeErrorOrientation</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>Stokes</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
@@ -3014,12 +3145,17 @@
 <li><strong>trimmedValue</strong> (<a href="../namespacerayx_1_1detail_1_1rml/"><strong>rayx::detail::rml</strong></a>)</li>
 <li><strong>toCore</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>toIr</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
+<li><strong>toIrObjects</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>toMain</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>toMaxEvents</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>Ta</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>, <a href="../namespacerayx_1_1materials_1_1thin/"><strong>rayx::materials::thin</strong></a>)</li>
 <li><strong>Ti</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>, <a href="../namespacerayx_1_1materials_1_1thin/"><strong>rayx::materials::thin</strong></a>)</li>
 <li><strong>TungstenCarbide</strong> (<a href="../namespacerayx_1_1materials_1_1bulk/"><strong>rayx::materials::bulk</strong></a>)</li>
+<li><strong>toPose</strong> (<a href="../namespacerayx_1_1model__api/"><strong>rayx::model_api</strong></a>)</li>
+<li><strong>toTransform</strong> (<a href="../namespacerayx_1_1model__api/"><strong>rayx::model_api</strong></a>)</li>
 <li><strong>toMask</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
+<li><strong>traceBeam</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
+<li><strong>traceBeamAll</strong> (<a href="../namespacerayx/"><strong>rayx</strong></a>)</li>
 </ul>
 <h2 id="u">u<a class="headerlink" href="#u" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3032,6 +3168,7 @@
 </ul>
 <h2 id="v">v<a class="headerlink" href="#v" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>verticalSpread</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>vlsGrating</strong> (<a href="../namespacerayx_1_1detail_1_1kernel/"><strong>rayx::detail::kernel</strong></a>)</li>
 <li><strong>variant_of_t</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>
 <li><strong>verbose</strong> (<a href="../namespacerayx_1_1detail/"><strong>rayx::detail</strong></a>)</li>

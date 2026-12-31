@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2698,6 +2822,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#function-globaltransform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function globalTransform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#function-iselement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2746,6 +2881,39 @@
     <span class="md-ellipsis">
       
         function isSurfaceElement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-topose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function toPose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-topose_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function toPose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-totransform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function toTransform
       
     </span>
   </a>
@@ -2803,6 +2971,10 @@
 <tbody>
 <tr>
 <td style="text-align: right;">struct</td>
+<td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1AddParams/"><strong>AddParams</strong></a> <br><em>where</em> <a href="../structrayx_1_1model__api_1_1Beamline/#function-add"><em><strong>Beamline::add</strong></em></a> <em>puts an object. At most one of them; none: at the end</em></td>
+</tr>
+<tr>
+<td style="text-align: right;">struct</td>
 <td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1Beamline/"><strong>Beamline</strong></a> <br></td>
 </tr>
 <tr>
@@ -2816,6 +2988,10 @@
 <tr>
 <td style="text-align: right;">struct</td>
 <td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1BothSagittalArms/"><strong>BothSagittalArms</strong></a> <br><em>the sagittal arms fix the grazing angle</em></td>
+</tr>
+<tr>
+<td style="text-align: right;">struct</td>
+<td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1Child/"><strong>Child</strong></a> <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">struct</td>
@@ -2980,6 +3156,10 @@
 <tr>
 <td style="text-align: right;">struct</td>
 <td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1PointSource/"><strong>PointSource</strong></a> <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">struct</td>
+<td style="text-align: left;"><a href="../structrayx_1_1model__api_1_1Pose/"><strong>Pose</strong></a> <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">struct</td>
@@ -3184,6 +3364,10 @@
 <td style="text-align: left;"><a href="#function-convert"><strong>convert</strong></a> (const From &amp; curvature, const Given &amp; given) <br></td>
 </tr>
 <tr>
+<td style="text-align: right;">glm::dmat4</td>
+<td style="text-align: left;"><a href="#function-globaltransform"><strong>globalTransform</strong></a> (const <a href="../structrayx_1_1model__api_1_1Child/"><strong>Child</strong></a> &amp; child, bool actual=true) <br><em>where the object is.</em> <code>actual</code> <em>: with its offset and misalignment</em></td>
+</tr>
+<tr>
 <td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-iselement"><strong>isElement</strong></a> () <br></td>
 </tr>
@@ -3202,6 +3386,18 @@
 <tr>
 <td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-issurfaceelement"><strong>isSurfaceElement</strong></a> (const Object &amp; object) <br></td>
+</tr>
+<tr>
+<td style="text-align: right;"><a href="../structrayx_1_1model__api_1_1Pose/"><strong>Pose</strong></a></td>
+<td style="text-align: left;"><a href="#function-topose"><strong>toPose</strong></a> (const glm::dmat4 &amp; transform) <br><em>the pose with this transform: yaw within +-90 degrees, roll and pitch within +-180. Throws</em> <a href="../structrayx_1_1InvalidInputError/"><em><strong>InvalidInputError</strong></em></a> <em>if it is not a rigid motion</em></td>
+</tr>
+<tr>
+<td style="text-align: right;"><a href="../structrayx_1_1model__api_1_1Pose/"><strong>Pose</strong></a></td>
+<td style="text-align: left;"><a href="#function-topose"><strong>toPose</strong></a> (const glm::dvec3 &amp; position, const glm::dquat &amp; rotation) <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">glm::dmat4</td>
+<td style="text-align: left;"><a href="#function-totransform"><strong>toTransform</strong></a> (const <a href="../structrayx_1_1model__api_1_1Pose/"><strong>Pose</strong></a> &amp; pose) <br><em>the matrix that maps the frame at</em> <code>pose</code> <em>to the one the pose is given in</em></td>
 </tr>
 </tbody>
 </table>
@@ -3254,7 +3450,7 @@
 <ul>
 <li>meridional: along the beam, local z; sagittal: across it, local x.</li>
 <li>arms: the entrance arm is the distance from the source to the origin, the exit arm the one from the origin to the image, both along the chief ray. An arm is &gt; 0 if real and &lt; 0 if virtual: the beam arrives converging towards a point beyond the mirror, or leaves as if it came from a point before it. Never 0.</li>
-<li>grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2]. It does not place the element, its <code>globalTransform</code> does. </li>
+<li>grazing angle: the one between the chief ray and the surface at the origin the shape is designed for [rad]; in (0, pi / 2]. It does not place the element, the pose of its <a href="../structrayx_1_1model__api_1_1Child/"><strong>Child</strong></a> does. </li>
 </ul>
 <hr>
 
@@ -3389,37 +3585,71 @@
 </span></code></pre></div>
 <hr>
 
+<h3 id="function-globaltransform">function globalTransform<a class="headerlink" href="#function-globaltransform" title="Permanent link">&para;</a></h3>
+<p><em>where the object is.</em> <code>actual</code> <em>: with its offset and misalignment</em>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">globalTransform</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Child</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">child</span><span class="p">,</span>
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">actual</span><span class="o">=</span><span class="nb">true</span>
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div></p>
+<hr>
+
 <h3 id="function-iselement">function isElement<a class="headerlink" href="#function-iselement" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isElement</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isElement</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="function-iselement_1">function isElement<a class="headerlink" href="#function-iselement_1" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isElement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isElement</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="function-issource">function isSource<a class="headerlink" href="#function-issource" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
-</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSource</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSource</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="function-issource_1">function isSource<a class="headerlink" href="#function-issource_1" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSource</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
-</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSource</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
+</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <hr>
 
 <h3 id="function-issurfaceelement">function isSurfaceElement<a class="headerlink" href="#function-issurfaceelement" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSurfaceElement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
-</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">isSurfaceElement</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">object</span>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
+<hr>
+
+<h3 id="function-topose">function toPose<a class="headerlink" href="#function-topose" title="Permanent link">&para;</a></h3>
+<p><em>the pose with this transform: yaw within +-90 degrees, roll and pitch within +-180. Throws</em> <a href="../structrayx_1_1InvalidInputError/"><em><strong>InvalidInputError</strong></em></a> <em>if it is not a rigid motion</em>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">Pose</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">toPose</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">transform</span>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div></p>
+<hr>
+
+<h3 id="function-topose_1">function toPose<a class="headerlink" href="#function-topose_1" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">Pose</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">toPose</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dvec3</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">position</span><span class="p">,</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dquat</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">rotation</span>
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div>
+<p>the pose at <code>position</code>, turned by a unit quaternion, such as <code>glm::angleAxis(angle, axis)</code>; <code>b * a</code> turns by a first, then by b, both about fixed axes. A quaternion turns by the right hand rule: by +2 degrees about x is a pitch of -2 degrees. Throws <a href="../structrayx_1_1InvalidInputError/"><strong>InvalidInputError</strong></a> if its length is not 1 </p>
+<hr>
+
+<h3 id="function-totransform">function toTransform<a class="headerlink" href="#function-totransform" title="Permanent link">&para;</a></h3>
+<p><em>the matrix that maps the frame at</em> <code>pose</code> <em>to the one the pose is given in</em>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">toTransform</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Pose</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">pose</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div></p>
 <hr>
 
 <hr />

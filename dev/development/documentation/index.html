@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2759,8 +2883,8 @@ reference. <a href="../../sources/dipole-source/">Dipole source</a> is a good mo
 <h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
 <p>In Python first, then C++, in tabs. A choice of language holds for all pages. Pages for developers show C++ only. Compile and run each
 C++ example. Lines have about 90 characters at most, comments a line of their own.</p>
-<p>Show openly only what the page is about. The rest of a program goes into a collapsed <code>??? example "The whole program"</code>. Place objects with
-the function <code>place</code> from <a href="../../guide/placement/">Placing objects</a>, not with a matrix written by hand.</p>
+<p>Show openly only what the page is about. The rest of a program goes into a collapsed <code>??? example "The whole program"</code>. Place objects <a href="../../guide/beam/">along the
+beam</a>, not with poses written by hand.</p>
 <p>The Python api is not released yet, so its examples begin with <code># preview, not released yet</code>.</p>
 <div class="language-md highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>=== "Python"
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2802,8 +2926,8 @@ trace, a C++ program of the same name beside it makes the data, which <code>all.
 </span></code></pre></div>
 <ul>
 <li>480 px wide, text of at least 13 px. Look at both versions, and at the page on a phone.</li>
-<li>Draw x to the right, y up and z towards the viewer. The beam travels along z. In a side view, name the axes. Write +x and -x in the
-  text, because "left" depends on where one stands.</li>
+<li>Draw x to the right, y up and z towards the viewer. The beam travels along z. In a side view, name the axes. Right is +x and left
+  is -x, as seen by someone the beam travels towards.</li>
 <li>A plot shows data of a real trace or formula, and its caption says which.</li>
 </ul>
 <h3 id="units">Units<a class="headerlink" href="#units" title="Permanent link">&para;</a></h3>
@@ -2862,6 +2986,7 @@ trace, a C++ program of the same name beside it makes the data, which <code>all.
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <p>traces <code>beamline</code> and returns the recorded events (see <a href="../../rayxLib/structrayx_1_1Rays/"><strong>Rays</strong></a>). A <a href="../../rayxLib/classrayx_1_1Tracer/"><strong>Tracer</strong></a> keeps no state between traces that affects the result. The cpu backends agree to round-off.</p>
+<p>throws <a href="../../rayxLib/structrayx_1_1InvalidInputError/"><strong>InvalidInputError</strong></a> if a name in the beamline is invalid or used twice, or if one in <code>recordedObjects</code> is none of them</p>
 <p>not thread safe. create multiple <a href="../../rayxLib/classrayx_1_1Tracer/"><strong>Tracer</strong></a> instances for multi-threading. </p>
 </div>
 </div>

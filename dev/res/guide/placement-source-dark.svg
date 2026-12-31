@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 226" width="480" height="226" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>a source without angles emits along the beam, one at 30 degrees is tilted up</title>
+<text x="120.0" y="20.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">after(d)</text>
+<text x="120.0" y="38.0" fill="#a4a9b5" text-anchor="middle" font-size="14">emits along the beam</text>
+<path d="M204.0 97.3L51.4 176.8" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+<path d="M172.9 154.5L164.0 155.9L166.4 148.3Z" fill="#e4e6eb"/>
+<path d="M124.0 139.0L168.1 153.0" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="181.9" y="162.5" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M124.0 84.2L128.0 92.2L120.0 92.2Z" fill="#e4e6eb"/>
+<path d="M124.0 139.0L124.0 89.2" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="136.0" y="90.2" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">y</text>
+<path d="M54.2 163.4L60.5 157.0L63.1 164.5Z" fill="#338ced"/>
+<path d="M124.0 139.0L59.0 161.7" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M82.7 172.4L86.4 164.3L91.4 170.5Z" fill="#338ced"/>
+<path d="M124.0 139.0L86.6 169.3" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M68.5 184.4L72.1 176.2L77.2 182.4Z" fill="#338ced"/>
+<path d="M124.0 139.0L72.3 181.2" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M68.5 151.4L75.4 145.8L77.1 153.6Z" fill="#338ced"/>
+<path d="M124.0 139.0L73.3 150.3" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M55.0 174.9L60.3 167.7L64.0 174.8Z" fill="#338ced"/>
+<path d="M124.0 139.0L59.5 172.6" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<text x="45.0" y="186.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<circle cx="124.0" cy="139.0" r="6" fill="#e4e6eb"/>
+<text x="360.0" y="20.0" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">after(d, Up, 30°)</text>
+<text x="360.0" y="38.0" fill="#a4a9b5" text-anchor="middle" font-size="14">tilted up</text>
+<path d="M444.0 97.3L291.4 176.8" stroke="#a4a9b5" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+<path d="M412.9 154.5L404.0 155.9L406.4 148.3Z" fill="#e4e6eb"/>
+<path d="M364.0 139.0L408.1 153.0" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="421.9" y="162.5" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M382.5 81.9L383.8 90.8L376.2 88.3Z" fill="#e4e6eb"/>
+<path d="M364.0 139.0L380.9 86.7" stroke="#e4e6eb" stroke-width="1.8" fill="none"/>
+<text x="394.5" y="87.9" fill="#e4e6eb" text-anchor="middle" font-size="15" font-weight="600">y</text>
+<path d="M301.7 118.3L310.5 117.0L308.0 124.6Z" fill="#338ced"/>
+<path d="M364.0 139.0L306.4 119.9" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M330.1 127.4L339.0 126.2L336.4 133.7Z" fill="#338ced"/>
+<path d="M364.0 139.0L334.8 129.0" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M310.3 140.0L318.3 135.9L318.4 143.8Z" fill="#338ced"/>
+<path d="M364.0 139.0L315.3 139.9" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M321.5 105.7L330.2 107.5L325.3 113.7Z" fill="#338ced"/>
+<path d="M364.0 139.0L325.4 108.8" stroke="#338ced" stroke-width="1.6" fill="none"/>
+<path d="M304.3 118.9L313.1 117.7L310.6 125.3Z" fill="#338ced"/>
+<path d="M364.0 139.0L309.0 120.5" stroke="#338ced" stroke-width="2.4" fill="none"/>
+<text x="294.3" y="120.9" fill="#e4e6eb" text-anchor="start" font-size="15" font-weight="600">z</text>
+<circle cx="364.0" cy="139.0" r="6" fill="#e4e6eb"/>
+</svg>

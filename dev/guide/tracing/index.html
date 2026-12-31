@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://hz-b.github.io/rayx/latest/guide/tracing/">
       
       
-        <link rel="prev" href="../placement/">
+        <link rel="prev" href="../poses/">
       
       
         <link rel="next" href="../results/">
@@ -703,9 +703,36 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
   
   
   <span class="md-ellipsis">
@@ -719,7 +746,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2633,7 +2760,6 @@
 what is recorded.</p>
 <details class="example">
 <summary>The beamline of the examples on this page</summary>
-<p><code>place</code> is the function from <a href="../placement/">Placing objects</a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">C++</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2641,52 +2767,51 @@ what is recorded.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">rayx</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># perpendicular to the beam, 1 m behind the source</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">detector</span> <span class="o">=</span> <span class="n">place</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">toward</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">grazing</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">beamline</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">Beamline</span><span class="p">(</span><span class="n">objects</span><span class="o">=</span><span class="p">[</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">rayx</span><span class="o">.</span><span class="n">PointSource</span><span class="p">(</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">globalTransform</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">numRays</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">originShiftAlongDirection</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">rayOrigin</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="n">rayAngle</span><span class="o">=</span><span class="p">(</span><span class="n">rayx</span><span class="o">.</span><span class="n">UniformDistribution</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="n">rayEnergy</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="n">polarization</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="p">),</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">rayx</span><span class="o">.</span><span class="n">SurfaceElement</span><span class="p">(</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="n">globalTransform</span><span class="o">=</span><span class="n">detector</span><span class="p">,</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="n">area</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">UnlimitedArea</span><span class="p">(),</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="n">curvature</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">FlatCurvature</span><span class="p">(),</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="n">slopeError</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">SlopeError</span><span class="p">(</span><span class="n">saggitalRms</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">meridionalRms</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">behavior</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">DetectorBehavior</span><span class="p">(),</span>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="p">),</span>
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="p">])</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">source</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">PointSource</span><span class="p">(</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">numRays</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">originShiftAlongDirection</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">rayOrigin</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">rayAngle</span><span class="o">=</span><span class="p">(</span><span class="n">rayx</span><span class="o">.</span><span class="n">UniformDistribution</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">rayEnergy</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">polarization</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">detector</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">SurfaceElement</span><span class="p">(</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">area</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">UnlimitedArea</span><span class="p">(),</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">curvature</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">FlatCurvature</span><span class="p">(),</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">slopeError</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">SlopeError</span><span class="p">(</span><span class="n">saggitalRms</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">meridionalRms</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">behavior</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">DetectorBehavior</span><span class="p">(),</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">beamline</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">Beamline</span><span class="p">()</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">beamline</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"source"</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># across the beam, 1 m behind the source</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">beam</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">trace_beam</span><span class="p">(</span><span class="n">beamline</span><span class="p">)</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">beamline</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"detector"</span><span class="p">,</span> <span class="n">detector</span><span class="p">,</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>             <span class="n">beam</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">rayx</span><span class="o">.</span><span class="n">BeamDirection</span><span class="o">.</span><span class="n">Up</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// perpendicular to the beam, 1 m behind the source</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">detector</span><span class="w"> </span><span class="o">=</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">place</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numbers</span><span class="o">::</span><span class="n">pi</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">beamline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Beamline</span><span class="p">{{</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="n">rayx</span><span class="o">::</span><span class="n">PointSource</span><span class="p">{</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="p">.</span><span class="n">globalTransform</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="p">.</span><span class="n">numRays</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="mi">10000</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="p">.</span><span class="n">originShiftAlongDirection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="p">.</span><span class="n">rayOrigin</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="p">.</span><span class="n">rayAngle</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">rayx</span><span class="o">::</span><span class="n">UniformDistribution</span><span class="p">{.</span><span class="n">center</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">},</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="p">.</span><span class="n">rayEnergy</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">        </span><span class="p">.</span><span class="n">polarization</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="n">rayx</span><span class="o">::</span><span class="n">SurfaceElement</span><span class="p">{</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">        </span><span class="p">.</span><span class="n">globalTransform</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">detector</span><span class="p">,</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">        </span><span class="p">.</span><span class="n">area</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">UnlimitedArea</span><span class="p">{},</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">        </span><span class="p">.</span><span class="n">curvature</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">FlatCurvature</span><span class="p">{},</span>
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">        </span><span class="p">.</span><span class="n">slopeError</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">SlopeError</span><span class="p">{.</span><span class="n">saggitalRms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">meridionalRms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="p">.</span><span class="n">behavior</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">DetectorBehavior</span><span class="p">{},</span>
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="p">}};</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">PointSource</span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="p">.</span><span class="n">numRays</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="mi">10000</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="p">.</span><span class="n">originShiftAlongDirection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">.</span><span class="n">rayOrigin</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">.</span><span class="n">rayAngle</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">rayx</span><span class="o">::</span><span class="n">UniformDistribution</span><span class="p">{.</span><span class="n">center</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">},</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">.</span><span class="n">rayEnergy</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="p">.</span><span class="n">polarization</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">};</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">detector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">SurfaceElement</span><span class="p">{</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">.</span><span class="n">area</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">UnlimitedArea</span><span class="p">{},</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="p">.</span><span class="n">curvature</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">FlatCurvature</span><span class="p">{},</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">.</span><span class="n">slopeError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">saggitalRms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">meridionalRms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="p">.</span><span class="n">behavior</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">DetectorBehavior</span><span class="p">{},</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">};</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">auto</span><span class="w"> </span><span class="n">beamline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Beamline</span><span class="p">{};</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">beamline</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="s">"source"</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">);</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1">// across the beam, 1 m behind the source</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">beam</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">traceBeam</span><span class="p">(</span><span class="n">beamline</span><span class="p">);</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">beamline</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="s">"detector"</span><span class="p">,</span><span class="w"> </span><span class="n">detector</span><span class="p">,</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">             </span><span class="n">beam</span><span class="p">[</span><span class="s">"source"</span><span class="p">].</span><span class="n">after</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">BeamDirection</span><span class="o">::</span><span class="n">Up</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numbers</span><span class="o">::</span><span class="n">pi</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2699,7 +2824,7 @@ what is recorded.</p>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">params</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">TraceParams</span><span class="p">(</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">traceMode</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">TraceModeSequential</span><span class="p">(),</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">objectRecordMask</span><span class="o">=</span><span class="p">[],</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">recordedObjects</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">attrRecordMask</span><span class="o">=</span><span class="n">rayx</span><span class="o">.</span><span class="n">RayAttrMask</span><span class="o">.</span><span class="n">All</span><span class="p">,</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">maxBatchSize</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span>
@@ -2709,11 +2834,11 @@ what is recorded.</p>
 </div>
 <div class="tabbed-block">
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="p">{</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="p">.</span><span class="n">seed</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">.</span><span class="n">traceMode</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceModeSequential</span><span class="p">{},</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">.</span><span class="n">objectRecordMask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{},</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="p">.</span><span class="n">attrRecordMask</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">All</span><span class="p">,</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">.</span><span class="n">maxBatchSize</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">,</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="p">.</span><span class="n">seed</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">.</span><span class="n">traceMode</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceModeSequential</span><span class="p">{},</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">.</span><span class="n">recordedObjects</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="p">.</span><span class="n">attrRecordMask</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">All</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">.</span><span class="n">maxBatchSize</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">,</span>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">};</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">auto</span><span class="w"> </span><span class="n">tracer</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Tracer</span><span class="p">();</span>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">rays</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracer</span><span class="p">.</span><span class="n">trace</span><span class="p">(</span><span class="n">beamline</span><span class="p">,</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
@@ -2738,8 +2863,8 @@ what is recorded.</p>
 <td><a href="#sequential"><code>TraceModeSequential</code></a> or <a href="#non-sequential"><code>TraceModeNonSequential</code></a></td>
 </tr>
 <tr>
-<td><code>objectRecordMask</code></td>
-<td>one bool per object: record its events? Empty records all, see <a href="#what-is-recorded">What is recorded</a></td>
+<td><code>recordedObjects</code></td>
+<td>the names of the objects whose events are recorded. <code>None</code>, in C++ <code>std::nullopt</code>, records all, see <a href="#what-is-recorded">What is recorded</a></td>
 </tr>
 <tr>
 <td><code>attrRecordMask</code></td>
@@ -2799,7 +2924,8 @@ beamlines with one intended path. It is the faster mode, it does not search for 
 stray light, multiple reflections, several sources, or a beam of which parts hit different elements. RAYX never splits a
 ray.</p>
 <ul>
-<li>The order of the objects does not matter, and there may be any number of sources.</li>
+<li>There may be any number of sources. The order of the objects matters only for elements at the same place, such as a detector in the
+  plane of a slit: a ray hits them one after the other, as they are listed. List a detector on a mirror before the mirror.</li>
 <li><code>maxEvents</code> limits the events of a path, the emission included; it must be at least 1. By default it is 8 + 2 × the
   number of objects. A ray that would still hit something at the limit ends with the event <code>TooManyEvents</code>: if you see it,
   raise the limit.</li>
@@ -2930,9 +3056,9 @@ give the same rays.</p>
   seed and put the results together.</li>
 </ul>
 <h2 id="what-is-recorded">What is recorded<a class="headerlink" href="#what-is-recorded" title="Permanent link">&para;</a></h2>
-<p>The masks reduce what is returned, not what is traced.</p>
+<p>Both fields reduce what is returned, not what is traced.</p>
 <ul>
-<li><code>objectRecordMask</code> needs exactly one entry per object, sources included. RAYX does not check it.</li>
+<li><code>recordedObjects</code> lists objects by name, sources too. A name that does not exist is an error.</li>
 <li><code>attrRecordMask</code> combines columns with <code>|</code>. <code>Position</code>, <code>Direction</code> and <code>ElectricField</code> stand for three columns each.
   Columns left out are empty.</li>
 </ul>
@@ -2941,15 +3067,15 @@ give the same rays.</p>
 <div class="tabbed-block">
 <div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># preview, not released yet</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># only the detector</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">params</span><span class="o">.</span><span class="n">objectRecordMask</span> <span class="o">=</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">params</span><span class="o">.</span><span class="n">recordedObjects</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"detector"</span><span class="p">]</span>
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">params</span><span class="o">.</span><span class="n">attrRecordMask</span> <span class="o">=</span> <span class="n">rayx</span><span class="o">.</span><span class="n">RayAttrMask</span><span class="o">.</span><span class="n">Position</span> <span class="o">|</span> <span class="n">rayx</span><span class="o">.</span><span class="n">RayAttrMask</span><span class="o">.</span><span class="n">EventType</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">auto</span><span class="w"> </span><span class="n">lean</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="n">params</span><span class="p">;</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">auto</span><span class="w"> </span><span class="n">lean</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="n">params</span><span class="p">;</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1">// only the detector</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">lean</span><span class="p">.</span><span class="n">objectRecordMask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">};</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">lean</span><span class="p">.</span><span class="n">attrRecordMask</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">Position</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">EventType</span><span class="p">;</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">lean</span><span class="p">.</span><span class="n">recordedObjects</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{{</span><span class="s">"detector"</span><span class="p">}};</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">lean</span><span class="p">.</span><span class="n">attrRecordMask</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">Position</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">RayAttrMask</span><span class="o">::</span><span class="n">EventType</span><span class="p">;</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -3004,7 +3130,7 @@ many events per ray. A batch with room for more than 2^30 events is an <code>Inv
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../placement/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Placing objects">
+          <a href="../poses/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Poses">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3014,7 +3140,7 @@ many events per ray. A batch with room for more than 2^30 events is an <code>Inv
                 Previous
               </span>
               <div class="md-ellipsis">
-                Placing objects
+                Poses
               </div>
             </div>
           </a>

@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2638,8 +2762,12 @@
 <h1 id="class-member-functions">Class Member Functions<a class="headerlink" href="#class-member-functions" title="Permanent link">&para;</a></h1>
 <h2 id="a">a<a class="headerlink" href="#a" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>along</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
+<li><strong>after</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>, <a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
+<li><strong>across</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>append</strong> (<a href="../classrayx_1_1Error/"><strong>rayx::Error</strong></a>)</li>
 <li><strong>attrMask</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>)</li>
+<li><strong>add</strong> (<a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a>)</li>
 </ul>
 <h2 id="b">b<a class="headerlink" href="#b" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2669,6 +2797,7 @@
 </ul>
 <h2 id="f">f<a class="headerlink" href="#f" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>focus</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>fetchMask</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>fail</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>failObject</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
@@ -2682,6 +2811,8 @@
 </ul>
 <h2 id="h">h<a class="headerlink" href="#h" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>horizontal</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
+<li><strong>hitsOn</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>hasMaterial</strong> (<a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a>)</li>
 <li><strong>has</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 </ul>
@@ -2699,6 +2830,7 @@
 </ul>
 <h2 id="l">l<a class="headerlink" href="#l" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>lines</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>LogMsg</strong> (<a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a>)</li>
 <li><strong>listElements</strong> (<a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a>)</li>
 </ul>
@@ -2719,6 +2851,7 @@
 </ul>
 <h2 id="o">o<a class="headerlink" href="#o" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>operator[]</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>, <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a>)</li>
 <li><strong>operator==</strong> (<a href="../structrayx_1_1ChemicalMaterial/"><strong>rayx::ChemicalMaterial</strong></a>, <a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>rayx::ConstantRefractiveIndex</strong></a>)</li>
 <li><strong>operator()</strong> (<a href="../structrayx_1_1detail_1_1GenerateRaysKernel/"><strong>rayx::detail::GenerateRaysKernel</strong></a>, <a href="../structrayx_1_1detail_1_1ScatterCompactKernel/"><strong>rayx::detail::ScatterCompactKernel</strong></a>, <a href="../structrayx_1_1detail_1_1TraceNonSequentialKernel/"><strong>rayx::detail::TraceNonSequentialKernel</strong></a>, <a href="../structrayx_1_1detail_1_1TraceSequentialKernel/"><strong>rayx::detail::TraceSequentialKernel</strong></a>)</li>
 <li><strong>operator&lt;&lt;</strong> (<a href="../classrayx_1_1detail_1_1LogMsg/"><strong>rayx::detail::LogMsg</strong></a>)</li>
@@ -2730,10 +2863,12 @@
 </ul>
 <h2 id="p">p<a class="headerlink" href="#p" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>poseWith</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>parseNumber</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 </ul>
 <h2 id="r">r<a class="headerlink" href="#r" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>round</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>reserve</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
 <li><strong>RayGenerator</strong> (<a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a>)</li>
 <li><strong>Rng</strong> (<a href="../structrayx_1_1detail_1_1Rng/"><strong>rayx::detail::Rng</strong></a>)</li>
@@ -2743,6 +2878,7 @@
 </ul>
 <h2 id="s">s<a class="headerlink" href="#s" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>smallest</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>selectBestDevice</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>selectDevice</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>selectedDevice</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
@@ -2754,6 +2890,7 @@
 </ul>
 <h2 id="t">t<a class="headerlink" href="#t" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>toward</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>Tracer</strong> (<a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a>)</li>
 <li><strong>trace</strong> (<a href="../classrayx_1_1Tracer/"><strong>rayx::Tracer</strong></a>, <a href="../classrayx_1_1detail_1_1BatchTracer/"><strong>rayx::detail::BatchTracer</strong></a>, <a href="../classrayx_1_1detail_1_1ITracerImpl/"><strong>rayx::detail::ITracerImpl</strong></a>, <a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 <li><strong>TracerImpl</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
@@ -2762,10 +2899,12 @@
 </ul>
 <h2 id="u">u<a class="headerlink" href="#u" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>up</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>UnimplementedError</strong> (<a href="../structrayx_1_1UnimplementedError/"><strong>rayx::UnimplementedError</strong></a>)</li>
 </ul>
 <h2 id="v">v<a class="headerlink" href="#v" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>vertical</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
 <li><strong>valueForMessage</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>vec3</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 </ul>

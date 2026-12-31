@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2587,7 +2711,7 @@
 </tr>
 <tr>
 <td style="text-align: right;">virtual <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a></td>
-<td style="text-align: left;"><a href="#function-trace"><strong>trace</strong></a> (const <a href="../structrayx_1_1detail_1_1model__ir_1_1Beamline/"><strong>model_ir::Beamline</strong></a> &amp; beamline, const <a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a> &amp; traceParams) override<br></td>
+<td style="text-align: left;"><a href="#function-trace"><strong>trace</strong></a> (const <a href="../structrayx_1_1detail_1_1model__ir_1_1Beamline/"><strong>model_ir::Beamline</strong></a> &amp; beamline, const <a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a> &amp; traceParams, const std::vector&lt; bool &gt; &amp; objectRecordMask) override<br><code>objectRecordMask</code> <em>: per object, whether its events are recorded:</em><a href="../structrayx_1_1TraceParams/#variable-recordedobjects"><em><strong>TraceParams::recordedObjects</strong></em></a> <em>by index</em></td>
 </tr>
 </tbody>
 </table>
@@ -2603,7 +2727,7 @@
 <tbody>
 <tr>
 <td style="text-align: right;">virtual <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a></td>
-<td style="text-align: left;"><a href="../classrayx_1_1detail_1_1ITracerImpl/#function-trace"><strong>trace</strong></a> (const <a href="../structrayx_1_1detail_1_1model__ir_1_1Beamline/"><strong>model_ir::Beamline</strong></a> &amp; beamline, const <a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a> &amp; traceParams) = 0<br></td>
+<td style="text-align: left;"><a href="../classrayx_1_1detail_1_1ITracerImpl/#function-trace"><strong>trace</strong></a> (const <a href="../structrayx_1_1detail_1_1model__ir_1_1Beamline/"><strong>model_ir::Beamline</strong></a> &amp; beamline, const <a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a> &amp; traceParams, const std::vector&lt; bool &gt; &amp; objectRecordMask) = 0<br><code>objectRecordMask</code> <em>: per object, whether its events are recorded:</em><a href="../structrayx_1_1TraceParams/#variable-recordedobjects"><em><strong>TraceParams::recordedObjects</strong></em></a> <em>by index</em></td>
 </tr>
 <tr>
 <td style="text-align: right;">virtual</td>
@@ -2640,11 +2764,13 @@
 <hr>
 
 <h3 id="function-trace">function trace<a class="headerlink" href="#function-trace" title="Permanent link">&para;</a></h3>
+<p><code>objectRecordMask</code> <em>: per object, whether its events are recorded:</em><a href="../structrayx_1_1TraceParams/#variable-recordedobjects"><em><strong>TraceParams::recordedObjects</strong></em></a> <em>by index</em>
 <div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kr">inline</span><span class="w"> </span><span class="k">virtual</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">Rays</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">TracerImpl</span><span class="o">::</span><span class="n">trace</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">model_ir</span><span class="o">::</span><span class="n">Beamline</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">beamline</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">traceParams</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">)</span><span class="w"> </span><span class="k">override</span>
-</span></code></pre></div>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">traceParams</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">objectRecordMask</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span><span class="w"> </span><span class="k">override</span>
+</span></code></pre></div></p>
 <p>Implements <a href="../classrayx_1_1detail_1_1ITracerImpl/#function-trace"><em>rayx::detail::ITracerImpl::trace</em></a></p>
 <hr>
 

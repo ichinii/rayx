@@ -703,9 +703,36 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
   
   
   <span class="md-ellipsis">
@@ -719,7 +746,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -830,6 +957,17 @@
   
     <nav class="md-nav" aria-label="Columns">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-events-of-one-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The events of one object
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#order-of-the-rows" class="md-nav__link">
@@ -2531,6 +2669,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#the-events-of-one-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The events of one object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#order-of-the-rows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2708,13 +2857,13 @@ event.</p>
 <td><code>object_id</code></td>
 <td></td>
 <td>4</td>
-<td>index of the object in the beamline, sources included</td>
+<td>the object, as an index into <code>object_names</code></td>
 </tr>
 <tr>
 <td><code>source_id</code></td>
 <td></td>
 <td>4</td>
-<td>index of the source the ray came from</td>
+<td>the source the ray came from, likewise</td>
 </tr>
 <tr>
 <td><code>event_type</code></td>
@@ -2738,7 +2887,10 @@ event.</p>
 <p>400 traced rays on a detector perpendicular to the beam</p>
 </figcaption>
 </figure>
-<p>To get global coordinates, multiply with the object's <code>globalTransform</code>, see <a href="../placement/">Placing objects</a>.</p>
+<p>Global coordinates need the transform of the object, see <a href="../poses/#local-to-global">From local to global</a>.</p>
+<h3 id="the-events-of-one-object">The events of one object<a class="headerlink" href="#the-events-of-one-object" title="Permanent link">&para;</a></h3>
+<p><code>rays["detector"]</code> returns the events at this object, again as <code>Rays</code>. <code>rays.object_names</code> lists the names in the order of the beamline.
+The names belong to the result, so they stay right if you change the beamline afterwards.</p>
 <h3 id="order-of-the-rows">Order of the rows<a class="headerlink" href="#order-of-the-rows" title="Permanent link">&para;</a></h3>
 <p>Rows are not grouped by ray. Within a <a href="../tracing/#batches">batch</a>, all first events come first, then all second events, and
 so on; one batch follows the other. Select rows by the columns, never by their position.</p>
@@ -2787,8 +2939,7 @@ so on; one batch follows the other. Select rows by the columns, never by their p
 </table>
 <p><code>Uninitialized</code> (0) and <code>FatalError</code> (3) are reserved; a trace does not produce them. The numbers are those of hdf5 files, csv
 files hold the names.</p>
-<p>Select the rays that arrive at an object and go on with
-<code>(rays.object_id == i) &amp; (rays.event_type == rayx.EventType.HitElement)</code>.</p>
+<p>Select the rays that arrive at an object and go on with <code>rays["slit"]</code> and <code>event_type == rayx.EventType.HitElement</code>.</p>
 <h3 id="how-a-path-ends">How a path ends<a class="headerlink" href="#how-a-path-ends" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2843,7 +2994,7 @@ of their <code>polarization</code>. To count a dipole's photons instead of its p
 two columns, <code>electric_field_x (real)</code> and <code>electric_field_x (imag)</code>. The cells are padded with spaces; pandas needs
 <code>pd.read_csv(path, skipinitialspace=True)</code>.</p>
 <h2 id="hdf5">hdf5<a class="headerlink" href="#hdf5" title="Permanent link">&para;</a></h2>
-<p>Available if RAYX is <a href="../../installation/">built with HDF5</a>. <code>write_h5(path, object_names, rays, mask)</code> writes, <code>read_h5_rays</code>
+<p>Available if RAYX is <a href="../../installation/">built with HDF5</a>. <code>write_h5(path, rays, mask)</code> writes, <code>read_h5_rays</code>
 reads. The layout is kept stable, so files stay readable in later versions:</p>
 <table>
 <thead>
@@ -2863,7 +3014,7 @@ reads. The layout is kept stable, so files stay readable in later versions:</p>
 </tr>
 <tr>
 <td><code>rayx/object_names</code></td>
-<td>the names you pass, one per object, indexed by <code>object_id</code></td>
+<td>the names of the objects, indexed by <code>object_id</code></td>
 </tr>
 </tbody>
 </table>

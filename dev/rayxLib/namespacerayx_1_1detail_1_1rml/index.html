@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2456,6 +2580,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#function-frameinrayui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function frameInRayUi
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#function-isenabled" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2471,6 +2606,17 @@
     <span class="md-ellipsis">
       
         function rayUiDensity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-readmisalignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function readMisalignment
       
     </span>
   </a>
@@ -2609,6 +2755,10 @@
 <td style="text-align: left;"><a href="#function-degtorad"><strong>degToRad</strong></a> (double degrees) <br><em>degrees, as RAY-UI writes angles, to radians, as rayx takes them</em></td>
 </tr>
 <tr>
+<td style="text-align: right;">glm::dmat4</td>
+<td style="text-align: left;"><a href="#function-frameinrayui"><strong>frameInRayUi</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader) <br><em>maps rayx's frame of the object to the one Ray-UI places it by: they differ for screens, slits, foils and paraboloids</em></td>
+</tr>
+<tr>
 <td style="text-align: right;">bool</td>
 <td style="text-align: left;"><a href="#function-isenabled"><strong>isEnabled</strong></a> (const rapidxml::xml_node&lt;&gt; * param) <br><em>whether a  is enabled in Ray-UI's gui; a parameter that is not, Ray-UI does not use either</em></td>
 </tr>
@@ -2618,15 +2768,19 @@
 </tr>
 <tr>
 <td style="text-align: right;">glm::dmat4</td>
+<td style="text-align: left;"><a href="#function-readmisalignment"><strong>readMisalignment</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader) <br></td>
+</tr>
+<tr>
+<td style="text-align: right;">glm::dmat4</td>
 <td style="text-align: left;"><a href="#function-readplacement"><strong>readPlacement</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader) <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::optional&lt; model_api::Object &gt;</td>
-<td style="text-align: left;"><a href="#function-translateelement"><strong>translateElement</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, const glm::dmat4 &amp; parentTransform, bool &amp; skipped) <br><em>as translateSource, for elements</em></td>
+<td style="text-align: left;"><a href="#function-translateelement"><strong>translateElement</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, bool &amp; skipped) <br><em>as translateSource, for elements</em></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::optional&lt; model_api::Object &gt;</td>
-<td style="text-align: left;"><a href="#function-translatesource"><strong>translateSource</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, const glm::dmat4 &amp; parentTransform, bool &amp; skipped) <br></td>
+<td style="text-align: left;"><a href="#function-translatesource"><strong>translateSource</strong></a> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>ObjectReader</strong></a> &amp; reader, bool &amp; skipped) <br></td>
 </tr>
 <tr>
 <td style="text-align: right;">std::string</td>
@@ -2648,56 +2802,70 @@
 </span></code></pre></div></p>
 <hr>
 
+<h3 id="function-frameinrayui">function frameInRayUi<a class="headerlink" href="#function-frameinrayui" title="Permanent link">&para;</a></h3>
+<p><em>maps rayx's frame of the object to the one Ray-UI places it by: they differ for screens, slits, foils and paraboloids</em> 
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">frameInRayUi</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div></p>
+<hr>
+
 <h3 id="function-isenabled">function isEnabled<a class="headerlink" href="#function-isenabled" title="Permanent link">&para;</a></h3>
 <p><em>whether a  is enabled in Ray-UI's gui; a parameter that is not, Ray-UI does not use either</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">isEnabled</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rapidxml</span><span class="o">::</span><span class="n">xml_node</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">param</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kt">bool</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">isEnabled</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rapidxml</span><span class="o">::</span><span class="n">xml_node</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">param</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="function-rayuidensity">function rayUiDensity<a class="headerlink" href="#function-rayuidensity" title="Permanent link">&para;</a></h3>
 <p><em>RAY-UI's density of</em> <code>name</code> <em>, nullopt if RAY-UI has none.</em>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">rayUiDensity</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">rayUiDensity</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
+<h3 id="function-readmisalignment">function readMisalignment<a class="headerlink" href="#function-readmisalignment" title="Permanent link">&para;</a></h3>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">readMisalignment</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">)</span><span class="w"> </span>
+</span></code></pre></div>
+<p>the misalignment: it maps the frame at the misaligned object to the one at the planned place. Ray-UI has it in the object's world coordinates already. The identity if there is none </p>
+<hr>
+
 <h3 id="function-readplacement">function readPlacement<a class="headerlink" href="#function-readplacement" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">readPlacement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">readPlacement</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
 <p>the transform from the frame that the object's worldPosition and world*direction parameters describe to the frame of its parent. throws if they are missing or not a right-handed orthonormal basis </p>
 <hr>
 
 <h3 id="function-translateelement">function translateElement<a class="headerlink" href="#function-translateelement" title="Permanent link">&para;</a></h3>
 <p><em>as translateSource, for elements</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateElement</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">parentTransform</span><span class="p">,</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateElement</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="function-translatesource">function translateSource<a class="headerlink" href="#function-translatesource" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateSource</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">parentTransform</span><span class="p">,</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="w"> </span><span class="n">model_api</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">translateSource</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="n">ObjectReader</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">skipped</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div>
-<p>The source that the object read by <code>reader</code> describes, placed by <code>parentTransform</code> (the transform of the groups around it), or nullopt if its type is no source.</p>
+<p>The source that the object read by <code>reader</code> describes, or nullopt if its type is no source.</p>
 <p>A source rayx cannot represent at all is skipped as a whole, reported with RAYX_VERB, and comes back as nullopt too, with <code>skipped</code> set. </p>
 <hr>
 
 <h3 id="function-trimmedvalue">function trimmedValue<a class="headerlink" href="#function-trimmedvalue" title="Permanent link">&para;</a></h3>
 <p><em>the trimmed text of an xml node</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">trimmedValue</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rapidxml</span><span class="o">::</span><span class="n">xml_node</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">node</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">rml</span><span class="o">::</span><span class="n">trimmedValue</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">rapidxml</span><span class="o">::</span><span class="n">xml_node</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">node</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">)</span><span class="w"> </span>
 </span></code></pre></div></p>
 <hr>
 

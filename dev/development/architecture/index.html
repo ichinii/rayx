@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2636,7 +2760,7 @@ everywhere. Details are in the header comments.</p>
 </tr>
 <tr>
 <td><code>Tracer/</code></td>
-<td><code>Tracer</code>, <code>DeviceConfig</code>, <code>model_core.h</code>, <code>model_ir_to_core.h</code>, the list of backends</td>
+<td><code>Tracer</code>, <code>DeviceConfig</code>, <code>traceBeam</code>, which follows one ray on the host with the geometry of the kernel, <code>model_core.h</code>, <code>model_ir_to_core.h</code>, the list of backends</td>
 </tr>
 <tr>
 <td><code>Tracer/Pipeline/</code></td>
@@ -2737,7 +2861,7 @@ dependencies, <code>Scripts/</code> the release script and what this documentati
 <ul>
 <li><strong>Almost no input validation.</strong> The rules are in the comments of <code>model_api.h</code>, keeping them is up to the user. The planned
   validation is already specified in <code>tests/validation/InvalidInput.cpp</code>.</li>
-<li><strong>No tree of objects.</strong> A beamline is a flat list, each object with its own <a href="../../guide/placement/"><code>globalTransform</code></a>.</li>
+<li><strong>No tree of objects.</strong> A beamline is a flat list, each object with its own <a href="../../guide/poses/">pose</a>.</li>
 <li><strong>No message from kernel to host</strong>, except through the events. A ray that goes wrong says so in its
   <a href="../../guide/results/#event-types">event type</a>.</li>
 <li><strong>No strings as keys, no parameter maps.</strong> What fits together is a type, see <a href="../model-layers/">the three models</a>.</li>
@@ -2759,7 +2883,7 @@ dependencies, <code>Scripts/</code> the release script and what this documentati
 <tr>
 <td><a href="https://github.com/g-truc/glm">glm</a></td>
 <td>vectors and matrices, on host and device</td>
-<td>yes, <code>globalTransform</code> is a <code>glm::dmat4</code></td>
+<td>yes, the position of a <code>Pose</code> is a <code>glm::dvec3</code></td>
 </tr>
 <tr>
 <td><a href="https://github.com/alpaka-group/alpaka">alpaka</a> 2.1</td>

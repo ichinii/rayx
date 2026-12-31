@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2645,8 +2769,7 @@ that nothing gets around.</p>
 </div>
 </div>
 </div>
-<p><a href="../../guide/placement/#along-the-beam">Place</a> a slit perpendicular to the beam. Local x is then the width of the opening and local z its
-height.</p>
+<p><a href="../../guide/placement/#slits">Place</a> a slit across the beam. Local x is then the width of the opening and local z its height.</p>
 <h3 id="diffraction">Diffraction<a class="headerlink" href="#diffraction" title="Permanent link">&para;</a></h3>
 <p>A slit always diffracts. Every ray that passes is deflected by a random angle, drawn from the Fraunhofer (far field) pattern of the opening. Its intensity stays the
 same: the pattern appears in the number of rays. Behind a rectangle, the deflections in x and z are independent, each
@@ -2718,7 +2841,7 @@ The pattern is right only far behind the slit, well beyond the distance <span cl
 <p><code>DetectorBehavior</code> has no fields. It changes neither direction nor field, and records where the rays cross its area.</p>
 <p>Every element <a href="../../guide/tracing/#what-is-recorded">records its hits</a>, so you need no detector to see the beam on a mirror. Use one where there is
 no other element: in a focus, behind the last element, or between two elements. Several in a row show how the beam develops.</p>
-<p>Place it <a href="../../guide/placement/#along-the-beam">perpendicular to the beam</a>, usually with an <code>UnlimitedArea</code>: in sequential tracing,
+<p>Place it <a href="../../guide/placement/#detectors-and-foils">across the beam</a>, usually with an <code>UnlimitedArea</code>: in sequential tracing,
 rays that <a href="../areas/#rays-outside-the-area">miss the area</a> do not reach the elements behind it.</p>
 <p>Positions are in the detector's frame: x and z on its surface, y = 0. A detector has no pixels and no efficiency.</p>
 <p>Reference: <a href="../../rayxLib/structrayx_1_1model__api_1_1SlitBehavior/"><code>SlitBehavior</code></a>,

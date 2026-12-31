@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2461,17 +2585,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#variable-globaltransform" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        variable globalTransform
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#variable-height" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2611,10 +2724,6 @@
 <td style="text-align: left;"><a href="#variable-energyspread"><strong>energySpread</strong></a>  <br></td>
 </tr>
 <tr>
-<td style="text-align: right;">glm::dmat4</td>
-<td style="text-align: left;"><a href="#variable-globaltransform"><strong>globalTransform</strong></a>  <br><em>as</em> <code>PointSource::globalTransform</code> __</td>
-</tr>
-<tr>
 <td style="text-align: right;">double</td>
 <td style="text-align: left;"><a href="#variable-height"><strong>height</strong></a>  <br><em>the electron beam's size along y, a standard deviation, cut at 4.5 of them [mm]; &gt;= 0</em></td>
 </tr>
@@ -2673,45 +2782,39 @@
 <p>full width of the uniform energy band around <code>photonEnergy</code> [eV]; &gt;= 0. The whole band [<code>photonEnergy</code> - <code>energySpread</code> / 2, <code>photonEnergy</code> + <code>energySpread</code> / 2] must lie within every material's energy range (see <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>Beamline</strong></a>), and above 0 </p>
 <hr>
 
-<h3 id="variable-globaltransform">variable globalTransform<a class="headerlink" href="#variable-globaltransform" title="Permanent link">&para;</a></h3>
-<p><em>as</em> <code>PointSource::globalTransform</code> __
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">glm</span><span class="o">::</span><span class="n">dmat4</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">globalTransform</span><span class="p">;</span>
-</span></code></pre></div></p>
-<hr>
-
 <h3 id="variable-height">variable height<a class="headerlink" href="#variable-height" title="Permanent link">&para;</a></h3>
 <p><em>the electron beam's size along y, a standard deviation, cut at 4.5 of them [mm]; &gt;= 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">height</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">height</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-horizontaldivergence">variable horizontalDivergence<a class="headerlink" href="#variable-horizontaldivergence" title="Permanent link">&para;</a></h3>
 <p><em>full width of the uniform fan of horizontal angles phi along the arc [rad]; &gt;= 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">horizontalDivergence</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">horizontalDivergence</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-numrays">variable numRays<a class="headerlink" href="#variable-numrays" title="Permanent link">&para;</a></h3>
 <p><em>the number of rays emitted; &gt;= 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">numRays</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">numRays</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-photonenergy">variable photonEnergy<a class="headerlink" href="#variable-photonenergy" title="Permanent link">&para;</a></h3>
 <p><em>the centre of the energy band [eV]; &gt; 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">photonEnergy</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">photonEnergy</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 
 <h3 id="variable-verticalelectronbeamdivergence">variable verticalElectronBeamDivergence<a class="headerlink" href="#variable-verticalelectronbeamdivergence" title="Permanent link">&para;</a></h3>
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">verticalElectronBeamDivergence</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">verticalElectronBeamDivergence</span><span class="p">;</span>
 </span></code></pre></div>
 <p>the electron beam's vertical divergence, a standard deviation, cut at 4.5 of them [urad]; &gt;= 0 </p>
 <hr>
 
 <h3 id="variable-width">variable width<a class="headerlink" href="#variable-width" title="Permanent link">&para;</a></h3>
 <p><em>the electron beam's size along x, across the arc, a standard deviation, cut at 4.5 of them [mm]; &gt;= 0</em> 
-<div class="language-C++ highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">width</span><span class="p">;</span>
+<div class="language-C++ highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">model_api</span><span class="o">::</span><span class="n">DipoleSource</span><span class="o">::</span><span class="n">width</span><span class="p">;</span>
 </span></code></pre></div></p>
 <hr>
 

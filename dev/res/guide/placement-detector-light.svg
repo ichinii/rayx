@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 226" width="480" height="226" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>without angles a detector lies along the beam, which passes its edge; at 90 degrees it stands across the beam and is hit</title>
+<text x="120.0" y="20.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">after(d)</text>
+<text x="120.0" y="38.0" fill="#5c636e" text-anchor="middle" font-size="14">the beam passes</text>
+<path d="M204.0 97.3L124.0 139.0" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<path d="M118.0 119.0L173.1 136.5L130.0 159.0L74.9 141.5Z" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round" fill="#d5d8de" fill-opacity="0.6"/>
+<path d="M51.4 176.8L56.6 169.6L60.3 176.7Z" fill="#257de0"/>
+<path d="M204.0 97.3L55.8 174.5" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<path d="M176.0 155.5L167.2 156.9L169.6 149.3Z" fill="#1f2328"/>
+<path d="M124.0 139.0L171.2 154.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="185.0" y="163.5" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M124.0 78.7L128.0 86.7L120.0 86.7Z" fill="#1f2328"/>
+<path d="M124.0 139.0L124.0 83.7" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="135.0" y="84.7" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">y</text>
+<text x="360.0" y="20.0" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">after(d, Up, 90°)</text>
+<text x="360.0" y="38.0" fill="#5c636e" text-anchor="middle" font-size="14">the beam hits it</text>
+<path d="M444.0 97.3L364.0 139.0" stroke="#257de0" stroke-width="2.4" fill="none"/>
+<path d="M336.4 162.2L391.6 179.7L391.6 115.8L336.4 98.3Z" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round" fill="#d5d8de" fill-opacity="0.6"/>
+<circle cx="364.0" cy="139.0" r="4.5" fill="#257de0"/>
+<path d="M416.0 155.5L407.2 156.9L409.6 149.3Z" fill="#1f2328"/>
+<path d="M364.0 139.0L411.2 154.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="425.0" y="163.5" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">x</text>
+<path d="M364.0 78.7L368.0 86.7L360.0 86.7Z" fill="#1f2328"/>
+<path d="M364.0 139.0L364.0 83.7" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="375.0" y="84.7" fill="#1f2328" text-anchor="middle" font-size="15" font-weight="600">z</text>
+</svg>

@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2438,9 +2562,11 @@
 <li><code>#include "rayx/detail/Io/Logging.h"</code></li>
 <li><code>#include "rayx/detail/Io/Rml.h"</code></li>
 <li><code>#include "rayx/detail/Material/Materials.h"</code></li>
+<li><code>#include "rayx/detail/Model/Pose.h"</code></li>
 <li><code>#include "rayx/detail/Model/model_api.h"</code></li>
 <li><code>#include "rayx/detail/Model/model_api_convert.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/DeviceConfig.h"</code></li>
+<li><code>#include "rayx/detail/Tracer/TraceBeam.h"</code></li>
 <li><code>#include "rayx/detail/Tracer/Tracer.h"</code></li>
 </ul>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>
@@ -2459,7 +2585,7 @@
 </tbody>
 </table>
 <h2 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">&para;</a></h2>
-<p>Include only this header. Every other header lives under rayx/detail/: include none of them directly, they may move or change without notice. They do document the api this header declares, though: <a href="../model__api_8h/"><strong>Model/model_api.h</strong></a> the beamline, <a href="../model__api__convert_8h/"><strong>Model/model_api_convert.h</strong></a> converting its curvatures, Tracer/Tracer.h tracing, Rays.h the result. Everything in the namespace rayx::detail is internal. </p>
+<p>Include only this header. Every other header lives under rayx/detail/: include none of them directly, they may move or change without notice. They do document the api this header declares, though: <a href="../model__api_8h/"><strong>Model/model_api.h</strong></a> the beamline, <a href="../model__api__convert_8h/"><strong>Model/model_api_convert.h</strong></a> converting its curvatures, <a href="../TraceBeam_8h/"><strong>Tracer/TraceBeam.h</strong></a> placing its objects, Tracer/Tracer.h tracing, Rays.h the result. Everything in the namespace rayx::detail is internal. </p>
 <hr />
 <p>The documentation for this class was generated from the following file <code>Intern/rayx-lib/src/rayx/rayx.h</code></p>
 

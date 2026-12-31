@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2411,6 +2535,15 @@
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a> <em>generates the rays of one batch from its source</em> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1ScatteringFactorDatabase/"><strong>rayx::detail::ScatteringFactorDatabase</strong></a> </li>
 <li><strong>class</strong> <a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a> <em>Some of the</em> <a href="../structrayx_1_1BeamCoordinates/"><em><strong>BeamCoordinates</strong></em></a> <em>; the others stay as they are.</em></li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamDirection/"><strong>rayx::BeamDirection</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamFocus_1_1Line/"><strong>rayx::BeamFocus::Line</strong></a> <em>a focal line. The bundle is narrow along</em> <code>direction</code> <em>, from 0 to pi [rad]: a slit placed with this direction has its height along it</em></li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a> <em>The beam at an element it hits, or at its source.</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a> <em>One way through the beamline, as it was when it was traced.</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a> <em>A point of the beam, and its axes there: unit vectors, perpendicular to each other.</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1ChemicalMaterial/"><strong>rayx::ChemicalMaterial</strong></a> <em>a material by what it is made of. Its refractive index follows from the scattering factors of its elements in Data/nff</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>rayx::ConstantRefractiveIndex</strong></a> <em>a material by its refractive index, the same at every photon energy</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a> </li>
@@ -2442,6 +2575,7 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1ComplexFresnelCoeffs/"><strong>rayx::detail::kernel::ComplexFresnelCoeffs</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1FresnelCoeffs/"><strong>rayx::detail::kernel::FresnelCoeffs</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1LastHit/"><strong>rayx::detail::kernel::LastHit</strong></a> <em>how a ray got to where it is</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1kernel_1_1StackAmplitudes/"><strong>rayx::detail::kernel::StackAmplitudes</strong></a> <em>the reflection and transmission amplitude of a stack, for a wave coming from above</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1Coating/"><strong>rayx::detail::model_core::Coating</strong></a> <em>points into one of Bufs::coatings</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a> <em>the parameters as the model gives them, plus what is derived from them on the host</em> </li>
@@ -2491,10 +2625,12 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1rml_1_1RayUiDensity/"><strong>rayx::detail::rml::RayUiDensity</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__of__tuple/"><strong>rayx::detail::variant_of_tuple</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1detail_1_1variant__of__tuple_3_01std_1_1tuple_3_01Ts_8_8_8_01_4_01_4/"><strong>rayx::detail::variant_of_tuple&lt; std::tuple&lt; Ts... &gt; &gt;</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1AddParams/"><strong>rayx::model_api::AddParams</strong></a> <em>where</em> <a href="../structrayx_1_1model__api_1_1Beamline/#function-add"><em><strong>Beamline::add</strong></em></a> <em>puts an object. At most one of them; none: at the end</em></li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1BothArms/"><strong>rayx::model_api::BothArms</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1BothMeridionalArms/"><strong>rayx::model_api::BothMeridionalArms</strong></a> <em>the meridional arms fix the grazing angle</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1BothSagittalArms/"><strong>rayx::model_api::BothSagittalArms</strong></a> <em>the sagittal arms fix the grazing angle</em> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1CoatingLayer/"><strong>rayx::model_api::CoatingLayer</strong></a> <em>a layer of a coating</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1ConeAngle/"><strong>rayx::model_api::ConeAngle</strong></a> <em>A circular cone, its axis in the plane of the beam. Along the beam it is straight, across it its radius changes linearly.</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1ConeArms/"><strong>rayx::model_api::ConeArms</strong></a> </li>
@@ -2536,6 +2672,7 @@
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1ParaboloidVertex/"><strong>rayx::model_api::ParaboloidVertex</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1Parallel/"><strong>rayx::model_api::Parallel</strong></a> <em>in place of an arm: parallel light, whose source or image is infinitely far away</em> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a> </li>
+<li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1Pose/"><strong>rayx::model_api::Pose</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1ProductSource/"><strong>rayx::model_api::ProductSource</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1QuadricCurvature/"><strong>rayx::model_api::QuadricCurvature</strong></a> </li>
 <li><strong>struct</strong> <a href="../structrayx_1_1model__api_1_1RectArea/"><strong>rayx::model_api::RectArea</strong></a> <em>a rectangle</em> </li>

@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2244,6 +2368,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#beam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beam
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2490,6 +2625,17 @@
     <span class="md-ellipsis">
       
         Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pose
       
     </span>
   </a>
@@ -2917,6 +3063,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#beam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beam
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3170,6 +3327,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rml" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3315,6 +3483,8 @@
 <p>The rays traced at once. Its size limits the memory. It changes the order of the rows, nothing else. <a href="../../guide/tracing/#batches">Batches</a></p>
 <h3 id="beamline">Beamline<a class="headerlink" href="#beamline" title="Permanent link">&para;</a></h3>
 <p>The list of <a href="#object">objects</a> that light passes, in RAYX and in a synchrotron. <a href="../../guide/">How RAYX works</a></p>
+<h3 id="beam">Beam<a class="headerlink" href="#beam" title="Permanent link">&para;</a></h3>
+<p>The ideal ray through a beamline that objects are placed on. <a href="../../guide/beam/">Building along the beam</a></p>
 <h3 id="behavior">Behavior<a class="headerlink" href="#behavior" title="Permanent link">&para;</a></h3>
 <p>What an <a href="#element">element</a> does to a ray: reflect, diffract, transmit, absorb, record. <a href="../../elements/">Elements</a></p>
 <h3 id="coating">Coating<a class="headerlink" href="#coating" title="Permanent link">&para;</a></h3>
@@ -3336,7 +3506,7 @@
 <h3 id="event">Event<a class="headerlink" href="#event" title="Permanent link">&para;</a></h3>
 <p>A ray emitted at a source or hitting an element, one row of the result. <a href="../../guide/results/#event-types">Event types</a></p>
 <h3 id="global-frame">Global frame<a class="headerlink" href="#global-frame" title="Permanent link">&para;</a></h3>
-<p>The coordinate system all objects are placed in. <a href="../../guide/placement/">Placing objects</a></p>
+<p>The coordinate system all objects are placed in. <a href="../../guide/placement/#coordinates">Placing objects</a></p>
 <h3 id="grazing-angle">Grazing angle<a class="headerlink" href="#grazing-angle" title="Permanent link">&para;</a></h3>
 <p>The angle between a ray and the surface, not the normal. 0 is parallel to the surface. X-ray optics work at small ones, where mirrors still reflect.</p>
 <h3 id="intensity">Intensity<a class="headerlink" href="#intensity" title="Permanent link">&para;</a></h3>
@@ -3355,13 +3525,15 @@
 <h3 id="nff">nff<a class="headerlink" href="#nff" title="Permanent link">&para;</a></h3>
 <p>The files with the atomic scattering factors of the chemical elements. RAYX computes refractive indices from them. <a href="../../guide/materials/">Materials</a></p>
 <h3 id="object">Object<a class="headerlink" href="#object" title="Permanent link">&para;</a></h3>
-<p>A source or an element of a <a href="#beamline">beamline</a>. Its index in the list is the <code>object_id</code> of its events.</p>
+<p>A source or an element of a <a href="#beamline">beamline</a>. It has a name and a <a href="#pose">pose</a>.</p>
 <h3 id="optical-path-length">Optical path length<a class="headerlink" href="#optical-path-length" title="Permanent link">&para;</a></h3>
 <p>The distance a ray has travelled. <a href="../../guide/polarization/">Electric field and polarization</a></p>
 <h3 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h3>
 <p>The diffraction order of a <a href="../../elements/gratings/">grating</a> or a <a href="../../elements/zone-plates/">zone plate</a>. 0 is the reflection.</p>
 <h3 id="path">Path<a class="headerlink" href="#path" title="Permanent link">&para;</a></h3>
 <p>A ray from its emission to its last event. All its events share a <code>path_id</code>.</p>
+<h3 id="pose">Pose<a class="headerlink" href="#pose" title="Permanent link">&para;</a></h3>
+<p>Where an <a href="#object">object</a> is and how it is turned: a position and three angles. <a href="../../guide/poses/">Poses</a></p>
 <h3 id="rml">RML<a class="headerlink" href="#rml" title="Permanent link">&para;</a></h3>
 <p>The file format of <a href="../../guide/ray-ui/">RAY-UI</a>, the predecessor of RAYX.</p>
 <h3 id="rzp">RZP<a class="headerlink" href="#rzp" title="Permanent link">&para;</a></h3>

@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2602,6 +2726,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#y" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        y
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2638,7 +2773,9 @@
 <h1 id="class-member-variables">Class Member Variables<a class="headerlink" href="#class-member-variables" title="Permanent link">&para;</a></h1>
 <h2 id="a">a<a class="headerlink" href="#a" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>actual</strong> (<a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a>)</li>
 <li><strong>attrRecordMask</strong> (<a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a>, <a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
+<li><strong>arriving</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1LastHit/"><strong>rayx::detail::kernel::LastHit</strong></a>)</li>
 <li><strong>area</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementGeometry/"><strong>rayx::detail::model_core::SurfaceElementGeometry</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>rayx::detail::model_ir::SurfaceElement</strong></a>, <a href="../structrayx_1_1model__api_1_1SurfaceElement/"><strong>rayx::model_api::SurfaceElement</strong></a>)</li>
 <li><strong>a11</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CubicCurvature/"><strong>rayx::detail::model_ir::CubicCurvature</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1CubicCurvature/"><strong>rayx::model_api::CubicCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1QuadricCurvature/"><strong>rayx::model_api::QuadricCurvature</strong></a>)</li>
 <li><strong>a12</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CubicCurvature/"><strong>rayx::detail::model_ir::CubicCurvature</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1CubicCurvature/"><strong>rayx::model_api::CubicCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1QuadricCurvature/"><strong>rayx::model_api::QuadricCurvature</strong></a>)</li>
@@ -2651,9 +2788,12 @@
 <li><strong>a34</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CubicCurvature/"><strong>rayx::detail::model_ir::CubicCurvature</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1CubicCurvature/"><strong>rayx::model_api::CubicCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1QuadricCurvature/"><strong>rayx::model_api::QuadricCurvature</strong></a>)</li>
 <li><strong>a44</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CubicCurvature/"><strong>rayx::detail::model_ir::CubicCurvature</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1CubicCurvature/"><strong>rayx::model_api::CubicCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1QuadricCurvature/"><strong>rayx::model_api::QuadricCurvature</strong></a>)</li>
 <li><strong>additionalOrder</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1RzpBehavior/"><strong>rayx::detail::model_ir::RzpBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1RzpBehavior/"><strong>rayx::model_api::RzpBehavior</strong></a>)</li>
+<li><strong>after</strong> (<a href="../structrayx_1_1model__api_1_1AddParams/"><strong>rayx::model_api::AddParams</strong></a>)</li>
 </ul>
 <h2 id="b">b<a class="headerlink" href="#b" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>blocked</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
+<li><strong>bundle</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>batchTracer</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
 <li><strong>bendingRadius</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>)</li>
 <li><strong>beamstopArea</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1SlitBehavior/"><strong>rayx::detail::model_core::SlitBehavior</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SlitBehavior/"><strong>rayx::detail::model_ir::SlitBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1SlitBehavior/"><strong>rayx::model_api::SlitBehavior</strong></a>)</li>
@@ -2670,11 +2810,13 @@
 </ul>
 <h2 id="c">c<a class="headerlink" href="#c" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>coordinates</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
+<li><strong>curvature</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementGeometry/"><strong>rayx::detail::model_core::SurfaceElementGeometry</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>rayx::detail::model_ir::SurfaceElement</strong></a>, <a href="../structrayx_1_1model__api_1_1SurfaceElement/"><strong>rayx::model_api::SurfaceElement</strong></a>)</li>
+<li><strong>choose</strong> (<a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a>, <a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>capacity</strong> (<a href="../structrayx_1_1detail_1_1Device/"><strong>rayx::detail::Device</strong></a>)</li>
 <li><strong>counter</strong> (<a href="../structrayx_1_1detail_1_1Rng/"><strong>rayx::detail::Rng</strong></a>)</li>
 <li><strong>criticalEnergy</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>)</li>
 <li><strong>coating</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1FoilBehavior/"><strong>rayx::detail::model_core::FoilBehavior</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1MirrorBehavior/"><strong>rayx::detail::model_core::MirrorBehavior</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1FoilBehavior/"><strong>rayx::detail::model_ir::FoilBehavior</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1MirrorBehavior/"><strong>rayx::detail::model_ir::MirrorBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1FoilBehavior/"><strong>rayx::model_api::FoilBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1MirrorBehavior/"><strong>rayx::model_api::MirrorBehavior</strong></a>)</li>
-<li><strong>curvature</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1SurfaceElementGeometry/"><strong>rayx::detail::model_core::SurfaceElementGeometry</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>rayx::detail::model_ir::SurfaceElement</strong></a>, <a href="../structrayx_1_1model__api_1_1SurfaceElement/"><strong>rayx::model_api::SurfaceElement</strong></a>)</li>
 <li><strong>coatings</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
 <li><strong>center</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1UniformDistribution/"><strong>rayx::detail::model_ir::UniformDistribution</strong></a>, <a href="../structrayx_1_1model__api_1_1UniformDistribution/"><strong>rayx::model_api::UniformDistribution</strong></a>)</li>
 <li><strong>conjugateHalfAxis</strong> (<a href="../structrayx_1_1model__api_1_1HyperbolicCylinderAxes/"><strong>rayx::model_api::HyperbolicCylinderAxes</strong></a>, <a href="../structrayx_1_1model__api_1_1HyperboloidAxes/"><strong>rayx::model_api::HyperboloidAxes</strong></a>)</li>
@@ -2682,6 +2824,9 @@
 </ul>
 <h2 id="d">d<a class="headerlink" href="#d" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>direction</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>, <a href="../structrayx_1_1BeamFocus_1_1Line/"><strong>rayx::BeamFocus::Line</strong></a>, <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1model__api_1_1CylinderArms/"><strong>rayx::model_api::CylinderArms</strong></a>, <a href="../structrayx_1_1model__api_1_1CylinderRadius/"><strong>rayx::model_api::CylinderRadius</strong></a>)</li>
+<li><strong>distance</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>, <a href="../structrayx_1_1BeamFocus_1_1Line/"><strong>rayx::BeamFocus::Line</strong></a>, <a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a>)</li>
+<li><strong>Down</strong> (<a href="../structrayx_1_1BeamDirection/"><strong>rayx::BeamDirection</strong></a>)</li>
 <li><strong>density</strong> (<a href="../structrayx_1_1ChemicalMaterial/"><strong>rayx::ChemicalMaterial</strong></a>, <a href="../structrayx_1_1detail_1_1rml_1_1RayUiDensity/"><strong>rayx::detail::rml::RayUiDensity</strong></a>)</li>
 <li><strong>directionX</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>directionY</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
@@ -2697,7 +2842,6 @@
 <li><strong>d_eventStoreFlagsPrefixSum</strong> (<a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a>)</li>
 <li><strong>d_eventsCompact</strong> (<a href="../classrayx_1_1detail_1_1EventCompactor/"><strong>rayx::detail::EventCompactor</strong></a>)</li>
 <li><strong>dimensionOf</strong> (<a href="../structrayx_1_1detail_1_1ProductDimensions/"><strong>rayx::detail::ProductDimensions</strong></a>)</li>
-<li><strong>direction</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1model__api_1_1CylinderArms/"><strong>rayx::model_api::CylinderArms</strong></a>, <a href="../structrayx_1_1model__api_1_1CylinderRadius/"><strong>rayx::model_api::CylinderRadius</strong></a>)</li>
 <li><strong>d_rays</strong> (<a href="../classrayx_1_1detail_1_1RayGenerator/"><strong>rayx::detail::RayGenerator</strong></a>)</li>
 <li><strong>depth</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_core::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
 <li><strong>distributionPrefixWeights</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
@@ -2720,10 +2864,11 @@
 </ul>
 <h2 id="e">e<a class="headerlink" href="#e" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>energy</strong> (<a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a>, <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
+<li><strong>ending</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>electricFieldX</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>electricFieldY</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>electricFieldZ</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
-<li><strong>energy</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>eventType</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>eventsCapacity</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
 <li><strong>eventsGridStride</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
@@ -2733,7 +2878,8 @@
 <li><strong>event_type</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
 <li><strong>eventStoreFlags</strong> (<a href="../structrayx_1_1detail_1_1SparseEvents/"><strong>rayx::detail::SparseEvents</strong></a>, <a href="../structrayx_1_1detail_1_1TraceKernelMutableState/"><strong>rayx::detail::TraceKernelMutableState</strong></a>)</li>
 <li><strong>eventCompactor</strong> (<a href="../classrayx_1_1detail_1_1TracerImpl/"><strong>rayx::detail::TracerImpl</strong></a>)</li>
-<li><strong>elementIndex</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a>)</li>
+<li><strong>elementIndex</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a>, <a href="../structrayx_1_1detail_1_1kernel_1_1LastHit/"><strong>rayx::detail::kernel::LastHit</strong></a>)</li>
+<li><strong>elementDeflects</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1LastHit/"><strong>rayx::detail::kernel::LastHit</strong></a>)</li>
 <li><strong>electronEnergy</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>)</li>
 <li><strong>electronEnergyOrientation</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>)</li>
 <li><strong>energySpread</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>)</li>
@@ -2747,6 +2893,7 @@
 </ul>
 <h2 id="f">f<a class="headerlink" href="#f" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>forward</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>formula</strong> (<a href="../structrayx_1_1ChemicalMaterial/"><strong>rayx::ChemicalMaterial</strong></a>)</li>
 <li><strong>fromBehind</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1CollisionPoint/"><strong>rayx::detail::kernel::CollisionPoint</strong></a>)</li>
 <li><strong>from</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1LinSpaceDistribution/"><strong>rayx::detail::model_core::LinSpaceDistribution</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1LinSpaceDistribution/"><strong>rayx::detail::model_ir::LinSpaceDistribution</strong></a>, <a href="../structrayx_1_1model__api_1_1LinSpaceDistribution/"><strong>rayx::model_api::LinSpaceDistribution</strong></a>)</li>
@@ -2757,12 +2904,16 @@
 </ul>
 <h2 id="g">g<a class="headerlink" href="#g" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>grazing</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>)</li>
 <li><strong>gamma</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>)</li>
-<li><strong>globalTransform</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>rayx::detail::model_ir::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>rayx::detail::model_ir::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>rayx::detail::model_ir::SurfaceElement</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a>, <a href="../structrayx_1_1model__api_1_1ProductSource/"><strong>rayx::model_api::ProductSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SurfaceElement/"><strong>rayx::model_api::SurfaceElement</strong></a>)</li>
+<li><strong>globalTransform</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>rayx::detail::model_ir::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>rayx::detail::model_ir::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SurfaceElement/"><strong>rayx::detail::model_ir::SurfaceElement</strong></a>)</li>
 <li><strong>grazingAngle</strong> (<a href="../structrayx_1_1model__api_1_1ConeArms/"><strong>rayx::model_api::ConeArms</strong></a>, <a href="../structrayx_1_1model__api_1_1CylinderArms/"><strong>rayx::model_api::CylinderArms</strong></a>, <a href="../structrayx_1_1model__api_1_1EllipsoidArms/"><strong>rayx::model_api::EllipsoidArms</strong></a>, <a href="../structrayx_1_1model__api_1_1EllipticCylinderArms/"><strong>rayx::model_api::EllipticCylinderArms</strong></a>, <a href="../structrayx_1_1model__api_1_1EntranceArmAndAngle/"><strong>rayx::model_api::EntranceArmAndAngle</strong></a>, <a href="../structrayx_1_1model__api_1_1ExitArmAndAngle/"><strong>rayx::model_api::ExitArmAndAngle</strong></a>, <a href="../structrayx_1_1model__api_1_1GrazingAngle/"><strong>rayx::model_api::GrazingAngle</strong></a>, <a href="../structrayx_1_1model__api_1_1HyperbolicCylinderArms/"><strong>rayx::model_api::HyperbolicCylinderArms</strong></a>, <a href="../structrayx_1_1model__api_1_1HyperboloidArms/"><strong>rayx::model_api::HyperboloidArms</strong></a>, <a href="../structrayx_1_1model__api_1_1MagnificationAndAngle/"><strong>rayx::model_api::MagnificationAndAngle</strong></a>, <a href="../structrayx_1_1model__api_1_1ParabolicCylinderArm/"><strong>rayx::model_api::ParabolicCylinderArm</strong></a>, <a href="../structrayx_1_1model__api_1_1ParaboloidArm/"><strong>rayx::model_api::ParaboloidArm</strong></a>, <a href="../structrayx_1_1model__api_1_1SeparateArmsAndAngle/"><strong>rayx::model_api::SeparateArmsAndAngle</strong></a>, <a href="../structrayx_1_1model__api_1_1SphereArms/"><strong>rayx::model_api::SphereArms</strong></a>, <a href="../structrayx_1_1model__api_1_1ToroidArms/"><strong>rayx::model_api::ToroidArms</strong></a>, <a href="../structrayx_1_1model__api_1_1ToroidSeparateArms/"><strong>rayx::model_api::ToroidSeparateArms</strong></a>, <a href="../structrayx_1_1model__api_1_1TriaxialEllipsoidArms/"><strong>rayx::model_api::TriaxialEllipsoidArms</strong></a>)</li>
 </ul>
 <h2 id="h">h<a class="headerlink" href="#h" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>hitX</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>)</li>
+<li><strong>hitZ</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>)</li>
+<li><strong>hits</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>h_materialEnergies</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
 <li><strong>h_materialOffsets</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
 <li><strong>h_materialRefractiveIndices</strong> (<a href="../structrayx_1_1detail_1_1Context/"><strong>rayx::detail::Context</strong></a>)</li>
@@ -2786,13 +2937,18 @@
 </ul>
 <h2 id="i">i<a class="headerlink" href="#i" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>incoming</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
+<li><strong>isEnd</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>in</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1Transform/"><strong>rayx::detail::model_core::Transform</strong></a>)</li>
 <li><strong>icurv</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>)</li>
 <li><strong>isWholeShape</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1QuadricCurvature/"><strong>rayx::detail::model_ir::QuadricCurvature</strong></a>)</li>
 <li><strong>imageType</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1RzpBehavior/"><strong>rayx::detail::model_ir::RzpBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1RzpBehavior/"><strong>rayx::model_api::RzpBehavior</strong></a>)</li>
+<li><strong>index</strong> (<a href="../structrayx_1_1model__api_1_1AddParams/"><strong>rayx::model_api::AddParams</strong></a>)</li>
 </ul>
 <h2 id="l">l<a class="headerlink" href="#l" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Left</strong> (<a href="../structrayx_1_1BeamDirection/"><strong>rayx::BeamDirection</strong></a>)</li>
+<li><strong>localPosition</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
 <li><strong>layers</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1Coating/"><strong>rayx::detail::model_core::Coating</strong></a>)</li>
 <li><strong>lineDensity</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1GratingBehavior/"><strong>rayx::detail::model_ir::GratingBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1GratingBehavior/"><strong>rayx::model_api::GratingBehavior</strong></a>)</li>
 <li><strong>longRadius</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1ToroidCurvature/"><strong>rayx::detail::model_ir::ToroidCurvature</strong></a>)</li>
@@ -2801,6 +2957,8 @@
 </ul>
 <h2 id="m">m<a class="headerlink" href="#m" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>maxHits</strong> (<a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a>)</li>
+<li><strong>missed</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>m_devices</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>m_fetchMask</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
 <li><strong>m_selectedDevice</strong> (<a href="../classrayx_1_1DeviceConfig/"><strong>rayx::DeviceConfig</strong></a>)</li>
@@ -2830,6 +2988,7 @@
 <li><strong>m_type</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>m_used</strong> (<a href="../classrayx_1_1detail_1_1rml_1_1ObjectReader/"><strong>rayx::detail::rml::ObjectReader</strong></a>)</li>
 <li><strong>meridional</strong> (<a href="../structrayx_1_1model__api_1_1BothMeridionalArms/"><strong>rayx::model_api::BothMeridionalArms</strong></a>, <a href="../structrayx_1_1model__api_1_1BothSagittalArms/"><strong>rayx::model_api::BothSagittalArms</strong></a>, <a href="../structrayx_1_1model__api_1_1SeparateArmsAndAngle/"><strong>rayx::model_api::SeparateArmsAndAngle</strong></a>)</li>
+<li><strong>misalignment</strong> (<a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a>)</li>
 <li><strong>magnification</strong> (<a href="../structrayx_1_1model__api_1_1Magnification/"><strong>rayx::model_api::Magnification</strong></a>, <a href="../structrayx_1_1model__api_1_1MagnificationAndAngle/"><strong>rayx::model_api::MagnificationAndAngle</strong></a>)</li>
 <li><strong>meridionalBend</strong> (<a href="../structrayx_1_1model__api_1_1ToroidRadii/"><strong>rayx::model_api::ToroidRadii</strong></a>)</li>
 <li><strong>meridionalRadius</strong> (<a href="../structrayx_1_1model__api_1_1ToroidRadii/"><strong>rayx::model_api::ToroidRadii</strong></a>)</li>
@@ -2838,9 +2997,9 @@
 </ul>
 <h2 id="n">n<a class="headerlink" href="#n" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>name</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>, <a href="../structrayx_1_1detail_1_1Device/"><strong>rayx::detail::Device</strong></a>, <a href="../structrayx_1_1detail_1_1rml_1_1RayUiDensity/"><strong>rayx::detail::rml::RayUiDensity</strong></a>, <a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a>)</li>
 <li><strong>numRays</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>rayx::detail::model_ir::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>rayx::detail::model_ir::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
 <li><strong>numEvents</strong> (<a href="../structrayx_1_1detail_1_1DenseEvents/"><strong>rayx::detail::DenseEvents</strong></a>)</li>
-<li><strong>name</strong> (<a href="../structrayx_1_1detail_1_1Device/"><strong>rayx::detail::Device</strong></a>, <a href="../structrayx_1_1detail_1_1rml_1_1RayUiDensity/"><strong>rayx::detail::rml::RayUiDensity</strong></a>)</li>
 <li><strong>numObjects</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
 <li><strong>numSurfaceElements</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
 <li><strong>normal</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1CollisionPoint/"><strong>rayx::detail::kernel::CollisionPoint</strong></a>)</li>
@@ -2852,12 +3011,15 @@
 </ul>
 <h2 id="o">o<a class="headerlink" href="#o" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>offset</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>, <a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a>)</li>
+<li><strong>outgoing</strong> (<a href="../structrayx_1_1BeamHit/"><strong>rayx::BeamHit</strong></a>)</li>
+<li><strong>objectNames</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>, <a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>)</li>
 <li><strong>objectId</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>opticalPathLength</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>order</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
-<li><strong>objectRecordMask</strong> (<a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a>, <a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
 <li><strong>object_id</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
 <li><strong>optical_path_length</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
+<li><strong>objectRecordMask</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
 <li><strong>objectTransforms</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>)</li>
 <li><strong>outputEventsGridStride</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>)</li>
 <li><strong>offsets</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1MaterialTable/"><strong>rayx::detail::model_core::MaterialTable</strong></a>)</li>
@@ -2865,9 +3027,11 @@
 <li><strong>out</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1Transform/"><strong>rayx::detail::model_core::Transform</strong></a>)</li>
 <li><strong>objects</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1Beamline/"><strong>rayx::detail::model_ir::Beamline</strong></a>, <a href="../structrayx_1_1model__api_1_1Beamline/"><strong>rayx::model_api::Beamline</strong></a>)</li>
 <li><strong>offsetAngle</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CrystalBehavior/"><strong>rayx::detail::model_ir::CrystalBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1CrystalBehavior/"><strong>rayx::model_api::CrystalBehavior</strong></a>)</li>
+<li><strong>object</strong> (<a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a>)</li>
 </ul>
 <h2 id="p">p<a class="headerlink" href="#p" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>position</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>, <a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>, <a href="../structrayx_1_1model__api_1_1Pose/"><strong>rayx::model_api::Pose</strong></a>)</li>
 <li><strong>pathEventId</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>pathId</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>positionX</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
@@ -2876,13 +3040,14 @@
 <li><strong>platformIndex</strong> (<a href="../structrayx_1_1detail_1_1Device/"><strong>rayx::detail::Device</strong></a>)</li>
 <li><strong>path_event_id</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
 <li><strong>path_id</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
-<li><strong>position</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
 <li><strong>point</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1CollisionWithElement/"><strong>rayx::detail::kernel::CollisionWithElement</strong></a>)</li>
 <li><strong>p</strong> (<a href="../structrayx_1_1detail_1_1kernel_1_1ComplexFresnelCoeffs/"><strong>rayx::detail::kernel::ComplexFresnelCoeffs</strong></a>, <a href="../structrayx_1_1detail_1_1kernel_1_1FresnelCoeffs/"><strong>rayx::detail::kernel::FresnelCoeffs</strong></a>)</li>
 <li><strong>photonEnergy</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_core::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
 <li><strong>polarization</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1PointSource/"><strong>rayx::detail::model_core::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1ProductSource/"><strong>rayx::detail::model_core::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_core::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>rayx::detail::model_ir::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>rayx::detail::model_ir::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a>, <a href="../structrayx_1_1model__api_1_1ProductSource/"><strong>rayx::model_api::ProductSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
 <li><strong>prefixWeights</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1WeightedValuesDistribution/"><strong>rayx::detail::model_core::WeightedValuesDistribution</strong></a>)</li>
 <li><strong>psi</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CubicCurvature/"><strong>rayx::detail::model_ir::CubicCurvature</strong></a>, <a href="../structrayx_1_1model__api_1_1CubicCurvature/"><strong>rayx::model_api::CubicCurvature</strong></a>)</li>
+<li><strong>pose</strong> (<a href="../structrayx_1_1model__api_1_1Child/"><strong>rayx::model_api::Child</strong></a>)</li>
+<li><strong>pitch</strong> (<a href="../structrayx_1_1model__api_1_1Pose/"><strong>rayx::model_api::Pose</strong></a>)</li>
 </ul>
 <h2 id="q">q<a class="headerlink" href="#q" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2890,8 +3055,11 @@
 </ul>
 <h2 id="r">r<a class="headerlink" href="#r" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Right</strong> (<a href="../structrayx_1_1BeamDirection/"><strong>rayx::BeamDirection</strong></a>)</li>
+<li><strong>right</strong> (<a href="../structrayx_1_1BeamRay/"><strong>rayx::BeamRay</strong></a>)</li>
 <li><strong>refractiveIndex</strong> (<a href="../structrayx_1_1ConstantRefractiveIndex/"><strong>rayx::ConstantRefractiveIndex</strong></a>)</li>
 <li><strong>rngCtr</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
+<li><strong>recordedObjects</strong> (<a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a>)</li>
 <li><strong>refractiveIndices</strong> (<a href="../structrayx_1_1detail_1_1MaterialRefractiveIndices/"><strong>rayx::detail::MaterialRefractiveIndices</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1MaterialTable/"><strong>rayx::detail::model_core::MaterialTable</strong></a>)</li>
 <li><strong>rng</strong> (<a href="../structrayx_1_1detail_1_1Ray/"><strong>rayx::detail::Ray</strong></a>)</li>
 <li><strong>rays</strong> (<a href="../structrayx_1_1detail_1_1TraceKernelConstState/"><strong>rayx::detail::TraceKernelConstState</strong></a>)</li>
@@ -2902,12 +3070,19 @@
 <li><strong>rayOrigin</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1PointSource/"><strong>rayx::detail::model_core::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1ProductSource/"><strong>rayx::detail::model_core::ProductSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1PointSource/"><strong>rayx::detail::model_ir::PointSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1ProductSource/"><strong>rayx::detail::model_ir::ProductSource</strong></a>, <a href="../structrayx_1_1model__api_1_1PointSource/"><strong>rayx::model_api::PointSource</strong></a>, <a href="../structrayx_1_1model__api_1_1ProductSource/"><strong>rayx::model_api::ProductSource</strong></a>)</li>
 <li><strong>rzpType</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1RzpBehavior/"><strong>rayx::detail::model_ir::RzpBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1RzpBehavior/"><strong>rayx::model_api::RzpBehavior</strong></a>)</li>
 <li><strong>radius</strong> (<a href="../structrayx_1_1model__api_1_1CylinderRadius/"><strong>rayx::model_api::CylinderRadius</strong></a>, <a href="../structrayx_1_1model__api_1_1SphereRadius/"><strong>rayx::model_api::SphereRadius</strong></a>)</li>
+<li><strong>roll</strong> (<a href="../structrayx_1_1model__api_1_1Pose/"><strong>rayx::model_api::Pose</strong></a>)</li>
 </ul>
 <h2 id="s">s<a class="headerlink" href="#s" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>spin</strong> (<a href="../structrayx_1_1BeamChange/"><strong>rayx::BeamChange</strong></a>, <a href="../structrayx_1_1BeamCoordinates/"><strong>rayx::BeamCoordinates</strong></a>)</li>
+<li><strong>sinceDeflection</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
+<li><strong>slope</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
+<li><strong>spread</strong> (<a href="../structrayx_1_1BeamFocus/"><strong>rayx::BeamFocus</strong></a>)</li>
+<li><strong>source</strong> (<a href="../structrayx_1_1BeamParams/"><strong>rayx::BeamParams</strong></a>, <a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
+<li><strong>sequentialEnd</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
+<li><strong>start</strong> (<a href="../structrayx_1_1BeamPath/"><strong>rayx::BeamPath</strong></a>)</li>
 <li><strong>sourceId</strong> (<a href="../structrayx_1_1Rays/"><strong>rayx::Rays</strong></a>, <a href="../structrayx_1_1detail_1_1RaysBuf/"><strong>rayx::detail::RaysBuf</strong></a>, <a href="../structrayx_1_1detail_1_1RaysView/"><strong>rayx::detail::RaysView</strong></a>)</li>
 <li><strong>seed</strong> (<a href="../structrayx_1_1TraceParams/"><strong>rayx::TraceParams</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1TraceParams/"><strong>rayx::detail::model_core::TraceParams</strong></a>)</li>
-<li><strong>source</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
 <li><strong>sourceObjectId</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
 <li><strong>startIndexGlobal</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
 <li><strong>startIndexSource</strong> (<a href="../structrayx_1_1detail_1_1BatchIn/"><strong>rayx::detail::BatchIn</strong></a>)</li>
@@ -2961,6 +3136,7 @@
 </ul>
 <h2 id="u">u<a class="headerlink" href="#u" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Up</strong> (<a href="../structrayx_1_1BeamDirection/"><strong>rayx::BeamDirection</strong></a>)</li>
 <li><strong>unitCellVolume</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1CrystalBehavior/"><strong>rayx::detail::model_ir::CrystalBehavior</strong></a>, <a href="../structrayx_1_1model__api_1_1CrystalBehavior/"><strong>rayx::model_api::CrystalBehavior</strong></a>)</li>
 <li><strong>undulatorLength</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
 <li><strong>undulatorSigmaType</strong> (<a href="../structrayx_1_1detail_1_1model__ir_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_ir::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1model__api_1_1SimpleUndulatorSource/"><strong>rayx::model_api::SimpleUndulatorSource</strong></a>)</li>
@@ -2980,6 +3156,10 @@
 <li><strong>width</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1DipoleSource/"><strong>rayx::detail::model_core::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__core_1_1SimpleUndulatorSource/"><strong>rayx::detail::model_core::SimpleUndulatorSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1DipoleSource/"><strong>rayx::detail::model_ir::DipoleSource</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1RectArea/"><strong>rayx::detail::model_ir::RectArea</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1UniformDistribution/"><strong>rayx::detail::model_ir::UniformDistribution</strong></a>, <a href="../structrayx_1_1model__api_1_1DipoleSource/"><strong>rayx::model_api::DipoleSource</strong></a>, <a href="../structrayx_1_1model__api_1_1RectArea/"><strong>rayx::model_api::RectArea</strong></a>, <a href="../structrayx_1_1model__api_1_1UniformDistribution/"><strong>rayx::model_api::UniformDistribution</strong></a>)</li>
 <li><strong>weightSum</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1WeightedValuesDistribution/"><strong>rayx::detail::model_core::WeightedValuesDistribution</strong></a>)</li>
 <li><strong>weights</strong> (<a href="../structrayx_1_1detail_1_1model__core_1_1WeightedValuesDistribution/"><strong>rayx::detail::model_core::WeightedValuesDistribution</strong></a>, <a href="../structrayx_1_1detail_1_1model__ir_1_1WeightedValuesDistribution/"><strong>rayx::detail::model_ir::WeightedValuesDistribution</strong></a>, <a href="../structrayx_1_1model__api_1_1WeightedValuesDistribution_1_1Weighted/"><strong>rayx::model_api::WeightedValuesDistribution::Weighted</strong></a>, <a href="../structrayx_1_1model__api_1_1WeightedValuesDistribution/"><strong>rayx::model_api::WeightedValuesDistribution</strong></a>)</li>
+</ul>
+<h2 id="y">y<a class="headerlink" href="#y" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>yaw</strong> (<a href="../structrayx_1_1model__api_1_1Pose/"><strong>rayx::model_api::Pose</strong></a>)</li>
 </ul>
 
 

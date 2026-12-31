@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" width="480" height="236" role="img" font-family="Roboto, Helvetica, Arial, sans-serif"><title>roll turns x to y, pitch turns z to y and yaw turns z to x</title>
+<path d="M350.2 165.6L341.4 167.0L343.8 159.3Z" fill="#1f2328"/>
+<path d="M232.0 128.0L345.4 164.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="358.2" y="171.6" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">x</text>
+<path d="M232.0 33.0L236.0 41.0L228.0 41.0Z" fill="#1f2328"/>
+<path d="M232.0 128.0L232.0 38.0" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="241.0" y="37.0" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">y</text>
+<path d="M115.0 188.9L120.3 181.7L124.0 188.8Z" fill="#1f2328"/>
+<path d="M232.0 128.0L119.5 186.6" stroke="#1f2328" stroke-width="1.8" fill="none"/>
+<text x="101.0" y="200.9" fill="#1f2328" text-anchor="start" font-size="15" font-weight="600">z</text>
+<path d="M297.5 138.2L296.9 133.6L296.1 129.0L295.0 124.4L293.7 119.9L292.2 115.3L290.6 110.8L288.7 106.4L286.6 102.0L284.4 97.7L282.0 93.5L279.4 89.5L276.6 85.5L273.7 81.7L270.7 78.1L267.6 74.6L264.3 71.3L260.9 68.2L257.4 65.2L253.9 62.5L250.2 60.0" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M241.2 54.9L250.1 55.9L245.7 62.7Z" fill="#f47230"/>
+<path d="M258.9 66.5L245.4 57.7" stroke="#f47230" stroke-width="2.4" fill="none"/>
+<text x="288.8" y="88.6" fill="#f47230" text-anchor="start" font-size="15" font-weight="600">roll</text>
+<path d="M180.8 144.0L181.3 139.4L182.0 134.7L182.8 130.0L183.8 125.4L184.9 120.7L186.3 116.0L187.7 111.4L189.3 106.9L191.1 102.4L193.0 98.0L195.0 93.7L197.1 89.5L199.4 85.4L201.7 81.5L204.2 77.7L206.8 74.1L209.4 70.7L212.1 67.5L214.9 64.5L217.7 61.7" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M224.8 55.8L221.7 64.2L216.2 58.3Z" fill="#f47230"/>
+<path d="M211.0 68.8L221.2 59.2" stroke="#f47230" stroke-width="2.4" fill="none"/>
+<text x="185.4" y="92.8" fill="#f47230" text-anchor="end" font-size="15" font-weight="600">pitch</text>
+<path d="M180.0 164.6L185.3 165.8L190.7 166.8L196.3 167.7L201.9 168.5L207.7 169.1L213.6 169.6L219.5 170.0L225.5 170.2L231.5 170.3L237.4 170.2L243.4 170.0L249.3 169.7L255.2 169.2L261.0 168.6L266.7 167.9L272.3 167.0L277.8 166.0L283.1 164.9L288.2 163.6L293.1 162.2" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<path d="M304.2 158.4L297.7 164.5L295.4 156.9Z" fill="#f47230"/>
+<path d="M280.8 165.3L299.4 159.8" stroke="#f47230" stroke-width="2.4" fill="none"/>
+<text x="244.7" y="192.0" fill="#f47230" text-anchor="middle" font-size="15" font-weight="600">yaw</text>
+<circle cx="232.0" cy="128.0" r="4" fill="#1f2328"/>
+</svg>

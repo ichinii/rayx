@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2512,14 +2636,15 @@
 <h2 id="common-to-all-sources">Common to all sources<a class="headerlink" href="#common-to-all-sources" title="Permanent link">&para;</a></h2>
 <h3 id="coordinate-system-and-direction">Coordinate system and direction<a class="headerlink" href="#coordinate-system-and-direction" title="Permanent link">&para;</a></h3>
 <p>Every source has its own right-handed coordinate system: x to the right, y up, z towards you.
-Rays travel along z, so you look against the beam. Looking downstream, +x is to the left. Two
+Rays travel along z, so you look against the beam. Two
 angles tilt a ray away from it, φ towards +x and ψ towards −y:</p>
 <p><img alt="the axes of a source with rays along z, and a ray tilted by phi and psi" src="../res/sources/frame-light.svg#only-light" />
 <img alt="the axes of a source with rays along z, and a ray tilted by phi and psi" src="../res/sources/frame-dark.svg#only-dark" /></p>
 <div class="arithmatex">\[
 \text{direction} = (\cos\psi \sin\varphi,\; -\sin\psi,\; \cos\psi \cos\varphi)
 \]</div>
-<p><code>globalTransform</code> places the source in the beamline and turns its +z into the beam's direction.</p>
+<p>A source that stands nowhere in particular is at the origin and emits along +z. <a href="../guide/placement/#sources">Placing objects</a> shows
+how to put it elsewhere.</p>
 <h3 id="polarization">Polarization<a class="headerlink" href="#polarization" title="Permanent link">&para;</a></h3>
 <p><code>polarization</code> is the ray's electric field, horizontal and vertical, as complex amplitudes <span class="arithmatex">\((E_h, E_v)\)</span>. Every ray of the source
 gets the same one, except for the dipole, which computes it. The ray's intensity is <span class="arithmatex">\(|E_h|^2 + |E_v|^2\)</span>.</p>

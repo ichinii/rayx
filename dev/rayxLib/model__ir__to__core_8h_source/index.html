@@ -692,9 +692,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -708,7 +732,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2769,7 +2893,7 @@
 </span><span id="__span-0-368"><a id="__codelineno-0-368" name="__codelineno-0-368" href="#__codelineno-0-368"></a>
 </span><span id="__span-0-369"><a id="__codelineno-0-369" name="__codelineno-0-369" href="#__codelineno-0-369"></a><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Acc</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Queue</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">DevHost</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">DevAcc</span><span class="o">&gt;</span>
 </span><span id="__span-0-370"><a id="__codelineno-0-370" name="__codelineno-0-370" href="#__codelineno-0-370"></a><span class="kr">inline</span><span class="w"> </span><span class="n">model_core</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&lt;</span><span class="n">Acc</span><span class="o">&gt;</span><span class="w"> </span><span class="n">toCore</span><span class="p">(</span><span class="n">Queue</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">DevHost</span><span class="w"> </span><span class="n">devHost</span><span class="p">,</span><span class="w"> </span><span class="n">DevAcc</span><span class="w"> </span><span class="n">devAcc</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">model_ir</span><span class="o">::</span><span class="n">Beamline</span><span class="o">&amp;</span><span class="w"> </span><span class="n">beamline</span><span class="p">,</span>
-</span><span id="__span-0-371"><a id="__codelineno-0-371" name="__codelineno-0-371" href="#__codelineno-0-371"></a><span class="w">                                           </span><span class="k">const</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&amp;</span><span class="w"> </span><span class="n">traceParams</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-371"><a id="__codelineno-0-371" name="__codelineno-0-371" href="#__codelineno-0-371"></a><span class="w">                                           </span><span class="k">const</span><span class="w"> </span><span class="n">rayx</span><span class="o">::</span><span class="n">TraceParams</span><span class="o">&amp;</span><span class="w"> </span><span class="n">traceParams</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">objectRecordMask</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-372"><a id="__codelineno-0-372" name="__codelineno-0-372" href="#__codelineno-0-372"></a><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">DEFAULT_MAX_BATCH_SIZE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span><span class="w">  </span><span class="c1">// 131072 rays per batch. TODO: compute good batch size based on SM count and memory usage</span>
 </span><span id="__span-0-373"><a id="__codelineno-0-373" name="__codelineno-0-373" href="#__codelineno-0-373"></a>
 </span><span id="__span-0-374"><a id="__codelineno-0-374" name="__codelineno-0-374" href="#__codelineno-0-374"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">objects</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">beamline</span><span class="p">.</span><span class="n">objects</span><span class="p">;</span>
@@ -2794,12 +2918,12 @@
 </span><span id="__span-0-393"><a id="__codelineno-0-393" name="__codelineno-0-393" href="#__codelineno-0-393"></a><span class="w">    </span><span class="n">collect</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">beamline</span><span class="p">.</span><span class="n">bakedMaterialSet</span><span class="p">);</span>
 </span><span id="__span-0-394"><a id="__codelineno-0-394" name="__codelineno-0-394" href="#__codelineno-0-394"></a>
 </span><span id="__span-0-395"><a id="__codelineno-0-395" name="__codelineno-0-395" href="#__codelineno-0-395"></a><span class="w">    </span><span class="c1">// std::vector&lt;bool&gt; is a bitset, so the copy needs an array of real bools to read from</span>
-</span><span id="__span-0-396"><a id="__codelineno-0-396" name="__codelineno-0-396" href="#__codelineno-0-396"></a><span class="w">    </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="n">traceParams</span><span class="p">.</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
-</span><span id="__span-0-397"><a id="__codelineno-0-397" name="__codelineno-0-397" href="#__codelineno-0-397"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">copy</span><span class="p">(</span><span class="n">traceParams</span><span class="p">.</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">traceParams</span><span class="p">.</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="p">.</span><span class="n">get</span><span class="p">());</span>
+</span><span id="__span-0-396"><a id="__codelineno-0-396" name="__codelineno-0-396" href="#__codelineno-0-396"></a><span class="w">    </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span id="__span-0-397"><a id="__codelineno-0-397" name="__codelineno-0-397" href="#__codelineno-0-397"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">copy</span><span class="p">(</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="p">.</span><span class="n">get</span><span class="p">());</span>
 </span><span id="__span-0-398"><a id="__codelineno-0-398" name="__codelineno-0-398" href="#__codelineno-0-398"></a>
 </span><span id="__span-0-399"><a id="__codelineno-0-399" name="__codelineno-0-399" href="#__codelineno-0-399"></a><span class="w">    </span><span class="c1">// upload. the coatings and the distributions are already on their way, they were uploaded while collecting</span>
 </span><span id="__span-0-400"><a id="__codelineno-0-400" name="__codelineno-0-400" href="#__codelineno-0-400"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_transforms</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_transforms</span><span class="p">);</span>
-</span><span id="__span-0-401"><a id="__codelineno-0-401" name="__codelineno-0-401" href="#__codelineno-0-401"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_objectRecordMask</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="p">.</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">traceParams</span><span class="p">.</span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span id="__span-0-401"><a id="__codelineno-0-401" name="__codelineno-0-401" href="#__codelineno-0-401"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_objectRecordMask</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_objectRecordMask</span><span class="p">.</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">objectRecordMask</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
 </span><span id="__span-0-402"><a id="__codelineno-0-402" name="__codelineno-0-402" href="#__codelineno-0-402"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_surfaceElementGeometries</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_surfaceElementGeometries</span><span class="p">);</span>
 </span><span id="__span-0-403"><a id="__codelineno-0-403" name="__codelineno-0-403" href="#__codelineno-0-403"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_surfaceElementBehaviors</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_surfaceElementBehaviors</span><span class="p">);</span>
 </span><span id="__span-0-404"><a id="__codelineno-0-404" name="__codelineno-0-404" href="#__codelineno-0-404"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">d_surfaceElementObjectIds</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">upload</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">h_surfaceElementObjectIds</span><span class="p">);</span>

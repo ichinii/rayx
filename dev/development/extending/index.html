@@ -698,9 +698,33 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guide/placement/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -714,7 +738,107 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Placing objects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and angles
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/beam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building along the beam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/poses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2790,8 +2914,8 @@ theory says. <code>Pipeline_NonSequentialEquivalence</code>: both modes agree. D
 <h2 id="a-source">A source<a class="headerlink" href="#a-source" title="Permanent link">&para;</a></h2>
 <p>The example is a parallel beam from a rectangle.</p>
 <ol>
-<li><strong><code>Model/model_api.h</code></strong>: the struct, with <code>globalTransform</code> and <code>numRays</code> like the others. Add it to <code>SourceTypes</code>.</li>
-<li><strong><code>Model/model_ir.h</code></strong>: the same. <code>numRays</code> must exist here, <code>toCore</code> reads it.</li>
+<li><strong><code>Model/model_api.h</code></strong>: the struct, with <code>numRays</code> like the others. Where the source stands is not part of it. Add it to <code>SourceTypes</code>.</li>
+<li><strong><code>Model/model_ir.h</code></strong>: the same, and <code>globalTransform</code>. <code>numRays</code> must exist here, <code>toCore</code> reads it.</li>
 <li><strong><code>Model/model_api_to_ir.cpp</code></strong>: a <code>toIr</code> overload above the one for <code>Object</code>, and the number in that function's <code>static_assert</code>.</li>
 <li><strong><code>Tracer/model_core.h</code></strong>: a struct with only what a ray needs, without <code>globalTransform</code> and <code>numRays</code>. Add it to <code>Source</code>.</li>
 <li><strong><code>Tracer/model_ir_to_core.h</code></strong>: a <code>toCore</code> overload. Compute here what is the same for all rays.</li>
