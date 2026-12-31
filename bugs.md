@@ -37,7 +37,7 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 
 # Fixed
 
-On the branch `statically_typed_api_fix`, 38 on `statically_typed_api_fix_curvatures_poseandgroup`, each with a test unless noted.
+On the branch `statically_typed_api_fix`, 38 and 39 on `statically_typed_api_fix_curvatures_poseandgroup`, each with a test unless noted.
 
 | | Bug |
 |---|---|
@@ -78,6 +78,7 @@ On the branch `statically_typed_api_fix`, 38 on `statically_typed_api_fix_curvat
 | 36 | A tilted slit deflects too little |
 | 37 | Gratings and zone plates send rays into the surface where it faces downwards, as on the lower half of a ball |
 | 38 | Of two elements at the same place, such as a detector in the plane of a slit, round-off decides which one a ray hits. It can fly through a mirror |
+| 39 | Round-off decides whether a ray that runs along a flat surface without end crosses it, and where. A detector without its 90° seems to be hit |
 
 # Cleanup
 
