@@ -10,6 +10,7 @@
 
 #include <alpaka/core/Common.hpp>
 #include <glm/glm.hpp>
+#include <limits>
 #include <variant>
 
 #include "rayx/detail/Tracer/Kernel/Throw.h"
@@ -19,6 +20,9 @@ namespace rayx::detail::kernel {
 
 /// whether the point (x, z) lies within the area
 ALPAKA_FN_ACC bool inArea(const model_core::Area& __restrict area, double x, double z);
+
+/// whether a ray passes above or below the bounding box of the area, somewhere ahead of `position`: only then can it hit an element within it
+ALPAKA_FN_ACC bool passesArea(const model_core::Area& __restrict area, const glm::dvec3& __restrict position, const glm::dvec3& __restrict direction);
 
 /**
  *  A matrix M where (M[i].x, M[i].z) are the key points of the area, typically points on its
@@ -147,15 +151,27 @@ ALPAKA_FN_ACC inline glm::dmat4 keyAreaPoints(const model_core::Area& __restrict
 }
 
 ALPAKA_FN_ACC inline glm::dvec2 areaBoundingBox(const model_core::Area& __restrict area) {
-    auto ret             = glm::dvec2(0.0, 0.0);
-    const auto keypoints = keyAreaPoints(area);
-    for (int i = 0; i < 4; i++) {
-        const double x = glm::abs(keypoints[i][0]) * 2.0;
-        const double z = glm::abs(keypoints[i][2]) * 2.0;
-        if (x > ret[0]) ret[0] = x;
-        if (z > ret[1]) ret[1] = z;
-    }
-    return ret;
+    if (const auto* rect = std::get_if<model_core::RectArea>(&area)) return {rect->width, rect->height};
+    if (const auto* ellipse = std::get_if<model_core::EllipseArea>(&area)) return {ellipse->horizontalDiameter, ellipse->verticalDiameter};
+    if (const auto* trapezoid = std::get_if<model_core::TrapezoidArea>(&area))
+        return {glm::max(trapezoid->topWidth, trapezoid->bottomWidth), trapezoid->height};
+    constexpr double infinity = std::numeric_limits<double>::infinity();
+    return {infinity, infinity};
+}
+
+ALPAKA_FN_ACC inline bool passesArea(const model_core::Area& __restrict area, const glm::dvec3& __restrict position,
+                                     const glm::dvec3& __restrict direction) {
+    if (std::holds_alternative<model_core::UnlimitedArea>(area)) return true;
+
+    // how far along the ray it comes into the box and leaves it, along x and along z. If it does not move along one of them, these are infinite or
+    // NaN, and every comparison with NaN is false
+    const auto half    = 0.5 * areaBoundingBox(area);
+    const auto inverse = 1.0 / glm::dvec2(direction.x, direction.z);
+    const auto middle  = -glm::dvec2(position.x, position.z) * inverse;
+    const auto extent  = half * glm::abs(inverse);
+    const auto enters  = middle - extent;
+    const auto leaves  = middle + extent;
+    return !(leaves.x < 0.0 || leaves.y < 0.0 || enters.x > leaves.y || enters.y > leaves.x);
 }
 
 ALPAKA_FN_ACC inline void assertAreaSubset(const model_core::Area& __restrict a1, const model_core::Area& __restrict a2) {

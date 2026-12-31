@@ -393,6 +393,10 @@ ALPAKA_FN_ACC inline OptCollisionPoint getCollision(const glm::dvec3& __restrict
 template <typename CurvatureT>
 ALPAKA_FN_ACC inline OptCollisionPoint findCollision(const glm::dvec3& __restrict rayPosition, const glm::dvec3& __restrict rayDirection,
                                                      const CurvatureT& __restrict curvature, const model_core::Area& __restrict area) {
+    // most elements of a scene are not in the way of a ray, and searching a curved surface for a hit that is not there is expensive
+    if constexpr (!std::is_same_v<CurvatureT, model_core::FlatCurvature>)
+        if (!passesArea(area, rayPosition, rayDirection)) return std::nullopt;
+
     auto col = getCollision(rayPosition, rayDirection, curvature, area);
     if (!col) return std::nullopt;
 
