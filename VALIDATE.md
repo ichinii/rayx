@@ -65,6 +65,8 @@ Warnings rather than errors.
   and sequential tracing ends there. Listed before, it works
 - [ ] Something that deflects without an `area`, in non-sequential tracing. `traceBeam` refuses it already
 - [ ] A slit's opening or beamstop reaches beyond the blade
+  - The kernel once had an incomplete check for it, `assertAreaSubset` with `keyAreaPoints`. To look at it:
+    `git show 0d25145f:Intern/rayx-lib/src/rayx/detail/Tracer/Kernel/Elements/AreaFns.cpp`, and `git show 80ea410e` for how the slit used it
 - [ ] A detector or a slit with a slope error
 - [ ] A crystal far off its Bragg angle: it reflects next to nothing, and `traceBeam` does not notice
 - [ ] In sequential tracing, an element that the beam misses, or one that stands in the way before its turn. `BeamPath::sequentialEnd` tells the first

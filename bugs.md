@@ -21,7 +21,6 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - Leaving out `attrRecordMask` in C++ silently records nothing. A default of `RayAttrMask::All` would avoid it.
 - The public api cannot tell the energy range of a material, and an energy outside of it is clamped without a warning.
 - Hits exactly on the edge count for `EllipseArea`, but not for `RectArea` and `TrapezoidArea` (`AreaFns.cpp`).
-- `areaBoundingBox`, `assertAreaSubset` and `keyAreaPoints` in `AreaFns.cpp` are not used.
 - Wrong comments: `Data/nff_new` (`Material/Nff.h`, now `Data/nff`), `other/Diagnostics.md` (`Tracer/Kernel/Throw.h`),
   `other/complex-and-variant.md` (`Complex.h`, `Collision.h`), `Bufs::coatings` (`Tracer/model_core.h`), "x_rad ... for the x axis"
   (`ApplySlopeError.h`: it turns the normal about z).

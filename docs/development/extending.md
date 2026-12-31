@@ -143,7 +143,7 @@ The example is a ring between two circles.
 1. **`Model/model_api.h`, `Model/model_ir.h`**: the struct, added to `Area`.
 2. **`Model/model_api_to_ir.cpp`**: a `toIr` overload above the one for `Area`, and the number in its `static_assert`.
 3. **`Tracer/model_core.h`**: only a `using` for the struct. `Area` itself is the one of `model_ir`.
-4. **`Tracer/Kernel/Elements/AreaFns.cpp`**: branches in `inArea` and `keyAreaPoints`, and the number in the `static_assert` at the top.
+4. **`Tracer/Kernel/Elements/AreaFns.h`**: branches in `inArea` and `areaBoundingBox`, and the number in the `static_assert` at the top.
 
     ```cpp
     if (const auto* ring = std::get_if<model_core::RingArea>(&area)) {
@@ -152,7 +152,7 @@ The example is a ring between two circles.
     }
     ```
 
-The `static_assert` in `AreaFns.cpp` fails until you have looked at it. It cannot tell whether you extended both functions.
+The `static_assert` in `AreaFns.h` fails until you have looked at it. It cannot tell whether you extended both functions.
 
 To allow the area as a [slit](../elements/slits-and-detectors.md#slits)'s opening, add it to `DiffractiveArea` as well. Then
 `behaveSlit` needs a law of diffraction for it.
