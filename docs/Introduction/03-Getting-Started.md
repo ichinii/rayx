@@ -36,6 +36,7 @@ A point source, a gold mirror at 2 degrees grazing incidence 1 m downstream, and
 facing the reflected beam:
 
 ```cpp
+#include <algorithm>
 #include <complex>
 #include <cstdio>
 #include <numbers>
@@ -84,7 +85,8 @@ int main() {
                                                  .maxBatchSize    = std::nullopt,
                                              });
 
-    std::printf("%d events, %d of them at the detector\n", rays.size(), rays["detector"].size());
+    const auto arrived = std::ranges::count(rays.objectId, rays.idByName.at("detector"));
+    std::printf("%d events, %d of them at the detector\n", rays.size(), static_cast<int>(arrived));
 
     rayx::writeCsv("events.csv", rays);
 }
@@ -137,7 +139,7 @@ with OpenMP, else a single CPU thread. `rayx::DeviceConfig` selects another. `Tr
 
 `rayx::Rays` holds the recorded events, one column per attribute (`rays.positionX[i]`, `rays.energy[i]`, ...). An
 event is a ray emitted at a source or hitting an element, and positions and directions are in that object's own frame.
-`rays["mirror"]` are the events at the mirror. The image on a detector is in x and z, as in the plane of every element: x is
+The events at the mirror are those whose `objectId` is `rays.idByName.at("mirror")`. The image on a detector is in x and z, as in the plane of every element: x is
 to the right and z up, and y is about 0. `rayx/detail/Rays.h` documents every attribute.
 
 `rayx::writeCsv` writes them to a csv file, `rayx::writeH5` to an hdf5 file when rayx is built with HDF5; see
