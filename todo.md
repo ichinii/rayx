@@ -17,6 +17,22 @@ What we want to do that is no bug. Bugs are in [bugs.md](bugs.md), checks that t
 - [ ] Clean up the GitHub issues of `hz-b/rayx`
 - [ ] Go through the `TODO` comments in the code, 27 as of d9dc8071: do it, delete it, or write it down here
 - [ ] Run the tests on a GPU in the CI. It only compiles for CUDA, no kernel ever runs there
+- [ ] A `CLAUDE.md`, so that nobody has to think of the following in every prompt. The name has to be in upper case. Short, since it is read every
+  time: it links to `docs/development/`, which explains most of it already, instead of repeating it
+  - [ ] What RAYX is, what is where, how to build and test, and which page to read for which task. Saves searching, and tokens
+  - [ ] What belongs together, see the table below
+  - [ ] What a human has to confirm: the documentation, docstrings and the changelog. Claude changes them along with the code, and ends with a list of
+    what it changed there and why. It never ticks a box of a pull request itself
+
+| Who changes | also looks at |
+|---|---|
+| a field or type of the api, `model_api.h` | its docstring with unit and range, `model_ir.h` and the lowering, [validate.md](validate.md), its page in `docs/` with the Python and C++ examples, the changelog. Later the Python bindings |
+| the physics in a kernel | both tracers and `traceBeam`, the analytic tests, the element's page and its figures, `docs/limitations.md`, the changelog if results change |
+| a behavior, curvature, area, source or ray attribute: a new one | the steps in `docs/development/extending.md`, then the navigation and the glossary |
+| the tracer's pipeline | `pipeline.md`, `wavefront.md` and `performance.md` in `docs/development/`, with their figures, registers and runtimes |
+| something in [bugs.md](bugs.md): fixed | a test for it, the `!!! warning` and the row in `docs/limitations.md` that go with it |
+| names that users see | every example, `Scripts/figures/`, the glossary, the changelog |
+| the build, options or dependencies | CMake, `flake.nix`, the workflows, `building.md`, `installation.md` |
 
 ## Tracer
 
@@ -40,10 +56,12 @@ What we want to do that is no bug. Bugs are in [bugs.md](bugs.md), checks that t
   of its own, however small it is
   - [ ] Find a good threshold, 25 % or 50 % for example, by measuring different scenes. One number for all, not one that depends on the scene. Too few
     new rays at a time might make sub-beams that are too small
-- [ ] Do not trace what is not recorded. No element looks at the electric field, the optical path length, the order, `path_id` or `path_event_id` to
-  decide where a ray goes. They are about half of what a bounce reads and writes
+- [ ] Do not trace what is not needed, because nobody records it or computes with it. No element looks at the electric field, the optical path length,
+  the order, `path_id` or `path_event_id` to decide where a ray goes. They are about half of what a bounce reads and writes
   - [ ] The field is worth a kernel of its own, with and without it: a mirror needs Fresnel's equations and the materials for nothing else
   - [ ] For the others, a check for a missing column should do
+  - [ ] Three levels would fit: geometry, intensities, interference. Only the last one needs the phase that the way adds, and what corrects a slit, 40
+    in [bugs.md](bugs.md)
 - [ ] Sequential: close the gaps of lost rays on the device. `RowCollector` does it on the host now, and copies the gaps along
 - [ ] Draw random numbers with splitmix64 instead of Squares: two 64 bit multiplications per number instead of about five, which a GPU has to emulate.
   Every number drawn for a given seed changes. See the `TODO` in `Rng.h`
@@ -55,6 +73,24 @@ What we want to do that is no bug. Bugs are in [bugs.md](bugs.md), checks that t
     it, a trace takes as long on two equal cores, but 1.4 to 3 times as long if one of them is busy with something else. Measure it on a CPU with
     performance and efficiency cores, and on many cores
   - [ ] If it matters: let the threads fetch their blocks themselves in `forEachIndex`, or ask alpaka for it
+
+## Analysis in the core and on the GPU
+
+Most traces end as a picture or a few numbers. Today every event goes to the host first: a million rays at ten elements are 1.4 GB, a picture of
+1000 x 1000 pixels is 8 MB. On the GPU, the data is already where it can be added up quickly. Above all the GUI needs this. Whoever wants the events
+still gets them.
+
+- [ ] How to ask for it: a list of outputs in `TraceParams`, such as the events, numbers or a histogram, each with its object, and a histogram with
+  its axes, range and number of pixels. Defined in C++, so that Python, the GUI and files say it the same way
+- [ ] Numbers of an object: rays, flux, relative flux (throughput), center, RMS, full width at half maximum, divergence, bandwidth
+- [ ] Histograms over one or two attributes, of rays or of intensity
+- [ ] Interference: the fields summed up per pixel, then squared. Only right if each ray is moved to the middle of its pixel, and behind slits and
+  gratings once 40 and 23 in [bugs.md](bugs.md) are fixed
+- [ ] First as functions on `Rays` in C++, then the same code as a kernel after each bounce. The wavefront has the events of an element side by side,
+  so the kernel only goes over those, and a batch adds to the same picture as the one before
+- [ ] Trace and copy only what the outputs need
+- [ ] To find out: the range of a picture if nobody gives one, such as the area of the element; how threads add to the same pixel, with atomics or a
+  picture each
 
 ## One text per field, for doxygen and Python
 
