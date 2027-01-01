@@ -76,8 +76,8 @@ The pattern is right only far behind the slit, well beyond the distance $w^2 / \
 
 ### Limits of the model
 
-- **No interference between openings.** Each ray only knows the opening it passes. Behind a double slit, the number of rays shows no fringes.
-  The sum of the rays' fields has them in the right places, but with wrong heights.
+- **Intensities only.** Each ray only knows the opening it passes, so a double slit shows no fringes. Do not
+  [add up the fields](../guide/polarization.md#interference) behind a slit: the fringes are in the right places, but their heights are wrong.
 - **The beamstop does not diffract.** The pattern is always that of the whole opening.
 - **The whole opening counts**, even if the beam is narrower. A thin beam through a wide opening is deflected too, by the wide opening's
   pattern.

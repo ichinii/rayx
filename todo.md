@@ -60,8 +60,12 @@ What we want to do that is no bug. Bugs are in [bugs.md](bugs.md), checks that t
   the order, `path_id` or `path_event_id` to decide where a ray goes. They are about half of what a bounce reads and writes
   - [ ] The field is worth a kernel of its own, with and without it: a mirror needs Fresnel's equations and the materials for nothing else
   - [ ] For the others, a check for a missing column should do
-  - [ ] Three levels would fit: geometry, intensities, interference. Only the last one needs the phase that the way adds, and what corrects a slit, 40
-    in [bugs.md](bugs.md)
+  - [ ] Three levels would fit: geometry, intensities, interference. Only the last one needs the phase that the way adds
+- [ ] Draw the directions behind a circular opening faster. It takes 50 µs per ray, ten times a whole beamline: `bessel_diff` accepts about one in 80
+  draws and adds up 31 terms of a series for each. Draw the radius under an envelope that falls as the pattern does, with a shorter approximation of J1
+- [ ] Diffract at an ellipse as an ellipse. `behaveSlit` lets the right rays pass, but draws their directions as behind a circle of `verticalDiameter`.
+  Scaling the drawn change in x by `verticalDiameter / horizontalDiameter` is enough: the narrower side then spreads more. With it, a test, and the
+  sentence on `EllipseArea` in `docs/elements/slits-and-detectors.md` and in `model_api.h`
 - [ ] Sequential: close the gaps of lost rays on the device. `RowCollector` does it on the host now, and copies the gaps along
 - [ ] Draw random numbers with splitmix64 instead of Squares: two 64 bit multiplications per number instead of about five, which a GPU has to emulate.
   Every number drawn for a given seed changes. See the `TODO` in `Rng.h`
@@ -84,13 +88,50 @@ still gets them.
   its axes, range and number of pixels. Defined in C++, so that Python, the GUI and files say it the same way
 - [ ] Numbers of an object: rays, flux, relative flux (throughput), center, RMS, full width at half maximum, divergence, bandwidth
 - [ ] Histograms over one or two attributes, of rays or of intensity
-- [ ] Interference: the fields summed up per pixel, then squared. Only right if each ray is moved to the middle of its pixel, and behind slits and
-  gratings once 40 and 23 in [bugs.md](bugs.md) are fixed
+- [ ] Interference, polarization and coherence, see [below](#interference)
 - [ ] First as functions on `Rays` in C++, then the same code as a kernel after each bounce. The wavefront has the events of an element side by side,
   so the kernel only goes over those, and a batch adds to the same picture as the one before
 - [ ] Trace and copy only what the outputs need
 - [ ] To find out: the range of a picture if nobody gives one, such as the area of the element; how threads add to the same pixel, with atomics or a
   picture each
+
+## Interference
+
+Two kinds of output, for two kinds of source:
+
+| | Intensity | Interference |
+|---|---|---|
+| sources | any, also those that draw each ray anew | coherent ones only, one per wave |
+| adds up | the intensities of all rays | the fields of each wave, squares them, then adds the waves |
+| right behind | every element | mirrors and foils only, until the optics below are done |
+
+**Pictures**, as outputs of the [analysis](#analysis-in-the-core-and-on-the-gpu)
+
+- [ ] One sum of fields per wave and pixel, a wave being a `source_id`. [Why](docs/guide/polarization.md#partial-coherence)
+- [ ] Before adding a field, bring it to the [middle of its pixel](docs/guide/polarization.md#pixel-middle), by the phase of the path
+  `dot(direction, middle - position)`. Easy to forget: without it, the fringes vanish
+- [ ] An error if a source is not coherent, `isCoherent()`, instead of fringes that are wrong
+- [ ] Intensity and polarization: I, Q, U, V per pixel, from the sum of each wave, then added up. They also give the degree of polarization,
+  √(Q² + U² + V²) / I
+- [ ] Coherence between two points: γ = Σₘ Eₘ\*(r₁) · Eₘ(r₂) / √(I(r₁) I(r₂)), with the field Eₘ of wave m. With r₁ in the middle of the beam, |γ| is a
+  picture, and its width the coherence length
+- [ ] Coherence of the whole beam: Σₘₙ |⟨Eₘ, Eₙ⟩|² / (Σ I)², 1 for a single wave, 1/M for M independent ones of the same strength. Before and behind a
+  beamline, it tells what became of the coherence
+- [ ] To find out: how many waves and rays are enough. Too few rays per pixel look like a loss of coherence
+
+**Sources**
+
+- [ ] An undulator that is coherent per electron: draw position and direction of each electron, not of each ray. All rays of an electron are one
+  wave. Then there are many waves, so a wave needs an id of its own instead of a source
+
+**Optics**
+
+- [ ] Gaussian beamlets: a beam that carries its width and curvature along with the field. Fields then add up behind slits, edges and in a focus, where
+  they do not today, see 40 in [bugs.md](bugs.md)
+- [ ] The phase of gratings, 23 in [bugs.md](bugs.md). Without it, nothing adds up behind a monochromator
+- [ ] Slope errors that belong to the surface, not to the ray. Drawn per ray, they look like a loss of coherence, while a real one only bends the wavefront
+- [ ] Tests against Huygens' integral: one slit, two of different width, two behind a first one, circular openings, light at an angle
+- [ ] Compare an undulator beamline with SRW
 
 ## One text per field, for doxygen and Python
 

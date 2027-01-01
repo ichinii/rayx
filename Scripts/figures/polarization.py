@@ -1,4 +1,5 @@
-"""Draws guide/polarization-mirror, polarization-shifter and polarization-coherent.
+"""Draws guide/polarization-mirror, polarization-shifter, polarization-coherent, polarization-partial and
+polarization-pixel.
 
 The data is traced by polarization.cpp. To trace it again and draw the figures:
 
@@ -79,6 +80,47 @@ def coherent():
     f.save()
 
 
+def partial():
+    """Lloyd's mirror with a source of 12 waves: one sum per wave, against all of them in one sum"""
+    f = F('guide/polarization-partial', 480, 270, 'with one sum per wave the fringes get weaker with the height, with one sum for all waves they stay strong')
+    rows = read('partial.txt')  # height, one sum per wave, one sum for all
+    p = Plot(f, 0, .4, 0, 1.5, left=34)
+    p.frame([(k / 10, f'{k / 10:.1f}') for k in range(5)], [(0, '0'), (.5, '0.5'), (1, '1'), (1.5, '1.5')], 'height on the detector [mm]', 'intensity, relative')
+    p.curve([(h, s) for h, _, s in rows], 'b')
+    p.curve([(h, s) for h, s, _ in rows], 'a')
+    for x, color, name in ((205, 'a', 'one sum per wave'), (355, 'b', 'one for all')):
+        f.line(x, 14, x + 22, 14, color, 2.4)
+        f.text(x + 27, 19, name, sz=14)
+    f.save()
+
+
+def pixel():
+    """side view of a pixel: the way that brings a ray's phase from where it hits to the middle"""
+    f = F('guide/polarization-pixel', 480, 230, 'a ray hits a pixel beside its middle; the path along its direction to the wavefront through the middle is added to its phase')
+    y, left, right = 165, 70, 410
+    middle, hit = (240, y), (345, y)
+    angle = math.radians(52)
+    d = (math.cos(angle), math.sin(angle))  # of the ray, y points down
+    along = (middle[0] - hit[0]) * d[0]  # < 0: back towards the source
+    foot = (hit[0] + along * d[0], hit[1] + along * d[1])
+    f.line(30, y, 450, y, 'mut', 1.2)
+    f.line(left, y, right, y, 'ink', 3)
+    for x in (left, right): f.line(x, y - 9, x, y + 9, 'ink', 1.5)
+    # the wavefront through the middle, perpendicular to the ray
+    n = (d[1], -d[0])
+    f.line(middle[0] - 18 * n[0], middle[1] - 18 * n[1], middle[0] + 128 * n[0], middle[1] + 128 * n[1], 'mut', 1.3, dash='4 4')
+    f.line(hit[0] - 170 * d[0], hit[1] - 170 * d[1], *foot, 'a', 2.4)
+    f.line(*foot, *hit, 'b', 3.4)
+    f.dot(*middle, 5, 'ink'); f.dot(*hit, 5, 'a')
+    f.text(middle[0], y + 24, 'middle', a='middle'); f.text(hit[0], y + 24, 'hit', 'a', a='middle')
+    f.text((foot[0] + hit[0]) / 2 + 12, (foot[1] + hit[1]) / 2 - 2, 'path', 'b', b=True)
+    f.text(middle[0] + 128 * n[0] + 6, middle[1] + 128 * n[1] + 4, 'wavefront', 'mut', sz=14)
+    f.text((left + right) / 2, 222, 'one pixel, from the side', 'mut', a='middle', sz=14)
+    f.save()
+
+
 mirror()
 shifter()
 coherent()
+partial()
+pixel()

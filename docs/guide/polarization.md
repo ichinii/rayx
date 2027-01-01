@@ -241,12 +241,82 @@ the fields in each pixel, squared, shows the fringes; the sum of $|E|^2$ does no
 to 1 % of their height
 ///
 
-It is valid only if:
+### The middle of the pixel { #pixel-middle }
 
-- all rays belong to one [coherent](../reference/glossary.md#coherent) wave: one [coherent source](../sources/point-and-product-source.md#coherent-waves) of one energy
+A field has the phase of the point where its ray hits. Within a pixel, the phase turns by $2\pi$ every $\lambda / \sin\theta$: at 1 keV, a
+ray 0.1 mrad off the normal turns it within 12 µm. Fields from all over a larger pixel then cancel, and the fringes vanish. So bring
+all of them to the same point first, the middle of the pixel:
+
+![the path from the hit along the ray to the wavefront through the middle of the pixel](../res/guide/polarization-pixel-light.svg#only-light)
+![the path from the hit along the ray to the wavefront through the middle of the pixel](../res/guide/polarization-pixel-dark.svg#only-dark)
+
+$$
+\text{path} = \mathbf{d} \cdot (\mathbf{r}_\text{middle} - \mathbf{r}_\text{hit}) \qquad E \to E \, e^{2\pi i \, \text{path} / \lambda}
+$$
+
+Here the path is negative: the wave passes the middle before it reaches the hit. A histogram of intensities does not need this.
+
+=== "Python"
+
+    ```python
+    # preview, not released yet
+    # events on a detector, one wave; `pixel` and `wavelength` in mm
+    ix = np.floor(rays.position_x / pixel)
+    iz = np.floor(rays.position_z / pixel)
+    path = (rays.direction_x * ((ix + 0.5) * pixel - rays.position_x)
+            + rays.direction_z * ((iz + 0.5) * pixel - rays.position_z))
+    phase = np.exp(2j * np.pi * path / wavelength)
+    # add up phase * electric_field_x, _y and _z per pixel (ix, iz), then square
+    ```
+
+=== "C++"
+
+    <!-- no-check -->
+
+    ```cpp
+    // events on a detector, one wave; `pixel` and `wavelength` in mm
+    const double ix   = std::floor(rays.positionX[i] / pixel);
+    const double iz   = std::floor(rays.positionZ[i] / pixel);
+    const double path = rays.directionX[i] * ((ix + 0.5) * pixel - rays.positionX[i])
+                      + rays.directionZ[i] * ((iz + 0.5) * pixel - rays.positionZ[i]);
+    const auto phase  = std::polar(1.0, 2 * std::numbers::pi * path / wavelength);
+    // add up phase * electricFieldX[i], Y and Z per pixel (ix, iz), then square
+    ```
+
+### Partially coherent light { #partial-coherence }
+
+One sum of fields is one wave, and always fully coherent. Light from independent points needs one sum per wave. Square each, then add the squares:
+
+$$
+I = \sum_\text{waves} \Big| \sum_\text{rays} E \Big|^2
+$$
+
+Each wave then has strong fringes, in slightly different places, and together they are weaker:
+
+![with one sum per wave the fringes get weaker with the height, with one sum for all waves they stay strong](../res/guide/polarization-partial-light.svg#only-light)
+![with one sum per wave the fringes get weaker with the height, with one sum for all waves they stay strong](../res/guide/polarization-partial-dark.svg#only-dark)
+/// caption
+Lloyd's mirror again, the source now 0.02 mm high: 12 point sources above each other. One sum per wave agrees with theory to 0.02, one sum for
+all is wrong
+///
+
+| Source | Fields can be added up |
+|---|---|
+| one [coherent source](../sources/point-and-product-source.md#coherent-waves) | yes, in one sum |
+| several of them in one [non-sequential](tracing.md#non-sequential) trace | yes, one sum per `source_id` |
+| one that draws a new position *and* direction, or a new energy, for every ray, as the [dipole](../sources/dipole-source.md) and [undulator](../sources/simple-undulator-source.md) do | no: nothing tells which rays are one wave. Use it for intensities |
+
+[Stokes parameters](#stokes-parameters) of such light follow the same way: compute them from the sum of each wave, then add them up.
+
+A detector changes nothing on a ray. So look at the light anywhere on the way, and trace on: the waves only meet in the picture.
+
+### When the sum is right
+
+- all rays of a sum belong to one wave, see [above](#partial-coherence)
 - there are only mirrors and foils on the way, without slope errors. Gratings, zone plates and slits change a ray's direction without
   the matching change of its phase
 - the pixels are much smaller than the fringes
-- every pixel gets many rays, and equally many from each path. The sum weighs a path by its number of rays
+- every pixel gets many rays, and equally many from each path. The sum weighs a path by its number of rays, which follows the intensity of the light
+  and not its amplitude. Paths that spread the light differently, as over a flat and a curved mirror, do not compare
 
 Add up each of the three components, then square. This is no wave propagation: light does not bend around edges.

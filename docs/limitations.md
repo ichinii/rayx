@@ -8,7 +8,8 @@ RAYX traces independent rays. Each carries its own electric field, and no ray kn
 
 | Left out | Consequence | Instead |
 |---|---|---|
-| **Interference of rays** | no fringes, no partial coherence | [sum the fields yourself](guide/polarization.md#interference), behind mirrors only |
+| **Interference of rays** | no fringes, no measure of coherence | [sum the fields yourself](guide/polarization.md#interference), behind mirrors only |
+| **Interference behind slits** | the intensities are right, the fields do not add up to the pattern | do not sum the fields of rays behind slits |
 | **Diffraction at edges** | a focus can be smaller than the diffraction limit | [compare the spot with the limit](guide/recipes.md#is-the-spot-real) |
 | **Slits without diffraction** | every slit spreads the beam by about λ / width, even a beam much narrower than the slit | [cut with the area of a detector](elements/slits-and-detectors.md#a-slit-without-diffraction) |
 | **Real sources** | the [undulator](sources/simple-undulator-source.md) is a Gaussian beam of one energy; no wiggler, no sources from files | a `PointSource` with your sizes, divergences and energies |
