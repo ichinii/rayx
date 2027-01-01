@@ -15,6 +15,46 @@ numbers as of e8b8da3. "Measured" values are from traces on the CPU.
 - **Where:** `Tracer/Kernel/Elements/Behave.h`, `behaveGrating`, `behaveRZP`
 - **Docs:** `docs/elements/gratings.md`, `docs/elements/zone-plates.md`, "Limitations"; `docs/guide/polarization.md`, "Interference"
 
+## Slits
+
+### 40. The fields behind a slit do not add up to its pattern
+
+- **Expected:** both ways to look at a detector show the same physics. The sum of the intensities gives sinc² behind a slit. The sum of the fields,
+  squared, gives the same, with fringes behind a double slit.
+- **Actual:** the intensities are right, the fields give sinc⁶. The pattern is in their sum three times instead of once: the directions are drawn from
+  sinc², which then acts as an amplitude, and the rays start all over the opening, so that their phases add another sinc.
+- **Measured:** two slits of 5 µm, 20 µm apart, 1 keV, 12 million rays on a screen 10 m away, each moved to the middle of its pixel. Corrected
+  afterwards, in the recorded events:
+
+| | Light in the first side maxima | Difference to Huygens' integral |
+|---|---|---|
+| Huygens | 4.9 % | |
+| today | 0.01 % | 0.52 |
+| phase corrected | 0.25 % | 0.36 |
+| phase and weight corrected | 4.9 % | 0.005 |
+
+- **Fix:** let a ray stand for the whole diffracted wave, as if it came from the middle of the slit, and weigh it by the amplitude that it should have
+  over the density it was drawn with. All lengths in the same unit, `dx` and `dz` are the drawn change of the direction:
+
+```cpp
+ray.electric_field   = advanceElectricField(ray.electric_field, wavelength, dx * ray.position.x + dz * ray.position.z);
+ray.coherent_weight *= wavelength * wavelength / (area * F);  // a new attribute. `area` of the opening
+// F, with its sign: sinc(width * dx / wavelength) * sinc(height * dz / wavelength), sinc(t) = sin(pi t) / (pi t)
+// of a circle: 2 J1(u) / u, u = pi * diameter * hypot(dx, dz) / wavelength
+```
+
+- **Then** count the rays for intensities as before, and sum `coherent_weight * E` for interference. Move each ray to the middle of its pixel first,
+  by the path `dot(direction, center - position)`. Without it, the phase turns within a pixel and the fringes are gone: in the test above already with
+  pixels of 0.05 mm, while a fringe is 0.6 mm wide.
+- **Costs:** at a slit a sine, a cosine and a division, `F` is known from drawing the direction. The weight costs more: a column of 8 bytes that every
+  bounce carries along, beside 140. Nobody who only wants intensities should pay for either, see "Do not trace what is not needed" in
+  [todo.md](todo.md). If a trace is for interference only, the weight can go into the field instead of a new column.
+- **Still not covered:** the far field of each single slit is needed (width² / λ well below the distance), not that of their distance. The arriving
+  wave has to be coherent and nearly plane across the slit. The beamstop is not in `F`. For the near field, cutting a slit into strips that count as
+  slits of their own might do, not tried in RAYX. Edges of mirrors are another problem. Behind gratings, 23 has to be fixed, too.
+- **Where:** `Tracer/Kernel/Elements/Behave.h`, `behaveSlit`; `Diffraction.h`
+- **Docs:** `docs/elements/slits-and-detectors.md`, "Limits of the model"; `docs/guide/polarization.md`, "Interference"; `docs/limitations.md`
+
 ## Small things
 
 - `SlopeError::saggitalRms` is misspelled (sagittal).
