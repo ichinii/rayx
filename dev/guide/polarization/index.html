@@ -1038,6 +1038,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Interference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pixel-middle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The middle of the pixel
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partial-coherence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partially coherent light
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-sum-is-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When the sum is right
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2746,6 +2785,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Interference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pixel-middle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The middle of the pixel
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partial-coherence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partially coherent light
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-sum-is-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When the sum is right
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3059,13 +3137,88 @@ the fields in each pixel, squared, shows the fringes; the sum of <span class="ar
 to 1 % of their height</p>
 </figcaption>
 </figure>
-<p>It is valid only if:</p>
+<h3 id="pixel-middle">The middle of the pixel<a class="headerlink" href="#pixel-middle" title="Permanent link">&para;</a></h3>
+<p>A field has the phase of the point where its ray hits. Within a pixel, the phase turns by <span class="arithmatex">\(2\pi\)</span> every <span class="arithmatex">\(\lambda / \sin\theta\)</span>: at 1 keV, a
+ray 0.1 mrad off the normal turns it within 12 µm. Fields from all over a larger pixel then cancel, and the fringes vanish. So bring
+all of them to the same point first, the middle of the pixel:</p>
+<p><img alt="the path from the hit along the ray to the wavefront through the middle of the pixel" src="../../res/guide/polarization-pixel-light.svg#only-light" />
+<img alt="the path from the hit along the ray to the wavefront through the middle of the pixel" src="../../res/guide/polarization-pixel-dark.svg#only-dark" /></p>
+<div class="arithmatex">\[
+\text{path} = \mathbf{d} \cdot (\mathbf{r}_\text{middle} - \mathbf{r}_\text{hit}) \qquad E \to E \, e^{2\pi i \, \text{path} / \lambda}
+\]</div>
+<p>Here the path is negative: the wave passes the middle before it reaches the hit. A histogram of intensities does not need this.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">C++</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># preview, not released yet</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># events on a detector, one wave; `pixel` and `wavelength` in mm</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">rays</span><span class="o">.</span><span class="n">position_x</span> <span class="o">/</span> <span class="n">pixel</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">iz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">rays</span><span class="o">.</span><span class="n">position_z</span> <span class="o">/</span> <span class="n">pixel</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">path</span> <span class="o">=</span> <span class="p">(</span><span class="n">rays</span><span class="o">.</span><span class="n">direction_x</span> <span class="o">*</span> <span class="p">((</span><span class="n">ix</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">pixel</span> <span class="o">-</span> <span class="n">rays</span><span class="o">.</span><span class="n">position_x</span><span class="p">)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="o">+</span> <span class="n">rays</span><span class="o">.</span><span class="n">direction_z</span> <span class="o">*</span> <span class="p">((</span><span class="n">iz</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">pixel</span> <span class="o">-</span> <span class="n">rays</span><span class="o">.</span><span class="n">position_z</span><span class="p">))</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">phase</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">2</span><span class="n">j</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">path</span> <span class="o">/</span> <span class="n">wavelength</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># add up phase * electric_field_x, _y and _z per pixel (ix, iz), then square</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<!-- no-check -->
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// events on a detector, one wave; `pixel` and `wavelength` in mm</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">ix</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">floor</span><span class="p">(</span><span class="n">rays</span><span class="p">.</span><span class="n">positionX</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">pixel</span><span class="p">);</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">iz</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">floor</span><span class="p">(</span><span class="n">rays</span><span class="p">.</span><span class="n">positionZ</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">pixel</span><span class="p">);</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">directionX</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="n">ix</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pixel</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">positionX</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">                  </span><span class="o">+</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">directionZ</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="n">iz</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pixel</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rays</span><span class="p">.</span><span class="n">positionZ</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">phase</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">polar</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numbers</span><span class="o">::</span><span class="n">pi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">wavelength</span><span class="p">);</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">// add up phase * electricFieldX[i], Y and Z per pixel (ix, iz), then square</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="partial-coherence">Partially coherent light<a class="headerlink" href="#partial-coherence" title="Permanent link">&para;</a></h3>
+<p>One sum of fields is one wave, and always fully coherent. Light from independent points needs one sum per wave. Square each, then add the squares:</p>
+<div class="arithmatex">\[
+I = \sum_\text{waves} \Big| \sum_\text{rays} E \Big|^2
+\]</div>
+<p>Each wave then has strong fringes, in slightly different places, and together they are weaker:</p>
+<figure>
+<p><img alt="with one sum per wave the fringes get weaker with the height, with one sum for all waves they stay strong" src="../../res/guide/polarization-partial-light.svg#only-light" />
+<img alt="with one sum per wave the fringes get weaker with the height, with one sum for all waves they stay strong" src="../../res/guide/polarization-partial-dark.svg#only-dark" /></p>
+<figcaption>
+<p>Lloyd's mirror again, the source now 0.02 mm high: 12 point sources above each other. One sum per wave agrees with theory to 0.02, one sum for
+all is wrong</p>
+</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Fields can be added up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one <a href="../../sources/point-and-product-source/#coherent-waves">coherent source</a></td>
+<td>yes, in one sum</td>
+</tr>
+<tr>
+<td>several of them in one <a href="../tracing/#non-sequential">non-sequential</a> trace</td>
+<td>yes, one sum per <code>source_id</code></td>
+</tr>
+<tr>
+<td>one that draws a new position <em>and</em> direction, or a new energy, for every ray, as the <a href="../../sources/dipole-source/">dipole</a> and <a href="../../sources/simple-undulator-source/">undulator</a> do</td>
+<td>no: nothing tells which rays are one wave. Use it for intensities</td>
+</tr>
+</tbody>
+</table>
+<p><a href="#stokes-parameters">Stokes parameters</a> of such light follow the same way: compute them from the sum of each wave, then add them up.</p>
+<p>A detector changes nothing on a ray. So look at the light anywhere on the way, and trace on: the waves only meet in the picture.</p>
+<h3 id="when-the-sum-is-right">When the sum is right<a class="headerlink" href="#when-the-sum-is-right" title="Permanent link">&para;</a></h3>
 <ul>
-<li>all rays belong to one <a href="../../reference/glossary/#coherent">coherent</a> wave: one <a href="../../sources/point-and-product-source/#coherent-waves">coherent source</a> of one energy</li>
+<li>all rays of a sum belong to one wave, see <a href="#partial-coherence">above</a></li>
 <li>there are only mirrors and foils on the way, without slope errors. Gratings, zone plates and slits change a ray's direction without
   the matching change of its phase</li>
 <li>the pixels are much smaller than the fringes</li>
-<li>every pixel gets many rays, and equally many from each path. The sum weighs a path by its number of rays</li>
+<li>every pixel gets many rays, and equally many from each path. The sum weighs a path by its number of rays, which follows the intensity of the light
+  and not its amplitude. Paths that spread the light differently, as over a flat and a curved mirror, do not compare</li>
 </ul>
 <p>Add up each of the three components, then square. This is no wave propagation: light does not bend around edges.</p>
 
